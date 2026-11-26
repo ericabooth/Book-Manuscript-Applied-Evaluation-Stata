@@ -3,8 +3,11 @@
 * Expands nlsw88 to ~2 million rows, then times native collapse vs
 * gtools gcollapse, and native egen vs gegen, at two group counts
 * (24 groups and 200,000 groups), 5 runs each, with Stata's timers.
+* Then times one regression with 200,000 fixed effects three ways:
+* areg, xtreg fe, and the community command reghdfe.
 * Also demonstrates the chapter's dated-log discipline.
-* Timings in the book: Apple-silicon Mac (M1 Max), Stata MP batch.
+* Timings in the book: Apple-silicon Mac (M1 Max), StataNow/MP 19.5 in batch,
+* held to one core with -set processors 1-, which is what Stata/SE uses.
 *==============================================================================*
 * Standalone globals. In the full project these come from 00_control.do;
 * they are defined locally here so the file runs on its own.
@@ -22,6 +25,9 @@ clear all
 set more off
 set varabbrev off
 set seed 20260704
+* The book assumes Stata/SE, which runs on one core. On Stata/MP, hold the
+* timings to one core so they match what an SE user will see.
+capture set processors 1
 
 *--- The dated log: one pattern that makes every run auditable ----------------*
 local today : di %tdCYND daily("`c(current_date)'", "DMY")
@@ -86,10 +92,34 @@ forvalues i = 1/5 {
     drop m24_`i' g24_`i' m2k_`i' g2k_`i'
 }
 
+*--- Benchmark 5: one regression, 200,000 fixed effects, three commands ------*
+* Same model each way: wage on hours and ttl_exp, absorbing gid.
+* xtset runs once, outside the timers, so xtreg is timed on the fit alone.
+quietly xtset gid
+forvalues i = 1/5 {
+    timer on 9
+    quietly areg wage hours ttl_exp, absorb(gid)
+    timer off 9
+    local b_areg = _b[hours]
+
+    timer on 10
+    quietly xtreg wage hours ttl_exp, fe
+    timer off 10
+    local b_xtreg = _b[hours]
+
+    timer on 11
+    quietly reghdfe wage hours ttl_exp, absorb(gid)
+    timer off 11
+    local b_hdfe = _b[hours]
+
+    assert reldif(`b_areg', `b_xtreg') < 1e-6     // same coefficient
+    assert reldif(`b_areg', `b_hdfe')  < 1e-6
+}
+
 *--- Report means per run and speedups ----------------------------------------*
 timer list
 quietly timer list
-forvalues t = 1/8 {
+forvalues t = 1/11 {
     local t`t' = r(t`t')/5
 }
 di as txt "collapse  24 grp   native vs gtools: " ///
@@ -100,6 +130,8 @@ di as txt "egen mean 24 grp   native vs gtools: " ///
     as res %5.2f `t5' " vs " %5.2f `t6' "  (x" %4.1f `t5'/`t6' ")"
 di as txt "egen mean 200k grp native vs gtools: " ///
     as res %5.2f `t7' " vs " %5.2f `t8' "  (x" %4.1f `t7'/`t8' ")"
+di as txt "regression, 200k FE: areg " as res %5.2f `t9' ///
+    as txt "  xtreg fe " as res %5.2f `t10' as txt "  reghdfe " as res %5.2f `t11'
 
 *--- Timing figure: seconds per run, native vs gtools ----------------------*
 preserve
@@ -128,7 +160,7 @@ graph hbar (asis) sec, ///
     ytitle("Seconds per run (mean of 5)", size(small)) ///
     title("Native vs. gtools on 2 million rows", size(medium)) ///
     note("sysuse nlsw88 expanded to 2,001,186 rows; group means of wage and hours." ///
-         " Apple M1 Max, Stata MP batch.", size(vsmall)) ///
+         " Apple M1 Max, StataNow/MP 19.5 held to one core (as in Stata/SE).", size(vsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(4.2) xsize(7.2)
 graph export "$figures/ch02_benchmark.png", replace width(2400)
 di "FIGURE_SAVED"

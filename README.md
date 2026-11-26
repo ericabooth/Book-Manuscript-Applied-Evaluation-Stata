@@ -94,6 +94,10 @@ pdflatex main && biber main && makeindex main.idx && pdflatex main && pdflatex m
 
 If biber will not run on your machine, see [`LaTeXBookCode/BUILD.md`](LaTeXBookCode/BUILD.md) for the build without it and the checks to run after any build.
 
+## Acknowledgments
+
+We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataCorp LLC, for his desk review of the manuscript and its companion code and for his careful edits, and Marshall W. Garland and Chen Samulsion for their bug reports on the Google suite of tools (`googlesheets`, `googlechart`, and `webapi`).
+
 ## Feedback
 
 We welcome comments on the draft, especially from evaluators who try the workflow on their own projects. Please open an issue in this repository or write to Eric A. Booth at eric.a.booth@gmail.com.

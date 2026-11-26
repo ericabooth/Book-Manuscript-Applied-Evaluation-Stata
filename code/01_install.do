@@ -2,7 +2,7 @@
 * 01_install.do  --  One-time package setup
 * Applied Program Evaluation Using Stata  (Booth & Teas)
 *
-* Installs the user-written packages the book relies on. Run once per machine.
+* Installs the community-contributed packages the book relies on. Run once per machine.
 * Everything here is free; -capture- lets the file rerun without error if a
 * package is already installed.
 *==============================================================================*

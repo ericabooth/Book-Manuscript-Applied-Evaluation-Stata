@@ -37,7 +37,7 @@ tab year
 collapse (sum) enrollment (count) n_dist=enrollment, by(year) fast
 gen enroll_m = enrollment/1e6
 format enrollment %12.0fc
-list year enrollment n_dist, clean noobs
+list year enrollment n_dist, clean noobs abbreviate(10)
 
 *--- Save the analysis-ready series -------------------------------------------*
 save "$clean/ccd_tx_state_enrollment.dta", replace

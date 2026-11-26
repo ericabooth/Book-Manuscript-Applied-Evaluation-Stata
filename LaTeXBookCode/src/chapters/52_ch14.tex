@@ -29,10 +29,10 @@ Removing direct identifiers leaves a dataset far more exposed than it looks, bec
 \draw[flow] (tab) -- (sup);
 \draw[flow] (sup) -- (chk);
 \draw[flow] (chk) -- (rel);
-\node[substep, text width=4.8cm, anchor=north] (raw) at (1.8,-2.5) {upstream of everything, \texttt{rawsweep} (\S\ref{sec:rawsweep}) sweeps the raw intake, to flag likely protected fields for review before import};
+\node[substep, text width=4.8cm, anchor=north] (raw) at (1.8,-2.5) {upstream of everything, \texttt{rawsweep} (Section~\ref{sec:rawsweep}) sweeps the raw intake, to flag likely protected fields for review before import};
 \draw[flow, dashed] (raw.north) -- (file.south);
 \end{tikzpicture}
-\caption[The release pipeline this chapter teaches]{The chapter as one pipeline. A file being shared takes the top lane: scan with \texttt{riskscan}, coarsen and rescan until the smallest quasi-identifier cell clears the agreed threshold. A table being published takes the bottom lane: blank the small cells, plus the complementary blanks that keep printed totals from undoing them. Both products stop at the same one-page checklist before anything leaves, and a synthetic stand-in (\S\ref{sec:synth}) requires its own disclosure review when real records cannot be shared.}
+\caption[The release pipeline this chapter teaches]{The chapter as one pipeline. A file being shared takes the top lane: scan with \texttt{riskscan}, coarsen and rescan until the smallest quasi-identifier cell clears the agreed threshold. A table being published takes the bottom lane: blank the small cells, plus the complementary blanks that keep printed totals from undoing them. Both products stop at the same one-page checklist before anything leaves, and a synthetic stand-in (Section~\ref{sec:synth}) requires its own disclosure review when real records cannot be shared.}
 \label{fig:ch14-viz-pipeline}
 \end{figure*}
 
