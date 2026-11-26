@@ -9,7 +9,9 @@
 * composes the reshape command, and test-runs it on a sample under
 * preserve/restore before handing it back in r(cmd) and $reshapehelper_cmd.
 *
-* PREREQUISITE (once; public repo):
+* PREREQUISITE (once):  ssc install reshapehelper
+*   The chapter figure is from version 1.0.2. If SSC still serves an older
+*   version, the public repo has the current one:
 *   net install reshapehelper, ///
 *     from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/") replace force
 *==============================================================================*

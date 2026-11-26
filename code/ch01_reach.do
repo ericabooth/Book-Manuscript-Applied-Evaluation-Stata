@@ -28,7 +28,8 @@ replace site = "Fork"     in 5
 
 * Each site committed to a target rural share matched to its catchment (some
 * sit in more rural regions and promised more). Observed share is the target
-* plus site-level noise: three sites clear the bar, two fall short.
+* plus site-level noise; with this seed two sites clear the bar and three fall
+* short (Fork by 10 points, Cedar by 3, Bluff by 1).
 gen target = .
 replace target = 35 in 1
 replace target = 45 in 2

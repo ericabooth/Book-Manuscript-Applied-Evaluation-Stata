@@ -2,7 +2,7 @@
 
 The data you need is right there on the state's website: exactly the report you want, published as eighty-four separate files behind individual download buttons, one per district per year. The agency offers no API, so we use a script to request those files, keeping a record of what was downloaded, caching the raw copies in \$raw/, and checking the result before analysis.
 
-We start with reading a site responsibly and the methods literature that backs the practice, work a real thirteen-year scrape of Texas school report cards, and then pull a national health file from a direct URL and clean the mess it arrives in. From there we look at how to filter data too large to download whole, and finish by absorbing the mixed-format files that partners simply drop in your shared drive. You will finish this chapter able to write a download loop that keeps a manifest and resumes where it stopped, stack thirteen vintages of mutating column names into one harmonized panel, rebuild a county need index and the figure that goes with it by changing a year in two macros, and convert a partner's folder of spreadsheets into clean datasets with a single call. In each case you replace a manual, unrepeatable chore with a scripted step, so getting the data becomes a replicable part of the pipeline. You can then hand that step to a partner, who refreshes the numbers next fall without you.
+We start with reading a site responsibly and the methods literature that backs the practice, work a real thirteen-year scrape of Texas school report cards, and then pull a national health file from a direct URL and clean the mess it arrives in. From there we look at how to filter data too large to download whole, and finish by absorbing the mixed-format files that partners simply drop in your shared drive. You will finish this chapter able to write a download loop that keeps a manifest and resumes where it stopped, stack thirteen vintages of mutating column names into one harmonized panel, rebuild a county need index and the figure that goes with it by changing a year in one macro, and convert a partner's folder of spreadsheets into clean datasets with a single call. In each case you replace a manual, unrepeatable chore with a scripted step, so getting the data becomes a replicable part of the pipeline. You can then hand that step to a partner, who refreshes the numbers next fall without you.
 
 \section{Reading the site before you scrape}
 Before automating a download, check the site's instructions and try a representative file manually. Spend half an hour here and you walk away with two things you will use in every loop that follows: a count of how many files you are actually after, and a written decision about what a rerun does with files already on disk. Check the terms of use and crawl rules (robots.txt), then inspect how the download form or link is structured and what URL or form parameters it sends, because those parameters are what your loop will vary. Space your requests with a pause so you are not hammering a public server, and make the job resumable so a dropped connection at file seventy does not cost you the first sixty-nine. Often you are better off not scraping at all, and instead emailing the agency to ask for the bulk file; embedded evaluators depend on agency goodwill, and the cheapest way to keep it is to behave like someone who will need to email them again next week.\marginnote{Check \texttt{robots.txt} and the terms of use before the first request, and set a real \texttt{User-Agent} that names you and gives a contact address. An admin who can see who you are and why is far more likely to email a question than to reach for a block.}
@@ -88,57 +88,66 @@ The download half of the same job is packaged too: the box below points you to t
 
 \pagelayout{margin}
 \section{A file behind a download button: County Health Rankings}\label{sec:chr}
-Not every no-API source is a scrape. Some agencies post a single flat file at a stable web address, and the whole job is to pull it down cleanly and survive the header. For years County Health Rankings published one national analytic file per year, one row per county, covering premature death, child poverty, insurance, and clinical-care measures, at a URL that changed only in the year; the 2025 release closed that annual series, with the program's data assets passing to a community-run successor as this book went to press.\marginnote{Chapter~\ref{ch:apis} introduced this file in its tour of public health sources. Here we download and clean it in full.} A plain \texttt{copy}\index{copy@\texttt{copy}} then \texttt{import delimited}\index{import delimited@\texttt{import delimited}} pulls all 3{,}143 counties (plus state and national summary rows) with no key and no login. Split the address across local macros, so a year swap touches one number and nothing else:
+Not every no-API source is a scrape. Some agencies post a single flat file at a stable web address, and the whole job is to pull it down cleanly and survive the header. For years County Health Rankings published one national analytic file per year, one row per county, covering premature death, child poverty, insurance, and clinical-care measures, at a URL that changed only in the year; the 2025 release closed that annual series, with the program's data assets passing to a community-run successor as this book went to press.\marginnote{Chapter~\ref{ch:apis} introduced this file in its tour of public health sources. Here we download and clean it in full.} A plain \texttt{copy}\index{copy@\texttt{copy}} then \texttt{import delimited}\index{import delimited@\texttt{import delimited}} pulls all 3{,}143 counties (plus state and national summary rows) with no key and no login. Split the year and the address across local macros, so a year swap touches one number and nothing else:
 \par
 {\footnotesize
 \begin{verbatim}
+local yr   2024
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
-copy "`site'/`path'/analytic_data2024.csv" ///
-     "$raw/chr2024.csv", replace
-import delimited "$raw/chr2024.csv", clear varnames(1)
+copy "`site'/`path'/analytic_data`yr'.csv" ///
+     "$raw/chr`yr'.csv", replace
+import delimited "$raw/chr`yr'.csv", clear varnames(1)
 \end{verbatim}
 }
-The copy is a real download of roughly 3{,}200 rows and several hundred columns. Swap \texttt{2024} for \texttt{2025} in the same two macros and the final annual vintage rebuilds; the acquisition is now a replicable script rather than a one-time click. A series can also end or move without warning. If \texttt{copy} fails, inspect the error and confirm the published address before changing the script, because a moved file, a temporary server failure, and a local connection problem call for different responses.\marginnote{CHR ships national and per-state summary rows in the same file as the counties (the state rows contain a county FIPS of \texttt{000}). Filter to real counties before you compute anything, or a national average sneaks into your county mean and quietly biases every statistic downstream.}
+The copy is a real download of roughly 3{,}200 rows and several hundred columns (3{,}196 rows, counting the label row, and 770 columns in the 2024 file). Swap \texttt{2024} for \texttt{2025} in the \texttt{yr} macro and the final annual vintage rebuilds; the acquisition is now a replicable script rather than a one-time click. A series can also end or move without warning. If \texttt{copy} fails, inspect the error and confirm the published address before changing the script, because a moved file, a temporary server failure, and a local connection problem call for different responses.\marginnote{CHR ships national and per-state summary rows in the same file as the counties (the state rows contain a county FIPS of \texttt{000}). Filter to real counties before you compute anything, or a national average sneaks into your county mean and quietly biases every statistic downstream.}
 
 Give even a one-file pull the triage read before any cleaning: the byte size in last year's neighborhood (a ninety percent drop means an error page, not a smaller country), the row count near the roughly 3,200 counties and summary rows you expect, and the column count steady, because CHR adds and retires measures between vintages. When a check fails, it decides your next step: a wrong size means you re-download, and a changed column set means the rename list below needs a fresh look before it runs.
 
 Inspect the header before cleaning. The first imported observation contains machine-readable labels, which can cause otherwise numeric columns to import as strings. Stata also converts long header phrases such as \texttt{Premature Death raw value} into legal variable names. We examine the imported types and names before dropping the label observation and converting the measures:
 \par
-{\footnotesize
+{\scriptsize
 \begin{verbatim}
 . describe prematuredeathrawvalue childreninpovertyrawvalue
 
-              storage   display    value
-variable name   type    format     label
------------------------------------------------
-prematuredea~e  str12   %12s
-childreninpo~e  str11   %11s
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+prematuredea~ue str13   %13s                  Premature Death raw value
+childreninpo~ue str13   %13s                  Children in Poverty raw value
 \end{verbatim}
 }
-Both variables imported as strings. In this display Stata abbreviates the long names with a tilde; the underlying names remain intact, as the following \texttt{rename} commands show. After confirming that the first observation contains labels, drop it, choose readable names for the measures you need, and use \texttt{destring}\index{destring@\texttt{destring}} to convert their values to numbers (leaving fips as a string so leading zeros survive). If conversion fails, inspect the nonnumeric entries for suppression codes or explanatory text before deciding how to handle them.
+Both variables imported as strings. In this display Stata abbreviates the long names with a tilde; the underlying names remain intact, as the following \texttt{rename} commands show, and the original header phrase survives as the variable label. After confirming that the first observation contains labels, drop it, choose readable names for the measures you need, and use \texttt{destring}\index{destring@\texttt{destring}} to convert their values to numbers (leaving fips as a string so leading zeros survive). If conversion fails, inspect the nonnumeric entries for suppression codes or explanatory text before deciding how to handle them.
 \par
 {\footnotesize
 \begin{verbatim}
 drop in 1                                  // the label row
 rename prematuredeathrawvalue    yrslost
 rename childreninpovertyrawvalue childpov
+rename uninsuredrawvalue         uninsured
 rename digitfipscode             fips
-keep fips state name yrslost childpov ...
-destring yrslost childpov, replace
+rename stateabbreviation         state
+keep fips state name yrslost childpov uninsured
+destring yrslost childpov uninsured, replace
 \end{verbatim}
 }
-Set the before beside the after. What imported as \texttt{premature\allowbreak death\allowbreak raw\allowbreak value}, stored \texttt{str12}, is now \texttt{yrslost}, stored as a number; \texttt{childrenin\allowbreak poverty\allowbreak raw\allowbreak value} is now \texttt{childpov}. Because you wrote the rename down, rather than clicking through a point-and-click cleanup, the next analyst can reproduce the file without you in the room. This is a small preview of the multi-vintage harmonization work of Chapter~\ref{ch:panels}; here it is a handful of renames, there it is a rename map across thirteen vintages, but the instinct is identical.\marginnote{Child poverty and the uninsured rate arrive as proportions in \texttt{[0,1]}, not percents. Multiply by 100 once, right after \texttt{destring}, and label the units, or a board reads \enquote{0.34} and hears a third of a percent instead of a third of the children.}
+Set the before beside the after. What imported as \texttt{premature\allowbreak death\allowbreak raw\allowbreak value}, stored \texttt{str13}, is now \texttt{yrslost}, stored as a number; \texttt{childrenin\allowbreak poverty\allowbreak raw\allowbreak value} is now \texttt{childpov}. Because you wrote the rename down, rather than clicking through a point-and-click cleanup, the next analyst can reproduce the file without you in the room. This is a small preview of the multi-vintage harmonization work of Chapter~\ref{ch:panels}; here it is a handful of renames, there it is a rename map across thirteen vintages, but the instinct is identical.\marginnote{Child poverty and the uninsured rate arrive as proportions in \texttt{[0,1]}, not percents. Multiply by 100 once, right after \texttt{destring}, and label the units, or a board reads \enquote{0.34} and hears a third of a percent instead of a third of the children.}
 
 \subsection{Two measures pick out the highest-need counties}\label{sec:ch04-needindex}
-With Texas counties kept\marginnote{Texas has 254 counties; the analysis keeps the county rows only.}, we can ask the question a health foundation actually asks: where is the need highest? We combine two standardized measures, premature death and child poverty, into a simple need index\index{need index} (the mean of the two \emph{z}-scores\index{z-score@\emph{z}-score}), sort (pushing any missing scores to the bottom with gsort), and read off the top five:
+With Texas counties kept\marginnote{Texas has 254 counties; the analysis keeps the county rows only.}, we can ask the question a health foundation actually asks: where is the need highest? We combine two standardized measures, premature death and child poverty, into a simple need index\index{need index} (the mean of the two \emph{z}-scores\index{z-score@\emph{z}-score}), sort (pushing any missing scores to the bottom with gsort), and read off the top five. The first four lines keep the Texas county rows, convert the two proportions to percents, and make a short county name; the two \texttt{format} lines set how \texttt{list} displays the values:
 \par
 {\footnotesize
 \begin{verbatim}
+keep if state=="TX" & name!="Texas"        // 254 counties
+replace childpov  = 100*childpov           // proportions to percent
+replace uninsured = 100*uninsured
+gen cname = subinstr(name, " County", "", 1)
 egen zd = std(yrslost)
 egen zp = std(childpov)
 gen need = (zd + zp)/2
 gsort -need
+format yrslost %8.0fc
+format childpov uninsured %4.1f
 list cname yrslost childpov uninsured in 1/5, ///
     clean noobs
 \end{verbatim}
@@ -166,11 +175,11 @@ The five highest-need Texas counties are in Table~\ref{tab:chr}, and they are th
 \hline
 County & Years lost & Child pov.\ (\%) & Uninsured (\%) \\
 \hline
-Brooks    & 15{,}100 & 47.1 & 21.1 \\
-Zavala    & 13{,}700 & 41.9 & 20.4 \\
-Duval     & 14{,}300 & 38.7 & 23.3 \\
-Red River & 17{,}300 & 27.3 & 18.2 \\
-Cochran   & 13{,}500 & 38.6 & 28.6 \\
+Brooks    & 15{,}149 & 47.1 & 21.1 \\
+Zavala    & 13{,}737 & 41.9 & 20.4 \\
+Duval     & 14{,}316 & 38.7 & 23.3 \\
+Red River & 17{,}342 & 27.3 & 18.2 \\
+Cochran   & 13{,}493 & 38.6 & 28.6 \\
 \hline
 Texas     &  7{,}875 & 19.2 & 20.3 \\
 \hline
@@ -196,7 +205,7 @@ graph export "$figures/ch04_chr_scatter.png", ///
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch04_chr_scatter.png}
-\caption[Premature death vs child poverty, Texas counties]{Premature death against child poverty across Texas counties (for every county with observed values on both measures), from the County Health Rankings 2024 analytic file, built end to end by \texttt{ch04\_chr.do} from a plain CSV with no API key. Dashed lines mark the official statewide values; the five labeled counties, in the upper-right high-need quadrant, are the five listed in Table~\ref{tab:chr}. The command that made this figure is printed above it, and two macros set the vintage, so the same script rebuilds it against any year the archive serves.}
+\caption[Premature death vs child poverty, Texas counties]{Premature death against child poverty across Texas counties (for every county with observed values on both measures), from the County Health Rankings 2024 analytic file, built end to end by \texttt{ch04\_chr.do} from a plain CSV with no API key. Dashed lines mark the official statewide values; the five labeled counties, in the upper-right high-need quadrant, are the five listed in Table~\ref{tab:chr}. A shortened version of the command that made this figure is printed above it (the do-file adds label placement, colors, and titles), and one macro, \texttt{yr}, sets the vintage, so the same script rebuilds it against any year the archive serves.}
 \label{fig:chr}
 \end{figure*}
 
@@ -259,7 +268,7 @@ convertanything using "$raw/partner_drop", recursive ///
 Every \texttt{.csv}, \texttt{.xlsx}, and \texttt{.dta} under \texttt{partner\_drop/} arrives as a cleaned dataset under \texttt{\_converted/}, in the same subfolders, ready for the harmonization step of Chapter~\ref{ch:panels}.
 \end{kaobox}
 
-The one dialect \texttt{convertanything} does not read is R's own. When a partner works in R and hands you an \texttt{.Rdata} or \texttt{.rds} file, \texttt{importr}\index{importr@\texttt{importr}} bridges it\marginnote{\texttt{importr} prefers a local R installation, calling \texttt{Rscript} with the \texttt{haven} package, and falls back to Stata's Python link with \texttt{pyreadstat}, so it works with whichever of the two the machine has.}. That keeps an R-shop collaborator inside the same replicable pipeline instead of forcing a manual export through CSV, which is one more place a value can silently change.
+The one dialect \texttt{convertanything} does not read is R's own. When a partner works in R and hands you an \texttt{.Rdata} or \texttt{.rds} file, \texttt{importr}\index{importr@\texttt{importr}} bridges it\marginnote{\texttt{importr} prefers a local R installation, calling \texttt{Rscript} with the \texttt{haven} package, and falls back to Stata's Python link with \texttt{pyreadr} (to read the R file) and \texttt{pyreadstat} (to write the \texttt{.dta}), so it works with whichever of the two the machine has.}. That keeps an R-shop collaborator inside the same replicable pipeline instead of forcing a manual export through CSV, which is one more place a value can silently change.
 \par
 {\footnotesize
 \begin{verbatim}
@@ -295,14 +304,14 @@ One shared-drive problem remains that no format converter touches: two files tha
   \item \emph{Try it on your own data.} Pick one flat file your
     agency posts at a stable web address, and write a do-file that
     downloads it with \texttt{copy} and reads it with
-    \texttt{import delimited}, splitting the vintage year and address into a
-    \texttt{site} macro and a \texttt{path} macro so next year's
-    edit touches only the yr. Run \texttt{describe} on the result
+    \texttt{import delimited}, splitting the vintage year and the address into local macros
+    (\texttt{yr}, \texttt{site}, and \texttt{path}) so next year's
+    edit touches only \texttt{yr}. Run \texttt{describe} on the result
     and confirm the columns you need imported as numbers, not
     strings.
   \item Rerun \texttt{ch04\_chr.do} against the final annual County
     Health Rankings file by changing \texttt{2024} to \texttt{2025}
-    in the two address macros, and report whether the five
+    in the \texttt{yr} macro, and report whether the five
     highest-need Texas counties are the same five as in
     Table~\ref{tab:chr}. That the annual series ended with that
     file is part of the lesson: a scripted pull outlives the

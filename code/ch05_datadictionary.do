@@ -5,12 +5,10 @@
 * as bare values, is edited, and returns to be re-dressed by a generated
 * relabel do-file that prints a re-ingestion receipt.
 *
-* Mirrors Section 5.x "Sending data out and getting it back labeled" and
+* Mirrors the Chapter 5 section "Sending data out and getting it back labeled" and
 * Figure (label round-trip). No API key or platform access required.
 *
-* PREREQUISITE (once; public repo, install verified 2026-07-15):
-*   net install datadictionary, ///
-*     from("https://raw.githubusercontent.com/ericabooth/datadictionary-stata-public/main/") replace
+* PREREQUISITE (once): ssc install datadictionary
 *==============================================================================*
 version 16
 clear all

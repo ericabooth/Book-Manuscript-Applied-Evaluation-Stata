@@ -51,31 +51,41 @@ global version "v1.3"                         // bump per delivery (see Sec. ver
 ********************************************************************************
 if 0 {   // DISPLAY-ONLY: requires -statashiny-
 
-    * --- minimal example (verbatim from the package README) ---
+    * --- minimal example (as in the package README) ---
     sysuse auto, clear
     collapse (mean) price mpg weight length (count) n=price, by(foreign)
 
     statashiny, title("Auto Summary Table") replace     // 1. init the dashboard
     statashiny autotab, output(table) ///                // 2. add a searchable table
-        label("Descriptives by Origin")
+        label("Descriptives by Origin") ///
+        vars(foreign price mpg weight length n)
     statashiny, build export("dashboard.html") open      // 3. build the html
 
-    * --- richer version: value cards + a live slider (drill-down) ---
+    * --- richer version: value cards + a number input ---
     sysuse auto, clear
+    summarize price, meanonly
+    local p = round(r(mean))
+    summarize mpg, meanonly
+    local m = round(r(mean), .1)
     collapse (mean) price mpg (count) n=price, by(foreign)
 
     statashiny, title("Auto Outcomes") replace           // init
-    * value cards: one headline number each
+    * value cards: one headline number each (filled by calc() below)
     statashiny meanprice, output(val) ///
         label("Mean price") prefix("$")
     statashiny meanmpg,   output(val) ///
         label("Mean mpg")
     * a searchable table of the rows
     statashiny tbl, output(table) ///
-        label("Means by origin")
-    * a slider the reader drags to filter live, in the browser
-    statashiny mpgcut, input(num) ///
+        label("Means by origin") vars(foreign price mpg n)
+    * a number input; it filters nothing until calc() JavaScript reads it
+    statashiny mpgcut, input(num) label("MPG cutoff") ///
         val(20) min(10) max(40) step(1)
+    * calc() JavaScript writes the Stata-computed means into the cards
+    statashiny, calc( ///
+        "document.getElementById('meanprice').innerHTML = `p';")
+    statashiny, calc( ///
+        "document.getElementById('meanmpg').innerHTML = `m';")
     statashiny, build ///                                 // build one .html
         export("$charts/dashboard.html") open
 
@@ -87,18 +97,17 @@ if 0 {   // DISPLAY-ONLY: requires -statashiny-
 *   webdoc2 wraps Ben Jann's -webdoc-. wdinit opens (and injects the BS5
 *   header), wputh1/wput write narrative, wd...wdclose logs a code block,
 *   button...buttonclose makes a collapsible one, and `webdoc close' writes
-*   the html. wdimg / wdiframe are the core embed commands: they
+*   the html. Build a webdoc2 file with -webdoc2 file.do-, not -do-. wdimg / wdiframe are the core embed commands: they
 *   pull the charts and dashboards above into ONE page.
 *   Needs the webdoc2 package (Ch12); shown display-only.
 *   Live example: https://ericabooth.github.io/Webdoc2_Example_Site/
 ********************************************************************************
 if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
 
-    * --- quickstart (verbatim from the package README) ---
+    * --- quickstart (adapted from the package README) ---
     wdinit quickstart, replace
     wputh1 Quickstart
-    wput   This page was generated from a ///
-           20-line Stata do-file by webdoc2.
+    wput   Generated from a 20-line do-file by webdoc2.
     wputh2 Run a regression and show it inline
     wd
     sysuse auto, clear
@@ -118,9 +127,8 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
     * a framed panel.
     wdinit "$portal/report", replace
     wputh1 Q3 Site Outcomes
-    wput   Enrollment and completion, rebuilt ///
-           from the analysis file.
-    wdimg  "$charts/sparkwall.png", ///
+    wput   Enrollment and completion from the analytic file.
+    wdimg  "charts/sparkwall.png", ///
         caption("Weekly wage by county")
     wdiframe "charts/dashboard.html", height(640)
     webdoc close
@@ -165,8 +173,9 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
     * --- 3. INTERACTIVE: statashiny drill-down dashboard (Ch12) -------------*
     statashiny, title("Site Outcomes") replace
     statashiny cards, output(val) label("Completion") suffix("%")
-    statashiny tbl,   output(table) label("By site")
-    statashiny cut,   input(num) val(50) min(0) max(100) step(5)
+    statashiny tbl,   output(table) label("By site") vars(site completed)
+    statashiny cut,   input(num) label("Cutoff (%)") ///
+        val(50) min(0) max(100) step(5)
     statashiny, build export("$charts/dashboard.html")
 
     * --- 4. WRAP: webdoc2 assembles narrative + embeds into index.html ------*
@@ -185,7 +194,7 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
     wputh2 Completion by county (offline map)
     wdiframe "charts/county_map.html", height(680)
     * stamp the footer at BUILD time so it cannot drift (Sec. versioning):
-    wput ---
+    webdoc put <hr>
     wput Version $version, built $S_DATE.
     wput Rebuild: git checkout $version, then run ///
          ch12_portal.do.

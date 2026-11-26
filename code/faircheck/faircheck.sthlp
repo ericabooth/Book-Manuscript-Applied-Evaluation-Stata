@@ -20,9 +20,10 @@ the true-positive rate (of the people who truly qualify, how many the tool
 finds), the false-positive rate (of those who do not, how many it wrongly
 flags), and precision, then reports the largest cross-group gap in TPR and
 FPR.  Both variables must be 0/1.  The closing line states the fact every
-audit conversation needs: when base rates differ across groups, equal TPR
-and equal FPR cannot both hold, so the choice of which error to equalize is
-a policy decision to make openly.
+audit conversation needs: when base rates differ across groups, a score that
+is not perfectly accurate cannot have equal TPR, equal FPR, and equal precision
+in every group at once, so the choice of which error to equalize is a policy
+decision to make openly.
 
 {title:Example}
 

@@ -6,6 +6,8 @@
 *   (3) percent-missing-by-variable bar chart, ~200 obs  (ch06_missmap.png)
 *   (4) a tiny fuzzy-merge demo: soundex + birth-year blocking on two
 *       simulated rosters, with an honest note that Jaro-Winkler lives in SSC.
+*   (5) the attrition-on-observables check (leavers vs stayers at entry)
+*   (6) the nearest-date join with nearmrg (ssc install nearmrg)
 *
 * Globals note: in the full project $figures comes from code/00_control.do.
 * Defined here (only if missing) so this file also runs standalone.
@@ -18,7 +20,7 @@ if "$figures" == "" {
 }
 
 set seed 20260704
-set linesize 66
+set linesize 80                 // the width the chapter's output blocks use
 
 *=============================================================================*
 * (1) A shipped panel: xtset and xtdescribe                                    *
@@ -28,17 +30,18 @@ set linesize 66
 * -xtdescribe- reports its shape and how balanced it is.
 webuse nlswork, clear
 xtset idcode year
-xtdescribe
+xtdescribe, patterns(0)         // the block printed in the chapter
+xtdescribe                      // with the pattern block the text describes
 
 *=============================================================================*
 * (2) Wage-quartile transition matrix                                          *
 *=============================================================================*
-* Where do workers go? Cut real wage into within-year quartiles, then compare
-* each worker's quartile now with her quartile at the next observation. The
+* Where do workers go? Cut log wage into quartiles of the POOLED observations
+* (all years together), then compare each worker's quartile now with her
+* quartile at her next recorded observation (which may be years later). The
 * row-percent table is a Markov transition matrix: read across a row to see
 * where workers who started in that quartile ended up.
-gen lw = ln_wage
-xtile wq = lw, nq(4)
+xtile wq = ln_wage, nq(4)
 bysort idcode (year): gen wq_next = wq[_n+1]
 label define Q 1 "Q1 (low)" 2 "Q2" 3 "Q3" 4 "Q4 (high)"
 label values wq wq_next Q
@@ -53,7 +56,8 @@ tab wq wq_next, row nofreq
 preserve
     keep idcode year ln_wage hours ///
          tenure union wks_ue msp
-    sample 200, count
+    set seed 20260704           // reset here so the sample does not depend
+    sample 200, count           // on anything run above
     misstable patterns ln_wage hours ///
         tenure union wks_ue msp, frequency
 
@@ -86,8 +90,8 @@ preserve
         note("A 200-row sample (seed 20260704). The gaps" ///
             "concentrate in union and wks_ue; the other" ///
             "variables are complete or nearly so, so" ///
-            "casewise deletion would drop rows on those" ///
-            "two, not at random.", size(vsmall)) ///
+            "casewise deletion would drop rows mostly" ///
+            "because of those two.", size(vsmall)) ///
         graphregion(margin(l=2 r=4)) ///
         ysize(4.2) xsize(7.2)
     graph export "$figures/ch06_missmap.png", ///
@@ -143,12 +147,69 @@ di "Candidate pairs after birth-year blocking: " _N
 list lname_a lname_b byear sdx_a sdx_b ///
     soundex_hit, clean noobs
 
+* the three rows printed in the chapter: two recovered matches and the
+* missed link
+list lname_a lname_b byear sdx_a sdx_b soundex_hit       ///
+    if inlist(lname_a, "SMITH", "JOHNSON", "NGUYEN") &   ///
+       inlist(lname_b, "SMYTHE", "JONSON"), clean noobs abbreviate(11)
+
 * Accept a match when it survives both gates: same block AND same
-* soundex code. NGUYEN never appears: its partner's birth year is
+* soundex code. NGUYEN is never accepted: its partner's birth year is
 * a typo (1981 vs 1980), so blocking drops the true pair. That is
 * the honest cost of blocking on a field that can be mistyped.
 di "ACCEPTED matches (block AND soundex agree):"
 list lname_a lname_b byear if soundex_hit==1, ///
     clean noobs
+
+*=============================================================================*
+* (5) Is attrition selective? Leavers vs stayers at their first observation   *
+*=============================================================================*
+webuse nlswork, clear
+bysort idcode: gen T_i = _N
+bysort idcode (year): gen first = (_n == 1)
+gen leaver = (T_i <= 3)
+ttest ln_wage if first, by(leaver)
+count if first & leaver                       // 1,529 of 4,711 women
+assert r(N) == 1529
+ttest grade if first, by(leaver)              // 13.0 vs 12.6 grades
+
+*=============================================================================*
+* (6) Nearest-date join: attach each payment to the latest spell on or before *
+*=============================================================================*
+* Requires nearmrg (ssc install nearmrg). Two toy files: program spells (two
+* per person, one starting after the payment) and one payment per person.
+clear
+input id str9 s
+1 "05jan2026"
+1 "10jan2026"
+2 "02feb2026"
+2 "20mar2026"
+3 "11jun2026"
+3 "02jul2026"
+end
+gen startdate = date(s, "DMY")
+format startdate %td
+drop s
+tempfile spells
+save `spells'
+
+clear
+input id str9 p
+1 "09jan2026"
+2 "24mar2026"
+3 "30jun2026"
+end
+gen paydate = date(p, "DMY")
+format paydate %td
+drop p
+
+* the chapter's block (it names the using file spells; here a tempfile)
+nearmrg id using `spells', nearvar(paydate=startdate) ///
+    lower genmatch(spellstart) keep(match)
+format spellstart %td
+gen days = paydate - spellstart
+list id paydate spellstart days, noobs
+assert days == 4 in 1
+assert days == 19 in 3
 
 di "DONE"

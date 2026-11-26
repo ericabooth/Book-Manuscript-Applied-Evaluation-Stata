@@ -95,6 +95,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 !function(n,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t(n.d3=n.d3||{})}(this,function(n){"use strict";function t(n){return n[0]}function r(n){return n[1]}var e=Math.PI/3,u=[0,e,2*e,3*e,4*e,5*e],o=function(){function n(n){var t,r={},e=[],u=n.length;for(t=0;t<u;++t)if(!isNaN(i=+d.call(null,o=n[t],t,n))&&!isNaN(c=+p.call(null,o,t,n))){var o,i,c,s=Math.round(c/=f),h=Math.round(i=i/a-(1&s)/2),l=c-s;if(3*Math.abs(l)>1){var v=i-h,M=h+(i<h?-1:1)/2,x=s+(c<s?-1:1),g=i-M,m=c-x;v*v+l*l>g*g+m*m&&(h=M+(1&s?1:-1)/2,s=x)}var y=h+"-"+s,j=r[y];j?j.push(o):(e.push(j=r[y]=[o]),j.x=(h+(1&s)/2)*a,j.y=s*f)}return e}function o(n){var t=0,r=0;return u.map(function(e){var u=Math.sin(e)*n,o=-Math.cos(e)*n,i=u-t,a=o-r;return t=u,r=o,[i,a]})}var i,a,f,c=0,s=0,h=1,l=1,d=t,p=r;return n.hexagon=function(n){return"m"+o(null==n?i:+n).join("l")+"z"},n.centers=function(){for(var n=[],t=Math.round(s/f),r=Math.round(c/a),e=t*f;e<l+i;e+=f,++t)for(var u=r*a+(1&t)*a/2;u<h+a/2;u+=a)n.push([u,e]);return n},n.mesh=function(){var t=o(i).slice(0,4).join("l");return n.centers().map(function(n){return"M"+n+"m"+t}).join("")},n.x=function(t){return arguments.length?(d=t,n):d},n.y=function(t){return arguments.length?(p=t,n):p},n.radius=function(t){return arguments.length?(i=+t,a=2*i*Math.sin(e),f=1.5*i,n):i},n.size=function(t){return arguments.length?(c=s=0,h=+t[0],l=+t[1],n):[h-c,l-s]},n.extent=function(t){return arguments.length?(c=+t[0][0],s=+t[0][1],h=+t[1][0],l=+t[1][1],n):[[c,s],[h,l]]},n.radius(1)};n.hexbin=o,Object.defineProperty(n,"__esModule",{value:!0})});
 </script>
 <script>
+/* sparkta2-engine 0.8.14 -- sparkta2_findfile reads this line; it must match the ado version */
 /* sparkta2_engine.js -- D3 choropleth + bivariate + hexbin + points map engine
    Builds on:
      https://observablehq.com/@d3/bivariate-choropleth
@@ -260,6 +261,14 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  // A missing value reaches the engine as JSON null (or "" from a string
+  // column).  Unary + turns both into 0, and Number.isFinite(0) is true, so
+  // before v0.8.14 a feature with no value was classed and colored as a real
+  // zero and pulled the class breaks toward 0.  num() returns NaN for them,
+  // so every finite-value check below treats them as no data (grey).
+  function num(v) {
+    return (v == null || v === "") ? NaN : +v;
   }
   function fmt(v) {
     if (v == null || !Number.isFinite(+v)) return "N/A";
@@ -428,8 +437,8 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 
       var xVar = state.swap ? "y" : "x";
       var yVar = state.swap ? "x" : "y";
-      var xVals = activeRows.map(function (d) { return +d[xVar]; }).filter(Number.isFinite);
-      var yVals = hasYvar ? activeRows.map(function (d) { return +d[yVar]; }).filter(Number.isFinite) : [];
+      var xVals = activeRows.map(function (d) { return num(d[xVar]); }).filter(Number.isFinite);
+      var yVals = hasYvar ? activeRows.map(function (d) { return num(d[yVar]); }).filter(Number.isFinite) : [];
       // zeroneutral (opt-in): for maps where an exact zero means "none"
       // (installed capacity, say), break classes on the positive values and
       // draw zeros in a neutral grey with their own legend key.  Off by
@@ -454,13 +463,13 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         palette.xScale = classScale(xPositive, d3.range(nBins), classKind, null);
         palette.yScale = classScale(yPositive, d3.range(nBins), classKind, null);
         palette.colorFn = function (row) {
-          if (!row || !Number.isFinite(+row[xVar]) || !Number.isFinite(+row[yVar])) return "#ccc";
+          if (!row || !Number.isFinite(num(row[xVar])) || !Number.isFinite(num(row[yVar]))) return "#ccc";
           // A county with no installed capacity in either comparison period is
           // substantively different from a county in the lowest nonzero bin.
           // Draw that common case neutrally so bivariate maps make the
           // counties with recorded capacity visible.
-          if (zeroNeutral && +row[xVar] === 0 && +row[yVar] === 0) return "#e2e8f0";
-          return biv[palette.yScale(+row[yVar]) + palette.xScale(+row[xVar]) * nBins];
+          if (zeroNeutral && num(row[xVar]) === 0 && num(row[yVar]) === 0) return "#e2e8f0";
+          return biv[palette.yScale(num(row[yVar])) + palette.xScale(num(row[xVar])) * nBins];
         };
       }
       else if (modeForPanel === "x" || modeForPanel === "y") {
@@ -472,9 +481,9 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         if (!Array.isArray(seq) || seq.length < 3) seq = d3.schemeBlues[kSeq];
         palette.scale = classScale(vals, seq, classKind, classBreaks);
         palette.colorFn = function (row) {
-          if (!row || !Number.isFinite(+row[v])) return "#ccc";
-          if (zeroNeutral && +row[v] === 0) return "#e2e8f0";
-          return palette.scale(+row[v]);
+          if (!row || !Number.isFinite(num(row[v]))) return "#ccc";
+          if (zeroNeutral && num(row[v]) === 0) return "#e2e8f0";
+          return palette.scale(num(row[v]));
         };
         palette.varLabel = modeForPanel === "x" ? xLab : yLab;
       }
@@ -482,7 +491,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         var xRank = d3.scaleLinear().domain(d3.extent(xVals)).range([0, 1]);
         var yRank = d3.scaleLinear().domain(d3.extent(yVals)).range([0, 1]);
         var diffs = activeRows.map(function (d) {
-          var xv = +d[xVar], yv = +d[yVar];
+          var xv = num(d[xVar]), yv = num(d[yVar]);
           if (!Number.isFinite(xv) || !Number.isFinite(yv)) return NaN;
           return meta.comparable ? (yv - xv) : (yRank(yv) - xRank(xv));
         }).filter(Number.isFinite);
@@ -491,10 +500,10 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         var divColors = divScheme((meta.scheme || "rdbu").toLowerCase(), 9);
         palette.diffScale = d3.scaleQuantize().domain([-absMax, absMax]).range(divColors);
         palette.colorFn = function (row) {
-          if (!row || !Number.isFinite(+row[xVar]) || !Number.isFinite(+row[yVar])) return "#ccc";
+          if (!row || !Number.isFinite(num(row[xVar])) || !Number.isFinite(num(row[yVar]))) return "#ccc";
           var dv = meta.comparable
-            ? (+row[yVar] - +row[xVar])
-            : (yRank(+row[yVar]) - xRank(+row[xVar]));
+            ? (num(row[yVar]) - num(row[xVar]))
+            : (yRank(num(row[yVar])) - xRank(num(row[xVar])));
           return palette.diffScale(dv);
         };
         palette.diffExtent = [-absMax, absMax];
@@ -504,7 +513,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
       }
       else if (modeForPanel === "ratio") {
         var ratios = activeRows.map(function (d) {
-          var xv = +d[xVar], yv = +d[yVar];
+          var xv = num(d[xVar]), yv = num(d[yVar]);
           if (!Number.isFinite(xv) || !Number.isFinite(yv) || xv === 0) return NaN;
           return yv / xv;
         }).filter(function (v) { return Number.isFinite(v) && v > 0; });
@@ -515,7 +524,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         palette.ratioScale = d3.scaleQuantize().domain([-absMax2, absMax2]).range(divColors2);
         palette.colorFn = function (row) {
           if (!row) return "#ccc";
-          var xv = +row[xVar], yv = +row[yVar];
+          var xv = num(row[xVar]), yv = num(row[yVar]);
           if (!Number.isFinite(xv) || !Number.isFinite(yv) || xv === 0) return "#ccc";
           return palette.ratioScale(Math.log(yv / xv));
         };
@@ -536,11 +545,11 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
     function tipHTML(row, name, palette) {
       if (!row) return "<strong>" + esc(name) + "</strong><br/><span style='color:#94a3b8'>no data</span>";
       var lines = ["<strong>" + esc(name) + "</strong>"];
-      var xv = +row[palette.xVar], yv = hasYvar ? +row[palette.yVar] : null;
+      var xv = num(row[palette.xVar]), yv = hasYvar ? num(row[palette.yVar]) : null;
       if (palette.mode === "bivariate") {
         var xi = palette.xScale(xv), yi = palette.yScale(yv);
-        lines.push(esc(palette.xLab) + ": " + fmt(xv) + " <span style='color:#94a3b8'>(" + binLabel(palette.xScale, xi) + ")</span>");
-        lines.push(esc(palette.yLab) + ": " + fmt(yv) + " <span style='color:#94a3b8'>(" + binLabel(palette.yScale, yi) + ")</span>");
+        lines.push(esc(palette.xLab) + ": " + fmt(xv) + (Number.isFinite(xv) ? " <span style='color:#94a3b8'>(" + binLabel(palette.xScale, xi) + ")</span>" : ""));
+        lines.push(esc(palette.yLab) + ": " + fmt(yv) + (Number.isFinite(yv) ? " <span style='color:#94a3b8'>(" + binLabel(palette.yScale, yi) + ")</span>" : ""));
       } else if (palette.mode === "x") {
         lines.push(esc(palette.xLab) + ": " + fmt(xv));
       } else if (palette.mode === "y") {
@@ -549,7 +558,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         lines.push(esc(palette.xLab) + ": " + fmt(xv));
         lines.push(esc(palette.yLab) + ": " + fmt(yv));
         if (palette.comparable) lines.push("Diff (y − x): " + fmt(yv - xv));
-        else lines.push("Rank diff (y − x): " + d3.format("+.2f")(palette.yRank(yv) - palette.xRank(xv)));
+        else if (Number.isFinite(xv) && Number.isFinite(yv)) lines.push("Rank diff (y − x): " + d3.format("+.2f")(palette.yRank(yv) - palette.xRank(xv)));
       } else if (palette.mode === "ratio") {
         lines.push(esc(palette.xLab) + ": " + fmt(xv));
         lines.push(esc(palette.yLab) + ": " + fmt(yv));
@@ -674,15 +683,37 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         .filter(Number.isFinite);
       return out.length ? out : null;
     }
-    function buildProjection() {
+    function buildProjection(fitFC) {
       var preset = (meta.projection || "").toLowerCase();
+      var auto = null;
       if (!preset) {
-        if (layerName === "states" || layerName === "nation" || meta.geo === "us") {
+        var geoName = String(meta.geo || "").toLowerCase();
+        if (layerName === "states" || layerName === "nation" || geoName === "us") {
           preset = "albers_usa";
-        } else if (meta.geo === "texas") {
+        } else if (geoName === "texas" || /^(texas|tx)[_-]/.test(geoName)) {
+          // texas_districts and other Texas files get the same Texas-tuned
+          // projection as the county file, so every Texas map has the same
+          // shape.  Before v0.8.13 only geo(texas) did, and the others were
+          // drawn with the national projection, which tilts Texas.
           preset = "albers_tx";
         } else {
+          // Any other geography: an Albers projection centred on the
+          // features themselves, with the standard parallels one sixth of
+          // the way in from the south and north edges.  The national
+          // composite (albers_usa) is kept only for a file that spans most
+          // of the country, where its Alaska and Hawaii insets are wanted.
           preset = "albers_usa";
+          try {
+            var bb = d3.geoBounds(fitFC);
+            var lon0 = bb[0][0], lat0 = bb[0][1], lon1 = bb[1][0], lat1 = bb[1][1];
+            var ok = [lon0, lat0, lon1, lat1].every(Number.isFinite);
+            if (ok && lon1 >= lon0 && (lon1 - lon0) < 40 && (lat1 - lat0) < 25 &&
+                (lat1 - lat0) > 0) {
+              preset = "albers";
+              auto = { lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2,
+                       p1: lat0 + (lat1 - lat0) / 6, p2: lat1 - (lat1 - lat0) / 6 };
+            }
+          } catch (e) { /* keep albers_usa */ }
         }
       }
 
@@ -706,6 +737,10 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
           break;
         case "albers":
           proj = d3.geoAlbers();
+          if (auto) {
+            proj.rotate([-auto.lon, 0]).center([0, auto.lat])
+                .parallels([auto.p1, auto.p2]);
+          }
           break;
         case "mercator":
           proj = d3.geoMercator();
@@ -750,8 +785,10 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
       //   1. meta.projection -- explicit preset (albers_usa|albers_tx|albers|mercator)
       //   2. Auto-default driven by geo / layer:
       //        layer = states|nation OR geo = us   -> albers_usa (CONUS composite)
-      //        geo   = texas                        -> albers_tx  (Texas-tuned)
-      //        anything else                         -> albers_usa (legacy default)
+      //        geo   = texas, texas_*, tx_*         -> albers_tx  (Texas-tuned)
+      //        anything else                         -> albers centred on the
+      //                                                 features (albers_usa if
+      //                                                 they span the country)
       //   3. Numeric overrides (meta.rotate, meta.parallels, meta.center) layer
       //      on top of the chosen preset.  Pipe-separated lists like "27.5|35.5".
       //
@@ -759,7 +796,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
       // the panhandle's top edge that occurs when geoAlbersUsa()'s CONUS-wide
       // standard parallels (29.5/45.5) and -96 rotation are applied to a
       // Texas-only viewport.  See v0.6.1 notes in sparkta2_map.ado.
-      var projection = buildProjection();
+      var projection = buildProjection(fc);
       projection.fitExtent(
         [[margin.left, margin.top], [w - margin.right, h - margin.bottom]],
         fc
@@ -845,12 +882,34 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 
     // Dissolved / referenced overlay geometry, computed once per overlay.
     var _overlayCache = {};
+    var _ovSeq = 0;   // makes mask ids unique across panels and repaints
     function overlayFeatures(ov) {
       var ck = ov.kind + ":" + ov.key;
       if (_overlayCache[ck]) return _overlayCache[ck];
       var out = [];
       if (isGeoJSON) {
-        // No arcs to merge/mesh — overlays need a TopoJSON input.
+        // A GeoJSON file has no shared arcs, so topojson.merge cannot
+        // dissolve it.  For a group variable, collect each group's member
+        // polygons instead; paintOverlays() draws their common outline with
+        // an SVG mask.  An object token (states, nation) names a second
+        // layer, which a GeoJSON file does not have: nothing to draw.
+        if (ov.kind !== "object") {
+          var gj = {};
+          features.forEach(function (f) {
+            var row = index.get(padId(f.id, idwidth));
+            var v = row ? row["o__" + ov.key] : null;
+            if (v == null || v === "" || !f.geometry) return;
+            (gj[v] = gj[v] || []).push(f.geometry);
+          });
+          Object.keys(gj).sort().forEach(function (v) {
+            out.push({ type: "Feature",
+                       properties: { __ovname: v, __undissolved: true },
+                       geometry: { type: "GeometryCollection", geometries: gj[v] } });
+          });
+        } else if (typeof console !== "undefined" && console.warn) {
+          console.warn("sparkta2: overlay '" + ov.key + "' needs a TopoJSON " +
+                       "file with that object; this map uses a GeoJSON file.");
+        }
         _overlayCache[ck] = out;
         return out;
       }
@@ -904,12 +963,56 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
            .attr("stroke-dasharray", dashBase.split(" ")
               .map(function (d0) { return +d0 / k; }).join(" "));
         }
-        g.selectAll("path").data(feats).enter().append("path")
-          .attr("d", panel.pathGen)
-          .attr("fill", "none")
-          .attr("stroke", col)
-          .attr("stroke-linejoin", "round")
-          .attr("pointer-events", "none");
+        if (feats[0].properties && feats[0].properties.__undissolved) {
+          // GeoJSON input: each group is a set of separate polygons.  Draw
+          // every group with a stroke twice the asked width and hide the
+          // inner half with a mask shaped like the group, so the borders
+          // between members of one group disappear and only the group's
+          // outline is left.  The mask also covers the groups drawn after
+          // this one, so a border shared by two groups is drawn once and
+          // every line has the same width.  The mask shapes carry a thin
+          // stroke of their own, which closes the hairline gaps that
+          // per-feature simplification leaves between neighbours.
+          _ovSeq += 1;
+          var uid = "s2ov" + _ovSeq + "_";
+          var defs = g.append("defs");
+          feats.forEach(function (f, i) {
+            defs.append("path").attr("id", uid + "p" + i)
+              .attr("d", panel.pathGen(f) || "");
+          });
+          feats.forEach(function (f, i) {
+            var m = defs.append("mask").attr("id", uid + "m" + i)
+              .attr("maskUnits", "userSpaceOnUse")
+              .attr("x", -panel.w).attr("y", -panel.h)
+              .attr("width", 3 * panel.w).attr("height", 3 * panel.h);
+            m.append("rect").attr("x", -panel.w).attr("y", -panel.h)
+              .attr("width", 3 * panel.w).attr("height", 3 * panel.h)
+              .attr("fill", "#fff").attr("stroke", "none");
+            for (var j = i; j < feats.length; j++) {
+              m.append("use").attr("href", "#" + uid + "p" + j)
+                .attr("fill", "#000").attr("stroke", "#000")
+                .attr("stroke-width", 0.6).attr("stroke-dasharray", "none")
+                .attr("stroke-linejoin", "round");
+            }
+          });
+          // the visible half of a 2w stroke is w wide
+          g.attr("data-w", 2 * w).attr("stroke-width", 2 * w / k);
+          feats.forEach(function (f, i) {
+            g.append("use").attr("href", "#" + uid + "p" + i)
+              .attr("mask", "url(#" + uid + "m" + i + ")")
+              .attr("fill", "none")
+              .attr("stroke", col)
+              .attr("stroke-linejoin", "round")
+              .attr("pointer-events", "none");
+          });
+        } else {
+          g.selectAll("path").data(feats).enter().append("path")
+            .attr("d", panel.pathGen)
+            .attr("fill", "none")
+            .attr("stroke", col)
+            .attr("stroke-linejoin", "round")
+            .attr("pointer-events", "none");
+        }
         // Group-name labels at polygon centroids (dissolved overlays only).
         // A multi-part dissolve (a region with islands, or a scattered
         // highlight set like "key study counties") gets its label at the
@@ -919,7 +1022,8 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
           if (!f.properties || !f.properties.__ovname) return;
           var target = f;
           var geom = f.geometry;
-          if (geom && geom.type === "MultiPolygon" && geom.coordinates.length > 1) {
+          if (geom && geom.type === "MultiPolygon" && geom.coordinates.length > 1 &&
+              !f.properties.__undissolved) {
             var best = null, bestA = -1;
             geom.coordinates.forEach(function (coords) {
               var part = { type: "Feature", properties: {},
@@ -1066,7 +1170,8 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
           if (d.lat == null || d.lon == null) return;
           var xy = panel.projection([+d.lon, +d.lat]);
           if (!xy) return;
-          var v = +d[palette.xVar];
+          var v = num(d[palette.xVar]);
+          if (!Number.isFinite(v)) return;
           points.push({ x: xy[0], y: xy[1], v: v, name: d.name, id: d.id, row: d });
         });
       } else {
@@ -1075,7 +1180,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
           if (!row || !passes(row)) return;
           var c = panel.pathGen.centroid(f);
           if (!c || isNaN(c[0])) return;
-          var v = +row[palette.xVar];
+          var v = num(row[palette.xVar]);
           if (!Number.isFinite(v)) return;
           points.push({ x: c[0], y: c[1], v: v, name: row.name, id: row.id, row: row });
         });
@@ -1383,7 +1488,10 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 
       // v0.8.0 Layers section: one checkbox per toggleable layer.
       var canLabel = showLabels && renderType !== "hexbin" && renderType !== "points";
-      if (overlays.length || raster || canLabel) {
+      var drawableOv = overlays.filter(function (ov) {
+        try { return overlayFeatures(ov).length > 0; } catch (e) { return true; }
+      });
+      if (drawableOv.length || raster || canLabel) {
         controlsRoot.append("h3").style("margin-top", "14px").text("Layers");
         var lbox = controlsRoot.append("div").attr("class", "layerbox");
         var layerToggle = function (key, text) {
@@ -1397,7 +1505,11 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
           lab.append("span").text(text);
         };
         overlays.forEach(function (ov) {
-          layerToggle("ov_" + ov.key, ov.label || ov.key);
+          // no checkbox for an overlay this map cannot draw (an object the
+          // geography file does not have)
+          var n = 0;
+          try { n = overlayFeatures(ov).length; } catch (e) { n = 1; }
+          if (n) layerToggle("ov_" + ov.key, ov.label || ov.key);
         });
         if (raster)   layerToggle("raster", raster.label || "Raster image");
         if (canLabel) layerToggle("labels", "Name labels");

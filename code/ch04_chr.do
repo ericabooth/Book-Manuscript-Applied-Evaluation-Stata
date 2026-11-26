@@ -1,9 +1,10 @@
 *==============================================================================*
 * ch04_chr.do  --  Chapter 4: harvesting data when there is no API
-* Downloads the County Health Rankings 2024 analytic file (a plain CSV at a
-* stable per-year URL: no API, no key), cleans the label row and the munged
-* variable names, keeps Texas counties, and builds (a) a premature-death vs
-* child-poverty scatter and (b) a five-highest-need-counties table.
+* Downloads the County Health Rankings analytic file for the vintage set in
+* -local yr- (2024 as printed; a plain CSV at a stable per-year URL: no API,
+* no key), cleans the label row and the munged variable names, keeps Texas
+* counties, and builds (a) a premature-death vs child-poverty scatter and
+* (b) a five-highest-need-counties table.
 *==============================================================================*
 
 * Paths: in the full project these come from code/00_control.do. They are
@@ -19,17 +20,20 @@ if "$raw" == "" {
 }
 
 *--- 1. Download: one stable per-year URL, one -copy- -------------------------*
+* The vintage lives in one macro: change 2024 to 2025 here and everything
+* below (URL, cached file, saved data, figure title) follows.
+local yr   2024
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
-capture confirm file "$raw/chr2024.csv"
+capture confirm file "$raw/chr`yr'.csv"
 if _rc {
-    copy "`site'/`path'/analytic_data2024.csv" ///
-         "$raw/chr2024.csv", replace
+    copy "`site'/`path'/analytic_data`yr'.csv" ///
+         "$raw/chr`yr'.csv", replace
 }
 di "DOWNLOAD_OK"
 
 *--- 2. Import and inspect the damage ------------------------------------------*
-import delimited "$raw/chr2024.csv", clear varnames(1)
+import delimited "$raw/chr`yr'.csv", clear varnames(1)
 di "IMPORT_OK  vars = " c(k) "  obs = " _N
 
 * The file's first data row is a second, machine-readable label row, so every
@@ -94,7 +98,7 @@ format yrslost %8.0fc
 format childpov uninsured %4.1f
 list cname yrslost childpov uninsured in 1/5, clean noobs
 
-save "$clean/chr2024_tx.dta", replace
+save "$clean/chr`yr'_tx.dta", replace
 
 *--- 6. Summary figure: premature death vs child poverty --------------------*
 gen mlab = cname if _n<=5      // label only the five highest-need counties
@@ -106,9 +110,9 @@ scatter yrslost childpov, ///
     xlabel(0(10)50, format(%2.0f)) ///
     xtitle("Children in poverty (%)", size(small)) ///
     ytitle("Years of life lost before 75, per 100,000", size(small)) ///
-    title("Premature death vs child poverty, Texas counties, 2024", ///
+    title("Premature death vs child poverty, Texas counties, `yr'", ///
         size(medium)) ///
-    note("Source: County Health Rankings 2024 analytic file. Dashed lines mark the official statewide values.", ///
+    note("Source: County Health Rankings `yr' analytic file. Dashed lines mark the official statewide values.", ///
         size(vsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch04_chr_scatter.png", replace width(2400)

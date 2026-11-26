@@ -26,7 +26,7 @@ distance between the two answers divided by the length of the longer one, so
 {opt threshold()} are the unstable cases, the ones to spend human review on.
 
 {pstd}
-A low delta certifies {it:stability}, not correctness: two LLMs that share
+A low delta measures {it:stability}, not correctness: two LLMs that share
 training data can agree confidently on the same wrong answer.  Keep a
 gold-standard kappa in the design.
 

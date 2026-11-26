@@ -13,7 +13,7 @@ Go further than a colorblind-safe palette because of the office copier: when you
 
 A graph this disciplined starts before Stata opens. Sketch the figure on paper and write its one message under the sketch as a full sentence: \enquote{managers earn the most, laborers the least, and the gap is large.} If the sentence will not come, there is no figure yet, only data looking for an argument. Sketching first lets you settle the expensive choices while they are still cheap: which comparison the reader must make, whether the categories need sorting, what gets a direct label. Ten minutes with a pencil routinely saves an afternoon of option-twiddling.
 
-You can see the difference most easily side by side, on data every Stata user has. Mean hourly wage by occupation from the book's running NLSW extract is a five-second finding: managers and professionals at the top, service and laborers at the bottom. The left panel of Figure~\ref{fig:ink} draws that finding badly on purpose and the right panel draws it well, from the same numbers. We build the cluttered version with a filled background, gridlines, a heavy legend, and a rainbow of bar colors, then the clean version by stripping every one of those marks and sorting the bars so the ranking reads itself:
+You can see the difference most easily side by side, on data every Stata user has. Mean hourly wage by occupation from the book's running NLSW extract is a five-second finding: managers and professionals at the top, service and laborers at the bottom. The left panel of Figure~\ref{fig:ink} draws that finding badly on purpose and the right panel draws it well, from the same numbers. We build the cluttered version with a filled background, gridlines, a legend that only repeats the axis title, and the bars in code order, then the clean version by stripping every one of those marks and sorting the bars so the ranking reads itself:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -40,7 +40,7 @@ Read the two panels as a subtraction. The right panel removes the gridlines\marg
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_ink.png}
-\caption[Data-ink, before and after]{The same finding drawn twice from \texttt{sysuse nlsw88}: mean hourly wage by occupation. \emph{Left,} the default with a filled background, gridlines, a legend, and per-bar colors; \emph{right,} the same data with the non-data ink erased and the bars sorted and value-labeled. Built by \texttt{ch09\_graphs.do} via \texttt{graph combine}; the two commands are printed above. The right panel is the one a board reads in the few seconds it will give the page.}
+\caption[Data-ink, before and after]{The same finding drawn twice from \texttt{sysuse nlsw88}: mean hourly wage by occupation. \emph{Left,} a cluttered version with a filled background, gridlines, a legend, and the bars in code order; \emph{right,} the same data with the non-data ink erased and the bars sorted and value-labeled. Built by \texttt{ch09\_graphs.do} via \texttt{graph combine}; the two commands are printed above, and the do-file adds the panel titles and sizing. The right panel is the one a board reads in the few seconds it will give the page.}
 \label{fig:ink}
 \end{figure*}
 
@@ -54,7 +54,7 @@ R^{2}=\operatorname{corr}\bigl(y,\hat{y}\bigr)^{2},
 where $y$ is the observed outcome, $\hat{y}$ its model prediction, and $R^{2}$ the model's fit; a poor model has small $R^{2}$ and a wide cloud, yet the cloud still climbs, which is why the rising trend reassures even when it should not. So we use it, but we read it knowing it flatters. Treat every chart type this way: say what it shows, say how it can mislead, and you will know how far to trust each one you draw.
 
 \subsection{The figure inventory: plan the exhibits as a set}\label{ch09-sc-inventory}
-Sketch enough figures for a real report and you have a pile. To keep the pile from becoming the report, track it the way Chapter~\ref{ch:workshop} tracks everything else, with a spine: a figure inventory, one row per planned exhibit and four columns that record the one-sentence message, the audience and venue, the do-file that builds it, and a status of sketched, drafted, or final. Draft the inventory at the same sitting where you outline the report's argument, so you plan the exhibits as a set that makes the argument in order instead of collecting whatever the analyses happen to produce. You will use it twice: at the outline, a row that cannot fill its message column is a figure to cut before it costs anything; at revision, the status column is the honest answer to \enquote{how close is the report}.\marginnote{This chapter's six exhibits fit in six inventory rows, all pointing at \texttt{ch09\_graphs.do}.}
+Sketch enough figures for a real report and you have a pile. To keep the pile from becoming the report, track it the way Chapter~\ref{ch:workshop} tracks everything else, with a spine: a figure inventory, one row per planned exhibit and four columns that record the one-sentence message, the audience and venue, the do-file that builds it, and a status of sketched, drafted, or final. Draft the inventory at the same sitting where you outline the report's argument, so you plan the exhibits as a set that makes the argument in order instead of collecting whatever the analyses happen to produce. You will use it twice: at the outline, a row that cannot fill its message column is a figure to cut before it costs anything; at revision, the status column is the honest answer to \enquote{how close is the report}.\marginnote{This chapter's seven exhibits fit in seven inventory rows, all pointing at \texttt{ch09\_graphs.do}.}
 
 \section{Why bars beat pies: the perceptual ranking behind every choice}\label{sec:perception}
 Every chart choice in this chapter comes back to one experiment on human vision, so it pays to meet the experiment before leaning on its results. \textcite{cleveland1984graphical}, in the paper that gave chart design a scientific footing, asked people to read values off graphs that encoded the same numbers different ways and ranked the encodings by how accurately readers decoded them. Position along a common scale won: readers judge where a point or the end of a bar sits on a shared axis more accurately than anything else. Length came next, then direction and angle, then area, then color saturation and shading last. The practical order is short enough to keep in your head, and once you have it you will notice this chapter reaching for the same few chart types again and again.\index{graphical perception} Table~\ref{tab:ch09-viz-ranking} sets the ranking out in full, pairing each rank with the chart in this chapter that relies on it.
@@ -145,6 +145,7 @@ frame snapshot: list, noobs
   |         south   41.9 |
   |          smsa   70.4 |
   |        c_city   29.2 |
+  |----------------------|
   |         union   24.5 |
   |      collgrad   23.7 |
   +----------------------+
@@ -159,23 +160,24 @@ Figure~\ref{fig:statplot-template} is the reporting version of Figure~\ref{fig:s
 \label{fig:statplot-template}
 \end{figure*}
 
-You run into the second job whenever a comparison covers many categories, which is where hand-built bar charts go wrong first: the categories arrive in alphabetical or code order, the reader has to hunt for the largest, and nothing on the page says how sure each bar is. One \texttt{statplot} call with \texttt{sort} and \texttt{ci} fixes all three. On the same extract, thirteen occupations, ranked by mean wage, each with its 95~percent interval:
+You run into the second job whenever a comparison covers many categories, which is where hand-built bar charts go wrong first: the categories arrive in alphabetical or code order, the reader has to hunt for the largest, and nothing on the page says how sure each bar is. One \texttt{statplot} call with \texttt{sort} and \texttt{ci} fixes all three. On the same extract, here are thirteen occupations, ranked by mean wage, each with its 95~percent interval:
 \par
 {\footnotesize
 \begin{verbatim}
 sysuse nlsw88, clear
-statplot wage, over(occupation) ci sort wrap(14) ///
+statplot wage, over(occupation) ci sort descending ///
+    wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)")
 graph export "$figures/ch09_statplot.png", ///
     replace width(2400)
 \end{verbatim}
 }
-Figure~\ref{fig:statplot} is the result, and it reads in one pass because the sorting already did the reader's work.\marginnote{Managers and professional workers top the ranking near \$10.90 and \$10.72 an hour; farm laborers sit at the bottom at \$3.08, roughly a three-and-a-half-fold spread.} The whiskers then show how far the data support the ranking, putting the chapter's ink-on-the-data rule and Chapter~\ref{ch:trust}'s small-denominator warning on one page: the household-workers bar comes from two women and its interval spans \$3.58 to \$9.20, and the farmers bar comes from a single observation, so its interval collapses to a bare tick at the mean. A reader who sees those intervals knows which ranks to trust and which are one hire away from moving, without a footnote to tell them.
+Figure~\ref{fig:statplot} is the result, and it reads in one pass because the sorting already did the reader's work.\marginnote{Managers and professional workers top the ranking near \$10.90 and \$10.72 an hour; farm laborers sit at the bottom at \$3.08, roughly a three-and-a-half-fold spread.} The whiskers then show how far the data support the ranking, putting the chapter's ink-on-the-data rule and Chapter~\ref{ch:trust}'s small-denominator warning on one page: the household-workers bar comes from two women and its interval spans \$3.58 to \$9.20, and the farmers bar comes from a single observation, so it has no interval at all. A reader who sees those intervals knows which ranks to trust and which are one hire away from moving, without a footnote to tell them.
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_statplot.png}
-\caption[A ranked, interval-bearing category comparison]{Mean hourly wage across thirteen occupations in the \texttt{nlsw88} extract, drawn by one \texttt{statplot} call with \texttt{ci sort wrap(14)}: categories ranked by the statistic, labels wrapped, and a 95~percent interval wherever the data can support one. Managers/Admin tops the ranking at \$10.90 and farm laborers close it at \$3.08. The intervals add the caution the ranking needs: household workers ($N=2$) spans \$3.58 to \$9.20, and the single-observation farmers category has no estimable within-category sampling variance. A bare tick there should be read as an unavailable interval, not as a precise estimate. Built by \texttt{ch09\_graphs.do}.}
+\caption[A ranked, interval-bearing category comparison]{Mean hourly wage across thirteen occupations in the \texttt{nlsw88} extract, drawn by one \texttt{statplot} call with \texttt{ci sort descending wrap(14)}: categories ranked by the statistic, labels wrapped, and a 95~percent interval wherever the data can support one. Managers/Admin tops the ranking at \$10.90 and farm laborers close it at \$3.08. The intervals add the caution the ranking needs: household workers ($N=2$) spans \$3.58 to \$9.20, and the single-observation farmers category has no estimable within-category sampling variance, so its bar has no whisker. A missing whisker means an unavailable interval, not a precise estimate. Built by \texttt{ch09\_graphs.do}.}
 \label{fig:statplot}
 \end{figure*}
 
@@ -217,7 +219,7 @@ Figure~\ref{fig:likert-div} is the result. You can rank the three items by eye f
 \section{Coefficients as pictures}
 A regression table is a wall of numbers that invites no comparison; the same estimates drawn as a coefficient plot invite the eye to compare them at once. By the end of this section you will be able to replace three regression tables with one panel a board reads in seconds, and to render that panel three ways, for a slide, the report, and a technical appendix, from a single do-file. We use \texttt{coefplot}\index{coefplot@\texttt{coefplot}}\marginnote{Ben Jann's \texttt{coefplot} (install once with \texttt{ssc install coefplot}) reads stored estimates straight from \texttt{e()}, so you can plot several models side by side without retyping a single number. Its \texttt{keep()} and \texttt{rename()} options are what tame a busy plot.} to show effects with their confidence intervals as points and whiskers, and for models across several outcomes or subgroups, small multiples\index{small multiples}, one small panel per model on a shared scale, let the reader see instantly where an effect is large, where it is null, and where the uncertainty is wide.
 
-We build the small-multiple version, because a stakeholder's real question is comparative: where is the effect, and where is it not? Figure~\ref{fig:coefplot} answers it for one predictor, union membership, across three outcomes from the NLSW extract, each a separate regression on the same controls. We store each model under its own name with \texttt{estimates store}, which files the results Stata keeps in \texttt{e()} after a regression so a later command can reuse them, and let \texttt{coefplot} draw all three in one frame, one panel per outcome, on a shared zero line:
+We build the small-multiple version, because a stakeholder's real question is comparative: where is the effect, and where is it not? Figure~\ref{fig:coefplot} answers it for one predictor, union membership, across three outcomes from the NLSW extract, each a separate regression on the same controls. We store each model under its own name with \texttt{estimates store}, which files the results Stata keeps in \texttt{e()} after a regression so a later command can reuse them, and let \texttt{coefplot} draw all three in one frame, one row per outcome, on a shared zero line:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -228,7 +230,7 @@ foreach y in wage hours ttl_exp {
 coefplot (m_wage, aseq("Wage ($/hr)")) ///
          (m_hours, aseq("Hours/week")) ///
          (m_ttl_exp, aseq("Experience (yrs)")), ///
-    keep(union) bylabel("") ///
+    keep(union) legend(off) ///
     xline(0, lpattern(dash)) ///
     aseq swapnames ///
     msymbol(D) mcolor(navy) ///
@@ -236,16 +238,16 @@ coefplot (m_wage, aseq("Wage ($/hr)")) ///
     xtitle("Estimated union coefficient")
 \end{verbatim}
 }
-\marginnote{Two \texttt{coefplot} options do the arranging: \texttt{aseq} tags each model with the label given in its parentheses, and \texttt{swapnames} swaps model and coefficient names so the panels read by outcome rather than all saying \texttt{union}.}
+\marginnote{Two \texttt{coefplot} options do the arranging: \texttt{aseq} tags each model with the label given in its parentheses, and \texttt{swapnames} swaps model and coefficient names so the rows read by outcome rather than all saying \texttt{union}.}
 
-Read the panel in effect units, not stars. Holding age, degree, and region fixed, union membership is associated with about \$0.91 more per hour, roughly 1.5 more usual weekly hours, and about half a year more of total work experience. The wage and hours intervals sit clear of zero; the experience interval approaches zero. Compare each interval in its own outcome units before deciding whether the corresponding association matters for the program. These regressions describe adjusted associations. Their intervals do not distinguish an effect of union membership from differences in who joins a union; that distinction requires the design reasoning in Chapter~\ref{ch:claims}.
+Read the panel in effect units, not stars. Holding age, degree, and region fixed, union membership is associated with about \$0.91 more per hour, roughly 1.5 more usual weekly hours, and about half a year more of total work experience. The wage and hours intervals sit clear of zero; the experience interval, from $-0.02$ to $0.96$ years, just crosses it. Compare each interval in its own outcome units before deciding whether the corresponding association matters for the program. These regressions describe adjusted associations. Their intervals do not distinguish an effect of union membership from differences in who joins a union; that distinction requires the design reasoning in Chapter~\ref{ch:claims}.
 
 The shared zero line does the work here: it turns \enquote{is this coefficient different from zero} into a question the eye answers, and that is why you draw coefficients instead of tabling them. When comparing subgroups, an interval that crosses zero in one group and excludes it in another does not establish that the groups differ. Estimate that difference directly, for example through the relevant interaction in a combined regression, and report its interval. This matters when a board is deciding whether to target services: separate significance labels can suggest a difference that the data do not resolve. The callout below the figure states the reusable pattern in one place, so you can rebuild the same exhibit for any set of outcomes or subgroups.
 
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\linewidth]{ch09_coefplot.png}
-\caption[Coefficient small multiples]{The union coefficient from three separate regressions on \texttt{sysuse nlsw88}, drawn as small multiples on a shared zero line (dashed). Points are estimates, caps are 95\% confidence intervals. Built by \texttt{ch09\_graphs.do} with the command printed above. The wage and hours premiums sit clear of zero; the experience interval reaches almost back to it. All three estimates are adjusted associations, and these regressions cannot separate selection into unions from a causal effect of membership.}
+\caption[Coefficient small multiples]{The union coefficient from three separate regressions on \texttt{sysuse nlsw88}, drawn one row per outcome on a shared zero line (dashed). Points are estimates, caps are 95\% confidence intervals. Built by \texttt{ch09\_graphs.do} with the command printed above, plus a title and note. The wage and hours premiums sit clear of zero; the experience interval just crosses it. All three estimates are adjusted associations, and these regressions cannot separate selection into unions from a causal effect of membership.}
 \label{fig:coefplot}
 \end{figure*}
 
@@ -265,6 +267,7 @@ Figure~\ref{fig:runchart} is that chart on a simulated series so the shift is un
 \par
 {\footnotesize
 \begin{verbatim}
+clear
 set seed 20260704
 set obs 36
 gen month = tm(2023m1) + _n - 1
@@ -284,7 +287,7 @@ Read the shift in days, the unit the program manages to. The series wanders in t
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_runchart.png}
-\caption[Run chart with an intervention line]{A simulated monthly service metric, average days to placement, over three years, with a dashed reference line at the go-live of a new intake process. Built by \texttt{ch09\_graphs.do} with \texttt{set seed 20260704}; the command is printed above. The metric runs near 22 days, then settles near 18 after the change. The picture shows the shift; the caption is where you stay honest that a single before-after series cannot rule out other causes.}
+\caption[Run chart with an intervention line]{A simulated monthly service metric, average days to placement, over three years, with a dashed reference line at the go-live of a new intake process. Built by \texttt{ch09\_graphs.do} with \texttt{set seed 20260704}; the command is printed above, and the do-file adds a title and note. The metric runs near 22 days, then settles near 18 after the change. The picture shows the shift; the caption is where you stay honest that a single before-after series cannot rule out other causes.}
 \label{fig:runchart}
 \end{figure*}
 
@@ -316,9 +319,9 @@ Readers skim reports and read captions, so a caption has to stand on its own. Fo
 
 You can compress all these rules into one working question, Gelman's so-what test: can the caption state what the reader should conclude or do? \enquote{Average days to placement fell after the new intake process; the team can investigate whether other changes contributed before extending it} connects the finding to a decision; \enquote{days to placement by month} does not. A figure whose caption fails the test is not ready to leave the do-file; the problem is usually upstream in the analysis, not the wording. Run the test early, against the message column of the figure inventory (Section~\ref{ch09-sc-inventory}), where a fix costs a sketch rather than a finished exhibit.
 
-This is the cheapest large gain in evaluation writing: skimmers take the finding away from a graph whose caption states it, and take nothing away from a bare \enquote{Figure 3}.
+This is one of the cheapest large gains in evaluation writing: skimmers take the finding away from a graph whose caption states it, and take nothing away from a bare \enquote{Figure 3}.
 
-\paragraph{Where this leaves you.} Your static graphics now spend their ink on the data, read in a few seconds, draw coefficients instead of tabling them, put a story line on a trend, and state the finding in the caption, and you have a do-file, \texttt{ch09\_graphs.do}, that rebuilds all six exhibits from data on every machine. Those choices make your evidence accessible on the page, and each comes with its own justification rather than a preference: the Cleveland--McGill perceptual ranking gives you a measured reason for bars over pies and positions over shading, one that holds up when a practitioner partner asks. You will reuse the figure inventory too: a report's exhibits now start as rows with message sentences before they start as code.\marginnote{A five-minute audit: open the last deck you shipped and count the legend entries on its busiest chart. Anything above three is a redesign the perceptual ranking has already sketched for you.} Chapter~\ref{ch:interactive} takes the same design sense into interactive, infographic-quality output that a client can explore.
+\paragraph{Where this leaves you.} Your static graphics now spend their ink on the data, read in a few seconds, draw coefficients instead of tabling them, put a story line on a trend, and state the finding in the caption, and you have a do-file, \texttt{ch09\_graphs.do}, that rebuilds all seven exhibits from data on every machine. Those choices make your evidence accessible on the page, and each comes with its own justification rather than a preference: the Cleveland--McGill perceptual ranking gives you a measured reason for bars over pies and positions over shading, one that holds up when a practitioner partner asks. You will reuse the figure inventory too: a report's exhibits now start as rows with message sentences before they start as code.\marginnote{A five-minute audit: open the last deck you shipped and count the legend entries on its busiest chart. Anything above three is a redesign the perceptual ranking has already sketched for you.} Chapter~\ref{ch:interactive} takes the same design sense into interactive, infographic-quality output that a client can explore.
 
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
@@ -340,8 +343,8 @@ This is the cheapest large gain in evaluation writing: skimmers take the finding
   \item Break the run chart on purpose: in the do-file, change
         the go-live test from \texttt{if \_n >= 19} to a month
         that does not exist in the 36-month series, and confirm
-        that the \texttt{xline()} annotation falls outside the plotted
-        range instead of on the step.
+        that the step disappears while the \texttt{xline()}
+        annotation still marks July 2024, now over a flat series.
   \item Write a self-contained caption for
         Figure~\ref{fig:runchart} that a skimmer could read alone,
         naming the plot type, decoding the dashed line, and

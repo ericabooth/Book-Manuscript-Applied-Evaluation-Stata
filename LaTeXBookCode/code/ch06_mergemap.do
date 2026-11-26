@@ -2,7 +2,8 @@
 * A roster of 2,400 programme participants becomes a 1,293-row estimation
 * sample.  The earnings merge gets the blame; the earnings merge matched 97
 * percent.  -mergemap- reads the build and says which step actually did it.
-* Requires: mergemap (author's GitHub / SSC).
+* Requires: mergemap 0.5.6 or later, from GitHub (not on SSC):
+*   net install mergemap, from("https://raw.githubusercontent.com/ericabooth/mergemap-stata-public/main/") replace force
 clear all
 set varabbrev off
 version 16.0

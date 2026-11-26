@@ -50,6 +50,7 @@ clear
 forvalues t = 1/4 {
     append using "boot_`t'.dta"
 }
+assert _N == 1000             // 4 workers x 250 replicates
 summarize b
 local se = r(sd)
 _pctile b, p(2.5 97.5)

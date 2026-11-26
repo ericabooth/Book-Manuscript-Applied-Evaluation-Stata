@@ -22,21 +22,26 @@ gen sdx_b   = soundex(clean_b)        // in roster B
 use rosterA, clear
 joinby byear using rosterB            // block on birth year
 gen soundex_hit = (sdx_a == sdx_b)
+sort id_a id_b
 \end{verbatim}
 }
 Birth-year blocking does most of the work here,\marginnote{Birth-year blocking forms only 8 candidate pairs here, out of the 36 that a full cross-product would compare.} and within each block the soundex codes decide the match. Three of the candidate pairs show both outcomes:
 \par
 {\footnotesize
 \begin{verbatim}
-    lname_a   lname_b   byear   sdx_a   sdx_b   soundex_hit
-      SMITH    SMYTHE    1975    S530    S530             1
-    JOHNSON    JONSON    1980    J525    J525             1
-     NGUYEN    JONSON    1980    N250    J525             0
+. list lname_a lname_b byear sdx_a sdx_b soundex_hit       ///
+>     if inlist(lname_a, "SMITH", "JOHNSON", "NGUYEN") &   ///
+>        inlist(lname_b, "SMYTHE", "JONSON"), clean noobs abbreviate(11)
+
+    lname_a   lname_b   byear   sdx_a   sdx_b   soundex_hit  
+      SMITH    SMYTHE    1975    S530    S530             1  
+    JOHNSON    JONSON    1980    J525    J525             1  
+     NGUYEN    JONSON    1980    N250    J525             0  
 \end{verbatim}
 }
 The first two rows are true matches the phonetic code recovers despite the spelling drift: \texttt{SMITH} and \texttt{SMYTHE} both collapse to \texttt{S530}, and \texttt{JOHNSON} and \texttt{JONSON} both collapse to \texttt{J525}. The third row illustrates a missed link. \texttt{NGUYEN} was born in 1980, but its true partner \texttt{WINGUYEN} was entered with a birth year of 1981, so blocking never places the pair in the same pool; the only 1980 candidate \texttt{NGUYEN} can see is \texttt{JONSON}, and the codes rightly disagree. That is the standing cost of blocking on a mistypable field, and it is why you block on your most reliable one and, for high-stakes links, widen the block (birth year plus or minus one) at the price of more pairs to score.
 
-Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is English-biased, it can force unlike names into one code, and it says nothing about how close two near-misses are.\marginnote{Soundex keeps the first letter, so \enquote{Catherine} (\texttt{C365}) and \enquote{Katherine} (\texttt{K365}) never meet, and it is tuned to English orthography, so it mishandles many transliterated names. Treat it as a fast blocker, not a final scorer.} Community packages implement the graded string distances that actually rank candidates, including Jaro-Winkler similarity and edit distances: \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} for full probabilistic record linkage \parencite{enamorado2019linkage}, \texttt{dtalink} and \texttt{matchit} from SSC for the same job at administrative scale (the tools we pointed you toward in Chapter~\ref{ch:noapi}), and \texttt{strdist} for pairwise Jaro-Winkler and Levenshtein scores you can threshold yourself.
+Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is English-biased, it can force unlike names into one code, and it says nothing about how close two near-misses are.\marginnote{Soundex keeps the first letter, so \enquote{Catherine} (\texttt{C365}) and \enquote{Katherine} (\texttt{K365}) never meet, and it is tuned to English orthography, so it mishandles many transliterated names. Treat it as a fast blocker, not a final scorer.} Community packages implement the graded string distances that actually rank candidates, including Jaro-Winkler similarity and edit distances: \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} for full probabilistic record linkage \parencite{enamorado2019linkage}, \texttt{dtalink} and \texttt{matchit} from SSC for the same job at administrative scale (the tools we pointed you toward in Chapter~\ref{ch:noapi}), and, also on SSC, \texttt{jarowinkler} for pairwise Jaro-Winkler scores and \texttt{strdist} for Levenshtein edit distances you can threshold yourself.
 
 The pattern above (clean, block, score, threshold) is the same whichever scorer you reach for; only the scoring line changes. You can follow that four-step pipeline in Figure~\ref{fig:ch06-viz-linkpipe}, which traces the two raw files through cleaning, blocking, and scoring to a final three-way split. The choice that keeps a link honest is the one in the middle: the ambiguous scores go to a reviewer rather than to a silent yes-or-no.
 
@@ -97,18 +102,23 @@ Consider a concrete case: a wage file records one payment date per person, an en
 {\footnotesize
 \begin{verbatim}
 nearmrg id using spells, nearvar(paydate=startdate) ///
-    lower genmatch(spellstart)
+    lower genmatch(spellstart) keep(match)
+format spellstart %td
 gen days = paydate - spellstart
+list id paydate spellstart days, noobs
 \end{verbatim}
 }
-With the \texttt{lower} option, you restrict candidate spells to those beginning on or before the payment date. Without a directional restriction, the closest date could be a later spell. The \texttt{genmatch()} option saves the matched start date as a new variable (spellstart), so the elapsed gap is auditable rather than assumed, and the printed table serves as the audit:
+With the \texttt{lower} option, you restrict candidate spells to those beginning on or before the payment date. Without a directional restriction, the closest date could be a later spell. The \texttt{genmatch()} option saves the matched start date as a new variable (\texttt{spellstart}), and \texttt{keep(match)}, passed through to \texttt{merge}, drops the spells no payment used. The elapsed gap is then auditable rather than assumed, and the printed table serves as the audit (\texttt{ch06\_longitudinal.do} builds the two small files and runs this block):
 \par
 {\footnotesize
 \begin{verbatim}
+  +-----------------------------------+
   | id     paydate   spellst~t   days |
+  |-----------------------------------|
   |  1   09jan2026   05jan2026      4 |
   |  2   24mar2026   20mar2026      4 |
   |  3   30jun2026   11jun2026     19 |
+  +-----------------------------------+
 \end{verbatim}
 }
 Two payments follow the start of their spell by four days, and one follows by nineteen, which is a fact about the program worth knowing rather than a merge artifact to hide.\marginnote{Read the \texttt{days} column as data, not bookkeeping. A payment lag that drifts across sites or quarters is a finding about administration; the \texttt{limit()} option refuses matches beyond a distance you name, so an implausible gap becomes an unmatched row you can count instead of a silent link.}
@@ -167,6 +177,7 @@ The box below summarizes the two commands that write and search the lineage tags
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{srctag} and \texttt{srcfind}]
 \textbf{Integrated commands:} \texttt{srctag} writes source metadata (agency, table, and vintage) into variable characteristics and maintains a dataset-level manifest of all sources represented; \texttt{srcfind} scans a directory of Stata files by reading only their headers, so a warehouse search is fast and never loads the data.
+\textbf{Install:} \texttt{ssc install srctag} installs both commands.
 \end{kaobox}
 
 You stamp the sources once at import, and years later this section's provenance question has a command-line answer:
@@ -235,7 +246,7 @@ mergemap draw, export(png) saving("pipeline")
 mergemap detail 7                  // one join, in full
 \end{verbatim}
 }
-A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail} and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output. One caution: a scan reads the folder it is given, so rescanning after a run reads a folder that now also holds the datasets the run saved.
+A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail} and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
 \end{kaobox}
 
 Scanning executes nothing, which is what makes it usable on a project you have just inherited, on code that will not currently run, and on files whose data you were never sent. Point the command at the folder in the order the build runs:
@@ -246,11 +257,11 @@ Scanning executes nothing, which is what makes it usable on a project you have j
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
 
 All 2 joins clean.
-+---------------------------------------------------------------------+
-| mergemap receipt: 3 do-files  (12 events, scan mode - nothing run)  |
-+---------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+| mergemap receipt: 3 do-files  (12 events, scan mode - nothing executed)     |
++-----------------------------------------------------------------------------+
   # file          line command   keys   using/result   F flags
------------------------------------------------------------------------
+-------------------------------------------------------------------------------
   1 10_stack.do      2 use              raw/wages.dta
   2 10_stack.do      3 drop if          missin...ings)
   3 10_stack.do      4 collapse  pid
@@ -267,39 +278,44 @@ All 2 joins clean.
  10 30_analyze.do    3 drop if          missin...ings)
  11 30_analyze.do    4 keep if          cohort >= 2023
  12 30_analyze.do    5 save             build/...n.dta
------------------------------------------------------------------------
+-------------------------------------------------------------------------------
 12 events. Severity: !! marks warn and stop.
+mergemap: 12 events written to journal.tsv
 \end{verbatim}
 }
 That is the pipeline written down, in execution order, before anyone has read a line of the code. Read the second line of the output before you trust the first: \texttt{mergemap} took the folder's do-files in name order, which is execution order here only because someone numbered them \texttt{10\_}, \texttt{20\_}, \texttt{30\_}. An inherited project more often has files named \texttt{clean.do}, \texttt{merge.do} and \texttt{analysis.do}, which sorts analysis.do to the front. On such a project, list the files explicitly in the order the master do-file calls them (\texttt{mergemap clean.do merge.do analysis.do}), and the receipt is right again.
 
-The receipt also contains the answer in outline. Three of the twelve events can remove rows from the analysis file on their own terms: event~7 keeps only matched rows, and events 10 and 11 are filters. Event~3, the \texttt{collapse}, changes a row count too, but it does so on the earnings file before that file meets the roster, so it cannot explain a shortfall in the roster's own rows. Run a scan on someone else's project before the handover meeting, when its value is highest. The receipt prints as plain text in every output format, so it survives a log file and a monochrome printout. Where a build loops over a file list, the receipt folds the repeats into one row marked \texttt{$\times$3} rather than printing three near-identical lines; this build has no loop, so no row carries the mark.
+The receipt also contains the answer in outline. Three of the twelve events can remove rows from the analysis file on their own terms: event~7 keeps only matched rows, and events 10 and 11 are filters. Event~3, the \texttt{collapse}, changes a row count too, but it does so on the earnings file before that file meets the roster, so it cannot explain a shortfall in the roster's own rows. Run a scan on someone else's project before the handover meeting, when its value is highest. The receipt prints as plain text in every output format, so it survives a log file and a monochrome printout. Where a build loops over a file list, the receipt folds the repeats into one row marked \texttt{x3} rather than printing three near-identical lines; this build has no loop, so no row carries the mark.
 
 \subsection{Run mode, and coverage as a share of each side}
-Counts come only from run mode, which executes the build with instrumentation wrapped around each join and records what actually happened. That mode asks for what a scan does not: the data, a build that executes cleanly end to end, and the time to sit through it. It also does everything the build does, including overwriting the files the build saves, so the first time you run it on someone else's project, run it on a copy of the folder. The wrappers call the real commands and pass your options through untouched, so the datasets that come out are the same ones the plain build produces. The package's own regression suite runs the pipeline both ways and requires every saved file to match on \texttt{datasignature}, \texttt{cf \_all}, the sort flag and \texttt{describe}, down to the random-number state.
+Counts come only from run mode, which executes the build with instrumentation wrapped around each join and records what actually happened. That mode asks for what a scan does not: the data, a build that executes cleanly end to end, and the time to sit through it. It also does everything the build does, including overwriting the files the build saves, so the first time you run it on someone else's project, run it on a copy of the folder. The wrappers call the real commands and pass your options through untouched, so the datasets that come out are the same ones the plain build produces. The package's own regression suite runs a test pipeline both ways and requires every saved file to match on \texttt{datasignature}, \texttt{cf \_all}, and the sort flag; the wrappers also put Stata's random-number state back, so a later \texttt{sort} or \texttt{sample} behaves as it would have without them.
 
-Two words in that output are Stata's own: the \emph{master} is the dataset in memory when the merge runs (here, the roster), and the \emph{using} file is the one named after \texttt{using}; here, the earnings file). Coverage is reported for both because a merge can fail from either side.
+Two words in the output below are Stata's own: the \emph{master} is the dataset in memory when the merge runs (here, the roster), and the \emph{using} file is the one named after \texttt{using} (here, the earnings file). Coverage is reported for both because a merge can fail from either side. Run mode also echoes each instrumented command and ends with a receipt that adds the row counts; the excerpt keeps the report lines for the two joins and the two filters, and \texttt{...} marks the lines left out.
 \par
 {\footnotesize
 \begin{verbatim}
 . mergemap run build/
-
-mergemap: merge 1:1 pid using build/annual_earnings.dta  (20_link.do line 3)
+...
+mergemap: merge 1:1 pid using build/annual_earnings.dta   (20_link.do line 3)
     key: pid   pid: long vs long
     master 2,400 | using 2,327 | matched 2,327 | result 2,400
     coverage: 97.0% of master matched, 100.0% of using used
-
-mergemap: merge m:1 county using raw/county_key.dta      (20_link.do line 4)
+    top unmatched keys: 702252 (1), 701975 (1), 702347 (1)
+    73 master-only kept
+...
+mergemap: merge m:1 county using raw/county_key.dta   (20_link.do line 4)
     key: county   county: str5 vs str5
     master 2,400 | using 210 | matched 1,967 | result 1,967
     coverage: 82.0% of master matched, 100.0% of using used
     top unmatched keys: 48439 (18), 48431 (16), 48461 (15)
     433 master-only dropped by keep(match)
-
-mergemap: drop if missing(earnings)                      (30_analyze.do line 3)
+...
+mergemap: drop if missing(earnings)   (30_analyze.do line 3)
     removed 62 rows (3.2%), 1,905 remaining
-mergemap: keep if cohort >= 2023                         (30_analyze.do line 4)
+...
+mergemap: keep if cohort >= 2023   (30_analyze.do line 4)
     removed 612 rows (32.1%), 1,293 remaining
+...
 \end{verbatim}
 }
 The suspect is innocent. The earnings merge matched 97.0 percent of the roster and used every row of the earnings file, and because it was written \texttt{keep(1 3)} the 73 unmatched participants stayed in the data with a missing outcome, which is what you want. The step that actually cut the sample is the county lookup: 433 participants (18 percent of the roster) were dropped because the crosswalk covers 210 counties and the roster contains people in counties it does not list. Nobody would have guessed that from the code, because \texttt{merge m:1 county} on a lookup table is the least suspicious line in the build.
@@ -313,12 +329,12 @@ The two filters are honest work, and worth reading anyway. The \texttt{drop if} 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch06_mergemap_flow.png}
-\caption[The linking step, drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside each box. The figure draws one do-file of the three, because four boxes stay readable at page size whereas twelve do not; \texttt{mergemap} reported the choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}, and that line belongs in a caption whenever a map goes into a document, since the reader sees a chosen view rather than the record. The receipt above holds all twelve events. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97 percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge below it is where the file narrows to 1,967: coverage falls to 82 percent of the master, and the flagged line reads \texttt{!! 433 master-only dropped by keep(match)}. Built by \texttt{ch06\_mergemap.do}.}
+\caption[The linking step, drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside each box. The figure draws one do-file of the three, because four events stay readable at page size whereas twelve do not; \texttt{mergemap} reported the choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}, and that line belongs in a caption whenever a map goes into a document, since the reader sees a chosen view rather than the record. The receipt above holds all twelve events. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97 percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge below it is where the file narrows to 1,967: coverage falls to 82 percent of the master, and the flagged line reads \texttt{!! 433 master-only dropped by keep(match)}. Built by \texttt{ch06\_mergemap.do}.}
 \label{fig:ch06-mergemap}
 \end{figure*}
 
 \subsection{Keeping the map readable, and what to do with it}
-Figure~\ref{fig:ch06-mergemap} already shows a chosen view, and on a real build that choice stops being optional. A real build is bigger than three files, and the full map can be enormous: in the pipeline we use to test the package, 3,092 recorded events drew a map 220,000 pixels tall, of which 2,527 were \texttt{keep} and \texttt{drop} statements. The journal and the receipt always keep every event, and what you choose is the drawing. Each option hides one kind of event, and the options combine. The \texttt{draw} subcommand prints a line saying exactly what it hid, so a reader knows which events the map leaves out.
+Figure~\ref{fig:ch06-mergemap} already shows a chosen view, and on a real build that choice stops being optional. A real build is bigger than three files, and the full map can be enormous: in the pipeline we use to test the package, 3,092 recorded events drew a map 208,000 pixels tall, of which 2,527 were \texttt{keep} and \texttt{drop} statements. The journal and the receipt always keep every event, and what you choose is the drawing. Each option hides one kind of event, and the options combine. The \texttt{draw} subcommand prints a line saying exactly what it hid, so a reader knows which events the map leaves out.
 \par
 {\footnotesize
 \begin{verbatim}
@@ -327,7 +343,7 @@ mergemap draw, filesonly        // joins between named files only
 mergemap draw if class == "join" & n_out < n_in   // only joins that lost rows
 \end{verbatim}
 }
-\texttt{mergemap} evaluates the \texttt{if} qualifier against the journal's own columns, with the counts as numbers, so you can page a long pipeline by do-file, by line range, or by what happened. On that 3,092-event journal, the \texttt{filesonly} option brought the map from 221,997 pixels to 14,144.
+\texttt{mergemap} evaluates the \texttt{if} qualifier against the journal's own columns, with the counts as numbers, so you can page a long pipeline by do-file, by line range, or by what happened. On that 3,092-event journal, the \texttt{filesonly} option drew 167 of the events and brought the map from 208,092 pixels to 10,419.
 
 There are three things worth doing with the output once you have it. Put the receipt in the methods appendix, where it documents the build in a form an independent analyst can trace and replicate. Put the drawn map in the data-management memo, where it does the job a paragraph does badly: showing a client how twelve raw files became one analysis file. And keep the run-mode numbers, because \enquote{the county crosswalk covers 82 percent of our participants} is a finding about the data infrastructure that outlives this study, and it is the kind of sentence that gets a crosswalk fixed.
 
@@ -385,10 +401,10 @@ One command organizes the project and ingests that folder (Chapter~\ref{ch:works
 \par
 {\footnotesize
 \begin{verbatim}
-. projectbuilder TWCwages, data("drop")                        ///
-      description("TWC annual wage extracts, one row per worker per year") ///
-      topic("wages") publicfacing(no) timeline("annual")       ///
-      outcomes(wage hours) over(year)
+projectbuilder TWCwages, data("drop")                        ///
+    description("TWC annual wage extracts, one row per worker per year") ///
+    topic("wages") publicfacing(no) timeline("annual")       ///
+    outcomes(wage hours) over(year)
 \end{verbatim}
 }
 The automatic ingest pass in \texttt{projectbuilder} calls \texttt{convertanything} to turn all three formats into \texttt{.dta}, and then appends them; the append is exactly where the rename bites: the naive stack contains both \texttt{hours} and \texttt{hrs\_weekly}, each with a year-shaped hole. A one-line check makes the damage visible instead of leaving it for a referee:
@@ -432,44 +448,51 @@ The table is the receipt: every variable now has data in every year, and the ren
 \par
 {\footnotesize
 \begin{verbatim}
-. use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
-. srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
-. srctag id, source(assigned at intake) notes(stable across years)
-. srctag year, source(derived by combineall from the filenames)
-. srctag sign
-. save, replace
+use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
+srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
+srctag id, source(assigned at intake) notes(stable across years)
+srctag year, source(derived by combineall from the filenames)
+srctag sign
+save, replace
 \end{verbatim}
 }
 Two commands then turn the tagged file into documentation. The first writes a codebook workbook a reviewer can open without Stata, with each variable's lineage in its own column; the second writes the relabel do-file (here, \texttt{310\_relabel.do}), numbered into the project's pipeline, which restores every variable label and lineage tag after the data round-trip through a collaborator's R, Python, or Excel workflow (Sections~\ref{sec:datadictionary} and~\ref{sec:datadictionary-roundtrip}):
 \par
 {\footnotesize
 \begin{verbatim}
-. datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
-. datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
+datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
+datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 \end{verbatim}
 }
 
 \subsection{The review loop: correcting the record without touching the data}
-Now comes the part most pipelines skip. A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, not the data, and it should go through the same guarded door the tags came in through. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag. The reviewer fixes the value column in that file. Then the \texttt{srctag apply} subcommand folds the file back in and accounts for every row:
+Now comes the part most pipelines skip. A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, not the data, and it should go through the same guarded door the tags came in through. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag (twelve rows here), and the reviewer fixes the value column in that file:
 \par
 {\footnotesize
 \begin{verbatim}
-. srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
-. * ... the reviewer corrects the vintage rows in lineage.dta ...
-. srctag apply using "TWCwages/_documentation/lineage.dta", replace
-srctag apply: 2 tag(s) applied, 8 already current
-              the data are signed; rerun srctag sign to restamp the
-              signing time over the edited tags
+srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
+* ... the reviewer corrects the vintage rows in lineage.dta ...
 \end{verbatim}
 }
-The report distinguishes changed tags from those already current; without the \texttt{replace} option, the two changes would have been held back and named. The hint after the counts is the discipline that keeps the record honest, and it takes four lines: re-sign, save, and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next data round trip:
+Then the \texttt{srctag apply} subcommand folds the file back in and accounts for every row (its receipt lines are long, so we widen the Results window first):
 \par
 {\footnotesize
 \begin{verbatim}
-. srctag sign
-. save, replace
-. datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
-. datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
+. set linesize 120
+. srctag apply using "TWCwages/_documentation/lineage.dta", replace
+srctag apply: 2 tag(s) applied, 8 already current
+              2 src_vintage row(s) skipped: src_vintage follows the source_vintage row
+              the data are signed; rerun srctag sign to restamp the signing time over the edited tags
+\end{verbatim}
+}
+The report distinguishes changed tags from those already current; without the \texttt{replace} option, the two changes would have been held back and named. The second line accounts for the last two rows: \texttt{srctag} keeps each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to those rows need no separate step. The hint after the counts is the discipline that keeps the record honest, and it takes four lines: re-sign, save, and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next data round trip:
+\par
+{\footnotesize
+\begin{verbatim}
+srctag sign
+save, replace
+datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
+datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 \end{verbatim}
 }
 
@@ -485,10 +508,10 @@ hours           TWC (2019q1-2021q4)
 . srcfind , untagged noreport
 . assert r(n) == 0
 . srctag verify
-srctag verify: data unchanged since signing ( 8 Aug 2026 10:25:54)
+srctag verify: data unchanged since signing (26 Nov 2026 08:15:28)
 \end{verbatim}
 }
-Read each check for the question it answers. The search shows the corrected vintage attached to the variables themselves. The \texttt{untagged} audit, written as an \texttt{assert}, is a completeness contract: the do-file refuses to finish while any variable lacks a source. And \texttt{verify} confirms the data have not changed since they were last signed. From here the file is a panel like any other, and running \texttt{xtset id year} in the next section declares it.
+Read each check for the question it answers. The search shows the corrected vintage attached to the variables themselves. The \texttt{untagged} audit, written as an \texttt{assert} statement, is a completeness contract: the do-file refuses to finish while any variable lacks a source. And \texttt{verify} confirms the data have not changed since they were last signed. From here the file is a panel like any other, and running \texttt{xtset id year} in the next section declares it.
 
 What this workflow claims is narrow and checkable: every variable's origin is written inside the file, every metadata correction went through a guarded, receipted door, and the documentation people read was regenerated from the same file it describes. What it does not claim is that the data are right; that is what the rulebook, the linkage report of Section~\ref{sec:ch06-linkerror}, and your own eyes on the harmonization table are for.
 
@@ -501,26 +524,26 @@ We use \texttt{nlswork}, the panel behind the book's running \texttt{nlsw88} cro
 \begin{verbatim}
 webuse nlswork, clear
 xtset idcode year
-xtdescribe
+xtdescribe, patterns(0)
 \end{verbatim}
 }
 The \texttt{xtdescribe} output is a shape report for the panel, and reading it is the first thing you do with any new longitudinal file:
 \par
 {\footnotesize
 \begin{verbatim}
-  idcode:  1, 2, ..., 5159              n =     4711
-    year:  68, 69, ..., 88              T =       15
+  idcode:  1, 2, ..., 5159                                   n =       4711
+    year:  68, 69, ..., 88                                   T =         15
            Delta(year) = 1 unit
            Span(year)  = 21 periods
-           (idcode*year uniquely identifies each obs)
+           (idcode*year uniquely identifies each observation)
 
-Distribution of T_i: min  5%  25%  50%  75%  95%  max
-                       1   1    3    5    9   13   15
+Distribution of T_i:   min      5%     25%       50%       75%     95%     max
+                         1       1       3         5         9      13      15
 \end{verbatim}
 }
 Read this output from top to bottom and it tells you what kind of panel you have. There are 4{,}711 women (\texttt{n}) observed over a possible 15 survey years drawn from a 21-year span, and the parenthetical line confirms that \texttt{idcode} and \texttt{year} together uniquely identify every row, which is the uniqueness check you never want to skip before merging. The distribution of \texttt{T\_i} is the part that keeps you honest: the median woman appears only 5 times, and a quarter appear 3 times or fewer, so this is an unbalanced panel\index{unbalanced panel}, not a tidy rectangle. \enquote{Unbalanced} is the normal case, not a defect; it becomes a threat only when staying in the panel is related to the outcome, which is attrition bias, and \texttt{xtdescribe} shows you the imbalance so you can ask that question even though it cannot answer it for you.
 
-The pattern block of \texttt{xtdescribe} (omitted above for width) reads the same imbalance person by person: it prints the most common attendance strings, and the modal pattern here is a single wave followed by dropout, exactly the attrition an evaluator must reckon with before trusting a follow-up estimate. Every later step, from the transitions below to the fixed effects of Chapter~\ref{ch:claims}, walks the panel the way this one declaration told it to, so an incorrect \texttt{xtset} corrupts everything downstream while looking perfectly fine on screen. On a refreshed panel, rerun \texttt{xtdescribe} beside the previous vintage's output before anything else: \texttt{n}, the span, and the uniqueness line either match their own history or explain themselves. A panel that gains a year of \texttt{T} while shedding several hundred units usually signals a merge problem disguised as attrition, and the side-by-side read catches it in one screen.
+The pattern block of \texttt{xtdescribe} (suppressed above with \texttt{patterns(0)}; the companion do-file prints it too) reads the same imbalance person by person: it prints the most common attendance strings, and the modal pattern here is a single wave followed by dropout, exactly the attrition an evaluator must reckon with before trusting a follow-up estimate. Every later step, from the transitions below to the fixed effects of Chapter~\ref{ch:claims}, walks the panel the way this one declaration told it to, so an incorrect \texttt{xtset} declaration corrupts everything downstream while looking perfectly fine on screen. On a refreshed panel, rerun \texttt{xtdescribe} beside the previous vintage's output before anything else: \texttt{n}, the span, and the uniqueness line either match their own history or explain themselves. A panel that gains a year of \texttt{T} while shedding several hundred units usually signals a merge problem disguised as attrition, and the side-by-side read catches it in one screen.
 
 \subsection{Asking whether attrition is selective}\label{sec:ch06-attrition}
 You can go one step past describing the imbalance and test whether it looks selective, using nothing beyond a \texttt{by} prefix and a t-test. The standard first move, formalized for the Panel Study of Income Dynamics by \textcite{fitzgerald1998attrition}, is attrition on observables: compare the baseline characteristics of units who leave the panel early with those who stay, because if leavers already differ at entry on things you can see, you should doubt that they match on things you cannot. In \texttt{nlswork}, call a woman a leaver if she appears three or fewer times, and then compare first-observation outcomes across the two groups:
@@ -542,7 +565,7 @@ The test cannot certify the opposite, since units can differ on unobservables wh
 Every method in the chapters ahead assumes a panel: one row per unit per period, in long form. Getting there takes two jobs, and we walk you through both. First, you reshape the raw extracts into that long shape without losing anyone along the way. Then, once the data are long, you read the movement in them, because the program director's standing question, \emph{where do people go?}, is a question about movement.\marginnote{In \texttt{reshape}'s grammar, \texttt{i()} names the row key that stays fixed and \texttt{j()} the piece of each column name that becomes a variable. \texttt{reshape} fails loudly when the \texttt{i} and \texttt{j} pair is not unique, which is a gift: the error is telling you two rows claim the same unit-period. Fix the duplicate at the source rather than forcing the reshape, or the panel inherits a phantom observation.} You can guard the first job with one habit: give every reshape its own small contract. Count the distinct units before, \texttt{assert} the same count after, and check that the row total squares with the \texttt{xtdescribe} accounting. A reshape that runs cleanly but quietly changes who is in the data has still failed, and that two-line check is how you catch it.
 
 \subsection{Getting the reshape command right without the guesswork}\label{sec:ch06-reshapehelper}
-Ask a room of Stata users which command they most often get wrong, and \texttt{reshape} wins. We end this subsection with a tool that reads your column names, writes the \texttt{reshape} it believes you want, and tests it on a throwaway copy, so you will be able to see the before-and-after shape of your data before you commit a single line to a do-file. The \texttt{reshape} command is hard because it asks you to describe your data's shape from memory. Which columns repeat over time? Which variable names the unit? What should the new time variable be called? Miss any one of those and Stata answers with an error that reads like a riddle, \marginnote{The riddles verbatim: \enquote{no xij variables found} and \enquote{values of variable not unique within}.}and you are back to squinting at the variable list. A grant file arrives with columns \texttt{served2021}, \texttt{served2022}, and \texttt{served2023}, and before you can build a panel you have to work out by eye that \texttt{served} is the repeating measure, \texttt{site} is the unit, and the years buried in the column names should become a variable called something like \texttt{year}.
+Ask a room of Stata users which command they most often get wrong, and \texttt{reshape} wins. We end this subsection with a tool that reads your column names, writes the \texttt{reshape} it believes you want, and tests it on a throwaway copy, so you will be able to see the before-and-after shape of your data before you commit a single line to a do-file. The \texttt{reshape} command is hard because it asks you to describe your data's shape from memory. Which columns repeat over time? Which variable names the unit? What should the new time variable be called? Miss any one of those and Stata answers with an error that reads like a riddle, \marginnote{The riddles verbatim: \enquote{no xij variables found} and \enquote{values of variable year not unique within id}.}and you are back to squinting at the variable list. A grant file arrives with columns \texttt{served2021}, \texttt{served2022}, and \texttt{served2023}, and before you can build a panel you have to work out by eye that \texttt{served} is the repeating measure, \texttt{site} is the unit, and the years buried in the column names should become a variable called something like \texttt{year}.
 
 \texttt{reshapehelper}\index{reshapehelper@\texttt{reshapehelper}} does that reading for you, and it never touches the file in front of you. You type the command with no options; it reads the variable names, works out the unit and the repeating dimension, writes the \texttt{reshape} command it believes you want, and runs that command on a throwaway copy to make sure it works. What comes back is a picture rather than a lecture: a sketch of the data now, an arrow labeled with the proposed command, and a sketch of the data after (Figure~\ref{fig:reshapehelper}). You compare the two shapes, decide the arrow does what you meant, and run the command it saved.
 
@@ -555,8 +578,10 @@ innerleftmargin=7pt,innerrightmargin=7pt,nobreak=true]
 \begin{verbatim}
 . reshapehelper
 
-reshapehelper 1.0.0 | 3 obs, 4 vars
-----------------------------------------------------------------
+----------------------------------------------------------------------
+reshapehelper 1.0.2 | 3 obs, 4 vars
+----------------------------------------------------------------------
+
   NOW (wide): 3 sample obs
   +--------------------------------------+
   | site     ser~2021 ser~2022 ser~2023  |
@@ -581,6 +606,8 @@ suggested command (dry-run PASSED on 3 sample obs):
 
   >> click to RUN this on the full data
   >> click to VIEW/copy the unwrapped syntax
+  stored: r(cmd)  and  $reshapehelper_cmd
+----------------------------------------------------------------------
 \end{verbatim}
 \end{mdframed}
 }
@@ -615,7 +642,7 @@ Two rows for the same unit-period & two \texttt{site} 101 rows in 2021 & Stops, 
 \addlinespace
 Two factors define the column & a level and a delay per row & Widens one factor and shows how to fold both into a single new column \\
 \addlinespace
-Ambiguous letter suffixes & \texttt{incm incf} (sex? or two fields?) & Will not guess; asks you to name the stub \\
+Ambiguous letter suffixes & \texttt{incm incf} (sex? or two fields?) & Will not guess; asks you to rename the columns or name the stub in \texttt{stubs()} \\
 \addlinespace
 Columns are really rows & metrics down the side & Points you to \texttt{xpose}, since this is a transpose, not a reshape \\
 \bottomrule
@@ -623,7 +650,7 @@ Columns are really rows & metrics down the side & Points you to \texttt{xpose}, 
 }
 \end{table*}
 
-The bottom group is where the dry run matters most, because it fails on the copy instead of on your live file, and \texttt{reshapehelper} turns that failure into a numbered checklist. Two rows claim the same site and the same year, so reshaping wide would have two values fighting for one cell: it counts the collisions and shows you the three ways out. The columns nearly form a family but one is spelled \texttt{Served2022} with a stray capital: it flags the odd one out to rename. The unit repeats so seldom that the data may be too thin to widen at all: it says so, names the variable, and offers to proceed if you insist the design is right. The one case it refuses outright is the genuinely ambiguous one. Columns \texttt{incm} and \texttt{incf} might be a single measure \texttt{inc} split by sex, or two unrelated fields that happen to end in \texttt{m} and \texttt{f}; rather than flip a coin, \texttt{reshapehelper} asks you to name the stub\marginnote{The design principle behind the refusal: a confident wrong answer costs you more than an honest question.}.
+The bottom group is where the dry run matters most, because it fails on the copy instead of on your live file, and \texttt{reshapehelper} turns that failure into a numbered checklist. Two rows claim the same site and the same year, so reshaping wide would have two values fighting for one cell: it counts the collisions and shows you the three ways out. The unit repeats so seldom that the data may be too thin to widen at all: it says so, names the variable, and offers to proceed if you insist the design is right. The one case it refuses outright is the genuinely ambiguous one. Columns \texttt{incm} and \texttt{incf} might be a single measure \texttt{inc} split by sex, or two unrelated fields that happen to end in \texttt{m} and \texttt{f}; rather than flip a coin, \texttt{reshapehelper} stops and asks you to rename the columns to a consistent pattern or to name the stub yourself with \texttt{stubs()}\marginnote{The design principle behind the refusal: a confident wrong answer costs you more than an honest question.}. One near miss it does not catch, so read the boxes for it: if one column is spelled \texttt{Served2022} with a stray capital, the suggested \texttt{reshape long served} still passes its dry run, but it leaves that column out, and the after box reports 6 rows where you expected 9.
 
 The box below collects the install line and the command's full surface, including the stored result a control file can capture.
 
@@ -766,7 +793,7 @@ You can create, switch, and link frames with the following commands:
     \item \texttt{frame} \emph{name}\texttt{: }\emph{command} runs one command inside another frame without switching to it.
     \item \texttt{frlink}\index{frlink@\texttt{frlink}} records how the rows of two frames correspond, and \texttt{frget}\index{frget@\texttt{frget}} copies variables across that link when you want them.
 \end{itemize}
-\texttt{frlink} is worth pausing on, because it is what makes frames different from a merge. It does not combine anything. It creates a link variable that remembers, for each row of the current frame, which row of the other frame it matches. The two datasets stay at their own levels, and you pull values across only when you need them.\marginnote{The link survives \texttt{save} and reloads with the data, so a linked pair of frames can be rebuilt without redoing the matching.}
+\texttt{frlink} is worth pausing on, because it is what makes frames different from a merge. It does not combine anything. It creates a link variable that remembers, for each row of the current frame, which row of the other frame it matches. The two datasets stay at their own levels, and you pull values across only when you need them.\marginnote{The link variable survives \texttt{save} and reloads with the data, so after you load both files again, \texttt{frlink rebuild} restores the link without your restating the match.}
 
 Here is the whole idea on data you already have. Every woman in \texttt{nlsw88} works in one of twelve industries, so the women sit at one level and the industries at another. We want each woman's wage compared with her own industry's average, which is exactly the comparison that tempts people into a merge that duplicates rows. Start by building the industry-level file in its own frame:
 \par
@@ -811,6 +838,8 @@ Stata reports \texttt{(all observations in frame default matched)} and then \tex
 {\footnotesize
 \begin{verbatim}
 gen above = wage > ind_wage if !missing(wage, ind_wage)
+label define ab 0 "at or below" 1 "above"
+label values above ab
 tabulate above
 \end{verbatim}
 }
@@ -827,7 +856,7 @@ at or below |      1,442       64.61       64.61
 }
 About a third of the women earn above their own industry's average, which is the shape you would expect when a few high earners pull each industry mean upward. The companion do-file \texttt{ch06\_frames.do} runs this example end to end and asserts every count printed here, so you can rebuild it before trusting it.
 
-After linking, the industry file retains its original level: it still has twelve rows, and if a reviewer asks how many women stand behind the mining average you can answer four, because \texttt{n\_women} came across alongside ind\_wage. The women's file also retains its row count. Rebuild the industry summary and link it again when a new extract arrives. A \texttt{merge m:1} command would have produced the same \texttt{above} variable here, and for a one-off comparison it is a perfectly good choice; frames are useful when you need that second level again later in the same do-file, when several lookups would each require their own merge, or when you want the industry table itself as an output rather than as scaffolding you discard.
+After linking, the industry file retains its original level: it still has twelve rows, and if a reviewer asks how many women stand behind the mining average you can answer four, because \texttt{n\_women} came across alongside \texttt{ind\_wage}. The women's file also retains its row count. Rebuild the industry summary and link it again when a new extract arrives. A \texttt{merge m:1} command would have produced the same \texttt{above} variable here, and for a one-off comparison it is a perfectly good choice; frames are useful when you need that second level again later in the same do-file, when several lookups would each require their own merge, or when you want the industry table itself as an output rather than as scaffolding you discard.
 
 \subsection{When a database is the right call}\label{sec:ch06-dbcase}
 Now the meeting question can be answered properly. Someone proposes a database; you owe that a real answer rather than a reflex, and the way to give one is to unbundle three decisions that people lump under a single word.
@@ -864,17 +893,25 @@ Can collaborators read the output with their tools? & Test connections or supply
 \end{table*}
 
 \section{Missing data honestly}
-Before fitting a model, find out which observations its missing-value exclusions would remove. We use \texttt{misstable patterns}\index{misstable@\texttt{misstable}} to see which variables are missing together, and then compare the retained observations with those excluded. These checks help you describe the loss of information and investigate how it arose.\marginnote{The usual distinctions are missing completely at random, missing at random conditional on observed information, and missing not at random, where missingness still depends on the unobserved value after conditioning \parencite{rubin1987imputation}. A pattern table alone cannot distinguish these mechanisms. Ask how the agency collected the variable and why a value could be absent.} The following output summarizes a sample of the panel:
+Before fitting a model, find out which observations its missing-value exclusions would remove. We use \texttt{misstable patterns}\index{misstable@\texttt{misstable}} to see which variables are missing together, and then compare the retained observations with those excluded. These checks help you describe the loss of information and investigate how it arose.\marginnote{The usual distinctions are missing completely at random, missing at random conditional on observed information, and missing not at random, where missingness still depends on the unobserved value after conditioning \parencite{rubin1987imputation}. A pattern table alone cannot distinguish these mechanisms. Ask how the agency collected the variable and why a value could be absent.} The following output summarizes a 200-row random sample of the panel:
 \par
 {\footnotesize
 \begin{verbatim}
-misstable patterns ln_wage hours tenure ///
-    union wks_ue msp, frequency
+webuse nlswork, clear
+set seed 20260704
+keep idcode year ln_wage hours tenure union wks_ue msp
+sample 200, count
+misstable patterns ln_wage hours ///
+    tenure union wks_ue msp, frequency
 
-  Missing-value patterns (1 means complete)
+   Missing-value patterns
+     (1 means complete)
+
+              |   Pattern
     Frequency |  1  2  3  4
   ------------+-------------
            92 |  1  1  1  1
+              |
            59 |  1  1  1  0
            45 |  1  1  0  1
             1 |  0  1  0  1
@@ -883,14 +920,15 @@ misstable patterns ln_wage hours tenure ///
             1 |  1  0  1  1
   ------------+-------------
           200 |
-  Variables: (1) hours (2) tenure (3) wks_ue (4) union
+
+  Variables are  (1) hours  (2) tenure  (3) wks_ue  (4) union
 \end{verbatim}
 }
 Reading down the rows of the table, you see which variables go missing together: \texttt{union} alone in 59 of the 200 rows, \texttt{wks\_ue} alone in 45, and only a handful of rows where anything else drops out, while \texttt{ln\_wage} and \texttt{msp} are complete (Stata leaves them off the pattern list). What the table does not put on one scale is how \emph{much} each variable is missing, and that is the question a remedy turns on. Figure~\ref{fig:missmap} answers it: it plots a bar for each variable's share of missing rows, sorted, so you find \texttt{union} at 30~percent and \texttt{wks\_ue} at 23 percent while the rest sit near zero. The two views together tell you that casewise deletion would drop over half the sample (108 of the 200 rows), with most exclusions attributable to the missing union and unemployment records.
 
 The concentration of gaps does not establish whether the excluded observations differ systematically from the retained ones. When the missingness mechanism and available predictors make the assumptions credible, consider multiple imputation\index{multiple imputation} \parencite{rubin1987imputation}, which propagates the added uncertainty into the standard errors rather than pretending the gaps were never there.\marginnote{Create imputed datasets with \texttt{mi impute}; then fit and pool the analysis with \texttt{mi estimate}. Include variables that predict the missing values and missingness, respect the panel structure, and examine the imputation diagnostics. Choose enough imputations for stable estimates and Monte Carlo errors rather than treating the fraction of missing cells as an automatic prescription.}
 
-The chart is a horizontal bar chart of the percent missing per variable. Count the missing rows for each variable into a small dataset, and then sort the bars so the worst offenders sit on top:
+The chart is a horizontal bar chart of the percent missing per variable. Count the missing rows for each variable into a small dataset, and then sort the bars so the worst offenders sit on top (\texttt{ch06\_longitudinal.do} adds the title, subtitle, note, and font sizes you see in the figure):
 \par
 {\footnotesize
 \begin{verbatim}
@@ -906,7 +944,7 @@ graph export "ch06_missmap.png", replace width(2400)
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch06_missmap.png}
-\caption[Percent missing by variable in a longitudinal sample]{Percent of the 200 sampled rows (seed 20260704, from the shipped \texttt{nlswork} panel) on which each variable is missing, sorted. The gaps concentrate in \texttt{union} (30~percent) and \texttt{wks\_ue} (23~percent); \texttt{hours} and \texttt{tenure} lose one row each and \texttt{ln\_wage} and \texttt{msp} none, so casewise deletion here would drop over half the sample, mostly because of gaps in those two variables. This pattern alone does not identify the missingness mechanism. The bar chart puts the magnitude on a common scale that the \texttt{misstable patterns} table, which shows co-occurrence, leaves out. Built by \texttt{ch06\_longitudinal.do}; the command is printed above it.}
+\caption[Percent missing by variable in a longitudinal sample]{Percent of the 200 sampled rows (seed 20260704, from the shipped \texttt{nlswork} panel) on which each variable is missing, sorted. The gaps concentrate in \texttt{union} (30~percent) and \texttt{wks\_ue} (23~percent); \texttt{hours} and \texttt{tenure} lose two rows each (1~percent) and \texttt{ln\_wage} and \texttt{msp} lose none, so casewise deletion here would drop over half the sample, mostly because of gaps in those two variables. This pattern alone does not identify the missingness mechanism. The bar chart puts the magnitude on a common scale that the \texttt{misstable patterns} table, which shows co-occurrence, leaves out. Built by \texttt{ch06\_longitudinal.do}; the command is printed above it.}
 \label{fig:missmap}
 \end{figure*}
 

@@ -4,11 +4,14 @@
 *   (1) vectorized -gen-, (2) a Mata column operation, (3) an explicit
 * -forvalues- loop. Uses Stata's -timer- to settle the speed argument.
 * Simulated data (set seed 20260704). No key, no external data.
+* Timings in the book were taken on Stata/MP held to one core with
+* -set processors 1-, which is what Stata/SE uses (as in ch02_benchmark.do).
 * Globals: none needed. This file writes no files and reads no external
 * data, so it runs standalone from any working directory.
 *==============================================================================*
 clear all
 set more off
+capture set processors 1
 set seed 20260704
 
 *--- Simulated one-million-row dataset ---------------------------------------*

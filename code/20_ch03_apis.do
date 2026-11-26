@@ -2,42 +2,50 @@
 * 20_ch03_apis.do  --  Chapter 3: downloading public data through APIs
 * Builds a Texas metro county wage snapshot from the BLS QCEW open data.
 * No API key. Everything here downloads with -import delimited- from a URL.
+* The download loop, labeling, list, and graph match the code printed in
+* Section "A worked example: county wages from the BLS, no key"; the graph
+* here adds styling (axis title, source note, sizes) the book omits.
 *==============================================================================*
-do "`c(pwd)'/code/00_control.do"     // load globals (root, raw, clean, figures)
+* Paths: in the full project these come from code/00_control.do. They are
+* defined here (only if missing) so this file also runs standalone from code/.
+if "$figures" == "" {
+    global root    "`c(pwd)'"
+    global clean   "$root/clean"
+    global figures "$root/figures"
+}
+capture mkdir "$clean"
+capture mkdir "$figures"
 
 *--- Download total private employment & wages for five Texas metro counties --*
-* QCEW area files are one CSV per county-year. Loop the counties, keep the
+* QCEW area files are one CSV per county-quarter. Loop the counties, keep the
 * "total, all industries" private-sector row (own_code 5, industry_code 10).
-local counties 48453 48201 48113 48029 48439    // Travis Harris Dallas Bexar Tarrant
+* Travis, Harris, Dallas, Bexar, Tarrant:
+local counties 48453 48201 48113 48029 48439
+local base "https://data.bls.gov/cew/data/api/2023/1/area"
 tempfile master
 local first 1
 foreach fips of local counties {
     import delimited ///
-        "https://data.bls.gov/cew/data/api/2023/1/area/`fips'.csv", ///
+        "`base'/`fips'.csv", ///
         clear varnames(1) stringcols(1 3)
     keep if own_code == 5 & industry_code == "10"
-    keep area_fips year qtr qtrly_estabs month3_emplvl avg_wkly_wage
-    if `first' {
-        save `master', replace
-        local first 0
-    }
-    else {
-        append using `master'
-        save `master', replace
-    }
+    keep area_fips avg_wkly_wage month3_emplvl
+    if `first' local first 0
+    else       append using `master'
+    save `master', replace
 }
 use `master', clear
 
 *--- Label the counties for a client-readable chart ---------------------------*
 gen county = ""
-replace county = "Travis (Austin)"     if area_fips=="48453"
-replace county = "Harris (Houston)"    if area_fips=="48201"
-replace county = "Dallas"              if area_fips=="48113"
-replace county = "Bexar (San Antonio)" if area_fips=="48029"
-replace county = "Tarrant (Ft. Worth)" if area_fips=="48439"
-
+replace county = "Travis (Austin)"     if area_fips == "48453"
+replace county = "Harris (Houston)"    if area_fips == "48201"
+replace county = "Dallas"              if area_fips == "48113"
+replace county = "Bexar (San Antonio)" if area_fips == "48029"
+replace county = "Tarrant (Ft. Worth)" if area_fips == "48439"
 format avg_wkly_wage %9.0fc
-list county month3_emplvl avg_wkly_wage, clean noobs
+gsort -avg_wkly_wage
+list county month3_emplvl avg_wkly_wage, clean noobs abbreviate(13)
 
 *--- Save the analysis-ready extract ------------------------------------------*
 save "$clean/qcew_tx_metro_2023q1.dta", replace

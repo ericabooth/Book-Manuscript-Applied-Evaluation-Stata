@@ -1,4 +1,6 @@
-*! version 1.0.0  Eric A. Booth  28jul2026
+*! version 1.0.1  Eric A. Booth  26nov2026
+*! 1.0.1: closing note states the impossibility result correctly (TPR, FPR,
+*!        and precision cannot all be equal when base rates differ)
 *! faircheck: group-wise error audit of a binary prediction against observed truth
 program define faircheck, rclass
     version 16.0
@@ -94,8 +96,8 @@ program define faircheck, rclass
             as txt cond(`parity' < `ratio', " {bf:below the `=strofreal(`ratio',"%4.2f")' line}", " (clears `=strofreal(`ratio',"%4.2f")')")
         di as txt "largest gaps across groups: TPR " as res %5.3f `tprgap' ///
             as txt ", FPR " as res %5.3f `fprgap'
-        di as txt "equal TPR and equal FPR cannot both hold when base rates" ///
-            " differ; decide which error matters and defend the choice."
+        di as txt "unequal base rates: an imperfect score cannot equalize TPR, FPR,"
+        di as txt "and precision at once; decide which error matters and defend it."
     }
 
     return matrix table = `T'

@@ -12,7 +12,7 @@
 \chapter{The Setup Guide}\label{app:setup}
 This appendix helps you install packages and configure the accounts used by the chapter examples. Begin with the setup for the example you intend to run; an example using a dataset supplied with Stata does not require Google or an LLM account. After setup, run that example from its first line and retain the log so you can distinguish an installation problem from a problem in the analysis.
 
-\paragraph{Packages.} The companion \texttt{01\_install.do} installs the core community and book packages. Optional installations, including \texttt{googlesheets}, \texttt{googlechart}, and the dashboard tools, are commented out; remove the leading comment marker from the installation lines needed for your example. Each chapter's Package Integration box gives its installation commands, and Appendix~\ref{app:toolkit} provides a package guide. If Stata reports \enquote{command unrecognized}, use \texttt{which} followed by the command name to check whether Stata can find it. If the installation failed, read the earlier download error in the log before repeating it.
+\paragraph{Packages.} The companion \texttt{01\_install.do} installs the core community and book packages. Optional installations, including \texttt{googlesheets} and the dashboard tools, are commented out; remove the leading comment marker from the installation lines needed for your example. Each chapter's Package Integration box gives its installation commands, and Appendix~\ref{app:toolkit} provides a package guide. If Stata reports \enquote{command unrecognized}, use \texttt{which} followed by the command name to check whether Stata can find it. If the installation failed, read the earlier download error in the log before repeating it.
 
 \paragraph{API keys and \texttt{profile.do} hygiene.} Several sources need a free key. Request them once (Census at \texttt{api.census.gov/data/key\_signup.html}; FRED at \texttt{fred.stlouisfed.org}), then store them where shared code will never see them:
 \begin{itemize}
@@ -27,7 +27,7 @@ This appendix helps you install packages and configure the accounts used by the 
 \begin{enumerate}
     \item Create a free project at \texttt{console.cloud.google.com}; any name will do. The project is only a container Google uses to track the permission you are about to grant.
     \item Inside that project, switch on both the Google Sheets API and the Google Drive API. Stata calls both, so enabling one and not the other is the most common reason a first run fails.
-    \item On the consent screen, choose \emph{External}, add your own Google address as a test user, and grant the two scopes the package needs, \texttt{.../auth/spreadsheets} and \texttt{.../auth/drive}. This is where you say which account Stata may act as, and what it may touch.
+    \item On the consent screen, choose \emph{External}, add your own Google address as a test user, and grant the three scopes the package asks for, \texttt{.../auth/spreadsheets}, \texttt{.../auth/drive.file}, and \texttt{.../auth/drive.metadata.readonly}. This is where you say which account Stata may act as, and what it may touch.
     \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google; save it somewhere stable, such as \texttt{\~{}/.config/stata-googlesheets/client.json}.
     \item Point Stata at that file with one global, \texttt{global GS\_CLIENT "\ldots"}. We suggest you put that line in your \texttt{profile.do} so you set the path once and never paste it into a script you share.
     \item Run any \texttt{googlesheets} command. A browser opens, you pick your account and click \emph{Allow}, and Stata saves a reusable token beside the credentials file. Every later call runs silently.
@@ -55,26 +55,22 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 
 \paragraph{Sensitivity, not just point estimates.} Because parallel trends and unconfoundedness cannot be proven, bound them. The \texttt{honestdid} package (Rambachan and Roth) reports how large a trend violation would have to be to overturn a DiD finding, and Oster's \texttt{psacalc} gauges robustness to omitted-variable bias.\marginnote{Oster's rule of thumb is a useful anchor: a result survives if the selection on unobservables would have to exceed the selection on observables (her $\delta > 1$) to drive the effect to zero. Report the $\delta$, not just a reassuring word.} And when attrition differs between treated and comparison groups, the panel problem Chapter~\ref{ch:panels} diagnoses, \texttt{leebounds} \parencite{lee2009bounds,tauchmann2014leebounds} brackets the effect without pretending the dropouts were random. Applied researchers increasingly report these bounds rather than a bare pass/fail pre-trend test.
 
-\paragraph{Further reading.} For applied depth beyond this map: \textcite{cunningham2021mixtape}, \emph{Causal Inference: The Mixtape}, for intuition and Stata/R code; \textcite{huntingtonklein2022effect}, \emph{The Effect}, for design-first reasoning in plain language; and \textcite{cameron2022microeconometrics}, \emph{Microeconometrics Using Stata} (Vol.~II), for the econometric treatment of treatment effects; and \textcite{huber2023causal}, \emph{Causal Analysis}, for the estimator-by-estimator treatment of these designs and their machine-learning extensions, written for graduate courses in R. These are where the designs sketched here become methods you can defend.
+\paragraph{Further reading.} For applied depth beyond this map: \textcite{cunningham2021mixtape}, \emph{Causal Inference: The Mixtape}, for intuition and Stata/R code; \textcite{huntingtonklein2022effect}, \emph{The Effect}, for design-first reasoning in plain language; \textcite{cameron2022microeconometrics}, \emph{Microeconometrics Using Stata} (Vol.~II), for the econometric treatment of treatment effects; and \textcite{huber2023causal}, \emph{Causal Analysis}, for the estimator-by-estimator treatment of these designs and their machine-learning extensions, written for graduate courses in R. These are where the designs sketched here become methods you can defend.
 
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The Book's Toolkit}\label{app:toolkit}
-Use this appendix to find any tool the book uses and jump straight to the chapter that puts it to work. It lists every package and proposed tool in one place, so when you remember a capability but not its name you can recover both. Eleven of the authors' packages are published on SSC, so a single line installs each of them:
+Use this appendix to find any tool the book uses and jump straight to the chapter that puts it to work. It lists the authors' packages, the other utilities the book relies on, and the proposed tools in one place, so when you remember a capability but not its name you can recover both. The authors' packages are by Eric A. Booth; Elizabeth Teas is a co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox is a co-author of \texttt{statplot}. Twenty of the authors' packages are published on SSC, so a single \texttt{ssc install} line installs each of them; this loop, run from a do-file, installs them all:
 \par
 {\footnotesize
 \begin{verbatim}
-ssc install webapi
-ssc install googlesheets
-ssc install googlechart
-ssc install statashiny
-ssc install dashboardbuilder
-ssc install projectbuilder
-ssc install combineall
-ssc install convertanything
-ssc install datadictionary
-ssc install reshapehelper
-ssc install statplot
+foreach p in webapi googlesheets googlechart statashiny ///
+    dashboardbuilder projectbuilder combineall          ///
+    convertanything datadictionary reshapehelper        ///
+    statplot srctag surveymap nearmrg validemail gemini ///
+    writeinput editanything usepackage importr {
+    ssc install `p'
+}
 \end{verbatim}
 }
 The rest install from the authors' GitHub. One \texttt{net install} line does it, and you swap in the repository name for each package:
@@ -89,15 +85,18 @@ net install sparkta2, ///
 \begin{itemize}
     \item \texttt{sparkta2-stata-public} (the first map call downloads its drawing code and boundary files; Section~\ref{sec:sparkta2})
     \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc} and a follow-up \texttt{net get webdoc2} for its header template; its Chapter~\ref{ch:portals} box shows all three lines)
+    \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also holds the R and Python packages; Section~\ref{sec:deposit} shows the line)
+    \item \texttt{driveuse-stata-public}, which lives under the \texttt{texas-2036} account: put \texttt{texas-2036} in place of \texttt{ericabooth} in the \texttt{gh} local
 \end{itemize}
-The companion \texttt{01\_install.do} contains every one of these lines ready to run.
+The companion \texttt{01\_install.do} installs the packages that the companion do-files call and lists the optional ones in commented lines.
 
 \paragraph{Published packages.}
 \begin{itemize}
     \item \texttt{webapi} -- fetch an authenticated JSON web API into Stata as a dataset, standard-library Python only (Chapter~\ref{ch:apis}).
-    \item \textbf{The fourteen packages built for this book}, each in its own \texttt{-stata-public} repository with tests and help: \texttt{projectbuilder} (scaffold the Chapter~\ref{ch:workshop} project layout), \texttt{combineall} (append, merge, or convert a whole folder, with vintage-aware harmonization; Chapters~\ref{ch:apis} and~\ref{ch:noapi}), \texttt{cxchangelog} (cross-wave survey codebooks), \texttt{datadictionary} (the over-time data codebook: per-wave stats, missingness, value-label diffs, Excel export), and \texttt{undummy} (recombine one-hot columns into one categorical), all Chapter~\ref{ch:surveys}; \texttt{reshapehelper} (diagnose the data and suggest the likely \texttt{reshape} command, Chapter~\ref{ch:panels}); \texttt{rateshrink} (empirical-Bayes rate stabilization), \texttt{conformalpred} (distribution-free prediction intervals), and \texttt{hlmr2} (Nakagawa multilevel $R^2$), all Chapter~\ref{ch:trust}; \texttt{peermatch} (Mahalanobis policy twins) and \texttt{roisim} (Monte Carlo ROI), both Chapter~\ref{ch:claims}; and \texttt{suppress} (small-cell and complementary suppression), \texttt{riskscan} ($k$-anonymity scan), and \texttt{synthgen} (rank-preserving synthetic stand-ins with fidelity and match diagnostics), all Chapter~\ref{ch:sharing}.
-    \item \textbf{Twelve commands that ship in the companion repository's \texttt{code/} folder}, each with its own help file and test battery: \texttt{reachcheck} (respondents against target margins), \texttt{surveypull} (platform pulls, dry-run first), \texttt{nonresponse} (frame gaps, response model, raking weights), \texttt{loebias} (level-of-effort sensitivity), \texttt{surveytracker} (wave-tagged instrument snapshots), and \texttt{likertscale} (index, alpha, and percent-agree in one step), all Chapter~\ref{ch:surveys}; \texttt{srctag} and \texttt{srcfind} (source lineage, Chapter~\ref{ch:panels}); \texttt{ai\_privacy\_gate} (a formatted-identifier pattern screen), \texttt{llmsieve} (convergence-delta routing), and \texttt{faircheck} (group-wise parity and error audit), all Chapter~\ref{ch:ai}; and \texttt{rawsweep} (intake manifest with sampled pattern flags, Chapter~\ref{ch:sharing}).
+    \item \textbf{The fourteen packages built for this book}, each in its own \texttt{-stata-public} repository with tests and help (\texttt{projectbuilder}, \texttt{combineall}, \texttt{datadictionary}, and \texttt{reshapehelper} also install from SSC): \texttt{projectbuilder} (scaffold the Chapter~\ref{ch:workshop} project layout), \texttt{combineall} (append, merge, or convert a whole folder, with vintage-aware harmonization; Chapters~\ref{ch:apis} and~\ref{ch:noapi}), \texttt{cxchangelog} (cross-wave survey codebooks), \texttt{datadictionary} (the over-time data codebook: per-wave stats, missingness, value-label diffs, Excel export), and \texttt{undummy} (recombine one-hot columns into one categorical), all Chapter~\ref{ch:surveys}; \texttt{reshapehelper} (diagnose the data and suggest the likely \texttt{reshape} command, Chapter~\ref{ch:panels}); \texttt{rateshrink} (empirical-Bayes rate stabilization), \texttt{conformalpred} (distribution-free prediction intervals), and \texttt{hlmr2} (Nakagawa multilevel $R^2$), all Chapter~\ref{ch:trust}; \texttt{peermatch} (Mahalanobis policy twins) and \texttt{roisim} (Monte Carlo ROI), both Chapter~\ref{ch:claims}; and \texttt{suppress} (small-cell and complementary suppression), \texttt{riskscan} ($k$-anonymity scan), and \texttt{synthgen} (rank-preserving synthetic stand-ins with fidelity and match diagnostics), all Chapter~\ref{ch:sharing}.
+    \item \textbf{Ten commands that ship in the companion repository's \texttt{code/} folder}, each with its own help file and test battery: \texttt{reachcheck} (respondents against target margins), \texttt{surveypull} (platform pulls, dry-run first), \texttt{nonresponse} (frame gaps, response model, raking weights), \texttt{loebias} (level-of-effort sensitivity), \texttt{surveytracker} (wave-tagged instrument snapshots), and \texttt{likertscale} (index, alpha, and percent-agree in one step), all Chapter~\ref{ch:surveys}; \texttt{ai\_privacy\_gate} (a formatted-identifier pattern screen), \texttt{llmsieve} (convergence-delta routing), and \texttt{faircheck} (group-wise parity and error audit), all Chapter~\ref{ch:ai}; and \texttt{rawsweep} (intake manifest with sampled pattern flags, Chapter~\ref{ch:sharing}).
     \item \texttt{surveymap} -- for every survey item, who answered, who declined, and who was never shown it, with flow and band maps of the questionnaire (Chapter~\ref{ch:surveys}).
+    \item \texttt{srctag} and \texttt{srcfind} -- stamp each variable with its source lineage, then search, audit, and export those tags; one SSC package installs both (Chapter~\ref{ch:panels}).
     \item \texttt{mergemap} -- reads a build's do-files and reports every join and row-changing step, with observed counts in run mode (Chapter~\ref{ch:panels}).
     \item \texttt{peerpick} -- a comparison group for one unit by any of ten methods behind one syntax, with a balance table, a specification curve, placebo gaps, and a stability check; example county data ship with it (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).
     \item \texttt{datadeposit} -- archive-style folders that open the same way in Stata, R, Python, and Excel: data, codebook, and setup scripts, with matching R and Python packages in the same repository (Chapter~\ref{ch:tools}, Section~\ref{sec:deposit}).
@@ -112,7 +111,7 @@ The companion \texttt{01\_install.do} contains every one of these lines ready to
     \item \texttt{nearmrg} -- nearest-value merges on dates and amounts, optionally within exact-match groups and with a match direction and a distance limit (Chapter~\ref{ch:panels}).
     \item \texttt{validemail} -- three-tier email validation (Chapter~\ref{ch:surveys}).
     \item \texttt{gemini} -- the LLM bridge (Chapter~\ref{ch:ai}).
-    \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{driveuse}, \texttt{importr}, \texttt{lstrfun} -- reproducibility, packaging, and interop utilities (Chapters~\ref{ch:workshop}, \ref{ch:tools}).
+    \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{driveuse}, \texttt{importr}, \texttt{lstrfun} -- reproducibility, packaging, and interop utilities (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}); \texttt{scrapessc} and \texttt{driveuse} install from GitHub, and \texttt{lstrfun} is Dan Blanchette's package on SSC.
 \end{itemize}
 
 \paragraph{Proposed tools (roadmap, not yet code).}
@@ -142,15 +141,18 @@ You can set this example up before reading on: the box below lists the files to 
 \par
 {\footnotesize
 \begin{verbatim}
-import excel using "$fname", ///
-    sheet("Depression") cellrange(A4:F36) clear
-rename (A D) (state dep_before)
-merge 1:1 state using "prams22_master.dta", nogen
+import excel using "$data/$fname", ///
+    sheet("Depression") cellrange(A39:D71) clear
+rename (A D) (state dep_during)
+drop B C
+drop if state == "Sites aggregated*"
+destring dep_during, replace force
+merge 1:1 state using "$out/prams22_master.dta", nogen
 \end{verbatim}
 }
 This is the counterpoint to \texttt{convertanything} (Chapter~\ref{ch:noapi}): when a layout is irregular, you hand-craft the import and \emph{document the geometry} (the do-file header literally maps the row blocks) rather than forcing a tool.\marginnote{Hard-coded \texttt{cellrange()} calls are brittle by design: the day the agency inserts one header row, every block shifts and the import silently reads the wrong cells. You can guard against that cheaply: \texttt{assert} that a known label appears in the cell you expect before you trust the numbers below it.} The do-file then builds two crosswalks, state abbreviation and Census region, so later merges can key on the abbreviation and summaries can group by region; Chapter~\ref{ch:panels} teaches this harmonization step in full.
 
-\paragraph{The analysis and its limits.} A three-model OLS progression (bivariate $\rightarrow$ add smoking $\rightarrow$ add Medicaid share) shows that the estimated association between uninsurance and depression is imprecise and moves toward zero as the added variables enter. Across the 32 jurisdictions, the correlation between smoking before pregnancy and depression before pregnancy is about 0.72. In the full regression, smoking has a positive coefficient and Medicaid share has a negative coefficient. Those adjusted associations do not identify either exposure as a cause or establish that Medicaid coverage protects an individual woman.\marginnote{A correlation across jurisdictions need not hold across individuals. The observations also include reporting areas such as New York City and territories, so describe the sample as jurisdictions rather than treating it as a complete state census.} Report the planned uninsurance result even though it is inconclusive, then present the other patterns as descriptive findings to investigate with individual-level data or a design suited to causal questions.
+\paragraph{The analysis and its limits.} A three-model OLS progression (bivariate $\rightarrow$ add smoking $\rightarrow$ add Medicaid share) shows that the estimated association between uninsurance and depression is imprecise in every model: it shrinks from about 0.34 to 0.05 when smoking enters and turns negative, about $-0.24$, when Medicaid share enters, with none of the three estimates distinguishable from zero at conventional levels. Across the 32 jurisdictions, the correlation between smoking before pregnancy and depression before pregnancy is about 0.72. In the full regression, smoking has a positive coefficient and Medicaid share has a negative coefficient. Those adjusted associations do not identify either exposure as a cause or establish that Medicaid coverage protects an individual woman.\marginnote{A correlation across jurisdictions need not hold across individuals. The observations also include reporting areas such as New York City and territories, so describe the sample as jurisdictions rather than treating it as a complete state census.} Report the planned uninsurance result even though it is inconclusive, then present the other patterns as descriptive findings to investigate with individual-level data or a design suited to causal questions.
 
 \paragraph{Concepts it illustrates.} Irregular-spreadsheet ingestion and crosswalks (Chapters~\ref{ch:noapi} and~\ref{ch:panels}); ecological regression and its interpretation caveats; the forest/caterpillar plot and coefficient plot (Chapter~\ref{ch:graphs}); and honest reporting of a null primary hypothesis (Chapter~\ref{ch:embedded}). The seven exported figures (bar, forest with 95\% CIs, scatter-with-fit, scatter matrix, coefplot, fitted-vs-observed, and residuals) double as a gallery of the evaluation graphics this book recommends.
 
@@ -159,7 +161,7 @@ In the box below we collect the files, the run command, and the outputs for this
 \begin{kaobox}[frametitle=Get the files: \texttt{edc-3.0-texas/}]
 \textbf{Data:} Texas school performance (STAAR), 2012--2025, school level (Texas Education Agency STAAR results via Zelma, a public research export that republishes the agency's files as analysis-ready CSVs; $\approx$400\,MB per year).
 \textbf{Run:} \texttt{analyze\_performance.do} from the \texttt{edc-3.0-texas/} example folder. \textbf{Outputs:} \texttt{analytic\_performance.dta}, four trend figures, a log.
-\textbf{Unit:} school-grade-subject-year panel ($\approx$289K observations). \emph{Ship note:} distribute the 15.6\,MB \texttt{analytic\_performance.dta} checkpoint rather than the $\approx$5\,GB of raw CSVs, with download instructions for the raw layer.
+\textbf{Unit:} school-grade-subject-year panel ($\approx$176K observations). \emph{Ship note:} distribute the 15.6\,MB \texttt{analytic\_performance.dta} checkpoint rather than the $\approx$5\,GB of raw CSVs, with download instructions for the raw layer.
 \end{kaobox}
 
 \paragraph{The question.} How did Grade~4 and Grade~8 proficiency shift after the 2023 STAAR redesign (HB~3906), and did the shift differ for reading versus math? This is a real, contested Texas policy question, the kind an embedded evaluator gets asked.
@@ -229,11 +231,11 @@ This is the predict-then-check discipline in one block. In an early run, the do-
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{images/cap_ypll_poverty.png}
-\caption{Premature death rises steadily with county child poverty. Each point is the mean YPLL per 100,000 for counties in a five-point poverty bin; we drop bins with fewer than ten counties. A county at 30 percent child poverty averages about 12,900 YPLL, roughly double the 6,800 at 10 percent. County Health Rankings 2024, produced by \texttt{capstone\_chr.do}.}
+\caption{Premature death rises with county child poverty. Each point is the mean YPLL per 100,000 for counties in a five-point poverty bin; we drop bins with fewer than ten counties. The two highest bins hold only 30 and 11 counties, so the last segment is noisy. A county at 30 percent child poverty averages about 12,900 YPLL, roughly double the 6,800 at 10 percent. County Health Rankings 2024, produced by \texttt{capstone\_chr.do}.}
 \label{fig:capstone}
 \end{figure*}
 
-\paragraph{Stage 5, visualize (Chapter~\ref{ch:graphs}).} The regression gives one slope; you see the shape behind it more clearly in a picture. The do-file bins counties by poverty rate, averages YPLL within each bin, and plots the means (Figure~\ref{fig:capstone}), and the binned means climb in a near-straight line from the lowest-poverty counties to the highest. Binning is an honest simplification here: it shows the gradient the regression summarizes without asking the reader to trust a single slope, and dropping the thin top bins keeps a handful of tiny counties from reading as a trend.
+\paragraph{Stage 5, visualize (Chapter~\ref{ch:graphs}).} The regression gives one slope; you see the shape behind it more clearly in a picture. The do-file bins counties by poverty rate, averages YPLL within each bin, and plots the means (Figure~\ref{fig:capstone}), and the binned means climb in a near-straight line from the lowest-poverty counties to the 40 percent bin; the two highest bins, with 30 and 11 counties, bounce around that line. Binning is an honest simplification here: it shows the gradient the regression summarizes without asking the reader to trust a single slope, and dropping the thin top bins keeps a handful of tiny counties from reading as a trend.
 
 \paragraph{Stage 6, deliver (Chapters~\ref{ch:sheets}--\ref{ch:portals}).} The do-file ends by shipping the small cleaned extract, not the raw file: it labels the data with the do-file that made it, \texttt{compress}es, and saves \texttt{chr\_2024\_clean.dta}. A collaborator who opens that file can see where it came from and rerun the do-file to remake the figure. That is the replicable principle from Chapter~\ref{ch:embedded} closed in one line.
 
@@ -247,7 +249,7 @@ peerpick spec, k(5 10 15) distance(all) dropone
 peerpick stability
 \end{verbatim}
 }
-Webb loses 8,126 years of potential life per 100,000 residents; its ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018, so Webb is about 1,900 below counties that look like it on poverty, coverage, and size, with an interval of $-3{,}341$ to $-442$. The balance table says the peers match on poverty and size and fall short on the uninsured rate (no Texas county of Webb's size has a higher one). The checks hold the sign: across 24 specifications the gap runs from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it between $-2{,}243$ and $-1{,}531$. The stability table also shows that dropping log population replaces nearly the whole peer list (an overlap score of 0.05) while the gap stays negative and similar in size ($-2{,}282$), which is the useful kind of fragility: the list depends on that factor, the finding does not. Say both in the report. The regression in Stage~4 and this comparison answer different questions, and a reader who sees only the gradient would guess wrong about Webb.
+Webb loses 8,126 years of potential life per 100,000 residents; its ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018, so Webb is about 1,900 below counties that look like it on poverty, coverage, and size, with an interval of $-3{,}341$ to $-442$. The balance table says the peers match on poverty and size and fall short on the uninsured rate (among Texas counties of similar size, only Cameron and Hidalgo have a higher rate). The checks hold the sign: across 24 specifications the gap runs from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it between $-2{,}243$ and $-1{,}531$. The stability table also shows that dropping log population replaces nearly the whole peer list (an overlap score of 0.05) while the gap stays negative and similar in size ($-2{,}282$), which is the useful kind of fragility: the list depends on that factor, the finding does not. Say both in the report. The regression in Stage~4 and this comparison answer different questions, and a reader who sees only the gradient would guess wrong about Webb.
 
 \paragraph{The honest caveat.} This is a correlation across counties, not a causal claim about people, and not a claim about any one resident. Beware the ecological fallacy: a pattern across counties need not hold across individuals, the same warning attached to Example D.1. What the capstone establishes is narrower and still useful, a defensible, reproducible description of how premature death tracks child poverty across US counties, built the way this book builds everything: guarded, traced to its source, and handed off in a form someone else can run.
 
@@ -267,15 +269,15 @@ Every worked example in this book runs on data you can put your hands on, and th
 \hline
 Data & Where it comes from & One row per & Chapters \\
 \hline
-\texttt{auto} & Ships with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & 4, 5, 8, 9, 12 \\
-\texttt{nlsw88} & Ships with Stata (\texttt{sysuse nlsw88}); 1988 NLS extract of working women & woman, age 34--46 & 1, 2, 5, 7, 8, 9, 13, 14 \\
-\texttt{nlswork} & Stata's website (\texttt{webuse nlswork}); NLS young women panel, 1968--1988 & woman-year & 6 \\
-\texttt{nhanes2f} & Stata's website (\texttt{webuse nhanes2f}); NHANES~II with survey design variables & respondent & 7 \\
-County Health Rankings & One national analytic CSV per year from \texttt{countyhealthrankings.org} & county, plus state and national summary rows & 1, 3, 4, 10, 11, 12 \\
-Texas Academic Performance Reports & Scraped from the state's download form (Chapter~\ref{ch:noapi}) & campus- or district-year & 4 \\
-BLS QCEW & Quarterly wage API at \texttt{data.bls.gov/cew} & county-quarter & 1, 3, 10 \\
-Census and ACS endpoints & The API patterns of Chapter~\ref{ch:apis} & varies by pull & 3 \\
-Simulated data & Built in each chapter's do-file, \texttt{set seed 20260704} & varies by demonstration & 5, 7, 8, 9, 13, 15 \\
+\texttt{auto} & Ships with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & \ref{ch:noapi}, \ref{ch:surveys}, \ref{ch:claims}, \ref{ch:portals}, \ref{ch:tools} \\
+\texttt{nlsw88} & Ships with Stata (\texttt{sysuse nlsw88}); 1988 NLS extract of working women & woman, age 34--46 & \ref{ch:embedded}, \ref{ch:workshop}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:sharing}, \ref{ch:tools} \\
+\texttt{nlswork} & Stata's website (\texttt{webuse nlswork}); NLS young women panel, 1968--1988 & woman-year & \ref{ch:panels} \\
+\texttt{nhanes2f} & Stata's website (\texttt{webuse nhanes2f}); NHANES~II with survey design variables & respondent & \ref{ch:trust} \\
+County Health Rankings & One national analytic CSV per year from \texttt{countyhealthrankings.org} & county, plus state and national summary rows & \ref{ch:embedded}, \ref{ch:apis}, \ref{ch:noapi}, \ref{ch:interactive}, \ref{ch:sheets}, \ref{ch:portals} \\
+Texas Academic Performance Reports & Scraped from the state's download form (Chapter~\ref{ch:noapi}) & campus- or district-year & \ref{ch:noapi} \\
+BLS QCEW & Quarterly wage API at \texttt{data.bls.gov/cew} & county-quarter & \ref{ch:embedded}, \ref{ch:apis}, \ref{ch:interactive} \\
+Census and ACS endpoints & The API patterns of Chapter~\ref{ch:apis} & varies by pull & \ref{ch:apis} \\
+Simulated data & Built in each chapter's do-file with a fixed seed (most use \texttt{set seed 20260704}) & varies by demonstration & \ref{ch:embedded}, \ref{ch:surveys}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:tools} \\
 \hline
 \end{tabular}
 \end{table*}

@@ -78,24 +78,24 @@ A colleague needs documentation to use a tool without its author present, so we 
 
 Stata help files are written in SMCL\index{SMCL}, the Viewer's markup, and one rule keeps them useful: give every command a runnable example, because most people learn a tool by running its example and adapting it.\sidenote{SMCL (\enquote{smickle}, Stata Markup and Control Language) is directive-based: \texttt{\{cmd:...\}} for commands, \texttt{\{help name\}} for cross-links, \texttt{\{synoptset\}} for the options table. It renders only in the Viewer, so a \texttt{.sthlp} file read as plain text looks like tag soup; that is expected.} The \texttt{editanything}\index{editanything@\texttt{editanything}} command, which opens any text file, an ado, a help file, a do-file, from the command line, is the small convenience that lowers the friction of writing and maintaining that documentation.
 
-You do not have to write a long help file to write a complete one. A short help file can contain the parts a reader needs: a title, a syntax line, one sentence of description, and one example they can run. The SMCL below is the whole spine of \texttt{dsload.sthlp}, and it renders in the Viewer as a formatted, cross-linked page (preview a draft any time, no install needed, with \texttt{view dsload.sthlp}):
+You do not have to write a long help file to write a complete one. A short help file can contain the parts a reader needs: a title, a syntax line, one sentence of description, and one example they can run. The SMCL below is the whole spine of \texttt{dsload.sthlp}, and it renders in the Viewer as a formatted page (preview a draft any time, no install needed, with \texttt{view dsload.sthlp}):
 \par
 {\footnotesize
 \begin{verbatim}
 {smcl}
 {title:Title}
-{p}{cmd:dsload} -- load project controls, verify
+{p}{cmd:dsload} -- load project controls, verify{p_end}
 {title:Syntax}
 {p}{cmd:dsload using} {it:datafile}{cmd:,}
-     [{cmdab:c:ontrols(}{it:file}{cmd:)} {cmd:verify}]
+     [{cmdab:c:ontrols(}{it:file}{cmd:)} {cmd:verify}]{p_end}
 {title:Description}
 {p}{cmd:dsload} loads a dataset after running a
- project controls file and confirming its path.
+ project controls file and confirming its path.{p_end}
 {title:Example}
-{p}{cmd:. dsload using data.dta, verify}
+{p}{cmd:. dsload using data.dta, verify}{p_end}
 \end{verbatim}
 }
-The example runs once the reader has a file named \texttt{data.dta}. For a distributed help file, supply a small public example dataset or show how to create it before the command, so a new user can reproduce the example without inventing the missing input. That is what a help file is for: a colleague who runs the example and edits the filename has used the tool without ever opening its source.\marginnote{Run \texttt{help} on any built-in Stata command and copy its shape: title, syntax, description, options, examples, then \enquote{Author.} StataCorp's own help files are the style guide, and matching them makes your tool feel native rather than bolted on.} The syntax block also documents the abbreviation, \texttt{c:ontrols} means \texttt{c} is the shortest legal spelling, so the help file and the \texttt{syntax} line tell the same story.
+The example runs once the reader has a file named \texttt{data.dta}. For a distributed help file, supply a small public example dataset or show how to create it before the command, so a new user can reproduce the example without inventing the missing input. That is what a help file is for: a colleague who runs the example and edits the filename has used the tool without ever opening its source.\marginnote{Run \texttt{help} on any built-in Stata command and copy its shape: title, syntax, description, options, examples, then \enquote{Author.} StataCorp's own help files are the style guide, and matching them makes your tool feel native rather than bolted on.} The syntax block also documents the abbreviation: \texttt{c:ontrols} means \texttt{c} is the shortest legal spelling, so the help file and the \texttt{syntax} line tell the same story.
 
 Written after the code, the help file is documentation; drafted first, it is a specification. Sketching \texttt{dsload.sthlp} before \texttt{dsload.ado} forces the decisions that matter, what the required argument is, which options abbreviate, what the one canonical example looks like, while they still cost nothing to change. A useful check on the draft: hand the syntax line to a colleague and ask what they expect the command to do, because wherever their guess diverges from your intent, the design rather than the reader needs revising. Two house commands support this documentation work, and the box below covers both: \texttt{editanything} opens the file you are drafting straight from the command line, and \texttt{writeinput} writes a dataset out as code so a reader can reproduce your example or bug report exactly.
 
@@ -111,6 +111,8 @@ The second one solves a problem every bug report has. A useful bug report includ
 . keep make price mpg
 . writeinput make price mpg using mwe.do, replace
 
+Output file written to: mwe.do
+
 * mwe.do now contains:
 clear
 input str18 make int price int mpg
@@ -119,7 +121,7 @@ input str18 make int price int mpg
 end
 \end{verbatim}
 }
-Paste that block into a Statalist post or a test battery and the reader reproduces your exact data before touching your problem. It is also how the test do-files in this chapter get their fixtures: a failing case becomes a permanent test the moment you can write it down.\marginnote{The default output is already round-trip exact: doubles are written with \texttt{\%21.0g} and everything else with \texttt{\%12.0g}, so the pasted block reproduces your values bit for bit. Reach for \texttt{precision(hex)} when you want the bits shown explicitly, as \texttt{\%21x}, so a reader can see at a glance that a \texttt{double} is the issue.}
+Paste that block into a Statalist post or a test battery and the reader reproduces your exact data before touching your problem. It is also how the test do-files in this chapter get their fixtures: a failing case becomes a permanent test the moment you can write it down.\marginnote{The default output is already round-trip exact: doubles are written with \texttt{\%21.0g}, integer types with \texttt{\%12.0g}, and floats with the fewest digits (up to nine) that read back to the same value, so the pasted block reproduces your values bit for bit. Reach for \texttt{precision(hex)} when you want the bits shown explicitly, as \texttt{\%21x}, so a reader can see at a glance that a \texttt{double} is the issue.}
 \end{kaobox}
 
 A working example in the help file is accessibility applied to the code itself: whoever inherits your tool can use it without you in the room. Documentation is the easiest step to put off, and a tool rarely survives its author without it.\marginnote{A house style worth borrowing wholesale: \textcite{cox2002lists} shows, in the \emph{Speaking Stata} column that has taught a generation of user-programmers, how to write loops and list-handling that read cleanly enough for a stranger to follow. A shared command in that idiom feels native rather than improvised.}
@@ -127,7 +129,7 @@ A working example in the help file is accessibility applied to the code itself: 
 \section{Distributing through GitHub and net install}
 How does a personal fix become the team standard? Colleagues have to be able to install it. In this section we take a tool from your personal ado folder to a plain GitHub repository a colleague installs from, and close on the obligation a published version number creates, so a team can pin your command in their do-files and count on its behavior staying put.
 
-A \texttt{.pkg} manifest and a \texttt{stata.toc} in a GitHub repository let colleagues and clients install and update a tool with a single \texttt{net install} line they can paste, and versioning the repository means everyone can pin to, or upgrade from, a known release.\marginnote{Adopt semantic versioning for the \texttt{.pkg}: bump the major number only when you break an existing call, the minor for backward-compatible features, the patch for fixes. A user who installed \texttt{net install ..., from(...)} at v1.2 then knows a jump to v2.0 may need their do-files revised, while v1.3 will not.} All of that assumes the machine can get to GitHub, which is not true in every office. For machines with no internet, a local SSC catalog (\texttt{scrapessc}\index{scrapessc@\texttt{scrapessc}}) lets an air-gapped analyst still find and install community packages.
+A \texttt{.pkg} manifest and a \texttt{stata.toc} in a GitHub repository let colleagues and clients install and update a tool with a single \texttt{net install} line they can paste, and versioning the repository means everyone can pin to, or upgrade from, a known release.\marginnote{Adopt semantic versioning for the \texttt{.pkg}: bump the major number only when you break an existing call, the minor for backward-compatible features, the patch for fixes. A user who installed \texttt{net install ..., from(...)} at v1.2 then knows a jump to v2.0 may need their do-files revised, while v1.3 will not.} All of that assumes the machine can get to GitHub, which is not true in every office. For machines with no internet, \texttt{scrapessc}\index{scrapessc@\texttt{scrapessc}} builds a local catalog of SSC package manifests on a connected machine, so an analyst on an air-gapped machine can still search for community packages; installing one still means bringing its files over from a connected machine.
 
 Two small text files do the distributing. The \texttt{stata.toc} is the table of contents Stata reads first: it lists which packages a repository offers. The \texttt{.pkg} is the manifest for one package: a title line, a distribution date, and a \texttt{f} line for each file to copy. Stata reads both when a colleague runs \texttt{net install}:
 \par
@@ -145,7 +147,7 @@ f dsload.ado
 f dsload.sthlp
 \end{verbatim}
 }
-The install line a colleague pastes points \texttt{net install} at the raw repository folder, giving the package name and a \texttt{from()} URL. Stata reads \texttt{stata.toc}, finds \texttt{dsload}, reads \texttt{dsload.pkg}, and copies the files into the user's ado-path, the same search path Chapter~\ref{ch:workshop} taught you to stack. Nothing about this needs a package server or an SSC submission; a plain GitHub repository is a working distribution channel, which is why a two-person evaluation shop can ship tools the same way a large group does.\marginnote{SSC, the Boston College archive Baum has curated since 1998, remains the front door for discovery: a package there is one \texttt{ssc install} away and shows up in \texttt{search}. GitHub is faster to publish and iterate; the common path is to develop on GitHub and submit to SSC once the tool has stabilized.}
+The install line a colleague pastes points \texttt{net install} at the raw repository folder, giving the package name and a \texttt{from()} URL. Stata reads \texttt{stata.toc}, finds \texttt{dsload}, reads \texttt{dsload.pkg}, and copies the files into the user's ado-path, the same search path Chapter~\ref{ch:workshop} taught you to stack. Nothing about this needs a package server or an SSC submission; a plain GitHub repository is a working distribution channel, which is why a two-person evaluation shop can ship tools the same way a large group does.\marginnote{SSC, the Boston College archive that Christopher F. Baum maintains, remains the front door for discovery: a package there is one \texttt{ssc install} away and shows up in \texttt{search}. GitHub is faster to publish and iterate; the common path is to develop on GitHub and submit to SSC once the tool has stabilized.}
 
 When you publish a version number, you send a signal and take on an obligation. Once a colleague's project pins v1.2, that string names a specific behavior, and republishing different behavior under the same number quietly breaks the one guarantee versioning offers. The damage shows up in their results, not in yours. You keep that promise mechanically: whenever a change would be visible to a user, a new default, a renamed option, a fix that alters output, you ship it under a new number, and the old release stays retrievable as a tagged commit, a bookmarked point in the repository's history any project can always reinstall from. A team that trusts your numbers will pin them. After one silent behavior change, the same team may keep a private copy and stop updating, recreating the three-answers problem at the package level.
 
@@ -181,7 +183,7 @@ The pieces so far, the \texttt{.ado} skeleton, the help file, the two distributi
 \label{fig:ch15-viz-harden}
 \end{figure*}
 
-A maintainer owes a user seven checklist rows, and \texttt{rateshrink} fills all seven. It ships a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so a reader learns the command by pasting rather than by reading source. It opens with a \emph{version line} in the \texttt{.ado} header, \texttt{*! version 0.1.1  06jul2026}, that identifies the package release. This comment is distinct from the executable \texttt{version} statement that selects Stata's language rules. It includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose six blocks assert that the shrunken rates fall in the unit interval, that reliability rises with the denominator, and that an unsupported option combination exits with an error rather than a wrong answer. It supplies the \emph{\texttt{.pkg} and \texttt{stata.toc}} manifests that let \texttt{net install} copy the right files. It ships a \emph{README} that states what the command does, when to reach for it, and where the method comes from. And it has an \emph{install URL}, a raw GitHub folder a colleague pastes once. The seventh row is easy to postpone but necessary for controlled upgrades: a \emph{semantic version}, so a user knows what a version jump means before they upgrade.\marginnote{The version string \texttt{0.1.1} is a promise in three numbers \parencite{prestonwerner2013semver}: the leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} added the \texttt{rel()} reliability option it moved from a patch to a minor bump, signalling \enquote{new capability, old calls still work} without a word of prose.}
+A maintainer owes a user seven checklist rows, and \texttt{rateshrink} fills all seven. It ships a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so a reader learns the command by pasting rather than by reading source. It opens with a \emph{version line} in the \texttt{.ado} header, \texttt{*! version 0.1.2  09nov2026}, that identifies the package release. This comment is distinct from the executable \texttt{version} statement that selects Stata's language rules. It includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose seven blocks assert that the shrunken rates fall in the unit interval, that reliability rises with the denominator, and that an unsupported option combination exits with an error rather than a wrong answer. It supplies the \emph{\texttt{.pkg} and \texttt{stata.toc}} manifests that let \texttt{net install} copy the right files. It ships a \emph{README} that states what the command does, when to reach for it, and where the method comes from. And it has an \emph{install URL}, a raw GitHub folder a colleague pastes once. The seventh row is easy to postpone but necessary for controlled upgrades: a \emph{semantic version}, so a user knows what a version jump means before they upgrade.\marginnote{The version string \texttt{0.1.2} is a promise in three numbers \parencite{prestonwerner2013semver}: the leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} began rejecting \texttt{ci(0)}, which had silently meant \enquote{no interval}, it moved from 0.1.1 to 0.1.2 and said why in its changelog.}
 
 \begin{table}[htbp]
 \centering
@@ -206,7 +208,7 @@ Semantic ver. & \texttt{major.minor.patch}    & What a version jump means \\
 \subsection{Checking the tests and the statistical method}\label{sec:ch15-trust-rows}
 Read the test battery alongside the documented statistical method. When your command computes a statistic nobody can check by eye (a shrunken rate is a weighted blend of a raw rate and a prior), you need a test that fails loudly when the arithmetic drifts, because the alternative is a dashboard that shows plausible-but-wrong numbers to a board. The method reference in the README gives you a way to check the intended calculation. \texttt{rateshrink}'s help file, README, and \texttt{.ado} header all point at the same companion methods paper, so a reader who wants to know why the reliability weight is defined the way it is can follow one trail from the command to the statistics.\marginnote{Naming the software and the method it implements so both can be cited and found does for one small tool what \textcite{smith2016software} asked of all research code: their six software-citation principles are importance, credit and attribution, unique identification, persistence, accessibility, and specificity.}
 
-Consider writing tests for expected behavior before implementing the command. We wrote the six blocks in \texttt{test\_rateshrink.do} before the arithmetic existed, so they stood as a behavioral contract and we could compare the implementation with those expectations as we wrote it. Working in that order makes the expected behavior explicit, and it leaves the specification behind as a permanent tripwire for every future edit.
+Consider writing tests for expected behavior before implementing the command. We wrote the first six blocks in \texttt{test\_rateshrink.do} before the arithmetic existed (the seventh came with the 0.1.2 fix), so they stood as a behavioral contract and we could compare the implementation with those expectations as we wrote it. Working in that order makes the expected behavior explicit, and it leaves the specification behind as a permanent tripwire for every future edit.
 
 The \enquote{weighted blend} the test guards is a single line of arithmetic, and seeing it makes both the test and the reliability column legible. For unit $i$ with raw rate $r_i$ and denominator $n_i$, the shrunken rate is
 \[
@@ -244,21 +246,22 @@ rateshrink, success(y) denominator(n) ///
 display r(meanrel)
 \end{verbatim}
 }
-On this seeded run the mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest single move, \texttt{r(maxmove)} $= 0.206$, lands on a site whose raw rate was zero: with only a handful of observations behind it, that zero is pulled up toward the pooled mean of about 0.21 rather than reported as a true zero. The reliability column makes the logic legible, the command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so a reader can see which rates carry weight and which are mostly borrowed from the prior.
+On this seeded run the mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest single move, \texttt{r(maxmove)} $= 0.206$, lands on a site whose raw rate was zero: with only a handful of observations behind it, that zero is pulled up toward the pooled mean of about 0.21 rather than reported as a true zero. The reliability column makes the logic legible: the command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so a reader can see which rates carry weight and which are mostly borrowed from the prior.
 \end{kaobox}
 
-Two caveats keep the claim honest and inside what the tool was tested to do. The prior is estimated by method of moments from the same units being shrunk, so with fewer than about ten units the prior itself is noisy and the command falls back to a uniform prior and says so; and the posterior intervals treat that estimated prior as known exactly, so when units are few the intervals run slightly narrower than the true uncertainty. The \texttt{rel()} reliability is defined for the Beta-binomial model only, and asking for it under the Poisson-gamma model exits with an error rather than returning a misleading number.\marginnote{Boundaries like these are what a good README states plainly: a tool that documents where it stops being trustworthy is more useful than one that pretends to have no edges.}
+Two caveats keep the claim honest and inside what the tool was tested to do. The prior is estimated by method of moments from the same units being shrunk, so with fewer than about ten units the prior itself is noisy; when the units vary more than the binomial model allows, the command falls back to a uniform prior and says so; and the posterior intervals treat that estimated prior as known exactly, so when units are few the intervals run slightly narrower than the true uncertainty. The \texttt{rel()} reliability is defined for the Beta-binomial model only, and asking for it under the Poisson-gamma model exits with an error rather than returning a misleading number.\marginnote{Boundaries like these are what a good README states plainly: a tool that documents where it stops being trustworthy is more useful than one that pretends to have no edges.}
 
 You can use the same review process for another shared command. Every shared tool a small evaluation shop ships, whether it stabilizes rates, builds a project skeleton, or suppresses small cells for disclosure review, passes through the same seven rows, and a colleague deciding whether to trust it reads those rows in the same order. When you build your own, the checklist is the specification: stop when the last row is filled.
 
 \section{When to drop into Mata or Python}
-When should you leave Stata's main language? You can begin by identifying which part of the task would benefit from another language, while keeping the main analysis in Stata. Stata is the system of record and the project manager; Python handles what Stata does not do natively, web scraping, API calls, PDF parsing, LLM requests, as earlier chapters showed; and Mata\index{Mata}, Stata's compiled matrix language, is worth reaching for only where a matrix computation or a tight loop is genuinely too slow in ordinary Stata code.\marginnote{Before rewriting a slow loop in Mata, check whether the slowness is the loop or the disk: a vectorized \texttt{gen}, or \texttt{gtools} for by-group work, often beats a hand-tuned Mata routine and stays readable. Mata is useful for genuine matrix algebra, not for looping over observations.} The command \texttt{lstrfun}\index{lstrfun@\texttt{lstrfun}}, which manipulates macros with Mata's fast string functions, is the kind of narrow, real win that justifies dropping down a level.
+When should you leave Stata's main language? You can begin by identifying which part of the task would benefit from another language, while keeping the main analysis in Stata. Stata is the system of record and the project manager; Python handles what Stata does not do natively, web scraping, API calls, PDF parsing, LLM requests, as earlier chapters showed; and Mata\index{Mata}, Stata's compiled matrix language, is worth reaching for only where a matrix computation or a tight loop is genuinely too slow in ordinary Stata code.\marginnote{Before rewriting a slow loop in Mata, check whether the slowness is the loop or the disk: a vectorized \texttt{gen}, or \texttt{gtools} for by-group work, is often fast enough and stays readable. Mata is useful for genuine matrix algebra, not for looping over observations.} The community-contributed command \texttt{lstrfun}\index{lstrfun@\texttt{lstrfun}} is an example of the narrow case: it applied Mata's string functions to local macros longer than Stata's own string functions could then handle.
 
 \subsection{A worked example: vectorize first, loop last}\label{sec:bench}
 The advice to reach for a loop last is easy to give and easy to ignore, so it is worth measuring. You will finish this section with wall-clock numbers for each approach and a ten-line timing recipe you can rerun on your own slow step, which costs a minute and can save you the rewrite you were about to attempt. The task is deliberately plain: compute a new variable, the squared value of \texttt{x}, on a simulated one-million-row dataset, three ways. The first way is a vectorized \texttt{gen}, Stata's native idiom. The second drops into Mata, reads the column into a matrix, squares it, and writes it back. The third is the anti-pattern: an explicit \texttt{forvalues} loop that touches one observation at a time with \texttt{replace ... in}. We time each with Stata's \texttt{timer}\index{timer@\texttt{timer}}:
 \par
 {\footnotesize
 \begin{verbatim}
+capture set processors 1     // one core, as in Stata/SE
 set seed 20260704
 set obs 1000000
 gen double x = runiform()
@@ -280,29 +283,29 @@ timer list
 \end{verbatim}
 }
 The Mata line is the one to decode: \texttt{st\_data(., "x")} pulls the variable into Mata as a column, \texttt{:\^{}2} squares it\marginnote{Mata's colon operators work element-wise, which is why \texttt{:\^{}2} squares the column one element at a time.}, and \texttt{st\_store} writes the result back into \texttt{y2}.
-You settle the argument by reading the \texttt{timer list} output, and the numbers below are the real result of running this do-file (\texttt{ch15\_bench.do}) on simulated data:
+You settle the argument by reading the \texttt{timer list} output, and the numbers below are the real result of running this do-file (\texttt{ch15\_bench.do}) on simulated data, with Stata held to one processor core as Stata/SE runs:
 
 \begin{table*}[htbp]
 \centering
-\caption[Three ways to build one variable, one million rows]{Wall-clock seconds to compute \texttt{x\textasciicircum 2} on one million simulated rows, three ways, timed with Stata's \texttt{timer} in \texttt{ch15\_bench.do}. Vectorized \texttt{gen} wins; Mata beats the explicit loop by orders of magnitude; the row-at-a-time loop is the method to reach for last.}
+\caption[Three ways to build one variable, one million rows]{Wall-clock seconds to compute \texttt{x\textasciicircum 2} on one million simulated rows, three ways, timed with Stata's \texttt{timer} in \texttt{ch15\_bench.do} on an Apple-silicon Mac with one processor core, as in Stata/SE. Vectorized \texttt{gen} and the Mata column both take about two hundredths of a second or less; the explicit loop takes about ninety times as long as \texttt{gen}, and the row-at-a-time loop is the method to reach for last.}
 \label{tab:matabench}
 \begin{tabular}{lr}
 \hline
 Method                       & Seconds \\
 \hline
-Vectorized \texttt{gen}      & 0.024 \\
-Mata matrix column           & 0.030 \\
-Explicit \texttt{forvalues}  & 1.555 \\
+Vectorized \texttt{gen}      & 0.022 \\
+Mata matrix column           & 0.014 \\
+Explicit \texttt{forvalues}  & 2.005 \\
 \hline
 \end{tabular}
 \end{table*}
 
-Read the table in ratios, not milliseconds. The vectorized \texttt{gen} and the Mata routine both finish in about three hundredths of a second, close enough that the difference between them would not register in a real pipeline. In this recorded run, the explicit loop takes more than a second and a half, roughly sixty-five times longer than \texttt{gen}, to produce the same column, and the do-file confirms with an \texttt{assert} that all three columns match to twelve digits. The ratio has a mechanical explanation: \texttt{gen} and Mata each hand the whole million-element vector to compiled code once, while the loop pays Stata's per-command interpreter overhead a million separate times. So reach in this order: vectorize first, drop to Mata only when the operation is genuinely matrix algebra that \texttt{gen} cannot express, and treat an observation-by-observation loop as the method of last resort.\marginnote{The gap looks modest here because \texttt{replace ... in} is one of Stata's cheaper per-observation commands; a different loop body changes the ratio, so time the actual operation before extrapolating this benchmark.}
+Read the table in ratios, not milliseconds. The vectorized \texttt{gen} and the Mata routine both finish in about two hundredths of a second or less; Mata was slightly faster in this run, but the difference between them would not register in a real pipeline. In this recorded run, the explicit loop takes about two seconds, roughly ninety times longer than \texttt{gen}, to produce the same column, and the do-file confirms with an \texttt{assert} that all three columns match to twelve digits. The ratio has a mechanical explanation: \texttt{gen} and Mata each hand the whole million-element vector to compiled code once, while the loop pays Stata's per-command interpreter overhead a million separate times. So reach in this order: vectorize first, drop to Mata only when the operation is genuinely matrix algebra that \texttt{gen} cannot express, and treat an observation-by-observation loop as the method of last resort.\marginnote{Timings vary from run to run: across six runs on the same machine the loop took 1.5 to 2.0 seconds and \texttt{gen} about 0.02 seconds. A different loop body also changes the ratio, so time the actual operation before extrapolating this benchmark.}
 
-Hold extra languages out of a pipeline the way you hold unrequested options out of a command. When a slow step seems to demand a Mata rewrite, run a timer first: ten lines on simulated data, like the benchmark above, settle in a minute what a hallway debate about speed never settles, and the verdict is often that the rewrite buys nothing a vectorized line does not already deliver. The box below describes \texttt{lstrfun}, the packaged exception introduced earlier in this section: a case where dropping to Mata genuinely pays, because Mata's compiled string functions beat ordinary macro handling inside a tight loop.
+Hold extra languages out of a pipeline the way you hold unrequested options out of a command. When a slow step seems to demand a Mata rewrite, run a timer first: ten lines on simulated data, like the benchmark above, settle in a minute what a hallway debate about speed never settles, and the verdict is often that the rewrite buys nothing a vectorized line does not already deliver. The box below describes \texttt{lstrfun}, the packaged example introduced earlier in this section: a case where Mata supplied something ordinary Stata code of its time could not.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{lstrfun}]
-\textbf{Integrated command:} \texttt{lstrfun}. Modifies local macros using Mata's compiled string functions, for fast text manipulation inside loops where ordinary macro handling would drag.
+\textbf{Integrated command:} \texttt{lstrfun} (Dan Blanchette; \texttt{ssc install lstrfun}). Modifies local macros with Mata's string functions, which were not bound by the 244-character limit on Stata's own string functions in Stata 12 and earlier. Since Stata 13, Stata's string functions accept strings of up to two billion bytes, so check whether ordinary macro functions already handle your macro before adding the dependency.
 \end{kaobox}
 
 Use the timing results to decide whether the additional language solves a measured problem. When it does, document the inputs, outputs, and dependencies of that step so a colleague can rerun it with the rest of the analysis.
@@ -358,15 +361,18 @@ datadeposit, to(nlsw88_deposit) authors("Evaluation team") replace ///
     title("NLSW 1988 extract for the wage team")
 \end{verbatim}
 }
-Stata answers with a short receipt, and the line to read first is the last one:
+Stata answers with a short receipt (we have shortened the folder path), and the line to read first is the round-trip line:
 \par
-{\footnotesize
+{\scriptsize
 \begin{verbatim}
+------------------------------------------------------------------------
 datadeposit wrote .../nlsw88_deposit
   profile full, datasets: nlsw88
   nlsw88: 2246 obs, 9 vars
   data formats: csv dta rds
   Stata round trip (csv + setup.do vs. the data): passed
+  README.md   open the folder
+------------------------------------------------------------------------
 \end{verbatim}
 }
 The round-trip line reports a test the command ran on its own output. It rebuilt the dataset from the plain-text csv with the Stata setup script it had just written, then compared the result with the data in memory: values, storage types, formats, labels, notes, and characteristics. \marginnote{The \texttt{.rds} copy is written by R, which the command finds by itself. On a machine without R the deposit is still written; the receipt says the \texttt{.rds} was skipped and how to add it, and R users rebuild the data from the csv instead.}When it says \texttt{passed}, you know the portable copy contains everything the Stata file contains. Figure~\ref{fig:ch15-deposit-folder} lists what is now in the folder.
@@ -408,7 +414,7 @@ nlsw88_deposit/
 \label{fig:ch15-deposit-folder}
 \end{figure*}
 
-Now take the R colleague's seat. They have the folder and base R, and they have never installed \texttt{datadeposit}. They run the setup script and ask for the things a plain export would have lost:
+Now take the R colleague's seat. They have the folder and R, and they have never installed \texttt{datadeposit}. The setup script needs only base R; the last line below uses the \texttt{haven} package to show the labels. They run the setup script and ask for the things a plain export would have lost:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -418,7 +424,7 @@ attr(nlsw88$wage, "notes")
 table(haven::as_factor(nlsw88$union), useNA = "ifany")
 \end{verbatim}
 }
-R returns the question wording, the note, and a tabulation in which \enquote{Don't know} is still its own category:
+The script first prints one line reporting what it built (\texttt{setup: built nlsw88 (2246 obs, 9 vars, 9 variable labels, 10 value labels, 10 characteristics)}). R then returns the question wording, the note, and a tabulation in which \enquote{Don't know} is still its own category:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -439,7 +445,7 @@ df.attrs["datadeposit"]["questions"]["union"]
 df.attrs["variable_value_labels"]["union"]
 \end{verbatim}
 }
-The second line returns the same question wording, and the third returns \texttt{\{0: 'Nonunion', 1: 'Union', '.d': "Don't know"\}}. The program officer needs no script at all: \texttt{nlsw88.csv} and \texttt{nlsw88\_codebook.xlsx} open in Excel.
+The third line returns the same question wording, and the fourth returns \texttt{\{0: 'Nonunion', 1: 'Union', '.d': "Don't know"\}}. The program officer needs no script at all: \texttt{nlsw88.csv} and \texttt{nlsw88\_codebook.xlsx} open in Excel.
 
 \subsection{When a colleague changes the data}\label{sec:deposit-versions}
 Sooner or later someone picks up the deposit, fixes something, and wants to send it back, and the question is whether they should edit the folder or make a new one. We suggest you treat a deposit as a snapshot and never edit it, for the reason archives give: anyone who already ran an analysis on version~1 must be able to get version~1 again. A change therefore becomes a new deposit that names the old one as its parent. In Stata the whole exchange is three lines:
@@ -496,7 +502,7 @@ DOI record        & openICPSR            & Cite the archive, and find it again i
 \end{tabular}
 \end{table*}
 
-The manifest is worth assembling because each row answers a question a replicator would otherwise have to email you. The environment note is the row most often left out, and the one most often wanted later: without a record of which Stata version and which community-package releases produced the tables, a rerun can differ. Record exact package releases or commits, and retain their source where redistribution is permitted; the \texttt{version 17.0} statement does not freeze community-contributed ado-files or external Python libraries.\marginnote{Pin shared tools too: record the exact release of every house command the code calls, \texttt{rateshrink 0.1.1} rather than \texttt{rateshrink}, because a replicator who installs today's release may be running behavior the original analysis never saw.} Into the archive go the data, the code, the codebooks, and a record of the environment, everything a stranger would need to reproduce the work without asking. That is the four principles kept after the contract ends: the analysis stays replicable, the next team can extend it, a reader can access it, and the findings remain something someone can act on. An evaluation that is archived this way is one whose credibility does not expire with its funding.
+The manifest is worth assembling because each row answers a question a replicator would otherwise have to email you. The environment note is the row most often left out, and the one most often wanted later: without a record of which Stata version and which community-package releases produced the tables, a rerun can differ. Record exact package releases or commits, and retain their source where redistribution is permitted; the \texttt{version 17.0} statement does not freeze community-contributed ado-files or external Python libraries.\marginnote{Pin shared tools too: record the exact release of every house command the code calls, \texttt{rateshrink 0.1.2} rather than \texttt{rateshrink}, because a replicator who installs today's release may be running behavior the original analysis never saw.} Into the archive go the data, the code, the codebooks, and a record of the environment, everything a stranger would need to reproduce the work without asking. That is the four principles kept after the contract ends: the analysis stays replicable, the next team can extend it, a reader can access it, and the findings remain something someone can act on. An evaluation that is archived this way is one whose credibility does not expire with its funding.
 
 \paragraph{Where this leaves you.} You can extract repeated code into an ado-file, document its syntax and examples, test its behavior, and distribute a versioned package. You can also time a slow step before deciding whether Mata or Python is useful, hand an analysis file to colleagues who work in R and Python as a deposit they can open and check, and prepare an archive containing the data, code, documentation, and software versions needed to reproduce the work. Use the \texttt{rateshrink} checklist as a starting point for reviewing your own tools, then add tests for the cases your projects actually encounter. The appendices collect the setup guide, toolkit, worked examples, capstone, and dataset registry.
 

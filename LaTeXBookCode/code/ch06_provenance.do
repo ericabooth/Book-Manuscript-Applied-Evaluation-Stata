@@ -84,17 +84,21 @@ confirm file "TWCwages/_documentation/TWCwages_codebook.xlsx"
 * ---- 5. HUMAN REVIEW: a reviewer corrects the metadata itself ---------------
 * Export the tags, one row per variable per tag ...
 srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
-* ... the reviewer fixes a wrong vintage in that file ...
+* ... the reviewer fixes a wrong vintage in that file.  srctag 2.0.2 keeps
+* the vintage twice (source_vintage and the structured src_vintage), so the
+* reviewer corrects both rows ...
 preserve
 quietly {
     use "TWCwages/_documentation/lineage.dta", clear
-    replace value = "2019q1-2021q4" if charname == "source_vintage"
+    replace value = "2019q1-2021q4" if inlist(charname, "source_vintage", "src_vintage")
     save "TWCwages/_documentation/lineage.dta", replace
 }
 restore
 * ... and the edits fold back in: guarded, receipted, then re-signed
+set linesize 120                     // the receipt's lines run past 80
 srctag apply using "TWCwages/_documentation/lineage.dta", replace
 assert r(n_applied) == 2
+set linesize 80
 srctag sign
 quietly save "TWCwages/02_cleaned/TWCwages_analytic.dta", replace
 * regenerate what the corrections made stale

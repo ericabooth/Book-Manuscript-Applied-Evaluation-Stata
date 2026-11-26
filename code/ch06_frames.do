@@ -28,6 +28,7 @@ frame indlevel {
     list in 1/4, noobs abbrev(12)  // printed in the book
     count                          // 12 industries
     assert r(N) == 12
+    assert n_women[1] == 17 & n_women[2] == 4 & n_women[3] == 29 & n_women[4] == 367
 }
 
 *--- Link the levels, then pull across only what is needed -------------------*

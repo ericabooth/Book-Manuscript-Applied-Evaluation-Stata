@@ -68,7 +68,7 @@ local frag "ch11_wage_table.tex"
 local body "$output/ch11_wage_body.tex"
 esttab m1 m2 using "`body'", replace fragment ///
     label collabels(none) nonotes nostar ///
-    b(%9.1f) se(%9.1f) ///
+    nobaselevels b(%9.1f) se(%9.1f) ///
     stats(N r2, fmt(%9.0fc %9.3f) ///
         labels("Participants" "R-squared")) ///
     order(hours exper female) ///
@@ -97,16 +97,17 @@ file close `fh'
 di "---FRAGMENT WRITTEN---"
 type "$output/`frag'"
 
-*--- (d) The same numbers, shipped to Excel with -putexcel- (display path) ----*
-* This block writes a formatted one-tab workbook a funder opens in Excel.
-* Shown for reference; the .xlsx is a delivery artifact, not a book input.
-putexcel set "$output/ch11_earnings_summary.xlsx", replace
-putexcel A1 = "Program earnings model (simulated)", bold
-putexcel A2 = "Term"        B2 = "Dose only"  C2 = "Dose + controls", bold
+*--- (d) The same numbers, shipped to Excel with -putexcel- ------------------*
+* Exactly the block printed in Chapter 11: restore the controlled model first,
+* so _b[] and e() come from m2 and not from whatever ran last. Every value cell
+* reads a stored result; no number is typed.
+estimates restore m2
+putexcel set "$output/summary.xlsx", replace
+putexcel A1 = "Program earnings model", bold
+putexcel A2 = "Term" B2 = "Dose + controls", bold
 putexcel A3 = "Training hours ($ per qtr each)"
-putexcel B3 = (_b[hours])   C3 = (0)     // filled from stored estimates
-putexcel A4 = "Participants"
-putexcel B4 = (e(N))
+putexcel B3 = (_b[hours])
+putexcel A4 = "Participants" B4 = (e(N))
 putexcel save
 
 di "DONE"

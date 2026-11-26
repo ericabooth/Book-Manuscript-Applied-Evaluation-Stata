@@ -3,7 +3,7 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 356 pages: fifteen chapters in five parts, five appendices, 72 figures, and 32 tables. The text may change before publication.
+**Status:** complete manuscript draft (preprint). 364 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
 **Read it:** [`LaTeXBookCode/main.pdf`](LaTeXBookCode/main.pdf)
 
@@ -45,33 +45,34 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 
 ## Every printed number comes from a do-file
 
-Each worked example in the book is a do-file in [`code/`](code/), and those do-files produced every figure, table, and printed result. The examples use public downloads, datasets shipped with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community package.
+Each chapter's worked examples, and the capstone of Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, datasets shipped with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community package.
 
 To run the examples:
 
 1. Open `code/00_control.do` and set the one `global root` line to the folder that holds `code/`.
 2. Run `code/01_install.do` once to install the packages the book uses.
-3. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild everything in order.
+3. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eleven are on SSC and install in one line each:
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each; this loop, run from a do-file, installs them all:
 
 ```stata
-ssc install projectbuilder
-ssc install combineall
-ssc install convertanything
-ssc install datadictionary
-ssc install reshapehelper
-ssc install webapi
-ssc install googlesheets
-ssc install googlechart
-ssc install statashiny
-ssc install dashboardbuilder
-ssc install statplot
+foreach p in webapi googlesheets googlechart statashiny dashboardbuilder ///
+    projectbuilder combineall convertanything datadictionary reshapehelper ///
+    statplot srctag surveymap nearmrg validemail gemini writeinput ///
+    editanything usepackage importr {
+    ssc install `p'
+}
 ```
 
-`statplot` is joint work with Nicholas J. Cox. The fourteen packages built alongside the book, four of which are also among the SSC eleven, live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, `peermatch`, and `undummy`. Others, such as `sparkta2`, `webdoc2`, `mergemap`, and `surveymap`, install from their own repositories on [github.com/ericabooth](https://github.com/ericabooth). Appendix C of the book lists every package the book uses, ours and other people's, with the chapter that teaches it.
+The fourteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, `peermatch`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the twenty on SSC; the other ten install from GitHub with one line each, for example:
+
+```stata
+net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
+```
+
+Other packages, such as `sparkta2`, `webdoc2`, `mergemap`, `peerpick`, and `datadeposit`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth). [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
 
 ## Repository layout
 

@@ -95,8 +95,8 @@ label define bar 1 "transport" 2 "childcare" 3 "schedule" ///
 label values truth bar
 gen byte agree = truth==model
 graph bar (mean) agree, over(truth, label(labsize(small))) ///
-    ytitle("Share model matches gold standard") ///
-    title("Model-human agreement by barrier category", ///
+    ytitle("Share LLM matches gold standard") ///
+    title("LLM-human agreement by barrier category", ///
         size(medium)) ///
     note("Simulated 150-note gold standard, seed 20260704", ///
         size(vsmall)) ///
@@ -164,6 +164,8 @@ input str60 pass1 str60 pass2
 end
 llmsieve pass1 pass2, gendelta(delta) genflag(review)
 assert r(flagged) == 1
+format delta %5.3f
+list pass1 delta review, noobs clean
 di "LLMSIEVE_DEMO_OK"
 
 *==============================================================================*

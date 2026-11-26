@@ -6,7 +6,11 @@
 * (b) Event-study figure from csdid (pre-trend read).
 * (c) ROI Monte Carlo -> tornado horizontal-bar chart.
 * All blocks are SIMULATED with seed 20260704 and labeled simulated in the text.
-* Packages assumed preinstalled: reghdfe, ftools, csdid, drdid, estout.
+* Packages assumed preinstalled: reghdfe, ftools (01_install.do) and csdid
+* 2.0 or later (ssc install csdid). csdid 2.0 (SSC, November 2026) moved five
+* defaults; the options below pin the comparison group (never treated), the
+* base period (varying), and analytical pointwise standard errors, so the
+* printed numbers do not depend on those defaults.
 *==============================================================================*
 * Globals defined locally so this file runs standalone; in the full book
 * project they are set once by code/00_control.do instead.
@@ -59,10 +63,15 @@ scalar twfe_se = _se[treated]
 
 *--- (a) Callaway-Sant'Anna: clean comparison group, then aggregate -----------*
 di "---CSDID SIMPLE AGGREGATION---"
-csdid y, ivar(unit) time(period) gvar(cohort) method(dripw)
+csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
+    nevertreated base_period(varying) analytical pointwise
 estat simple
-scalar cs_b  = r(b)[1,1]
-scalar cs_se = sqrt(r(V)[1,1])
+matrix T = r(table)
+scalar cs_b  = T[1,1]
+scalar cs_se = T[2,1]
+* freeze: the chapter prints 3.26 (0.29) and 4.86 (0.37)
+assert abs(twfe_b - 3.26) < 0.005 & abs(twfe_se - 0.29) < 0.005
+assert abs(cs_b - 4.86) < 0.005 & abs(cs_se - 0.37) < 0.005
 
 di "---THREE NUMBERS SIDE BY SIDE---"
 di "true ATT  = " %5.3f true_att
@@ -71,22 +80,36 @@ di "csdid     = " %5.3f cs_b    "  (se " %4.3f cs_se ")"
 
 *--- (b) Event study: aggregate by time since treatment, plot -----------------*
 di "---CSDID EVENT AGGREGATION---"
-csdid y, ivar(unit) time(period) gvar(cohort) method(dripw)
+csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
+    nevertreated base_period(varying) analytical pointwise
 estat event
-csdid_plot,                                                          ///
-    title("Event study: effect by time since treatment",            ///
-        size(medium))                                                ///
-    ytitle("Estimated effect (outcome units)", size(small))          ///
-    xtitle("Periods since treatment", size(small))                   ///
-    note("Simulated: 60 units, 12 periods, cohorts at t=5 and t=9," ///
-        " never-treated controls; true effect grows 2 to 9.",        ///
-        size(vsmall))                                                ///
-    legend(order(2 "Pre-treatment (should be flat near 0)"           ///
-        4 "Post-treatment (the estimated effect)")                   ///
-        rows(2) size(small) position(3)                              ///
-        region(lstyle(none)))                                        ///
+* csdid 2.0's csdid_plot draws a quick look and takes no styling options;
+* csdid_plot, saving() exports the numbers behind it, which we draw with twoway.
+csdid_plot, saving("$clean/ch08_event_plot") replace
+preserve
+use "$clean/ch08_event_plot", clear
+assert _N == 15
+twoway (rbar ci_low ci_high x if series=="Pre",  barwidth(0.7)            ///
+            fcolor(eltblue%60) lwidth(none))                              ///
+       (rbar ci_low ci_high x if series=="Post", barwidth(0.7)            ///
+            fcolor(cranberry%35) lwidth(none))                            ///
+       (scatter estimate x if series=="Pre",  msymbol(O) mcolor(ebblue))  ///
+       (scatter estimate x if series=="Post", msymbol(O) mcolor(cranberry)), ///
+    yline(0, lcolor(black) lpattern(dash))                               ///
+    title("Event study: effect by time since treatment",                 ///
+        size(medium))                                                    ///
+    ytitle("Estimated effect (outcome units)", size(small))              ///
+    xtitle("Periods since treatment", size(small))                       ///
+    note("Simulated: 60 units, 12 periods, cohorts at t=5 and t=9,"     ///
+        " never-treated controls; true effect grows 2 to 9.",            ///
+        size(vsmall))                                                    ///
+    legend(order(3 "Pre-treatment (should be flat near 0)"               ///
+        4 "Post-treatment (the estimated effect)")                       ///
+        rows(2) size(small) position(3)                                  ///
+        region(lstyle(none)))                                            ///
     graphregion(margin(l=2 r=6)) ysize(4.2) xsize(7.0)
 graph export "$figures/ch08_event.png", replace width(2400)
+restore
 di "FIGURE_EVENT_SAVED"
 
 *--- (c) ROI Monte Carlo -----------------------------------------------------*
@@ -112,6 +135,8 @@ forvalues i = 1/`reps' {
 }
 di "---ROI DISTRIBUTION---"
 summarize roi, detail
+* freeze: the chapter prints median 1.47, p10 0.40, p90 2.86
+assert abs(r(p50) - 1.47) < 0.005 & abs(r(p10) - 0.40) < 0.005 & abs(r(p90) - 2.86) < 0.005
 
 *--- (c) Tornado: one-at-a-time sensitivity, low/high swing per input ---------*
 * Center each input; move ONE input to its low/high plausible bound with the
@@ -164,7 +189,7 @@ gsort -swing
 di "---TORNADO SWINGS (ROI range per input)---"
 list input swing, noobs
 
-graph hbar (asis) swing, over(input, sort(1)                          ///
+graph hbar (asis) swing, over(input, sort(1) descending               ///
         label(labsize(small)))                                        ///
     bar(1, color(navy)) blabel(bar, format(%4.2f))                    ///
     ytitle("Swing in ROI (low bound to high bound)", size(small))     ///
@@ -199,5 +224,25 @@ gen byte flip = profA != profB
 summarize flip if dist < .5
 summarize flip if dist >= 1.5
 di "CUTSCORE_FLIP_OK"
+
+*==============================================================================*
+* (e) Margin note in the cut-score section: a median split of hourly wages
+*     on nlsw88, R-squared on schooling (raw wage, split, log wage).
+*==============================================================================*
+sysuse nlsw88, clear
+quietly regress wage grade
+local r2_raw = e(r2)
+quietly summarize wage, detail
+gen byte above = wage > r(p50)
+quietly regress above grade
+local r2_split = e(r2)
+gen lnwage = ln(wage)
+quietly regress lnwage grade
+local r2_log = e(r2)
+di "R2 raw = " %5.3f `r2_raw' "  split = " %5.3f `r2_split' ///
+   "  log = " %5.3f `r2_log' "  split cost vs log = " %4.1f 100*(1 - `r2_split'/`r2_log') "%"
+assert abs(`r2_raw' - 0.106) < 0.0005 & abs(`r2_split' - 0.158) < 0.0005
+assert abs(100*(1 - `r2_split'/`r2_log') - 8.7) < 0.05
+di "MEDIANSPLIT_OK"
 
 di "DONE"

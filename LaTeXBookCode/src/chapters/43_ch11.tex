@@ -68,13 +68,14 @@ eststo m2: regress earn hours exper female i.cohort
 }
 Read the second model in the client's units: the coefficient on training hours is the estimated difference in quarterly earnings associated with an additional training hour, holding experience, sex, and cohort fixed. These are simulated records, so the exercise teaches how to interpret and export a regression, rather than establishing what a real training program achieved. In an evaluation, participants who complete more hours may differ in motivation, available time, or other unmeasured characteristics. The controlled regression alone would not establish that adding an hour of training caused the earnings difference.
 
-Reproducible reporting\index{reproducible reporting} becomes concrete the moment that table is generated rather than typed. The next command hands \texttt{esttab}\index{esttab@\texttt{esttab}}\marginnote{\texttt{esttab}, like \texttt{eststo}, is part of the \texttt{estout} package, which Chapter~\ref{ch:workshop}'s install file fetched.} the two stored models and writes a \LaTeX{} table fragment to disk, in the book's own plain-\texttt{\textbackslash hline} style with no \texttt{booktabs}, which the manuscript then \texttt{\textbackslash input}s directly:
+Reproducible reporting\index{reproducible reporting} becomes concrete the moment that table is generated rather than typed. The next command hands \texttt{esttab}\index{esttab@\texttt{esttab}}\marginnote{\texttt{esttab}, like \texttt{eststo}, is part of the \texttt{estout} package, which Chapter~\ref{ch:workshop}'s install file fetched.} the two stored models and writes the body of a \LaTeX{} table to disk, in the book's own plain-\texttt{\textbackslash hline} style with no \texttt{booktabs}:
 \par
 {\footnotesize
 \begin{verbatim}
-esttab m1 m2 using "$output/ch11_wage_table.tex", ///
+esttab m1 m2 using "$output/ch11_wage_body.tex", ///
     replace fragment label collabels(none)      ///
-    nonotes nostar b(%9.1f) se(%9.1f)            ///
+    nonotes nostar nobaselevels                 ///
+    b(%9.1f) se(%9.1f)                          ///
     stats(N r2, fmt(%9.0fc %9.3f)                ///
         labels("Participants" "R-squared"))      ///
     order(hours exper female)                    ///
@@ -82,11 +83,11 @@ esttab m1 m2 using "$output/ch11_wage_table.tex", ///
     mtitle("Dose only" "Dose + controls")
 \end{verbatim}
 }
-Table~\ref{tab:wage} includes the file that command wrote when the book is compiled. If you write your report in Word rather than \LaTeX{}, the same command serves: point \texttt{using} at an \texttt{.rtf} file and drop \texttt{fragment}, and Word opens the result directly.
+The \texttt{fragment} option writes only the rows. The companion \texttt{ch11\_tables.do} then wraps them, with a short \texttt{file read}/\texttt{file write} loop, in a \texttt{tabular} with \texttt{\textbackslash hline} rules and saves the result as \texttt{ch11\_wage\_table.tex}, which the manuscript \texttt{\textbackslash input}s directly; \texttt{nobaselevels} drops the empty row for the 2022 base cohort. Table~\ref{tab:wage} includes that file when the book is compiled. If you write your report in Word rather than \LaTeX{}, the same command serves: point \texttt{using} at an \texttt{.rtf} file and drop \texttt{fragment}, and Word opens the result directly.
 
 \begin{table*}[htbp]
 \centering
-\caption[Reproducible earnings table, ingested from a do-file]{Program earnings model for a simulated workforce cohort (seed \texttt{20260704}). OLS coefficients with standard errors in parentheses; earnings are dollars per quarter. \textbf{This table is not typed:} \texttt{ch11\_tables.do} estimated the two models and wrote this exact \texttt{tabular} with \texttt{esttab}; the book ingests it with \texttt{\textbackslash input\{ch11\_wage\_table.tex\}}. Rerun the do-file and the numbers here update on the next compile.}
+\caption[Reproducible earnings table, ingested from a do-file]{Program earnings model for a simulated workforce cohort (seed \texttt{20260704}). OLS coefficients with standard errors in parentheses; earnings are dollars per quarter; cohort coefficients are relative to the 2022 cohort. \textbf{This table is not typed:} \texttt{ch11\_tables.do} estimated the two models, wrote the rows with \texttt{esttab}, and wrapped them in this \texttt{tabular}; the book ingests it with \texttt{\textbackslash input\{ch11\_wage\_table.tex\}}. Rerun the do-file and the numbers here update on the next compile.}
 \label{tab:wage}
 \input{ch11_wage_table.tex}
 \end{table*}
@@ -110,7 +111,7 @@ putexcel A4 = "Participants" B4 = (e(N))
 putexcel save
 \end{verbatim}
 }
-Because \texttt{putexcel} fills \texttt{B3} from \texttt{\_b[hours]} rather than from a typed number, the workbook cannot fall out of step with the model that produced the \LaTeX{} table on the same run. When you deliver in the client's native format, the work becomes accessible, and when you automate the write, a dreaded recurring chore becomes a rerun. Figure~\ref{fig:ch11-viz-workbook} is the tab those six lines build, as the client opens it.
+Because \texttt{putexcel} fills \texttt{B3} from \texttt{\_b[hours]} rather than from a typed number, the workbook cannot fall out of step with the model that produced the \LaTeX{} table on the same run. When you deliver in the client's native format, the work becomes accessible, and when you automate the write, a dreaded recurring chore becomes a rerun. Figure~\ref{fig:ch11-viz-workbook} is the tab those lines build, as the client opens it.
 
 \begin{figure*}[htbp]
 \centering
@@ -186,12 +187,12 @@ Before the workflow, we define the terms used in the commands below. A \emph{She
 When you deliver through a live Sheet, you need the same spec as the workbook, plus one extra agreement, because here the team is editing while the do-file is writing. Settle the tab boundary by name: give every tab the do-file rebuilds a marker in the title, a suffix like \texttt{(auto)} the team learns to treat as read-only, and keep the team's notes and flags on tabs the do-file never touches. Settle the cadence too, since a refresh that lands mid-meeting on an unexpected day reads as a glitch rather than a feature; a named schedule (\enquote{rebuilds Mondays at 7 a.m.}) written in a corner cell tells every reader when the numbers last moved.
 
 \subsection{The workflow, one command at a time}
-In the worked example we write a real dataset to a real Sheet: the County Health Rankings (CHR) 2025 state file, one row per state, the same data the \texttt{googlechart}\index{googlechart@\texttt{googlechart}} charts of Chapter~\ref{ch:interactive} render offline. The steps that follow all write into this one workbook, so by the read-back at the end it contains a styled data tab, a summary block of computed cells, and two charts that redraw themselves when next quarter's numbers arrive. Because these commands touch a live Google account, we print them as a copy-pasteable recipe rather than running them at book-build time; point \texttt{\$SS} at a Sheet you can open, complete the Appendix~\ref{app:setup} sign-in once, and they execute as printed. We load the extract and confirm the connection first, because a \texttt{ping} that fails now saves a confusing error three commands later; if the \texttt{ping} itself fails, Section~\ref{sec:ch11-gs-failures} names the two setup causes and their fixes:
+In the worked example we write a real dataset to a real Sheet: the County Health Rankings (CHR) 2025 state file, one row per state, the same data the \texttt{googlechart}\index{googlechart@\texttt{googlechart}} charts of Chapter~\ref{ch:interactive} draw as web pages. The steps that follow all write into this one workbook, so by the read-back at the end it contains a styled data tab, a summary block of computed cells, and two charts that redraw themselves when next quarter's numbers arrive. Because these commands touch a live Google account, we print them as a copy-pasteable recipe rather than running them at book-build time; point \texttt{\$SS} at a Sheet you can open, complete the Appendix~\ref{app:setup} sign-in once, and they execute as printed. We load the extract and confirm the connection first, because a \texttt{ping} that fails now saves a confusing error three commands later; if the \texttt{ping} itself fails, Section~\ref{sec:ch11-gs-failures} names the two setup causes and their fixes:
 \par
 {\footnotesize
 \begin{verbatim}
 import delimited using ///
-    "`c(pwd)'/../data/chr_states_2025.csv", varnames(1) clear
+    "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")
 \end{verbatim}
 }
@@ -244,13 +245,13 @@ googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M2) string("Built in Stata on `=c(current_date)'")
 \end{verbatim}
 }
-We write a computed number the same way. Summarize in Stata and \texttt{put} the rounded mean as a \texttt{value()}, so the cell receives a real number the sheet can chart, not text:
+We write a computed number the same way. Summarize in Stata and \texttt{put} the rounded mean as a \texttt{value()}, so the cell receives a real number the sheet can chart, not text. Write the label first: every \texttt{googlesheets} call clears \texttt{r()}, so a \texttt{put} between \texttt{summarize} and \texttt{value()} would leave the cell blank:
 \par
 {\footnotesize
 \begin{verbatim}
-quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M3) string("Mean uninsured (%)")
+quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N3) value(`=round(r(mean),.1)')
 \end{verbatim}
@@ -321,7 +322,7 @@ googlesheets addchart using "$SS", ///
     width(620) height(420)
 \end{verbatim}
 }
-The second chart is a scatter that puts each state's median income against its premature-death rate, drawn straight from columns~E and~F of the main tab and anchored beside the summary block:
+The second chart is a scatter that puts each state's median income against its premature-death rate, drawn straight from columns~E and~F of the main tab and anchored below the correlation block, which fills M6:P9:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -332,7 +333,7 @@ googlesheets addchart using "$SS", ///
     xlabel("Median household income (USD)") ///
     ylabel("Premature death (YPLL per 100,000)") ///
     legendpos(NONE) ///
-    targetsheet("CHR states 2025") anchor(M9) ///
+    targetsheet("CHR states 2025") anchor(M11) ///
     width(620) height(400)
 \end{verbatim}
 }
@@ -375,7 +376,7 @@ That is the bridge back to Chapter~\ref{ch:surveys}: the responses your Form col
 \subsection{Diagnosing a failed \texttt{googlesheets} call}\label{sec:ch11-gs-failures}
 Every \texttt{googlesheets} call crosses the network to a service that checks who you are, so it can fail for reasons that have nothing to do with your Stata code. Some of those failures start on your own machine, before anything reaches Google; the rest come back from Google itself, and \texttt{googlesheets} tells you which of the two you are looking at. Three messages cover almost everything you will see, and you can fix each of them in about two minutes once you recognize it.
 
-The first arrives before any network call. If the credentials file from the Appendix~\ref{app:setup} setup is missing, renamed, or somewhere other than where your global points, every subcommand stops at once with \texttt{googlesheets: OAuth client JSON not found}, followed by the exact path it looked at. The fix is the \texttt{GS\_CLIENT} step of that setup: point \texttt{GS\_CLIENT} (or the \texttt{keyfile()} option) at the file you downloaded from Google. The second names your Python installation rather than your credentials. When Stata cannot find \texttt{python3} on your system path, the command reports that its helper produced no output file and asks whether Python is on the path; rerunning with the \texttt{verbose} option prints the exact helper command, which you can paste into a terminal to read Python's own error.
+The first arrives before any network call. If the credentials file from the Appendix~\ref{app:setup} setup is missing, renamed, or somewhere other than where your global points, every subcommand stops at once with \texttt{googlesheets: OAuth client JSON not found}, followed by the exact path it looked at. The fix is the \texttt{GS\_CLIENT} step of that setup: point \texttt{GS\_CLIENT} (or the \texttt{keyfile()} option) at the file you downloaded from Google. The second names your Python installation rather than your credentials. When Stata cannot find \texttt{python3} on your system path, the command reports that its Python helper returned no output and asks you to check that Python works; rerunning with the \texttt{verbose} option prints the exact helper command, which you can paste into a terminal to read Python's own error.
 
 When the error comes from Google rather than from your machine, \texttt{googlesheets} gives you more detail, because only Google knows why the request failed. It prints the subcommand you ran, the class of error Google returned, Google's own message word for word, and the failing request with its HTTP status code. Passing the message through unedited is what makes it useful: you read the actual reason, a range that does not exist, a token Google has revoked, or a sheet your account cannot open, rather than a summary that has already discarded the detail you need.\marginnote{Mistakes that are purely local never reach Google at all. Ask for two things at once in a single \texttt{put} and the command stops immediately with \texttt{pass exactly one of value() / string() / formula() / matrix()}, which is a cheaper failure than a rejected request.} Read the echoed request and you also learn which spreadsheet and which tab the call actually asked for, which is usually where a renamed tab reveals itself.
 

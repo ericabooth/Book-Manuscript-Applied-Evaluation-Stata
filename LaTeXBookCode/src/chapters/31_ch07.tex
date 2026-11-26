@@ -32,7 +32,7 @@ These safeguards belong on the calendar before the analysis does, because each f
 \section{From items to reliable scales}
 Before you average six survey items into one score, confirm they measure the same thing, because a scale that does not hold together will not replicate across waves and every comparison built on it inherits that instability. We check reliability before we model. By the end of this section you will be able to read a reliability table one item at a time, decide which item to cut, and say which decisions you can base on the pruned scale and which you cannot.
 
-Cronbach's alpha\index{Cronbach's alpha} (\texttt{alpha}\index{alpha@\texttt{alpha}}) summarizes internal consistency;\sidenote{Alpha depends on both the number of items and their covariance. The conventional floor is 0.70 for research use and 0.80 for high-stakes decisions. Interpret it alongside the content of the questions and the intended use of the score; a high value can reflect repetitive items and cannot by itself establish validity.} an exploratory factor check\index{factor analysis} (\texttt{factor}\index{factor@\texttt{factor}}) tests whether the items really track one dimension or several; and where item quality varies enough to matter, item response theory\index{item response theory} (\texttt{irt}\index{irt@\texttt{irt}}) models how hard each item is and how much it reveals about the person answering.\marginnote{Also look at the ends of the scale before averaging. If a third of caregivers sit at the maximum on every item, the instrument has a ceiling: it stops measuring exactly where the program hopes to move people, and real gains for the strongest participants vanish into the top box. One \texttt{tabulate} per item shows it in seconds, and the fix is a better instrument, not a different analysis.} The aim is not psychometric perfection but a defensible answer to \enquote{does this scale measure one thing?}
+Cronbach's alpha\index{Cronbach's alpha} (\texttt{alpha}\index{alpha@\texttt{alpha}}) summarizes internal consistency;\sidenote{Alpha depends on both the number of items and their covariance. The conventional floor is 0.70 for research use and about 0.90 when scores inform decisions about individuals. Interpret it alongside the content of the questions and the intended use of the score; a high value can reflect repetitive items and cannot by itself establish validity.} an exploratory factor check\index{factor analysis} (\texttt{factor}\index{factor@\texttt{factor}}) tests whether the items really track one dimension or several; and where item quality varies enough to matter, item response theory\index{item response theory} (\texttt{irt}\index{irt@\texttt{irt}}) models how hard each item is and how much it reveals about the person answering.\marginnote{Also look at the ends of the scale before averaging. If a third of caregivers sit at the maximum on every item, the instrument has a ceiling: it stops measuring exactly where the program hopes to move people, and real gains for the strongest participants vanish into the top box. One \texttt{tabulate} per item shows it in seconds, and the fix is a better instrument, not a different analysis.} The aim is not psychometric perfection but a defensible answer to \enquote{does this scale measure one thing?}
 
 The question a program manager brings is blunt: can I add these six survey items into one \enquote{engagement} score, or is one of them dead weight? To answer it we build a simulated six-item scale for 400 caregivers, five items driven by a shared latent trait and a sixth that barely tracks it, then read \texttt{alpha}:
 \par
@@ -48,23 +48,30 @@ forvalues j = 1/5 {
     replace item`j' = 5 if item`j' > 5
 }
 gen item6 = round(3 + 0.15*latent + rnormal(0, 1))
+replace item6 = 1 if item6 < 1
+replace item6 = 5 if item6 > 5
 alpha item1-item6, item
 \end{verbatim}
 }
 With the \texttt{item} option you get a diagnosis rather than a single coefficient, one row per item:
 \par
-{\footnotesize
+{\scriptsize
 \begin{verbatim}
 Test scale = mean(unstandardized items)
-                    Item-test  Item-rest  interitem
-Item     Obs  Sign  corr       corr       cov       alpha
-item1    400   +     0.7155     0.5475    .4687989  0.7086
-item2    400   +     0.7470     0.5961    .4522575  0.6950
-item3    400   +     0.6954     0.5266    .4847419  0.7147
-item4    400   +     0.7299     0.5777    .4664480  0.7009
-item5    400   +     0.7290     0.5656    .4598596  0.7034
-item6    400   +     0.3821     0.1760    .6639919  0.7939
-Test scale                                .4993496  0.7576
+
+                                                            Average
+                             Item-test     Item-rest       interitem
+Item         |  Obs  Sign   correlation   correlation     covariance      alpha
+-------------+-----------------------------------------------------------------
+item1        |  400    +       0.7155        0.5475        .4687989      0.7086
+item2        |  400    +       0.7470        0.5961        .4522575      0.6950
+item3        |  400    +       0.6954        0.5266        .4847419      0.7147
+item4        |  400    +       0.7299        0.5777         .466448      0.7009
+item5        |  400    +       0.7290        0.5656        .4598596      0.7034
+item6        |  400    +       0.3821        0.1760        .6639919      0.7939
+-------------+-----------------------------------------------------------------
+Test scale   |                                             .4993496      0.7576
+-------------------------------------------------------------------------------
 \end{verbatim}
 }
 The whole-scale alpha is 0.7576, just over the 0.70 floor, so a manager glancing at the bottom line would ship all six items. Read the item rows, though, and you would not. Item~6 correlates only 0.18 with the rest of the scale where the others sit near 0.55, and the last column reports the result: drop item~6 and alpha rises to 0.7939. Dropping any of the other five would lower it. Refitting on the five good items confirms the number:
@@ -72,6 +79,10 @@ The whole-scale alpha is 0.7576, just over the 0.70 floor, so a manager glancing
 {\footnotesize
 \begin{verbatim}
 . alpha item1-item5
+
+Test scale = mean(unstandardized items)
+
+Average interitem covariance:     .6639919
 Number of items in the scale:            5
 Scale reliability coefficient:      0.7939
 \end{verbatim}
@@ -90,7 +101,7 @@ The people who answer a survey are rarely a miniature of the population you need
 
 We declare the sampling design with \texttt{svyset}\index{svyset@\texttt{svyset}} so that standard errors respect it, then adjust the weights to match known population margins, the census or administrative totals you trust for age, sex, or region, through post-stratification\index{post-stratification} or raking\index{raking}.\marginnote{Raking (iterative proportional fitting) matches several margins at once, e.g. age, sex, and region, when you lack the full joint distribution the cells of post-stratification would need. Watch the extreme weights it can produce: a handful of respondents with weights of 40 or more will quietly wreck your effective sample size.} Here is where the nonresponse diagnostics of Chapter~\ref{ch:surveys} pay off: the imbalance those tests detect is the imbalance these weights repair.
 
-The question is whether weighting changes the headline number enough to matter. Stata ships the NHANES~II survey, which deliberately oversampled older adults, so it is the cleanest place to see the gap.\marginnote{Once you \texttt{svyset} the design, let Stata apply it for you: prefixing an estimation command with \texttt{svy:} propagates the strata and weights into every standard error. Applying \texttt{[pweight=]} to individual commands instead gets the point estimate right, but the standard errors those commands print ignore the strata and the clustering.} We take the raw sample mean of a hypertension flag, then declare the design and take the design-based mean:
+The question is whether weighting changes the headline number enough to matter. Stata's example datasets include the NHANES~II survey (\texttt{webuse nhanes2f}), which deliberately oversampled older adults, so it is the cleanest place to see the gap.\marginnote{Once you \texttt{svyset} the design, let Stata apply it for you: prefixing an estimation command with \texttt{svy:} propagates the strata and weights into every standard error. Applying \texttt{[pweight=]} to individual commands instead gets the point estimate right, but the standard errors those commands print ignore the strata and the clustering.} We take the raw sample mean of a hypertension flag, then declare the design and take the design-based mean:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -142,6 +153,7 @@ where $y_i$ is the site's successes, $n_i$ its caseload, $\bar p$ the grand mean
 * simulated: 50 sites, caseloads 5-500, rates ~ 0.20
 set seed 20260704
 set obs 50
+gen site  = _n
 gen n     = 5 + int(495*runiform()^2)
 gen ptrue = rbeta(8, 32)
 gen y     = rbinomial(n, ptrue)
@@ -160,11 +172,19 @@ The two constants that drive the blend are a grand mean of 0.195 and a prior sam
 \par
 {\footnotesize
 \begin{verbatim}
-. list site n praw pshrunk move in 1/3, noobs
-  site    n    praw   pshrunk     move
-    26    7   0.000     0.160    0.160
-    11   15   0.400     0.260   -0.140
-     3    6   0.333     0.217   -0.117
+gen move    = pshrunk - praw
+gen absmove = abs(move)
+gsort -absmove
+format praw pshrunk move %6.3f
+list site n praw pshrunk move in 1/3, noobs
+
+  +--------------------------------------+
+  | site    n    praw   pshrunk     move |
+  |--------------------------------------|
+  |   26    7   0.000     0.160    0.160 |
+  |   11   15   0.400     0.260   -0.140 |
+  |    3    6   0.333     0.217   -0.117 |
+  +--------------------------------------+
 \end{verbatim}
 }
 Site~26 is the mechanism in one row: it recorded zero successes out of seven and would rank dead last on the raw rate, but seven cases cannot support a claim of \enquote{never,} so shrinkage lifts it to 0.160, near the pack. Site~11 posted 0.400 on only 15 cases and is pulled down to 0.260. In every case the move is large precisely because the denominator is small; no site with a caseload in the hundreds appears in this list. Figure~\ref{fig:shrink} plots all 50 at once, and the smallest markers are the ones that moved farthest.
@@ -174,6 +194,9 @@ Site~26 is the mechanism in one row: it recorded zero successes out of seven and
 \par
 {\footnotesize
 \begin{verbatim}
+quietly summarize praw
+local pmax = ceil(r(max)*20)/20
+local pb   = pbar
 twoway (function y = x, range(0 `pmax')                   ///
             lcolor(gs10) lpattern(dash))                  ///
        (scatter pshrunk praw [aweight=n],                 ///
@@ -227,14 +250,14 @@ Read that reliability column again and you are reading this section's shrinkage 
   \qquad M = \alpha + \beta,
   \label{eq:ch07-viz-relid}
 \end{equation}
-with $\alpha,\beta$ the fitted Beta prior's two parameters (so their sum is the prior sample size $M$) and $w_i$ the same shrinkage weight as in Eq.~\eqref{eq:ch07-viz-shrink}. When the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight; it is not a probability that the site rate is correct. The authors frame this as a more coherent alternative to the Adams signal-to-noise reliability, the between-site share of total variance long used for healthcare quality measures. The empirical-Bayes tradition running back to \textcite{efron1975data} and Stein's paradox makes the identity intuitive: borrowing strength and discounting for unreliability are one move.\marginnote{\texttt{rateshrink}'s \texttt{rel()} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy, and the command says so and falls back to a uniform prior. Covariate-adjusted shrinkage is not supported here; when covariates matter, reach for a multilevel model.}
+with $\alpha,\beta$ the fitted Beta prior's two parameters (so their sum is the prior sample size $M$) and $w_i$ the same shrinkage weight as in Eq.~\eqref{eq:ch07-viz-shrink}. When the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight; it is not a probability that the site rate is correct. The authors frame this as a more coherent alternative to the Adams signal-to-noise reliability, the between-site share of total variance long used for healthcare quality measures. The empirical-Bayes tradition running back to \textcite{efron1975data} and Stein's paradox makes the identity intuitive: borrowing strength and discounting for unreliability are one move.\marginnote{\texttt{rateshrink}'s \texttt{rel()} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy; when the sites vary too much to identify a prior at all, the command says so and falls back to a uniform prior. Covariate-adjusted shrinkage is not supported here; when covariates matter, reach for a multilevel model.}
 
 The sentence a program officer needs about site~26 is not \enquote{its rate is 0.160} but \enquote{seven cases cannot tell us whether this site differs from average, so we treat it as average until it has more data.} Once you put it that way, you can settle the dashboard's next action: publish the shrunken column with reliability beside it, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5, negotiated with the program team before the first dashboard ships, not after a site protests its ranking. The complement is the finding worth a phone call: when a site sits near the bottom even after shrinkage, on a caseload in the hundreds, its position comes from real data rather than from a thin denominator.
 
 Shrinkage can reduce the influence of chance variation in small sites, but it also pulls genuinely unusual sites toward the common mean. Show the raw rate, adjusted rate, and uncertainty together, and investigate whether sites serve populations too different to justify a shared prior.
 
 \section{Power and the smallest effect you can see}\label{sec:mde}
-The most expensive mistake in evaluation is the study too small to detect the effect it was designed to find, which then reports a null that a funder reads as program failure. We size studies before data collection by asking what minimum detectable effect\index{minimum detectable effect} (MDE) the design can see: the smallest true effect the sample could reliably distinguish from zero. By the end of this section you will be able to turn a fixed budget into a power table and a power curve, name the smallest gain the design can detect, and tell a director before enrollment what a null result from it would and would not prove. For clustered designs, students within schools, patients within clinics, power depends on the number of clusters far more than the number of individuals,\marginnote{Why clusters rather than individuals? Because responses inside a cluster are correlated, adding the fiftieth pupil to a classroom buys almost no new information. Doubling the classrooms does. A common rule of thumb: below roughly 30--40 clusters, the cluster-robust variance is itself unreliable; reach for a small-sample correction such as the \texttt{wild bootstrap}.} so the calculation uses \texttt{power}\index{power@\texttt{power}} with the design effect\index{design effect} built in.
+The most expensive mistake in evaluation is the study too small to detect the effect it was designed to find, which then reports a null that a funder reads as program failure. We size studies before data collection by asking what minimum detectable effect\index{minimum detectable effect} (MDE) the design can see: the smallest true effect the sample could reliably distinguish from zero. By the end of this section you will be able to turn a fixed budget into a power table and a power curve, name the smallest gain the design can detect, and tell a director before enrollment what a null result from it would and would not prove. For clustered designs, students within schools, patients within clinics, power depends on the number of clusters far more than the number of individuals,\marginnote{Why clusters rather than individuals? Because responses inside a cluster are correlated, adding the fiftieth pupil to a classroom buys almost no new information. Doubling the classrooms does. A common rule of thumb: below roughly 30--40 clusters, the cluster-robust variance is itself unreliable; reach for a small-sample correction such as the wild cluster bootstrap (\texttt{wildbootstrap}, in Stata 18 and later).} so the calculation uses \texttt{power}\index{power@\texttt{power}} with the design effect\index{design effect} built in.
 
 Before spending a dollar, a program director wants to know what a planned study can and cannot see. Suppose a job-readiness program scores participants on a 0--100 scale with a control mean of 50 and a standard deviation of 10, and the budget affords 300 people split across two arms. What size gain can that design detect? One \texttt{power} call answers it:
 \par
@@ -248,10 +271,17 @@ The table fixes the sample size at the budget and lists power for three candidat
 \par
 {\footnotesize
 \begin{verbatim}
-       N   delta   power
-     300       2   .4078
-     300       3   .7356
-     300       4   .9323
+Estimated power for a two-sample means test
+t test assuming sd1 = sd2 = sd
+H0: m2 = m1  versus  Ha: m2 != m1
+
+  +-------------------------+
+  |       N   delta   power |
+  |-------------------------|
+  |     300       2   .4078 |
+  |     300       3   .7356 |
+  |     300       4   .9323 |
+  +-------------------------+
 \end{verbatim}
 }
 Read the first row twice, because it is the expensive one: at $N=300$ the study has only a 41\% chance of detecting a 2-point gain, so it would miss a real two-point effect more often than it caught it, and a null result would be uninformative. A 3-point gain reaches 74\% power, still short of the 0.80 convention, and only a 4-point gain is comfortably detectable at 93\%. The honest sentence to the director is therefore: this study can find a large effect, might find a medium one, and will probably miss a small one. Figure~\ref{fig:power} traces the same calculation across sample sizes so the budget line becomes visible.
@@ -260,13 +290,14 @@ Read the first row twice, because it is the expensive one: at $N=300$ the study 
 {\footnotesize
 \begin{verbatim}
 power twomeans 50 (52 53 54), sd(10) n(100(20)500) ///
-    graph(xline(300, lcolor(cranberry) lpattern(shortdash)))
+    graph(yline(0.8, lpattern(dash))               ///
+        xline(300, lcolor(cranberry) lpattern(shortdash)))
 \end{verbatim}
 }
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch07_power.png}
-\caption[Power curves and the budget line]{Power to detect a 2-, 3-, or 4-point gain (control mean 50, sd~10, $\alpha=0.05$) as total sample size grows. The horizontal dashed line marks the 0.80 convention; the vertical line marks the budgeted $N=300$. Read where each curve crosses the vertical line to see what the affordable design can detect: the 4-point curve clears 0.80, the 3-point curve sits just below it, and the 2-point curve is far under. Built by \texttt{ch07\_trust.do}.}
+\caption[Power curves and the budget line]{Power to detect a 2-, 3-, or 4-point gain (control mean 50, sd~10, $\alpha=0.05$) as total sample size grows. The horizontal dashed line marks the 0.80 convention; the vertical line marks the budgeted $N=300$. Read where each curve crosses the vertical line to see what the affordable design can detect: the 4-point curve clears 0.80, the 3-point curve sits just below it, and the 2-point curve is far under. Built by \texttt{ch07\_trust.do}, which adds the titles and legend.}
 \label{fig:power}
 \end{figure*}
 
@@ -354,12 +385,12 @@ conformalpred, command(regress wage grade tenure) ///
     alpha(0.1) seed(20260706)
 \end{verbatim}
 }
-The command splits the 2{,}229 respondents with complete wage, grade, and tenure into 1{,}144 training and 1{,}085 calibration cases, fits on the training half, and reads the half-width off the calibration residuals as $Q=5.77$ wage-dollars. It then attaches the same $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90\% marginal coverage for new cases. The reported calibration coverage of 0.90 checks the fitted band on the residuals used to set its width; it is not an independent test of future coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{\texttt{conformalpred} supports \texttt{regress} and \texttt{poisson}; \texttt{logit} is excluded by design, since a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call \texttt{e()} stores the training-half fit, so refit on the full sample before quoting coefficients.}
+The command splits the 2{,}229 respondents with complete wage, grade, and tenure into 1{,}144 training and 1{,}085 calibration cases, fits on the training half, and reads the half-width off the calibration residuals as $Q=5.77$ wage-dollars. It then attaches the same $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90\% marginal coverage for new cases. The \texttt{target coverage} of 0.900 in the output restates $1-\alpha$; it is a promise, not a measured coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{\texttt{conformalpred} supports \texttt{regress} and \texttt{poisson}; \texttt{logit} is excluded by design, since a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call \texttt{e()} stores the training-half fit, so refit on the full sample before quoting coefficients.}
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch07_conformal.png}
-\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. The displayed 8.9\% is descriptive for the observations used to train or calibrate the procedure, rather than an independent coverage estimate for future respondents. The constant width also shows a limitation of this basic method: all respondents receive the same margin even if prediction error varies across the wage distribution. Rebuilt by \texttt{ch07\_trust.do}.}
+\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. Of the 2{,}229 respondents with a band, 8.2\% fall outside it; that share describes the observations used to train or calibrate the procedure, rather than estimating coverage for future respondents. The constant width also shows a limitation of this basic method: all respondents receive the same margin even if prediction error varies across the wage distribution. Rebuilt by \texttt{ch07\_trust.do}.}
 \label{fig:ch07-conformal}
 \end{figure*}
 

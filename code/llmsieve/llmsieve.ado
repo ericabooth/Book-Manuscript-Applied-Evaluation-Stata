@@ -1,4 +1,6 @@
-*! version 1.0.0  Eric A. Booth  28jul2026
+*! version 1.0.1  Eric A. Booth  26nov2026
+*! 1.0.1: closing note says a low delta measures (not certifies) stability,
+*!        on two lines that fit an 80-column log
 *! llmsieve: convergence delta between two LLM passes; route unstable rows to humans
 program define llmsieve, rclass
     version 16.0
@@ -34,8 +36,8 @@ program define llmsieve, rclass
         di as txt "  rows above threshold(" as res %4.2f `threshold' ///
             as txt "), routed to human review: " as res `nflag' ///
             as txt " of " as res `N'
-        di as txt "  a low delta certifies stability, not correctness;" ///
-            " keep the gold-standard kappa."
+        di as txt "  a low delta measures stability, not correctness;"
+        di as txt "  keep the gold-standard kappa."
     }
 
     if "`gendelta'" != "" {

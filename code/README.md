@@ -1,24 +1,24 @@
 # Companion code — Applied Program Evaluation Using Stata
 
-Every worked example in the book is a do-file here, and every one downloads only
-public data (most with a single `import delimited` from a URL, no login). The
-figures in the book are produced by these files.
+Each chapter's worked examples, and the Appendix E capstone, are do-files here.
+They use public downloads (most with a single `import delimited` from a URL, no
+login), datasets shipped with Stata, or data the do-file simulates with a fixed
+seed. The chapters' figures are produced by these files.
 
 ## Setup (once)
 
 1. Put this project folder anywhere on your machine.
 2. Open `00_control.do` and edit the single `global root` line to point at the
    project folder. That is the only path you ever edit.
-3. Run `01_install.do` once to fetch the community packages the book uses,
-   plus the authors' `webapi` package from SSC (`ssc install webapi`).
-   The other suite packages sit in a commented block in the same file;
-   uncomment the ones you want. `googlechart`, `googlesheets`, `statashiny`,
-   and `dashboardbuilder` install from SSC, and `webdoc2` installs from its
-   public GitHub repo with one `net` command.
+3. Run `01_install.do` once. It installs the community packages and the
+   authors' packages that these do-files call, from SSC or from the authors'
+   GitHub. Optional packages (`googlesheets`, `statashiny`, `dashboardbuilder`,
+   `webdoc2`, `sparkta2`, and others) sit in commented lines in the same file;
+   uncomment the ones you want.
 
-## The thirteen book packages
+## The fourteen book packages
 
-Thirteen tools the book teaches were built alongside it, each in its own
+Fourteen tools the book teaches were built alongside it, each in its own
 `<name>-stata-public/` folder one level up from this one: `projectbuilder`
 (scaffold a project, ingest data, rebuild docs on every refresh),
 `combineall` (append/merge/convert a whole folder, with vintage-aware
@@ -31,25 +31,33 @@ it), `rateshrink`
 (empirical-Bayes rate stabilization), `conformalpred` (split-conformal
 prediction intervals), `hlmr2` (Nakagawa multilevel R-squared), `peermatch`
 (Mahalanobis policy twins), `roisim` (Monte Carlo ROI with tornado export),
-`suppress` (small-cell + complementary suppression), and `riskscan`
-(k-anonymity scan).
+`suppress` (small-cell + complementary suppression), `riskscan`
+(k-anonymity scan), and `synthgen` (rank-preserving synthetic stand-ins).
 Each folder holds the ado, a SMCL help file, a `test_<name>.do` battery that
-runs on synthetic or shipped Stata data, and installation files. They publish
-to the authors' GitHub with the book; until then, `01_install.do` shows how
-to install them from the local folders.
+runs on synthetic or shipped Stata data, and installation files.
+`projectbuilder`, `combineall`, `datadictionary`, and `reshapehelper` are on
+SSC; the other ten install from the authors' GitHub (`<name>-stata-public`
+repositories). `01_install.do` installs all fourteen.
 
 `projectbuilder` composes the others: it calls `convertanything` to turn a
 raw drop into `.dta`, then `combineall` to append those into the analytic
 file, then writes a documentation site (prettier when `webdoc2` is present).
 Each is optional and degrades gracefully if it is not installed.
 
+The folders inside `code/` (`reachcheck`, `surveypull`, `nonresponse`,
+`loebias`, `surveytracker`, `likertscale`, `ai_privacy_gate`, `llmsieve`,
+`faircheck`, `rawsweep`) hold ten smaller commands, each with a help file and
+a test battery; the do-files that use them add their folder to the ado-path.
+`code/srctag` holds a copy of `srctag`/`srcfind`, which is also on SSC
+(`ssc install srctag`).
+
 ## Running an example
 
 Launch Stata in the project folder, then either:
 
 - run `00_control.do` to load the paths, then run any chapter do-file, or
-- open `00_control.do`, set `local run_all 1`, and run it to rebuild everything
-  in order.
+- open `00_control.do`, set `local run_all 1`, and run it to rebuild the main
+  pipeline in order. The file lists the few do-files that run on their own.
 
 ## Files
 
@@ -63,15 +71,19 @@ Launch Stata in the project folder, then either:
 | `20_ch03_apis.do` | 3 | Downloads BLS QCEW county wages (no key); builds the wage-comparison figure. |
 | `ch03_webapi.do` | 3 | JSON APIs in one line with `webapi` (jsonplaceholder, CDC); no key, stdlib Python. |
 | `ch03_educationdata.do` | 3 | Urban Institute CCD enrollment (no key); Texas state-year enrollment trend. |
-| `ch04_chr.do` | 4 | Downloads the County Health Rankings analytic CSV; cleans the label row; county scatter. |
+| `ch03_getcensus.do` | 3 | Five-year ACS county income panel with `getcensus` (needs a free `censuskey`; skips with a message without one). |
+| `ch04_chr.do` | 4 | Downloads the County Health Rankings analytic CSV (one `local yr` sets the release); cleans the label row; county scatter. |
 | `ch05_monitoring.do` | 5 | Simulated survey response monitoring; control chart + alert list + Likert alpha. |
 | `ch05_datadictionary.do` | 5 | The label round-trip across languages: `datadictionary, dofile()` writes a relabel do-file; export `nolabel` → edit elsewhere → re-import → `do` it back with a re-ingestion receipt; also the `dictionary()` infile read. |
+| `../LaTeXBookCode/code/ch05_surveymap.do` | 5 | The surveymap flow map and band chart behind Figures 5.3 and 5.4. |
+| `ch06_frames.do` | 6 | Frames: each woman's wage against her own industry's average in `nlsw88`, without duplicating rows. |
 | `ch06_longitudinal.do` | 6 | `nlswork` panel description; percent-missing-by-variable bar chart; wage-quartile transition matrix; fuzzy merge. |
 | `ch06_reshapehelper.do` | 6 | `reshapehelper` on a grant file (reproduces the chapter figure), a duplicate-blocked widening, and a doubly-wide two-step reshape; runs each suggestion via `$reshapehelper_cmd`. |
 | `ch07_trust.do` | 7 | Reliability alpha; NHANES II weighting; empirical-Bayes shrinkage; power curve; prediction-powered correction of a prevalence built on imperfect labels. |
 | `ch08_did.do` | 8 | Simulated staggered adoption; naive TWFE vs `csdid`; event study; ROI Monte Carlo. |
+| `ch08_subgroups.do` | 8 | Simulated program with six subgroups: subgroup estimates and their shrinkage toward the pool. |
 | `ch08_oaxaca.do` | 8 | Blinder-Oaxaca decomposition of the white-Black wage gap in `nlsw88` (no key); `oaxaca` + `coefplot`; explained vs unexplained with tripwires. |
-| `ch09_graphs.do` | 9 | Before/after data-ink pair; coefficient small-multiples; annotated run chart. |
+| `ch09_graphs.do` | 9 | Before/after data-ink pair; three statplot summaries (needs statplot 1.3.3 or later); Likert chart; coefficient plot; annotated run chart. |
 | `ch10_smallmult.do` | 10 | QCEW quarterly wage small-multiples ("spark wall") for six Texas counties. |
 | `ch10_googlechart.do` | 10 | Six `googlechart` interactive HTML charts (geo, bar, scatter, animated bubble, searchable table, divbar) on CHR&R 2025 state data; no key, builds offline. |
 | `ch10_sparkta2.do` | 10 | Two `sparkta2` offline maps of the 254 Texas counties (uninsured-rate choropleth, child poverty by uninsured bivariate) from the CHR 2024 file that `ch04_chr.do` saves; needs `sparkta2` installed. |
@@ -84,14 +96,17 @@ Launch Stata in the project folder, then either:
 | `ch13_claims.do` | 13 | Evidence ledger: saved results checked against the numbers the prose states, a numbers file the report reads, and DOI-record checks of reference titles (needs internet for that part). |
 | `ch13_validation.do` | 13 | Simulated AI validation: kappa, multi-model consensus, and the four-fifths fairness check. |
 | `ch13_injection_gate.do` | 13 | Tests the output allowlist: rejected labels stop the checked program, resolved labels pass, and an incorrect allowed label demonstrates the gate's limit. |
-| `ch14_kanon.do` | 14 | k-anonymity on `nlsw88` as an admin stand-in; coarsening; small-cell suppression. |
-| `ch15_bench.do` | 15 | Mata vs loop vs vectorized timing benchmark. |
+| `ch14_kanon.do` | 14 | k-anonymity on `nlsw88` as an admin stand-in; coarsening; small-cell suppression with `suppress` and the coarsened table. |
+| `ch15_bench.do` | 15 | Mata vs loop vs vectorized timing benchmark (one processor core, as in Stata/SE). |
+| `ch15_deposit.do` | 15 | `datadeposit` on an `nlsw88` extract: a deposit for Stata, R, Python, and Excel users, `verify`, and a version 2 that names its parent. |
+| `capstone_chr.do` | App. E | The capstone: County Health Rankings 2024, ingest to deliverable, with an optional `peerpick` peer benchmark. |
 
 Numbering leaves gaps so new steps slot in without renaming the rest. Every
-figure in the book is produced by one of these files.
+chapter figure built from data is produced by one of these files.
 
 ## Data note
 
-No data is committed to this repository. Everything downloads at run time from
-public sources. Two sources (Census ACS via `getcensus`, FRED via `import fred`)
-need a free API key; setup is in Appendix A of the book.
+A few small data files are committed (in `raw/`, `clean/`, and `data/`) so
+that some examples and figures rebuild offline; everything else downloads at run
+time from public sources. Census ACS pulls via `getcensus` and FRED pulls via
+`import fred` need a free API key; setup is in Appendix A of the book.

@@ -16,8 +16,7 @@
 *   ssc install projectbuilder
 * Optional, and used automatically when present (each step degrades gracefully):
 *   ssc install combineall
-*   local gh "https://raw.githubusercontent.com/ericabooth"
-*   net install convertanything, from("`gh'/convertanything-stata-public/main/") replace
+*   ssc install convertanything
 *   ssc install descsave                       // Excel codebook in 300_labels.do
 *==============================================================================*
 version 18
@@ -42,6 +41,34 @@ if `isdir' {
 }
 capture mkdir "`demo'"
 cd "`demo'"
+
+*==============================================================================*
+* THE BOOK'S WORKED EXAMPLE (Section "A worked example: the folder of
+* spreadsheets a partner sent") -- the exact call printed in Chapter 2.
+*------------------------------------------------------------------------------*
+* Two synthetic county-budget CSVs, one per fiscal year, in a folder called
+* drop/ inside the working directory. data("drop") is read relative to it.
+*==============================================================================*
+capture mkdir "`demo'/drop"
+clear
+input str12 dept double total_spend
+"Health"      1250000
+"Parks"        640000
+"Libraries"    410000
+"Transport"   2300000
+end
+gen int fy = 2024
+export delimited using "`demo'/drop/budget_fy2024.csv", replace
+replace fy = 2025
+replace total_spend = round(total_spend*1.03)
+export delimited using "`demo'/drop/budget_fy2025.csv", replace
+clear
+projectbuilder CountyBudgets,                 ///
+    data("drop")                              ///
+    description("County budget CSVs, one per FY") ///
+    outcomes(total_spend) over(dept)          ///
+    publicfacing(unsure)
+return list
 
 *==============================================================================*
 * METHOD A -- the data already exists on disk
@@ -109,8 +136,9 @@ display as result "Method B after 2nd drop: raw = " r(nraw)
 * _code/             000_control.do + the numbered 100..600 pipeline
 * _documentation/    Readme.md and website/index.html, stamped and rebuilt
 *
-* The generated 300_labels.do is where documentation earns its keep: it calls
-* descsave for an Excel codebook and srctag/srcfind to tag each variable with
+* The generated 300_labels.do is where documentation earns its keep: with
+* descsave it exports an Excel codebook, and its commented-out srctag/srcfind
+* block, once switched on, tags each variable with
 * the raw file it came from, so a year from now you can answer "where did this
 * number come from?" without opening a single spreadsheet.
 

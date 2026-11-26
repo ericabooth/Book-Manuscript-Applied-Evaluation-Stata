@@ -20,10 +20,11 @@
 *   or googlesheets (Ch.11); webdoc2 (Ch.12) can embed the finished page in a
 *   portal with one wdiframe line.
 *
-* PREREQUISITE (once; public repo, install verified 2026-07-14):
-*   net install dashboardbuilder, ///
-*     from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
+* PREREQUISITE (once; SSC):
+*   ssc install dashboardbuilder
 *   Requires Stata 16+ and a Python 3 visible to Stata (standard library only).
+*   Verified 2026-11-26 with dashboardbuilder 1.3.4 on StataNow 19.5 and on
+*   Stata 16.1 (with -set python_exec- pointing at a Python 3.12).
 *
 * Adapted from the package's own example_dashboardbuilder.do (Eric A. Booth),
 * with the reference-row aggregation corrected to (rawsum); see the tripwire
@@ -44,9 +45,10 @@ sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 
 dashboardbuilder init , title("Auto quick look") ///
-    subtitle("mean price, mileage, and weight by origin (1978 autos)")
+    subtitle("mean price, mileage, and weight by origin")
 dashboardbuilder panel bar , x(foreign) y(price) ///
-    title("Domestic cars cost less on average") ytitle("mean price (USD)")
+    title("Domestic cars cost less on average") ///
+    ytitle("mean price (USD)")
 dashboardbuilder panel table , title("The numbers behind the chart")
 dashboardbuilder build using "`OUT'/auto_quick.html", replace
 

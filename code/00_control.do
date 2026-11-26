@@ -10,7 +10,8 @@
 * HOW TO USE
 *   1. Edit the single global "root" below to point at this project folder.
 *   2. Run this file once at the start of a session to load the paths, OR
-*   3. Set run_all to 1 to run every chapter do-file in order.
+*   3. Set run_all to 1 to run the main chapter do-files in order. A few run
+*      on their own (listed under section 4).
 *==============================================================================*
 
 clear all
@@ -28,6 +29,13 @@ global clean   "$root/clean"      // analysis-ready datasets
 global code    "$root/code"       // the do-files (this folder)
 global output  "$root/output"     // logs and tables
 global figures "$root/figures"    // exported graphs
+
+* Stop here, not three do-files later, if the root line was not edited.
+mata: st_local("ok", strofreal(direxists("$root")))
+if !`ok' {
+    display as error "root does not exist: $root"
+    exit 601
+}
 
 * Create any missing folder (safe to run every time).
 foreach f in raw clean output figures {
@@ -49,6 +57,7 @@ if `run_all' {
     do "$code/20_ch03_apis.do"
     do "$code/ch03_webapi.do"
     do "$code/ch03_educationdata.do"
+    do "$code/ch03_getcensus.do"        // skips with a message if no censuskey
     do "$code/ch04_chr.do"
     do "$code/ch05_monitoring.do"
     do "$code/ch06_longitudinal.do"
@@ -63,6 +72,8 @@ if `run_all' {
     do "$code/ch11_tables.do"
     do "$code/ch11_googlesheets.do"
     do "$code/ch12_portal.do"
+    capture which dashboardbuilder      // optional package (01_install.do)
+    if !_rc do "$code/ch12_dashboardbuilder.do"
     do "$code/ch13_backbone.do"
     do "$code/ch13_parallel.do"
     do "$code/ch13_validation.do"
@@ -70,3 +81,7 @@ if `run_all' {
     do "$code/ch15_bench.do"
     do "$code/ch15_deposit.do"
 }
+* Run these on their own: ch02_projectbuilder.do (scaffolds folders),
+* ch05_datadictionary.do (changes the working folder), ch06_frames.do,
+* ch06_reshapehelper.do, ch08_subgroups.do, ch13_claims.do and ch13_injection_gate.do, and
+* capstone_chr.do (Appendix E; downloads its own file).

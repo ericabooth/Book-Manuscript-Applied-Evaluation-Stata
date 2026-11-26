@@ -140,11 +140,14 @@ sysuse nlsw88, clear
 conformalpred, command(regress wage grade tenure) alpha(0.1) seed(20260706)
 assert abs(r(Q) - 5.77) < 0.05
 gen double fit = (cp_lower + cp_upper)/2
-gen byte outside = wage < cp_lower | wage > cp_upper
+* Only the 2,229 respondents with bounds count; a missing bound would
+* otherwise compare as +infinity and be scored "outside".
+gen byte outside = wage < cp_lower | wage > cp_upper if !missing(cp_lower)
 quietly summarize outside
+assert r(N) == 2229
 local pctout = 100*r(mean)
-twoway (scatter wage fit if !outside, msymbol(oh) mcolor(navy%40) msize(small)) ///
-       (scatter wage fit if outside,  msymbol(x)  mcolor(cranberry) msize(small)) ///
+twoway (scatter wage fit if outside==0, msymbol(oh) mcolor(navy%40) msize(small)) ///
+       (scatter wage fit if outside==1, msymbol(x)  mcolor(cranberry) msize(small)) ///
        (line cp_lower fit, sort lcolor(gs6) lpattern(dash)) ///
        (line cp_upper fit, sort lcolor(gs6) lpattern(dash)), ///
     legend(order(1 "inside the band" 2 "outside (the promised share)") ///
@@ -153,7 +156,23 @@ twoway (scatter wage fit if !outside, msymbol(oh) mcolor(navy%40) msize(small)) 
     graphregion(color(white)) ysize(4.2) xsize(6.4)
 graph export "$figures/ch07_conformal.png", replace width(2400)
 di "PCT_OUTSIDE " %4.1f `pctout'
+assert abs(`pctout' - 8.2) < 0.05
 di "FIGURE_CONFORMAL_SAVED"
+
+*==============================================================================*
+* (h) Variance split: ICC from -mixed- and Nakagawa R2 from -hlmr2-.
+*     Printed in sec:icc and drawn in Figure ch07-viz-varsplit.
+*==============================================================================*
+adopath ++ "`c(pwd)'/../hlmr2-stata-public"
+sysuse nlsw88, clear
+mixed wage grade age || industry:
+estat icc
+assert abs(r(icc2) - 0.089) < 0.0005
+hlmr2
+* freeze: the chapter prints marginal 0.107 and conditional 0.186
+assert abs(r(r2_m) - 0.107) < 0.0005
+assert abs(r(r2_c) - 0.186) < 0.0005
+di "ICC_HLMR2_OK"
 
 
 di "DONE"

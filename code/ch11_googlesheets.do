@@ -3,19 +3,20 @@
 *------------------------------------------------------------------------------*
 * DISPLAY-ONLY. Every -googlesheets- line below needs a one-time Google
 * OAuth sign-in (Appendix A) and a live Sheet you can open, so this file is
-* NOT run at book-build time and is not part of 00_control.do's build.
+* NOT run at book-build time. 00_control.do's run_all calls it, but it exits
+* at once (and cleanly) unless you set the global SS to your own Sheet.
 * It is the copy-pasteable workflow: point $SS at your own Sheet, complete
-* the Appendix-A sign-in once, and every command here runs as written.
+* the Appendix-A sign-in once, and every command here runs as written
+* (run end to end against a scratch Sheet on 2026-11-26, googlesheets 0.1.7).
 *
-* Install once (public repo, install verified 2026-07-05):
-*   net install googlesheets, ///
-*     from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
+* Install once (SSC):
+*   ssc install googlesheets
 *
 * Data: County Health Rankings & Roadmaps (CHR&R) 2025 state extract,
 *   51 rows (50 states + DC). Columns A-K:
 *   A fips  B state  C usps  D geo_code  E median_income  F premature_death
 *   G obesity  H uninsured  I child_poverty  J unemployment  K pct_rural
-* Sibling chapter: googlechart (Ch10) renders the SAME CHR data offline-to-HTML.
+* Sibling chapter: googlechart (Ch10) charts the SAME CHR data as web pages.
 *==============================================================================*
 version 18
 clear all
@@ -23,10 +24,15 @@ set more off
 
 * $SS is a Google Sheet ID (the ~44-char string in the URL) OR the full URL.
 * Set your own here, or -googlesheets create- a fresh one and capture r(id).
-global SS "YOUR_SHEET_ID_OR_URL"
+if `"$SS"' == "" global SS "YOUR_SHEET_ID_OR_URL"
+if `"$SS"' == "YOUR_SHEET_ID_OR_URL" {
+    display as text "ch11_googlesheets.do: display-only; set global SS to"
+    display as text "  a Sheet you can edit (and sign in once) to run it."
+    exit
+}
 
 *--- Load the CHR state extract (the same file googlechart charts in Ch10) ----*
-import delimited using "`c(pwd)'/../data/chr_states_2025.csv", ///
+import delimited using "`c(pwd)'/data/chr_states_2025.csv", ///
     varnames(1) clear
 
 *--- 1. Ping: confirm the connection and that you can reach the Sheet --------*
@@ -65,9 +71,11 @@ googlesheets put using "$SS", sheet("CHR states 2025") cell(M2) ///
     string("Built in Stata on `=c(current_date)'")
 
 * A computed value: mean uninsured, rounded in Stata, written as a number.
-quietly summarize uninsured
+* Summarize AFTER the label is written: every googlesheets call clears r(),
+* so a put between -summarize- and value(r(mean)) would write a blank cell.
 googlesheets put using "$SS", sheet("CHR states 2025") cell(M3) ///
     string("Mean uninsured (%)")
+quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") cell(N3) ///
     value(`=round(r(mean),.1)')
 
@@ -77,7 +85,8 @@ googlesheets put using "$SS", sheet("CHR states 2025") cell(M4) ///
 googlesheets put using "$SS", sheet("CHR states 2025") cell(N4) ///
     formula("=MAX(H2:H52)")
 
-* A correlation MATRIX, written as a labeled block starting at M6.
+* A correlation MATRIX, written as a 4 x 4 block at M6:P9 (add -names- for
+* row and column labels).
 * matrix() writes a rowsof x colsof block from cell(); missing -> blank.
 correlate uninsured median_income premature_death child_poverty
 matrix C = r(C)
@@ -114,7 +123,7 @@ googlesheets addchart using "$SS", sheet("CHR states 2025") type(scatter) ///
     xlabel("Median household income (USD)") ///
     ylabel("Premature death (YPLL per 100,000)") ///
     legendpos(NONE) ///
-    targetsheet("CHR states 2025") anchor(M9) width(620) height(400)
+    targetsheet("CHR states 2025") anchor(M11) width(620) height(400)
 
 *--- 7. Round-trip QA: read the tab back and confirm the write landed --------*
 * An evaluator who writes to a shared sheet and never reads it back is

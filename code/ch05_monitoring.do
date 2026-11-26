@@ -40,6 +40,9 @@ di as txt "CL=`cl'  SD=" %5.2f `sd' "  LCL=" %5.2f `lcl' "  UCL=" %5.2f `ucl'
 
 *--- Alert list: site-weeks below the lower control limit ---------------------*
 di as txt _n "==== ALERT LIST: site-weeks below LCL ===="
+* the three lines printed in the chapter's alert-list block
+display "LCL = " %4.1f `lcl'
+format rate %5.2f
 list site week rate if alarm, clean noobs
 quietly count if alarm
 di as txt "FLAGGED_SITEWEEKS=" r(N)
@@ -118,7 +121,7 @@ summarize agree1 agree2 agree3 agree4 agree5 scalemean
 
 *==============================================================================*
 * (z) Careless-responding screen: straight-liners and speeders
-*     Printed in ch05 "The respondent who was not really there".
+*     Printed in ch05 "Screening for careless responses".
 *     400 simulated responses, q5 reverse-worded, 12 planted straight-liners.
 *==============================================================================*
 clear

@@ -19,7 +19,7 @@ A third argument for these sources is speed, and it is the one you will feel mos
 \section{Every API request has the same shape}\label{ch03-sc-shape}
 Before the syntax, it helps to know what actually happens when Stata queries a web service, because every data-fetching call in this chapter follows the same three steps. First, you send a request to a web address. Second, you identify yourself to the service when required: some endpoints answer any request, and others require a free API key or a sign-in first. Third, the service returns data, usually as text in a format called JSON, and you run a command that turns that text into Stata variables and observations before you can compute with them. Keep those three steps in view and the rest of the chapter falls into place. The anatomy below covers step one in detail. Step two appears first as the free Census key in the \texttt{getcensus} section and then in full with the tokens of Section~\ref{sec:webapi}. Step three is where the chapter's routes divide: a public comma-separated table needs almost nothing to load, a JSON reply needs a parser, and one final route reverses the direction entirely, publishing results back to the web, where nothing comes back to parse at all.
 
-Start with step one: the anatomy of the request itself. Nearly all addresses in this chapter are built from the same three parts: a base URL, a path that names the dataset, and a selection that narrows it to the slice you want.\marginnote[-8mm]{Keys belong in \texttt{profile.do}, the do-file Stata runs automatically at every launch (Appendix~\ref{app:setup} shows the two-line setup), as a global macro, never pasted into shared code: a key in a public repository is a key someone else will spend.} Figure~\ref{fig:ch03-viz-anatomy} maps those three parts onto the QCEW URL the worked example. Where that selection sits depends on the service. In the QCEW example, the year, quarter, and county code are embedded directly in the path, with no query string. Other services put filters after a question mark, as in the CDC example later in the chapter. Before editing a URL, identify which part names the resource and which parts the service accepts as filters.
+Start with step one: the anatomy of the request itself. Nearly all addresses in this chapter are built from the same three parts: a base URL, a path that names the dataset, and a selection that narrows it to the slice you want.\marginnote[-8mm]{Keys belong in \texttt{profile.do}, the do-file Stata runs automatically at every launch (Appendix~\ref{app:setup} shows the two-line setup), as a global macro, never pasted into shared code: a key in a public repository is a key someone else will spend.} Figure~\ref{fig:ch03-viz-anatomy} maps those three parts onto the QCEW endpoint used in the worked example of Section~\ref{sec:qcew}. Where that selection sits depends on the service. In the QCEW example, the year, quarter, and county code are embedded directly in the path, with no query string. Other services put filters after a question mark, as in the CDC example later in the chapter. Before editing a URL, identify which part names the resource and which parts the service accepts as filters.
 
 \begin{figure*}[htbp]
 \centering
@@ -59,7 +59,7 @@ You can also use that same contract to decide which endpoint to call when severa
 \subsection{Rate-limit etiquette is commons stewardship, not just self-protection}\label{ch03-commons}
 Why pause between calls at all, beyond dodging an error code? Because you share the server. A public API is a commons: no single analyst pays for it, every analyst depends on it, and it fails by congestion when many users hit it hard at once. When you pace a loop with \texttt{sleep} and request only the county-years you need, you take a sustainable slice and leave the resource standing for the next person, who may well be a colleague at another nonprofit running the same query next week. Seen that way, the pause stops being an annoyance and becomes a professional obligation\marginnote{The field has written this down: the AEA Guiding Principles ask evaluators to act with integrity and regard for the public welfare beyond the immediate engagement \parencite{aea2018principles}. Going easy on the public infrastructure other evaluators rely on is that principle at the level of a do-file.}.
 
-There are three concrete moves you can make here, none of them costly. First, filter at the source rather than downloading everything and subsetting locally. The QCEW single-county call and the \texttt{sub()} option on \texttt{educationdata}, both worked later in this chapter, move only the rows you need across the network, which is lighter on the server and faster for you. Second, cache what you pull: save the raw download to \texttt{\$raw} and rerun your cleaning and analysis scripts (200\_clean.do onward) against the local copy, so a debugging session that reruns downstream code forty times hits the disk forty times and the public endpoint once. The order matters: write the reply to disk before any cleaning touches it, so a parse mistake discovered on Thursday gets fixed against the local file rather than by re-requesting what you already had. Third, identify yourself where an API asks for a key or a contact, because an endpoint that can see who is calling can warn a heavy user before it has to block one. Each move protects the commons and, not by accident, makes the download replicable, since a cached raw file is the exact snapshot a colleague reruns a year later when the live endpoint has moved.
+There are three concrete moves you can make here, none of them costly. First, filter at the source rather than downloading everything and subsetting locally. The QCEW single-county call and the \texttt{sub()} option on \texttt{educationdata}, both worked later in this chapter, move only the rows you need across the network, which is lighter on the server and faster for you. Second, cache what you pull: save the raw download to \texttt{\$raw} in \texttt{100\_ingest.do} (or guard the fetch with \texttt{capture confirm file}) and rerun your cleaning and analysis scripts (200\_clean.do onward) against the local copy, so a debugging session that reruns downstream code forty times hits the disk forty times and the public endpoint once. The order matters: write the reply to disk before any cleaning touches it, so a parse mistake discovered on Thursday gets fixed against the local file rather than by re-requesting what you already had. Third, identify yourself where an API asks for a key or a contact, because an endpoint that can see who is calling can warn a heavy user before it has to block one. Each move protects the commons and, not by accident, makes the download replicable, since a cached raw file is the exact snapshot a colleague reruns a year later when the live endpoint has moved.
 
 \section{Census data with getcensus}
 That covers the grammar of requests; the vocabulary starts with the Census Bureau. By the end of this section, you will be able to pull a five-year county income panel in a single command, find a table code without leaving Stata, and run the two benchmark checks that the rest of the chapter reuses, so the income or poverty rate you put in a board exhibit is a number you can defend when a program director asks whether it is solid.
@@ -73,7 +73,7 @@ getcensus B19013, years(2019/2023) sample(5) ///
     geography(county) statefips(48) clear
 \end{verbatim}
 }
-You will rarely know a table code like \texttt{B19013} by heart. The command \texttt{getcensus catalog, search(poverty)} searches the data dictionary so you can find the table code without leaving Stata.\marginnote{Watch the margins of error: every ACS estimate ships with one, and the five-year file exists precisely because a single year's sample is too thin for small geographies. Below the county level, report the estimate and its interval together, never the point alone.} Before you put an ACS estimate in a board exhibit, the Census Bureau's own handbook for data users is worth an afternoon: it walks through period estimates, margins of error, and the geographies the survey supports, in language written for practitioners rather than statisticians \parencite{census2020acs}. Use the handbook to explain which uncertainty matters for the requested comparison, including sampling error and the period the estimate covers.
+You will rarely know a table code like \texttt{B19013} by heart. The command \texttt{getcensus catalog, year(2023) sample(5) search(poverty)} searches that release's data dictionary so you can find the table code without leaving Stata (\texttt{getcensus} requires \texttt{year()} on every call, the catalog included). The companion \texttt{ch03\_getcensus.do} runs both calls; without a \texttt{censuskey} global it prints a message and stops cleanly.\marginnote{Watch the margins of error: every ACS estimate ships with one, and the five-year file exists precisely because a single year's sample is too thin for small geographies. Below the county level, report the estimate and its interval together, never the point alone.} Before you put an ACS estimate in a board exhibit, the Census Bureau's own handbook for data users is worth an afternoon: it walks through period estimates, margins of error, and the geographies the survey supports, in language written for practitioners rather than statisticians \parencite{census2020acs}. Use the handbook to explain which uncertainty matters for the requested comparison, including sampling error and the period the estimate covers.
 
 When the dataset loads, you are still not done; you are done when two checks pass, and this \emph{two-benchmark habit} recurs through the rest of the chapter. First, check one number against a published table, here one county's median income against the same cell on \texttt{data.census.gov}, which catches a wrong table code. Second, check the full pull against your cached file from the prior vintage (\$raw/), which catches a changed geography or a revised series. Two minutes of benchmarking separates a number you can defend from a number you merely downloaded. \texttt{getcensus} has a scope limit you should know before you plan around it: it covers the ACS, not the decennial census or Current Population Survey (CPS) microdata; for those endpoints, use the \texttt{webapi} route of Section~\ref{sec:threeroutes}. Likewise, match the table to your evaluation question: the \texttt{B19013} example supplies median household income, whereas for the rural-reach question in Chapter~\ref{ch:embedded}, you would instead need eligible-population counts matched to the program's rural definition; an income table cannot supply that denominator.
 
@@ -88,10 +88,10 @@ The Urban Institute's Education Data Portal harmonizes federal education data\ma
 \begin{verbatim}
 educationdata using "school ccd enrollment", ///
     sub(year=2015:2022 fips=48) clear
-educationdata using "school ccd directory", meta
+educationdata using "school ccd directory", meta clear
 \end{verbatim}
 }
-The \texttt{sub()} option subsets on the server so you download only what you need, and \texttt{meta} returns the codebook without downloading the underlying data at all.\marginnote{The portal wraps an open REST API, so the same query runs from R (\texttt{educationdata} on CRAN) or a browser URL. If a colleague works in R, you are pulling the identical rows, which is one less reconciliation meeting.} The cross-year renaming that Chapter~\ref{ch:panels} treats as hard-won has already happened upstream, and the panel is extensible at almost no cost: add a year to \texttt{sub()} and it grows. Consider running the extraction contract's test case (Section~\ref{ch03-sc-contract}) here before requesting the full range: pulling a single year and a single grade in \texttt{sub()} returns in seconds, and reading those rows confirms how grade is structured and that the enrollment variable means what you think before the eight-year pull runs.
+The \texttt{sub()} option subsets on the server so you download only what you need, and \texttt{meta} returns the codebook without downloading the underlying data at all (it replaces the data in memory, so it needs \texttt{clear} too).\marginnote{The portal wraps an open REST API, so the same query runs from R (\texttt{educationdata} on CRAN) or a browser URL. If a colleague works in R, you are pulling the identical rows, which is one less reconciliation meeting.} The cross-year renaming that Chapter~\ref{ch:panels} treats as hard-won has already happened upstream, and the panel is extensible at almost no cost: add a year to \texttt{sub()} and it grows. Consider running the extraction contract's test case (Section~\ref{ch03-sc-contract}) here before requesting the full range: pulling a single year and a single grade in \texttt{sub()} returns in seconds, and reading those rows confirms how grade is structured and that the enrollment variable means what you think before the eight-year pull runs.
 
 \subsection{A worked example: did Texas enrollment dip with COVID?}\label{sec:ccd}
 A district school-finance analyst in 2023 wants to know how far the pandemic pushed statewide enrollment down, and whether it has come back, to benchmark their own district's funding outlook because per-pupil funding follows the headcount. The Common Core of Data has the answer at the district level for every year, and \texttt{educationdata} pulls the Texas panel with one filtered request. We ask the server for district totals only (\texttt{grade=99} is the all-grades line) across 2015 through 2022, so only the rows we need cross the wire:
@@ -135,8 +135,7 @@ Before you hand this series to a finance office, apply the two-benchmark habit f
 gen enroll_m = enrollment/1e6
 twoway connected enroll_m year, ///
     xline(2020, lpattern(dash)) ///
-    title("Texas public school enrollment," ///
-          " 2015-2022")
+    title("Texas public school enrollment, 2015-2022")
 \end{verbatim}
 }
 \includegraphics[width=\linewidth]{ch03_ccd_enrollment.png}
@@ -144,9 +143,9 @@ twoway connected enroll_m year, ///
 \label{fig:ccd}
 \end{figure*}
 
-The whole example, download to figure, is one short do-file (\texttt{ch03\_educationdata.do}) that reruns from the same portal call, so you add next year's data point by changing 2022 to 2023 in \texttt{sub()}. With it, you can hand a finance office a defensible enrollment trend to act on rather than a rumor about the COVID year.
+The whole example, download to figure, is one short do-file (\texttt{ch03\_educationdata.do}) that reruns from the same portal call. The command printed with the figure is its core; the do-file adds the colors, axis labels and titles, the COVID-19 label, the source note, and the figure's size. To add next year's data point, change 2022 to 2023 in \texttt{sub()}. With it, you can hand a finance office a defensible enrollment trend to act on rather than a rumor about the COVID year.
 
-\section{Economic series with import fred}
+\section{Economic series with import fred}\label{sec:fred}
 If you are building the comparison story for a workforce or place-based evaluation, you need economic context: unemployment and wages. By the end of this short section, you will be able to pull a multi-state unemployment series in one line and handle two structural quirks of FRED data. First, a multi-series request returns a wide table (one column per series ID) that needs a \texttt{reshape long} before it acts as a panel. Second, recent months get revised in subsequent releases, so you must cache the raw pull in \$raw/ and note the date you pulled any figure you quote. Stata reads the Federal Reserve's FRED\index{import fred@\texttt{import fred}}\index{FRED (Federal Reserve Economic Data)} database natively via import fred, no third-party package required (though you do register a free FRED API key once with set fredkey, much like censuskey in profile.do):
 \par
 {\footnotesize
@@ -181,19 +180,30 @@ foreach fips of local counties {
 }
 Two details of the loop matter beyond this example. First, the loop's tail is the accumulate pattern: on the first pass the tempfile is saved fresh, and each later pass appends to it, so five county pulls grow into one dataset with no intermediate files. Second, we force columns~1 and~3 (the county FIPS code\index{FIPS codes} and the industry code) to import as strings with \texttt{stringcols(1 3)}, because they are identifiers, not quantities: read as numbers, \texttt{"48453"} would keep its value, but industry codes such as \texttt{31-33} are not numbers at all, the leading zeros in smaller FIPS codes (such as ``06037'') would vanish, and append would fail if one slice inferred a numeric type where another inferred text. Reading identifiers as text is a habit that prevents a whole class of silent merge and append failures later.\marginnote{The classic failure: a five-digit FIPS like \texttt{01001} (Autauga, Alabama) loses its leading zero as a number, becomes \texttt{1001}, and fails to merge against a crosswalk that stored it as a string. Every FIPS below Colorado is at risk.}
 
-After we label each county for a client-readable chart, the extract is five rows:
+After the loop, we load the accumulated file, label each county for a client-readable chart, add thousands commas to the wage, and sort the highest wage to the top. The extract is five rows:\marginnote{These are the values the BLS file returned when we last ran the do-file. The BLS revises recent quarters, so a later pull can differ; Travis County's third-month employment, for one, now reads 767{,}075 where an earlier pull of the same quarter read 660{,}281.}
 \par
 {\footnotesize
 \begin{verbatim}
-    county                 month3_emplvl   avg_wkly_wage
-    Harris (Houston)            2129826            1,900
-    Travis (Austin)              660281            1,862
-    Dallas                      1644115            1,839
-    Tarrant (Ft. Worth)          872936            1,391
-    Bexar (San Antonio)          764432            1,270
+use `master', clear
+gen county = ""
+replace county = "Travis (Austin)"     if area_fips == "48453"
+replace county = "Harris (Houston)"    if area_fips == "48201"
+replace county = "Dallas"              if area_fips == "48113"
+replace county = "Bexar (San Antonio)" if area_fips == "48029"
+replace county = "Tarrant (Ft. Worth)" if area_fips == "48439"
+format avg_wkly_wage %9.0fc
+gsort -avg_wkly_wage
+list county month3_emplvl avg_wkly_wage, clean noobs abbreviate(13)
+
+                 county   month3_emplvl   avg_wkly_wage  
+       Harris (Houston)         2129826           1,900  
+        Travis (Austin)          767075           1,862  
+                 Dallas         1644115           1,839  
+    Tarrant (Ft. Worth)          872936           1,391  
+    Bexar (San Antonio)          764432           1,270  
 \end{verbatim}
 }
-The ordering passes a first economic sanity check: Houston, Austin, and Dallas anchor the state's corporate and technology payrolls, while Fort Worth and San Antonio sit several hundred dollars a week lower, a gap of roughly a third.\marginnote{A workforce board reading this extract sees immediately that a training program aiming at the regional wage will look different in Bexar than in Harris.} Next come the two formal benchmarks: first, the BLS publishes county QCEW summaries as web tables, so you can eyeball Harris County's weekly wage against the published page in under a minute; second, comparing today's pull against the cached file in \$raw/ from last year's run isolates revisions of the same quarter from true changes over time. Only after both checks pass does the extract belong in an exhibit, and a single \texttt{graph hbar} turns the extract into it:
+The ordering passes a first economic sanity check: Houston, Austin, and Dallas anchor the state's corporate and technology payrolls, while Fort Worth and San Antonio sit several hundred dollars a week lower, a gap of a quarter to a third.\marginnote{A workforce board reading this extract sees immediately that a training program aiming at the regional wage will look different in Bexar than in Harris.} Next come the two formal benchmarks: first, the BLS publishes county QCEW summaries as web tables, so you can eyeball Harris County's weekly wage against the published page in under a minute; second, comparing today's pull against the cached file in \$raw/ from last year's run isolates revisions of the same quarter from true changes over time. Only after both checks pass does the extract belong in an exhibit, and a single \texttt{graph hbar} turns the extract into it (the do-file adds an axis title, a source note, and the figure's size):
 \par
 {\footnotesize
 \begin{verbatim}
@@ -209,7 +219,7 @@ graph export "$figures/ch03_qcew_wages.png", ///
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch03_qcew_wages.png}
-\caption[County wages from the BLS QCEW]{Average private-sector weekly wage across five Texas metro counties, 2023 Q1, built end to end by \texttt{20\_ch03\_apis.do} from public BLS data with no API key. The plotting commands above generated this figure; change the county codes (along with their display labels) or the year and quarter in base and it rebuilds.}
+\caption[County wages from the BLS QCEW]{Average private-sector weekly wage across five Texas metro counties, 2023 Q1, built end to end by \texttt{20\_ch03\_apis.do} from public BLS data with no API key. The command above draws it; the do-file adds the axis title, source note, and sizing. Change the county codes (along with their display labels) or the year and quarter in base and it rebuilds.}
 \label{fig:qcew}
 \end{figure*}
 
@@ -277,13 +287,13 @@ The reply contains ten user records, each with a nested address like the one-per
 \par
 {\footnotesize
 \begin{verbatim}
-  +------------------------------------------+
-  | id               name        addresscity |
-  |------------------------------------------|
-  |  1      Leanne Graham        Gwenborough |
-  |  2       Ervin Howell        Wisokyburgh |
-  |  3   Clementine Bauch      McKenziehaven |
-  +------------------------------------------+
+  +---------------------------------------+
+  | id               name     addresscity |
+  |---------------------------------------|
+  |  1      Leanne Graham     Gwenborough |
+  |  2       Ervin Howell     Wisokyburgh |
+  |  3   Clementine Bauch   McKenziehaven |
+  +---------------------------------------+
 \end{verbatim}
 }
 You supplied a URL and received variables; no parsing step ever became your problem. That changes how you plan: you can choose a data source because it answers the evaluation question, rather than passing over it because the reply format looked like a programming project. After import, inspect the identifier and the nested fields you plan to use, because flattening a reply does not guarantee that its rows match your intended unit of analysis.
@@ -344,7 +354,7 @@ Each element of that list becomes one observation. When an element contains a ne
 Before you take \texttt{webapi} to a state data portal, we want to warn you about one Stata-specific trap with \$-prefixed query parameters.
 
 \begin{vizcallout}[The one JSON trap in Stata: the \$ sign]
-Socrata endpoints (data.cdc.gov and many state portals) offer query options that begin with a dollar sign, such as \texttt{\$limit} and \texttt{\$where}. Stata reads \texttt{\$} as the start of a global macro, so \texttt{params("\$limit=5000")} silently collapses to \texttt{params("=5000")} and the request fails. For a small request, the plain field filters above avoid that macro collision. They do not increase the server's row limit, and keeping rows after import cannot recover records the server never sent. Before requesting a larger table, use the service's documented pagination or limit controls with a correctly escaped or encoded dollar sign, then reconcile the downloaded row count against the number of matching records. A successful HTTP response confirms delivery of the requested page, not completeness of the dataset.
+Socrata endpoints (data.cdc.gov and many state portals) offer query options that begin with a dollar sign, such as \texttt{\$limit} and \texttt{\$where}. Stata reads \texttt{\$} as the start of a global macro, so \texttt{params("\$limit=5000")} silently collapses to \texttt{params("=5000")} and the request fails. For a small request, the plain field filters above avoid that macro collision. They do not increase the server's row limit, and keeping rows after import cannot recover records the server never sent. Before requesting a larger table, use the service's documented pagination or limit controls with an escaped dollar sign: type it as \texttt{\textbackslash\$}, as in \texttt{params("year=2017|\textbackslash\$limit=5000")}, and \texttt{webapi} passes \texttt{\$limit} to the server intact. Then reconcile the downloaded row count against the number of matching records. A successful HTTP response confirms delivery of the requested page, not completeness of the dataset.
 \end{vizcallout}
 
 The box below collects the one-time install line and the command's full surface, including the polling options that Chapter~\ref{ch:surveys} builds its survey monitor on.
@@ -357,7 +367,7 @@ The box below collects the one-time install line and the command's full surface,
 ssc install webapi
 \end{verbatim}
 }
-The companion \texttt{ch03\_webapi.do} runs every example here against live public endpoints with no key.
+The companion \texttt{ch03\_webapi.do} runs the two live examples of this section, plus an escaped \texttt{\$limit} and a short polling run, against public endpoints with no key; the two \texttt{api.example.org} calls are schematic and are not run.
 \end{kaobox}
 
 With a working JSON example to adapt, you can consider sources that publish nested records as well as flat tables. Allow time to check the record structure, authentication, and pagination before promising a new source on a short deadline.
@@ -365,7 +375,13 @@ With a working JSON example to adapt, you can consider sources that publish nest
 The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step:
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{combineall}]
-\textbf{Integrated command:} \texttt{combineall}\index{combineall@\texttt{combineall}}. The \enquote{combine} half of the download loops above: point it at a folder and it appends (or merges, or converts) every file inside, and with a rename-map CSV (old name, new name, first year, last year) it applies vintage-aware renames, stamps each variable's source into a characteristic, and reports what failed to match, so a multi-year panel becomes one command instead of a fragile copy-and-edit. Chapter~\ref{ch:noapi} works it in full.
+\textbf{Integrated command:} \texttt{combineall}\index{combineall@\texttt{combineall}}. The \enquote{combine} half of the download loops above: point it at a folder and it appends (or merges, or converts) every file inside, and with a rename-map CSV (old name, new name, first year, last year) it applies vintage-aware renames, stamps each variable's source into a characteristic, and reports what failed to match, so a multi-year panel becomes one command instead of a fragile copy-and-edit. Chapter~\ref{ch:noapi} works it in full. It is published on SSC, so one line installs it:
+\par
+{\footnotesize
+\begin{verbatim}
+ssc install combineall
+\end{verbatim}
+}
 \end{kaobox}
 
 With the combining step accounted for, Applied Example~\ref{ae:ch03-countypanel} walks you through the full build, from three separate pulls to one exhibit a workforce board can read.
@@ -375,7 +391,7 @@ With the combining step accounted for, Applied Example~\ref{ae:ch03-countypanel}
 \textbf{Scenario.} A county workforce board wants a one-page context exhibit: income, child poverty, wages, and unemployment for its counties, 2015--2023, next to the state benchmark.
 
 \medskip
-\textbf{The build.} Pull five-year ACS income and poverty with \texttt{getcensus} (county, \texttt{statefips(48)}, \texttt{sample(5)}); pull monthly county unemployment series from FRED with \texttt{import fred}; assemble quarterly QCEW wages from the no-key CSV loop. Prepare each source at the same five-digit string county FIPS and year unit, then merge the measures on that key (using merge 1:1 or combineall); append is appropriate for adding periods of the same measure, not for placing income beside unemployment. Choose explicitly how monthly unemployment and quarterly wages become annual measures, and label ACS five-year estimates with their collection periods (such as 2019-2023 for the 2023 release). Keep state totals in a separate benchmark table so they do not enter county summaries, and record each variable's source and pull date. Next year, the whole exhibit rebuilds by rerunning the do-file, and it reports in the counties and dollars the board plans in: replicable because it is scripted, actionable because it speaks the board's units.
+\textbf{The build.} Pull five-year ACS income and poverty with \texttt{getcensus} (county, \texttt{statefips(48)}, \texttt{sample(5)}); pull monthly county unemployment series from FRED with \texttt{import fred} (using each county's FRED series ID); assemble quarterly QCEW wages from the no-key CSV loop. Prepare each source at the same five-digit string county FIPS and year unit, then merge the measures on that key (using merge 1:1 or combineall); append is appropriate for adding periods of the same measure, not for placing income beside unemployment. Choose explicitly how monthly unemployment and quarterly wages become annual measures, and label ACS five-year estimates with their collection periods (such as 2019-2023 for the 2023 release). Keep state totals in a separate benchmark table so they do not enter county summaries, and record each variable's source and pull date. Next year, the whole exhibit rebuilds by rerunning the do-file, and it reports in the counties and dollars the board plans in: replicable because it is scripted, actionable because it speaks the board's units.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.}\marginnote{A test worth running this week: find one number your last report copied from a website by hand and pull it through an endpoint instead. Twenty minutes, one URL, and that number never depends on anyone's memory again.} You can now pull public data from the Census, education, economic, and health APIs into Stata, handle a JSON reply in one line with \texttt{webapi}, and place any new endpoint into the three-route pattern. Every one of those downloads is replicable because it runs from a URL rather than a manual browser export, and JSON is no longer a reason to reach for a programmer. The habits are as reusable as the commands: write the extraction contract before the loop, pace requests and cache raw files, add a source-inventory row per endpoint, and run the two benchmark checks before you believe the numbers. Keep those habits, and the next unfamiliar portal turns into a routine pull. But plenty of agencies publish data with no API at all; Chapter~\ref{ch:noapi} is how you get it anyway.
@@ -389,7 +405,7 @@ With the combining step accounted for, Applied Example~\ref{ae:ch03-countypanel}
   \item Rerun \texttt{20\_ch03\_apis.do} for two more Texas counties by adding their FIPS codes to the \texttt{counties} local (and adding display labels for them), and report where each new county's private-sector weekly wage falls relative to the five metros already in the exhibit.
   \item Predict, before you run anything, how many rows the CDC mortality call in Section~\ref{sec:webapi} returns for \texttt{year=2017} and \texttt{cause\_name=All causes}; then run the \texttt{webapi get} line and compare your guess to the count the chapter reports.
   \item Break the enrollment example on purpose: change the \texttt{assert grade == 99} line to \texttt{assert grade == 9} before the \texttt{collapse}, rerun it, and confirm the assertion stops the do-file (with error r(9)) rather than letting a wrong-grade total reach your report.
-  \item Extend the FRED example by adding one more state's unemployment series to the \texttt{import fred} call, then \texttt{reshape long} the wide result and describe how the reshape aligns all four series onto one date grid.
+  \item Extend the FRED example (Section~\ref{sec:fred}) by adding one more state's unemployment series to the \texttt{import fred} call, then \texttt{reshape long} the wide result and describe how the reshape aligns all four series onto one date grid.
   \item Write an extraction contract (Section~\ref{ch03-sc-contract}) for one context number your own reporting needs: name the geographies, years, and variables, pick the route and endpoint using Table~\ref{tab:ch03-viz-routes}, and pull only the single-slice test case before anything else.
 \end{enumerate}
 

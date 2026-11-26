@@ -1,11 +1,16 @@
 *==============================================================================*
 * ch09_graphs.do  --  Chapter 9: graphing for busy readers
 *
-* Builds the three chapter exhibits from data every Stata user has:
-*   (a) ch09_ink.png     data-ink before/after via graph combine (sysuse nlsw88)
-*   (b) ch09_coefplot.png  small-multiple coefficient plot   (sysuse nlsw88)
-*   (c) ch09_runchart.png  run chart with an xline at go-live (SIMULATED)
-* Also reports the before/after means behind Table 9.1.
+* Builds the seven chapter exhibits from data every Stata user has:
+*   (a) ch09_ink.png       data-ink before/after via graph combine (nlsw88)
+*   (b) ch09_coefplot.png  coefficient plot, one row per outcome   (nlsw88)
+*   (c) ch09_runchart.png  run chart with an xline at go-live    (SIMULATED)
+*   (4) ch09_statplot.png  ranked occupations with 95% CIs        (nlsw88)
+*   (5) ch09_statplot2.png one-call indicator snapshot            (nlsw88)
+*   (6) ch09_statplot3.png template order + headings() + frame()  (nlsw88)
+*   (7) ch09_likert.png    diverging Likert bar             (ILLUSTRATIVE)
+* Also reports the before/after means behind the run-chart table.
+* Needs statplot 1.3.3 or later (ssc install statplot) and coefplot.
 *
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone.
@@ -110,13 +115,13 @@ di "DIFF        = " %4.1f `post' - `pre'
 *     draws the ranked hbar in one call.
 *==============================================================================*
 sysuse nlsw88, clear
-statplot wage, over(occupation) ci sort wrap(14) ///
+statplot wage, over(occupation) ci sort descending wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)") ///
     name(statplot_occ, replace) ///
     note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(vsmall))
 graph export "$figures/ch09_statplot.png", replace width(2400)
 * plotted numbers for the caption (top, bottom, and the widest-CI category)
-statplot wage, over(occupation) ci sort listdata
+statplot wage, over(occupation) ci sort descending listdata
 di "STATPLOT_OK"
 
 *==============================================================================*

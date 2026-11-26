@@ -88,13 +88,43 @@ preserve
     * smallest still-visible cell in that column too.
     bysort industry: egen colprim = total(primary)
     * In a 2-row column with exactly one primary blank, the single remaining
-    * visible cell is recoverable from the column total, so blank it too.
-    gen byte comp = (colprim==1 & !primary)
+    * visible cell is recoverable from the column total, so blank it too --
+    * but only if it is at least the threshold. A zero (or any cell below
+    * the threshold) cannot serve as cover: a column whose total is itself
+    * below the threshold (Mining, total 4) cannot be protected this way.
+    gen byte comp = (colprim==1 & !primary & n >= 5)
+    bysort industry: egen colcomp = total(comp)
+    gen byte unprotected = (colprim==1 & colcomp==0)
     di "--- COMPLEMENTARY BLANKS ---"
     list collgrad industry n if comp, clean noobs
+    di "--- COLUMNS SUPPRESSION CANNOT PROTECT ---"
+    list collgrad industry n if unprotected, clean noobs
     gen byte shown = !(primary | comp)
     di "--- FINAL SHOWN/BLANK GRID ---"
     list industry collgrad n shown, clean noobs sepby(industry)
+restore
+
+* The packaged command, exactly as printed in the chapter.
+adopath ++ "`c(pwd)'/../suppress-stata-public"
+preserve
+    * contract: one row per collgrad-industry cell, count in n
+    contract collgrad industry if industry<=4, ///
+        zero freq(n)
+    suppress n, threshold(5) by(industry) ///
+        complementary gens(n_pub)
+    assert r(n_primary) == 3
+    assert r(n_complementary) == 2
+    assert r(n_unprotected) == 1
+restore
+
+* The coarsening exit for the goods table: merge the three small industries.
+preserve
+    keep if industry<=4
+    gen byte goods2 = cond(industry==4, 2, 1)
+    label define goods2 1 "Other goods" 2 "Manufacturing"
+    label values goods2 goods2
+    di "--- COARSENED GOODS TABLE ---"
+    tabulate collgrad goods2
 restore
 
 *--- 6. Figure: distribution of cell sizes (one dot per cell) ------------------*
@@ -112,7 +142,7 @@ preserve
         ytitle("Number of cells", size(small)) ///
         title("Re-identification exposure: quasi-id cell sizes", ///
             size(medium)) ///
-        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right. The tall spike at small k is the re-identifiable mass.", ///
+        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right. The tall spike at small k is the unique and near-unique records.", ///
             size(vsmall)) ///
         graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
     graph export "$figures/ch14_kdist.png", replace width(2400)
@@ -125,8 +155,13 @@ di "DONE"
 * (r) rawsweep demo: manifest of a simulated intake folder, PII flagged
 *==============================================================================*
 adopath ++ "`c(pwd)'/rawsweep"
-local dir "`c(tmpdir)'/ch14_intake"
-capture mkdir "`dir'"
+* Build the folder under c(tmpdir) and run the command from there, so the
+* printed call, directory("raw/intake"), is the one that runs.
+local here "`c(pwd)'"
+quietly cd "`c(tmpdir)'"
+capture mkdir "raw"
+capture mkdir "raw/intake"
+local dir "raw/intake"
 foreach f in referrals.csv notes.csv failed.csv {
     capture erase "`dir'/`f'"
 }
@@ -138,9 +173,10 @@ file write h "id,note" _n `"1,"call 512-555-0173 re: schedule""' _n
 file close h
 file open h using "`dir'/failed.csv", write replace
 file close h
-rawsweep, directory("`dir'") pii clear
+rawsweep, directory("raw/intake") pii clear
 assert r(files) == 3
 assert r(flagged) == 1
+quietly cd "`here'"
 di "RAWSWEEP_DEMO_OK"
 
 

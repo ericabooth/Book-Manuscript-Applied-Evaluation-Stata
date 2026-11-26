@@ -21,9 +21,8 @@
 *   (Ch.11); the finished charts get wrapped into one report or portal by
 *   statashiny / webdoc2 (Ch.12).
 *
-* PREREQUISITE (once; public repo, install verified 2026-07-05):
-*   net install googlechart, ///
-*     from("https://raw.githubusercontent.com/ericabooth/googlechart-stata-public/main/") replace
+* PREREQUISITE (once): googlechart 0.1.7 or later, from SSC
+*   ssc install googlechart
 *
 * DATA: two tidied CHR extracts ship in ./data next to this file.
 *   chr_states_2025.csv   51 rows (50 states + DC), one row per state, 2025.
@@ -144,8 +143,8 @@ googlechart child_poverty premature_death, name(usps) over(highunins) ///
 * 5. TABLE -- searchable, sticky-header table of every state measure
 *------------------------------------------------------------------------------*
 * type(table) usually takes NO varlist: the columns come from tooltipvars().
-* tablesearch adds the search box; tableheadersticky freezes the header row on
-* scroll. The reader types their state and finds their own row. FIGURE:
+* tablesearch adds the search box; the header row stays visible on scroll
+* (tableheadersticky is accepted but no longer needed: headers always stick). The reader types their state and finds their own row. FIGURE:
 * ch10_gc_table.png
 *==============================================================================*
 import delimited using "`DATA'/chr_states_2025.csv", varnames(1) clear
@@ -165,8 +164,10 @@ googlechart, type(table)                                   ///
 * 6. DIVBAR -- Pew-style diverging stacked bar (illustrative Likert data)
 *------------------------------------------------------------------------------*
 * divbar needs name() (the item) + level() (the Likert response). levelorder()
-* fixes the stack order; centerlevel() centers a neutral level on zero and
-* sign-flips the disagree side to the left. Data here is synthetic, for shape.
+* fixes the stack order; centerlevel() names the level that splits the sides:
+* levels before it are sign-flipped to the left of zero, and it and the levels
+* after it run to the right (googlechart 0.1.7 does not split the neutral share
+* across zero). Data here is synthetic, for shape.
 * FIGURE: ch10_gc_divbar.png
 *==============================================================================*
 preserve
@@ -194,7 +195,7 @@ googlechart share, name(q) level(response) type(divbar)    ///
     centerlevel(Neutral)                                   ///
     download datatable downloadpos(below)      ///
     title("Texans on state policy (illustrative survey data)") ///
-    subtitle("Diverging stacked bar; neutral centered on zero") ///
+    subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
     width(1040) height(420) noopen                         ///
     export("`OUT'/06_divbar.html")
 restore
