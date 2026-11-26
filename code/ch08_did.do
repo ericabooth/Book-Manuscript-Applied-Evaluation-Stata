@@ -101,6 +101,7 @@ twoway (rbar ci_low ci_high x if series=="Pre",  barwidth(0.7)            ///
        (scatter estimate x if series=="Pre",  msymbol(O) mcolor(ebblue))  ///
        (scatter estimate x if series=="Post", msymbol(O) mcolor(cranberry)), ///
     yline(0, lcolor(black) lpattern(dash))                               ///
+    xline(-0.5, lcolor(gs8) lpattern(shortdash))                         ///
     title("Event study: effect by time since treatment",                 ///
         size(medium))                                                    ///
     ytitle("Estimated effect (outcome units)", size(small))              ///

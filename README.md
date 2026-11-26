@@ -50,7 +50,7 @@ Each chapter's worked examples, and the capstone of Appendix E, are do-files in 
 To run the examples:
 
 1. Open `code/00_control.do` and set the one `global root` line to the folder that holds `code/`.
-2. Run `code/01_install.do` once to install the packages the book uses.
+2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 19), and `00_control.do` needs Stata 18 or later.
 3. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
 
 ## The companion Stata packages

@@ -7,6 +7,10 @@ seed. The chapters' figures are produced by these files.
 
 ## Setup (once)
 
+The do-files were run on Stata 19 (StataNow 19.5). Each one opens with a
+`version` line naming the Stata release it was written for, from 16 to 19;
+run it on that release or a newer one. `00_control.do` needs Stata 18 or later.
+
 1. Put this project folder anywhere on your machine.
 2. Open `00_control.do` and edit the single `global root` line to point at the
    project folder. That is the only path you ever edit.
@@ -75,7 +79,9 @@ Launch Stata in the project folder, then either:
 | `ch04_chr.do` | 4 | Downloads the County Health Rankings analytic CSV (one `local yr` sets the release); cleans the label row; county scatter. |
 | `ch05_monitoring.do` | 5 | Simulated survey response monitoring; control chart + alert list + Likert alpha. |
 | `ch05_datadictionary.do` | 5 | The label round-trip across languages: `datadictionary, dofile()` writes a relabel do-file; export `nolabel` → edit elsewhere → re-import → `do` it back with a re-ingestion receipt; also the `dictionary()` infile read. |
-| `../LaTeXBookCode/code/ch05_surveymap.do` | 5 | The surveymap flow map and band chart behind Figures 5.3 and 5.4. |
+| `ch05_surveymap.do` | 5 | Refusal or routing: `surveymap` receipt on a simulated follow-up survey, plus the band chart and flow map figures. Works in a temporary folder, so run it on its own. |
+| `ch06_mergemap.do` | 6 | Where the rows went: `mergemap` scans and runs a three-step build (2,400 roster rows to 1,293) and draws the linking step. Needs `mergemap` from GitHub. Works in a temporary folder. |
+| `ch06_provenance.do` | 6 | The provenance workflow end to end: `projectbuilder`, `combineall` with a rename map, `srctag`/`srcfind`, `datadictionary`, a reviewer's correction folded back with `srctag apply`. Works in a temporary folder. |
 | `ch06_frames.do` | 6 | Frames: each woman's wage against her own industry's average in `nlsw88`, without duplicating rows. |
 | `ch06_longitudinal.do` | 6 | `nlswork` panel description; percent-missing-by-variable bar chart; wage-quartile transition matrix; fuzzy merge. |
 | `ch06_reshapehelper.do` | 6 | `reshapehelper` on a grant file (reproduces the chapter figure), a duplicate-blocked widening, and a doubly-wide two-step reshape; runs each suggestion via `$reshapehelper_cmd`. |

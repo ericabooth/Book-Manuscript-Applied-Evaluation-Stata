@@ -10,7 +10,7 @@
 
 \author[Eric Booth and Elizabeth Teas]{Eric Booth \hspace{0.5in} Elizabeth Teas}
 
-\date{July 2026}
+\date{November 2026}
 
 %\publishers{} % set when the press is confirmed
 
@@ -53,9 +53,9 @@ Real evaluation work rarely looks like a textbook exercise. The data are messy, 
 
 \paragraph{Four principles, and a test for each.} How do you know the work is good before the client tells you? We ask four questions of every product in this book. Does it tell a decision-maker or stakeholder what to do on Monday, in a form that scaffolds their daily work (\emph{actionable})? Could you add the next wave, site, or client to the workflow code without a rewrite (\emph{extensible})? Can a partner or funder open what you deliver and understand it (\emph{accessible})? Could a colleague rerun it next month from the raw files and get the same numbers (\emph{replicable})? We use \emph{replicable} in the strict sense: same code and same data yield the same result. That is a lower bar than \emph{reproducible}, where a fresh team collecting fresh data works from the same code workflow, and it is the bar an embedded evaluator can actually guarantee. Researchers use these two words inconsistently, sometimes with the meanings swapped, so we define them clearly here and hold to them throughout. When we teach a new approach, we note which of these four principles it serves and what your partners gain from it.
 
-\paragraph{A word on AI.} Large language models appear throughout this book, always in a supporting role. An LLM can draft code, debug error logs, and summarize messy text faster than any team could by hand, but it can just as easily leak confidential data or invent a classification. Nor can you count on getting the same answer twice: most hosted LLMs return different output on the same prompt, and the vendor can change the weights under a fixed name without notice, so a conclusion that leans on the LLM may not survive tomorrow's rerun. We treat an LLM the way a shop treats a power tool: useful in the right jig, dangerous when waved around freely. Wherever we hand work to an LLM in these pages, we pair it with a verification step, a privacy check, and a logged, replicable trail, and we have Stata, not the LLM, produce the results (Chapter~\ref{ch:ai}).
+\paragraph{A word on AI.} Large language models appear throughout this book, always in a supporting role. An LLM can draft code, debug error logs, and summarize messy text faster than a team could by hand, but it can just as easily leak confidential data or invent a classification. Nor can you count on getting the same answer twice: most hosted LLMs return different output on the same prompt, and the vendor can change the weights under a fixed name without notice, so a conclusion that leans on the LLM may not survive tomorrow's rerun. We treat an LLM the way a shop treats a power tool: useful in the right jig, dangerous when waved around freely. Wherever we hand work to an LLM in these pages, we pair it with a verification step, a privacy check, and a logged, replicable trail, and we have Stata, not the LLM, produce the results (Chapter~\ref{ch:ai}).
 
-\paragraph{Everything here runs.} This is not a book of pseudocode: every worked example is a complete do-file in the companion \texttt{code/} folder, and the handful of boxed tool \emph{proposals} scattered through the chapters are labeled as such. The examples use public downloads, datasets supplied with Stata, or data the do-file generates itself; \texttt{code/README.md} lists every file and the setup it needs, because a few require an API key, an account, or a community package. Run the entire do-file before adapting an excerpt, since earlier lines define the paths, load the data, and store results that later lines rely on. Those same do-files produced the figures in these pages, and you can rerun any of them, change a county or a year, and watch the output update, checking the sample and labels right alongside the figure.
+\paragraph{Everything here runs.} This is not a book of pseudocode: every worked example that prints code has a complete do-file in the companion \texttt{code/} folder, and the two tools we propose but have not yet built are listed as proposals in Appendix~\ref{app:toolkit}. The examples use public downloads, datasets supplied with Stata, or data the do-file generates itself; \texttt{code/README.md} lists every file and the setup it needs, because a few require an API key, an account, or a community package. Run the entire do-file before adapting an excerpt, since earlier lines define the paths, load the data, and store results that later lines rely on. Those same do-files produced the charts in these pages, and you can rerun any of them, change a county or a year, and watch the output update, checking the sample and labels right alongside the figure.
 
 \paragraph{Who this book is for.} We wrote this book for evaluators, applied researchers, and analysts who already know some Stata and want a practical workflow for embedded, real-world evaluation, especially in the nonprofits, agencies, and foundations where the data are messy, the stakes are real, and the team is small.
 
@@ -82,7 +82,7 @@ Real evaluation work rarely looks like a textbook exercise. The data are messy, 
 \par}
 \nopagebreak
 \medskip
-{\small\noindent The five parts as one arc: each equips you to do the next. Set up the project in Part~I and the data harvesting of Part~II becomes reproducible; build the panel in Part~II and the claims of Part~III become defensible; keep going and you finish with a delivered, sustainable product. Chapter~\ref{ch:embedded} opens with the same journey drawn as an evaluation workflow.\par}
+{\small\noindent The five parts as one arc: each equips you to do the next. Set up the project in Part~I and the data harvesting of Part~II becomes replicable; build the panel in Part~II and the claims of Part~III become defensible; keep going and you finish with a delivered, sustainable product. Chapter~\ref{ch:embedded} opens with the same journey drawn as an evaluation workflow.\par}
 \bigskip
 
 \paragraph{How to read it.} You can start with the chapter closest to your current task and follow its cross-references when a method or setup step is unfamiliar. For a first project, read Chapter~\ref{ch:workshop} before running the examples so the paths and package requirements are in place. The table below suggests reading paths for different roles:
@@ -102,7 +102,7 @@ the research-shop tool-builder & code the rest of the team will reuse & \ref{ch:
 \end{tabular}
 \end{table}
 
-\noindent Whichever path you take, four kinds of boxed callouts recur throughout the book; here is how to recognize each at a glance. An \emph{Applied Example}, numbered within each chapter so later text can point back to it exactly, works one scenario end to end with runnable code. Wherever we hand you a statistical guarantee, a \emph{What this depends on} box lists the few conditions that guarantee relies on, each paired with the symptom you will see if one fails. A \emph{Visualization to build} callout specifies a chart and the story it has to tell. And an \emph{ado-file idea} box flags a tool you can install from SSC or from our GitHub.
+\noindent Whichever path you take, four kinds of boxed callouts recur throughout the book; here is how to recognize each at a glance. An \emph{Applied Example}, numbered within each chapter so later text can point back to it exactly, works one scenario end to end. Wherever we hand you a statistical guarantee, a \emph{What this depends on} box lists the few conditions that guarantee relies on, each paired with the symptom you will see if one fails. A \emph{Visualization to build} callout specifies a chart and the story it has to tell; the same box style also flags a trap, such as a download that is silently truncated. And a \emph{Package Integration} box names a tool you can install from SSC or from our GitHub, with the line that installs it.
 
 \chapter*{Acknowledgments}
 \markboth{Acknowledgments}{Acknowledgments}
@@ -117,6 +117,6 @@ We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataC
 \pagelayout{wide}
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
-After Part~I, we assume you have a working shop: a project that rebuilds itself, an environment a colleague can reproduce, and the four principles we measure every deliverable against. In these first two chapters we build that shop with you. The Thursday-afternoon email that opens Chapter~1 is the standing test: when a question arrives with a deadline, you either have a workflow that answers it or you do not.}
+After Part~I, we assume you have a working shop: a project that rebuilds itself, an environment a colleague can recreate, and the four principles we measure every deliverable against. In these first two chapters we build that shop with you. The Thursday-afternoon email that opens Chapter~\ref{ch:embedded} is the standing test: when a question arrives with a deadline, you either have a workflow that answers it or you do not.}
 \addpart{Part I: The Embedded Evaluator Workflow \newline Foundations, Environment, and the Four Principles}
 \pagelayout{margin}

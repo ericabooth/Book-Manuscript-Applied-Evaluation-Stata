@@ -8,6 +8,7 @@
 *==============================================================================*
 * Globals normally live in code/00_control.do; they are defined here so this
 * file runs standalone. Point them at your own project folders.
+version 16                     // written for Stata 16 or newer
 global raw     "`c(pwd)'/raw"
 global clean   "`c(pwd)'/clean"
 global figures "`c(pwd)'/figures"
@@ -21,8 +22,8 @@ local counties 48453 48201 48113 48029 48439 48141
 
 *--- Loop county x year x quarter over the no-key QCEW area CSVs ---------------*
 * QCEW posts one CSV per county-year-quarter at a stable URL. -capture- swallows
-* a missing quarter (the newest quarters lag) so one 404 skips one panel, not the
-* whole run. Keep the total private-sector row: own_code 5, industry_code 10.
+* a missing quarter (the newest quarters lag) so one 404 skips one quarter in one
+* panel, not the whole run. Keep the total private-sector row: own_code 5, industry_code 10.
 tempfile master
 local first 1
 foreach fips of local counties {

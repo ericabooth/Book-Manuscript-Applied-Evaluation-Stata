@@ -9,6 +9,7 @@
 * Globals: none needed. This file writes no files and reads no external
 * data, so it runs standalone from any working directory.
 *==============================================================================*
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 capture set processors 1
@@ -34,7 +35,7 @@ timer off 2
 gen double y3 = .
 timer on 3
     forvalues i = 1/`=_N' {
-        replace y3 = x^2 in `i'
+        quietly replace y3 = x^2 in `i'
     }
 timer off 3
 

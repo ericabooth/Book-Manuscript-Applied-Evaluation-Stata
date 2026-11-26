@@ -150,7 +150,7 @@ twoway (scatter wage fit if outside==0, msymbol(oh) mcolor(navy%40) msize(small)
        (scatter wage fit if outside==1, msymbol(x)  mcolor(cranberry) msize(small)) ///
        (line cp_lower fit, sort lcolor(gs6) lpattern(dash)) ///
        (line cp_upper fit, sort lcolor(gs6) lpattern(dash)), ///
-    legend(order(1 "inside the band" 2 "outside (the promised share)") ///
+    legend(order(1 "inside the band" 2 "outside the band") ///
         ring(0) position(11) cols(1) size(small) region(lstyle(none))) ///
     ytitle("observed hourly wage") xtitle("predicted hourly wage") ///
     graphregion(color(white)) ysize(4.2) xsize(6.4)

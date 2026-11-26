@@ -1,7 +1,7 @@
 # rateshrink
 
 Empirical-Bayes shrinkage for noisy small-denominator rates in Stata.
-Current version: 0.1.1.
+Current version: 0.1.2.
 
 Rates computed on tiny denominators are wild by construction. A single
 failure at a five-person clinic can drop it to the bottom of a ranking that

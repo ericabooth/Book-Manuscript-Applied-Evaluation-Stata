@@ -2,7 +2,11 @@
 * Two items in a workforce follow-up survey look equally badly answered.
 * One is the instrument working correctly; the other is a question people
 * refuse. -misstable- cannot tell them apart; -surveymap- can.
-* Requires: surveymap (author's GitHub / SSC).
+* Requires: surveymap (ssc install surveymap; see 01_install.do).
+* Globals normally live in code/00_control.do; they are defined here only if
+* missing, so this file also runs on its own from the code/ folder.
+if "$figures" == "" global figures "`c(pwd)'/figures"
+capture mkdir "$figures"
 clear all
 set varabbrev off
 version 16.0
@@ -95,5 +99,9 @@ restore
 
 * the browser page keeps every item and every number on hover
 * surveymap draw, export(html) saving("followup_map.html")
+
+* copy the two book figures next to the others
+copy "ch05_surveymap_band.png" "$figures/ch05_surveymap_band.png", replace
+copy "ch05_surveymap_flow.png" "$figures/ch05_surveymap_flow.png", replace
 
 di as res "ch05_surveymap.do: ALL CHECKS PASSED"

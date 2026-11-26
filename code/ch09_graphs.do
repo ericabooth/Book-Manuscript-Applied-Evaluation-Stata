@@ -3,7 +3,7 @@
 *
 * Builds the seven chapter exhibits from data every Stata user has:
 *   (a) ch09_ink.png       data-ink before/after via graph combine (nlsw88)
-*   (b) ch09_coefplot.png  coefficient plot, one row per outcome   (nlsw88)
+*   (b) ch09_coefplot.png  coefficient plot, one panel per outcome (nlsw88)
 *   (c) ch09_runchart.png  run chart with an xline at go-live    (SIMULATED)
 *   (4) ch09_statplot.png  ranked occupations with 95% CIs        (nlsw88)
 *   (5) ch09_statplot2.png one-call indicator snapshot            (nlsw88)
@@ -16,6 +16,7 @@
 * defined here (only if missing) so this file also runs standalone.
 *==============================================================================*
 
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 
@@ -55,7 +56,7 @@ graph export "$figures/ch09_ink.png", replace width(2400)
 di "INK_OK"
 
 *--- (b) Coefficient small multiples ------------------------------------------*
-* The union coefficient across three outcomes, on a shared zero line.
+* The union coefficient across three outcomes, one panel each, each with its own zero line.
 sysuse nlsw88, clear
 foreach y in wage hours ttl_exp {
     quietly regress `y' union age collgrad south

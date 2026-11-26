@@ -4,6 +4,10 @@
 * percent.  -mergemap- reads the build and says which step actually did it.
 * Requires: mergemap 0.5.6 or later, from GitHub (not on SSC):
 *   net install mergemap, from("https://raw.githubusercontent.com/ericabooth/mergemap-stata-public/main/") replace force
+* Globals normally live in code/00_control.do; they are defined here only if
+* missing, so this file also runs on its own from the code/ folder.
+if "$figures" == "" global figures "`c(pwd)'/figures"
+capture mkdir "$figures"
 clear all
 set varabbrev off
 version 16.0
@@ -106,5 +110,8 @@ mergemap draw journal.tsv if dofile == "20_link.do", export(png) ///
 * one join, drawn as two toy tables and the rows it pairs.  Name the journal:
 * -detail- falls back on the last one, and the run above moved that on.
 mergemap detail 7 journal.tsv, draw
+
+* copy the book figure next to the others
+copy "ch06_mergemap_flow.png" "$figures/ch06_mergemap_flow.png", replace
 
 di as res "ch06_mergemap.do: ALL CHECKS PASSED"

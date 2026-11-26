@@ -8,6 +8,7 @@
 *==============================================================================*
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone from code/.
+version 16                     // written for Stata 16 or newer
 if "$figures" == "" {
     global root    "`c(pwd)'"
     global clean   "$root/clean"

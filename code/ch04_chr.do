@@ -9,6 +9,7 @@
 
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone.
+version 16                     // written for Stata 16 or newer
 if "$raw" == "" {
     global root "`c(pwd)'"
     global raw     "$root/raw"

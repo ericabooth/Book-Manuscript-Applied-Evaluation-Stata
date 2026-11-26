@@ -7,6 +7,7 @@
 *==============================================================================*
 * Globals normally live in code/00_control.do; they are defined here so this
 * file runs standalone. Point them at your own project folders.
+version 16                     // written for Stata 16 or newer
 global raw     "`c(pwd)'/raw"
 global clean   "`c(pwd)'/clean"
 global figures "`c(pwd)'/figures"

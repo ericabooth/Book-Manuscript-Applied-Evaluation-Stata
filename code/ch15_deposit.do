@@ -9,6 +9,7 @@
 * Globals: none needed. Writes nlsw88_deposit and nlsw88_deposit_v2 in the
 * working directory.
 *==============================================================================*
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 
@@ -19,7 +20,7 @@ keep idcode age race married collgrad union wage hours tenure
 * question wording is stored in characteristics, as survey exports usually do
 char union[question] "Are you covered by a union contract at work?"
 char wage[question]  "What is your hourly pay, before taxes?"
-notes wage: Hourly wage in 1988 dollars; the survey top-codes it at 40.75.
+notes wage: Hourly wage in 1988 dollars.
 
 * For illustration only: treat one in three of the missing union answers as
 * "Don't know", coded .d, so the file has a labelled extended missing code.
@@ -36,5 +37,5 @@ datadeposit verify nlsw88_deposit
 *--- A change becomes version 2, which names version 1 as its parent ---------*
 datadeposit use nlsw88_deposit, clear
 replace wage = . if wage > 40
-datadeposit, changes("Top-coded wages set to missing") replace
+datadeposit, changes("Wages above 40 dollars an hour set to missing") replace
 return list

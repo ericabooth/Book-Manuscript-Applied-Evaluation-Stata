@@ -54,13 +54,13 @@
 \contentsline {section}{\numberline {3.3}Census data with getcensus}{47}{section.3.3}%
 \contentsline {section}{\numberline {3.4}Education panels with educationdata}{48}{section.3.4}%
 \contentsline {subsection}{\numberline {3.4.1}A worked example: did Texas enrollment dip with COVID?}{49}{subsection.3.4.1}%
-\contentsline {section}{\numberline {3.5}Economic series with import fred}{50}{section.3.5}%
-\contentsline {section}{\numberline {3.6}A worked example: county wages from the BLS, no key}{51}{section.3.6}%
-\contentsline {section}{\numberline {3.7}Health and community context: County Health Rankings and PLACES}{53}{section.3.7}%
+\contentsline {section}{\numberline {3.5}Economic series from the BLS, no key}{50}{section.3.5}%
+\contentsline {section}{\numberline {3.6}A worked example: county wages from the BLS, no key}{52}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Health and community context: County Health Rankings and PLACES}{54}{section.3.7}%
 \contentsline {subsection}{\numberline {3.7.1}PLACES is often the only defensible health number below the county}{54}{subsection.3.7.1}%
-\contentsline {section}{\numberline {3.8}Three routes from Stata to any API}{54}{section.3.8}%
-\contentsline {subsection}{\numberline {3.8.1}The source inventory: one row per endpoint}{55}{subsection.3.8.1}%
-\contentsline {subsection}{\numberline {3.8.2}JSON and the \texttt {webapi} command}{55}{subsection.3.8.2}%
+\contentsline {section}{\numberline {3.8}Three routes from Stata to any API}{55}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}The source inventory: one row per endpoint}{56}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}JSON and the \texttt {webapi} command}{56}{subsection.3.8.2}%
 \contentsline {paragraph}{\nonumberline Where this leaves you.}{60}{paragraph*.48}%
 \contentsline {section}{Exercises}{60}{section*.49}%
 \contentsline {chapter}{\numberline {4}Harvesting data when there is no API}{63}{chapter.4}%
@@ -81,7 +81,7 @@
 \contentsline {subsection}{\numberline {5.1.1}Recombining mutually exclusive indicator columns}{78}{subsection.5.1.1}%
 \contentsline {section}{\numberline {5.2}Watching response rates while the survey is open}{79}{section.5.2}%
 \contentsline {subsection}{\numberline {5.2.1}Building the control chart on a simulated field}{80}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Getting the monitor to the people who act}{82}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.2}Getting the monitor to the people who act}{83}{subsection.5.2.2}%
 \contentsline {section}{\numberline {5.3}From platform metadata to labeled variables}{84}{section.5.3}%
 \contentsline {section}{\numberline {5.4}Building scales from Likert batteries}{85}{section.5.4}%
 \contentsline {subsection}{\numberline {5.4.1}Screening for careless responses}{87}{subsection.5.4.1}%
@@ -153,7 +153,7 @@
 \contentsline {subsection}{\numberline {8.3.8}The frontier: from ``did it work'' to ``for whom, and how sure''}{167}{subsection.8.3.8}%
 \contentsline {section}{\numberline {8.4}What did it cost, what did it return}{169}{section.8.4}%
 \contentsline {subsection}{\numberline {8.4.1}A worked ROI: from point estimate to a distribution}{169}{subsection.8.4.1}%
-\contentsline {subsection}{\numberline {8.4.2}The tornado: which assumption is driving the answer}{170}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.2}The tornado: which assumption is driving the answer}{171}{subsection.8.4.2}%
 \contentsline {section}{\numberline {8.5}Subgroups without fishing}{172}{section.8.5}%
 \contentsline {subsection}{\numberline {8.5.1}Estimating subgroup effects without being fooled by noise}{173}{subsection.8.5.1}%
 \contentsline {paragraph}{\nonumberline Where this leaves you.}{174}{paragraph*.99}%
@@ -289,10 +289,10 @@
 \contentsline {section}{\numberline {14.2}Suppressing small cells without lying}{292}{section.14.2}%
 \contentsline {subsection}{\numberline {14.2.1}A worked example: blanking a cell without leaking it}{293}{subsection.14.2.1}%
 \contentsline {subsection}{\numberline {14.2.2}Where the field is going: formal guarantees beyond $k$-anonymity}{296}{subsection.14.2.2}%
-\contentsline {section}{\numberline {14.3}Synthetic stand-ins: sharing structure, not records}{296}{section.14.3}%
-\contentsline {section}{\numberline {14.4}Sanitizing raw files with a human in the loop}{297}{section.14.4}%
+\contentsline {section}{\numberline {14.3}Synthetic stand-ins: sharing structure, not records}{297}{section.14.3}%
+\contentsline {section}{\numberline {14.4}Sanitizing raw files with a human in the loop}{298}{section.14.4}%
 \contentsline {subsection}{\numberline {14.4.1}The disclosure-review checklist: one page a lawyer and an evaluator can both read}{298}{subsection.14.4.1}%
-\contentsline {paragraph}{\nonumberline Where this leaves you.}{298}{paragraph*.205}%
+\contentsline {paragraph}{\nonumberline Where this leaves you.}{299}{paragraph*.205}%
 \contentsline {section}{Exercises}{299}{section*.206}%
 \contentsline {chapter}{\numberline {15}Turning scripts into shared tools}{301}{chapter.15}%
 \contentsline {section}{\numberline {15.1}When to turn repeated code into a command}{301}{section.15.1}%
@@ -310,42 +310,43 @@
 \contentsline {section}{Exercises}{316}{section*.216}%
 \contentsline {part}{\nonumberline Appendices}{319}{part*.218}%
 \contentsline {chapter}{\numberline {A}The Setup Guide}{321}{appendix.A}%
-\contentsline {paragraph}{\nonumberline Packages.}{321}{paragraph*.220}%
-\contentsline {paragraph}{\nonumberline API keys and \texttt {profile.do} hygiene.}{321}{paragraph*.222}%
-\contentsline {paragraph}{\nonumberline Python: two different arrangements.}{321}{paragraph*.224}%
-\contentsline {paragraph}{\nonumberline Google Cloud OAuth for \texttt {googlesheets}.}{322}{paragraph*.226}%
-\contentsline {paragraph}{\nonumberline LLM setup, hosted and local.}{322}{paragraph*.228}%
-\contentsline {paragraph}{\nonumberline Setup instructions for your team.}{323}{paragraph*.230}%
+\contentsline {paragraph}{\nonumberline Stata version.}{321}{paragraph*.220}%
+\contentsline {paragraph}{\nonumberline Packages.}{321}{paragraph*.222}%
+\contentsline {paragraph}{\nonumberline API keys and \texttt {profile.do} hygiene.}{321}{paragraph*.224}%
+\contentsline {paragraph}{\nonumberline Python: two different arrangements.}{321}{paragraph*.226}%
+\contentsline {paragraph}{\nonumberline Google Cloud OAuth for \texttt {googlesheets}.}{322}{paragraph*.228}%
+\contentsline {paragraph}{\nonumberline LLM setup, hosted and local.}{323}{paragraph*.230}%
+\contentsline {paragraph}{\nonumberline Setup instructions for your team.}{323}{paragraph*.232}%
 \contentsline {chapter}{\numberline {B}The Causal Quick-Reference Toolbox}{325}{appendix.B}%
-\contentsline {paragraph}{\nonumberline Sensitivity, not just point estimates.}{326}{paragraph*.232}%
-\contentsline {paragraph}{\nonumberline Further reading.}{326}{paragraph*.234}%
+\contentsline {paragraph}{\nonumberline Sensitivity, not just point estimates.}{326}{paragraph*.234}%
+\contentsline {paragraph}{\nonumberline Further reading.}{326}{paragraph*.236}%
 \contentsline {chapter}{\numberline {C}The Book's Toolkit}{327}{appendix.C}%
-\contentsline {paragraph}{\nonumberline Published packages.}{327}{paragraph*.236}%
-\contentsline {paragraph}{\nonumberline Proposed tools (roadmap, not yet code).}{329}{paragraph*.238}%
+\contentsline {paragraph}{\nonumberline Published packages.}{327}{paragraph*.238}%
+\contentsline {paragraph}{\nonumberline Proposed tools (roadmap, not yet code).}{329}{paragraph*.240}%
 \contentsline {chapter}{\numberline {D}Two Hands-On Worked Examples}{331}{appendix.D}%
-\contentsline {paragraph}{\nonumberline The question.}{331}{paragraph*.241}%
-\contentsline {paragraph}{\nonumberline How you would plan this.}{331}{paragraph*.243}%
-\contentsline {paragraph}{\nonumberline Why it is a good teaching case.}{331}{paragraph*.245}%
-\contentsline {paragraph}{\nonumberline The analysis and its limits.}{332}{paragraph*.247}%
-\contentsline {paragraph}{\nonumberline Concepts it illustrates.}{332}{paragraph*.249}%
-\contentsline {paragraph}{\nonumberline The question.}{333}{paragraph*.252}%
-\contentsline {paragraph}{\nonumberline How you would plan this.}{333}{paragraph*.254}%
-\contentsline {paragraph}{\nonumberline Why it is a good teaching case.}{333}{paragraph*.256}%
-\contentsline {paragraph}{\nonumberline The analysis and its interpretation.}{333}{paragraph*.258}%
-\contentsline {paragraph}{\nonumberline Concepts it illustrates.}{334}{paragraph*.260}%
+\contentsline {paragraph}{\nonumberline The question.}{331}{paragraph*.243}%
+\contentsline {paragraph}{\nonumberline How you would plan this.}{331}{paragraph*.245}%
+\contentsline {paragraph}{\nonumberline Why it is a good teaching case.}{331}{paragraph*.247}%
+\contentsline {paragraph}{\nonumberline The analysis and its limits.}{332}{paragraph*.249}%
+\contentsline {paragraph}{\nonumberline Concepts it illustrates.}{332}{paragraph*.251}%
+\contentsline {paragraph}{\nonumberline The question.}{333}{paragraph*.254}%
+\contentsline {paragraph}{\nonumberline How you would plan this.}{333}{paragraph*.256}%
+\contentsline {paragraph}{\nonumberline Why it is a good teaching case.}{333}{paragraph*.258}%
+\contentsline {paragraph}{\nonumberline The analysis and its interpretation.}{334}{paragraph*.260}%
+\contentsline {paragraph}{\nonumberline Concepts it illustrates.}{334}{paragraph*.262}%
 \contentsline {chapter}{\numberline {E}A Reproducible Capstone: One Public Dataset, Ingest to Deliverable}{335}{appendix.E}%
-\contentsline {paragraph}{\nonumberline The question.}{335}{paragraph*.262}%
-\contentsline {paragraph}{\nonumberline How you would plan this.}{335}{paragraph*.264}%
-\contentsline {paragraph}{\nonumberline Stage 1, ingest (Chapter~\ref {ch:noapi}).}{335}{paragraph*.266}%
-\contentsline {paragraph}{\nonumberline Stage 2, clean (Chapters~\ref {ch:noapi}--\ref {ch:panels}).}{335}{paragraph*.268}%
-\contentsline {paragraph}{\nonumberline Stage 3, guard (Chapter~\ref {ch:panels}).}{336}{paragraph*.270}%
-\contentsline {paragraph}{\nonumberline Stage 4, analyze (Chapter~\ref {ch:claims}).}{336}{paragraph*.272}%
-\contentsline {paragraph}{\nonumberline Stage 5, visualize (Chapter~\ref {ch:graphs}).}{336}{paragraph*.275}%
-\contentsline {paragraph}{\nonumberline Stage 6, deliver (Chapters~\ref {ch:sheets}--\ref {ch:portals}).}{336}{paragraph*.277}%
-\contentsline {paragraph}{\nonumberline Stage 7, compared with whom (Chapter~\ref {ch:claims}, Section~\ref {ch08-sec:peers}).}{336}{paragraph*.279}%
-\contentsline {paragraph}{\nonumberline The honest caveat.}{338}{paragraph*.281}%
-\contentsline {paragraph}{\nonumberline Make it yours.}{338}{paragraph*.283}%
-\contentsline {chapter}{\nonumberline Data Used in This Book}{339}{chapter*.284}%
-\contentsline {chapter}{Afterword}{341}{chapter*.286}%
-\contentsline {chapter}{\nonumberline Bibliography}{343}{chapter*.287}%
-\contentsline {chapter}{Alphabetical Index}{351}{section*.288}%
+\contentsline {paragraph}{\nonumberline The question.}{335}{paragraph*.264}%
+\contentsline {paragraph}{\nonumberline How you would plan this.}{335}{paragraph*.266}%
+\contentsline {paragraph}{\nonumberline Stage 1, ingest (Chapter~\ref {ch:noapi}).}{335}{paragraph*.268}%
+\contentsline {paragraph}{\nonumberline Stage 2, clean (Chapters~\ref {ch:noapi}--\ref {ch:panels}).}{335}{paragraph*.270}%
+\contentsline {paragraph}{\nonumberline Stage 3, guard (Chapter~\ref {ch:panels}).}{336}{paragraph*.272}%
+\contentsline {paragraph}{\nonumberline Stage 4, analyze (Chapter~\ref {ch:claims}).}{336}{paragraph*.274}%
+\contentsline {paragraph}{\nonumberline Stage 5, visualize (Chapter~\ref {ch:graphs}).}{336}{paragraph*.277}%
+\contentsline {paragraph}{\nonumberline Stage 6, deliver (Chapters~\ref {ch:sheets}--\ref {ch:portals}).}{336}{paragraph*.279}%
+\contentsline {paragraph}{\nonumberline Stage 7, compared with whom (Chapter~\ref {ch:claims}, Section~\ref {ch08-sec:peers}).}{336}{paragraph*.281}%
+\contentsline {paragraph}{\nonumberline The honest caveat.}{338}{paragraph*.283}%
+\contentsline {paragraph}{\nonumberline Make it yours.}{338}{paragraph*.285}%
+\contentsline {chapter}{\numberline {F}Data Used in This Book}{339}{appendix.F}%
+\contentsline {chapter}{Afterword}{341}{chapter*.287}%
+\contentsline {chapter}{\nonumberline Bibliography}{343}{chapter*.288}%
+\contentsline {chapter}{Alphabetical Index}{351}{section*.289}%

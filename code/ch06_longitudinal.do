@@ -13,6 +13,7 @@
 * Defined here (only if missing) so this file also runs standalone.
 *==============================================================================*
 
+version 16                     // written for Stata 16 or newer
 if "$figures" == "" {
     global root "`c(pwd)'"
     global figures "$root/figures"

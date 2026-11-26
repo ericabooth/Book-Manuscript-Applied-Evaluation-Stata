@@ -6,7 +6,7 @@
 * Data: Texas STAAR results, 2012-2025 (no 2020 administration), school level,
 *   from the Education Data Center's State Assessment Data Repository,
 *   version 3.1 (zelma.ai/data), which republishes the Texas Education Agency's
-*   files in one layout. One public zip (about 470 MB; 5.4 GB unzipped):
+*   files in one layout. One public zip (about 470 MB; about 7 GB unzipped, of which the 13 yearly files used here are 5.3 GB):
 *   https://storage.googleapis.com/edc-education-exports/3.1/edc-3.1-texas.zip
 *   No key or account. The do-file downloads and unzips it on the first run.
 *
@@ -61,7 +61,7 @@ destring proficientorabove_percent, generate(prof) force  // "--" = suppressed
 replace prof = 100*prof                                   // share -> percent
 label variable prof "Percent proficient or above"
 * 2016 was the first year a new vendor (ETS) ran STAAR, and its online system
-* lost answers on more than 14,000 tests, including Grade 8 math. Flag the year
+* lost answers on about 14,000 tests, mostly STAAR A and STAAR L. Flag the year
 * so no average mixes it in silently; the estimates below start in 2018 or later.
 generate byte flag2016 = year == 2016
 label variable flag2016 "2016: online testing failures (new vendor)"

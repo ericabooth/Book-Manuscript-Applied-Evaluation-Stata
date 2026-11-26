@@ -17,6 +17,10 @@
 version 18
 clear all
 set more off
+* Globals normally live in code/00_control.do; defined here only if missing,
+* so this file also runs on its own from the code/ folder.
+if "$figures" == "" global figures "`c(pwd)'/figures"
+capture mkdir "$figures"
 
 *--- 1. Build two clean groups and the outcome -------------------------------*
 sysuse nlsw88, clear
@@ -57,7 +61,7 @@ coefplot, keep(explained:grade explained:ttl_exp explained:tenure ///
     xtitle("Log-wage points (negative = widens the gap)", size(small)) ///
     note("nlsw88; twofold Blinder-Oaxaca, pooled reference (oaxaca, Jann 2008).", size(vsmall)) ///
     graphregion(color(white)) ysize(3.2) xsize(5.4)
-graph export "ch08_oaxaca.png", replace width(2400)
+graph export "$figures/ch08_oaxaca.png", replace width(2400)
 
 di as result "Done: ch08_oaxaca.png written."
 

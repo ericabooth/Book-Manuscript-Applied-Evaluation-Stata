@@ -9,6 +9,7 @@
 * Globals: in the full project $figures comes from code/00_control.do. Defined
 * here only if missing so this file also runs standalone.
 *==============================================================================*
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 set seed 20260704   // no simulation here; fixed for reproducibility
@@ -133,10 +134,9 @@ restore
 preserve
     bysort cell: keep if _n==1        // one row per distinct cell
     gen kplot = min(k, 30)
-    label define ktop 30 "30+", replace
     histogram kplot, discrete frequency ///
         fcolor(navy%60) lcolor(navy) ///
-        xlabel(0(5)30, labsize(small)) ///
+        xlabel(0(5)25 30 "30+", labsize(small)) ///
         xtitle("Cell size k (people sharing the cell)", ///
             size(small)) ///
         ytitle("Number of cells", size(small)) ///

@@ -9,6 +9,7 @@
 * Without the key this file prints a message and stops cleanly.
 * One-time install: ssc install getcensus
 *==============================================================================*
+version 16                     // written for Stata 16 or newer
 capture which getcensus
 if _rc ssc install getcensus
 

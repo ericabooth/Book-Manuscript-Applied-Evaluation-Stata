@@ -3,8 +3,8 @@
 * midstream.  The workflow: scaffold, stack and harmonize, tag, document,
 * let a reviewer correct the metadata, fold the corrections back, and
 * prove the panel answers the provenance question.
-* Requires (all author's packages, installed locally): projectbuilder,
-* convertanything, combineall, srctag/srcfind, datadictionary.
+* Requires: projectbuilder, convertanything, combineall, srctag/srcfind,
+* datadictionary (all from SSC; see 01_install.do).
 clear all
 set varabbrev off
 version 16.0

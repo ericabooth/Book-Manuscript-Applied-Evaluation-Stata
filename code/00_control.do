@@ -43,7 +43,7 @@ foreach f in raw clean output figures {
 }
 
 *--- 3. Project-wide preferences ----------------------------------------------*
-set scheme s2color                 // a clean default; swap for your house scheme
+set scheme stcolor                 // one graphics style project-wide (Stata's default since 18)
 
 *--- 4. Optional: run the whole pipeline, in order ----------------------------*
 * Leave at 0 to just load these globals. Flip to 1 to rebuild everything.
@@ -83,6 +83,8 @@ if `run_all' {
     do "$code/ch15_deposit.do"
 }
 * Run these on their own: ch02_projectbuilder.do (scaffolds folders),
-* ch05_datadictionary.do (changes the working folder), ch06_frames.do,
+* ch05_datadictionary.do (changes the working folder), ch05_surveymap.do,
+* ch06_mergemap.do and ch06_provenance.do (each works in a temporary folder),
+* ch06_frames.do,
 * ch06_reshapehelper.do, ch08_subgroups.do, ch13_claims.do and ch13_injection_gate.do, and
 * capstone_chr.do (Appendix E; downloads its own file).

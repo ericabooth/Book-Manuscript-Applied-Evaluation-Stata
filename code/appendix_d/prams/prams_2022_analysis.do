@@ -3,6 +3,7 @@
 *--------------------------------------------------------------------
 ** Data: CDC PRAMS MCH Indicators 2022, PRAMS-MCH-Indicators-2022-508.xlsx, in this folder.
 ** Official source: https://www.cdc.gov/prams/media/files/2024/08/PRAMS-MCH-Indicators-2022-508.xlsx (also archived as openICPSR 221043)
+version 16                     // written for Stata 16 or newer
 /*====================================================================
   Research Question:
     Do state-level rates of being uninsured before pregnancy predict

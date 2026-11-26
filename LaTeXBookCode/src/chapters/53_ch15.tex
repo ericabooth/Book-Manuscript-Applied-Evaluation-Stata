@@ -254,7 +254,7 @@ Two caveats keep the claim honest and inside what the tool was tested to do. The
 You can use the same review process for another shared command. Every shared tool a small evaluation shop ships, whether it stabilizes rates, builds a project skeleton, or suppresses small cells for disclosure review, passes through the same seven rows, and a colleague deciding whether to trust it reads those rows in the same order. When you build your own, the checklist is the specification: stop when the last row is filled.
 
 \section{When to drop into Mata or Python}
-When should you leave Stata's main language? You can begin by identifying which part of the task would benefit from another language, while keeping the main analysis in Stata. Stata is the system of record and the project manager; Python handles what Stata does not do natively, web scraping, API calls, PDF parsing, LLM requests, as earlier chapters showed; and Mata\index{Mata}, Stata's compiled matrix language, is worth reaching for only where a matrix computation or a tight loop is genuinely too slow in ordinary Stata code.\marginnote{Before rewriting a slow loop in Mata, check whether the slowness is the loop or the disk: a vectorized \texttt{gen}, or \texttt{gtools} for by-group work, is often fast enough and stays readable. Mata is useful for genuine matrix algebra, not for looping over observations.} The community-contributed command \texttt{lstrfun}\index{lstrfun@\texttt{lstrfun}} is an example of the narrow case: it applied Mata's string functions to local macros longer than Stata's own string functions could then handle.
+When should you leave Stata's main language? You can begin by identifying which part of the task would benefit from another language, while keeping the main analysis in Stata. Stata is the system of record and the project manager; Python handles what Stata does not do natively, web scraping, API calls, PDF parsing, LLM requests, as earlier chapters showed; and Mata\index{Mata}, Stata's compiled matrix language, is worth reaching for only where a matrix computation or a tight loop is genuinely too slow in ordinary Stata code.\marginnote{Before rewriting a slow loop in Mata, check whether the slowness is the loop or the disk: a vectorized \texttt{gen}, or \texttt{gtools} for by-group work, is often fast enough and stays readable. Mata is most useful for genuine matrix algebra and for loops that cannot be vectorized.} The community-contributed command \texttt{lstrfun}\index{lstrfun@\texttt{lstrfun}} is an example of the narrow case: it applied Mata's string functions to local macros longer than Stata's own string functions could then handle.
 
 \subsection{A worked example: vectorize first, loop last}\label{sec:bench}
 The advice to reach for a loop last is easy to give and easy to ignore, so it is worth measuring. You will finish this section with wall-clock numbers for each approach and a ten-line timing recipe you can rerun on your own slow step, which costs a minute and can save you the rewrite you were about to attempt. The task is deliberately plain: compute a new variable, the squared value of \texttt{x}, on a simulated one-million-row dataset, three ways. The first way is a vectorized \texttt{gen}, Stata's native idiom. The second drops into Mata, reads the column into a matrix, squares it, and writes it back. The third is the anti-pattern: an explicit \texttt{forvalues} loop that touches one observation at a time with \texttt{replace ... in}. We time each with Stata's \texttt{timer}\index{timer@\texttt{timer}}:
@@ -276,7 +276,7 @@ timer off 2
 gen double y3 = .
 timer on 3
     forvalues i = 1/`=_N' {
-        replace y3 = x^2 in `i'         // loop
+        quietly replace y3 = x^2 in `i' // loop
     }
 timer off 3
 timer list
@@ -287,20 +287,20 @@ You settle the argument by reading the \texttt{timer list} output, and the numbe
 
 \begin{table*}[htbp]
 \centering
-\caption[Three ways to build one variable, one million rows]{Wall-clock seconds to compute \texttt{x\textasciicircum 2} on one million simulated rows, three ways, timed with Stata's \texttt{timer} in \texttt{ch15\_bench.do} on an Apple-silicon Mac with one processor core, as in Stata/SE. Vectorized \texttt{gen} and the Mata column both take about two hundredths of a second or less; the explicit loop takes about ninety times as long as \texttt{gen}, and the row-at-a-time loop is the method to reach for last.}
+\caption[Three ways to build one variable, one million rows]{Wall-clock seconds to compute \texttt{x\textasciicircum 2} on one million simulated rows, three ways, timed with Stata's \texttt{timer} in \texttt{ch15\_bench.do} on an Apple-silicon Mac with one processor core, as in Stata/SE. Vectorized \texttt{gen} and the Mata column both take about two hundredths of a second or less; the explicit loop takes about fifty-five times as long as \texttt{gen}, and the row-at-a-time loop is the method to reach for last.}
 \label{tab:matabench}
 \begin{tabular}{lr}
 \hline
 Method                       & Seconds \\
 \hline
-Vectorized \texttt{gen}      & 0.022 \\
-Mata matrix column           & 0.014 \\
-Explicit \texttt{forvalues}  & 2.005 \\
+Vectorized \texttt{gen}      & 0.020 \\
+Mata matrix column           & 0.013 \\
+Explicit \texttt{forvalues}  & 1.098 \\
 \hline
 \end{tabular}
 \end{table*}
 
-Read the table in ratios, not milliseconds. The vectorized \texttt{gen} and the Mata routine both finish in about two hundredths of a second or less; Mata was slightly faster in this run, but the difference between them would not register in a real pipeline. In this recorded run, the explicit loop takes about two seconds, roughly ninety times longer than \texttt{gen}, to produce the same column, and the do-file confirms with an \texttt{assert} that all three columns match to twelve digits. The ratio has a mechanical explanation: \texttt{gen} and Mata each hand the whole million-element vector to compiled code once, while the loop pays Stata's per-command interpreter overhead a million separate times. So reach in this order: vectorize first, drop to Mata only when the operation is genuinely matrix algebra that \texttt{gen} cannot express, and treat an observation-by-observation loop as the method of last resort.\marginnote{Timings vary from run to run: across six runs on the same machine the loop took 1.5 to 2.0 seconds and \texttt{gen} about 0.02 seconds. A different loop body also changes the ratio, so time the actual operation before extrapolating this benchmark.}
+Read the table in ratios, not milliseconds. The vectorized \texttt{gen} and the Mata routine both finish in about two hundredths of a second or less; Mata was slightly faster in this run, but the difference between them would not register in a real pipeline. In this recorded run, the explicit loop takes about a second, roughly fifty-five times longer than \texttt{gen}, to produce the same column, and the do-file confirms with an \texttt{assert} that all three columns match to twelve digits. The ratio has a mechanical explanation: \texttt{gen} and Mata each hand the whole million-element vector to compiled code once, while the loop pays Stata's per-command interpreter overhead a million separate times. So reach in this order: vectorize first, drop to Mata only when the operation is matrix algebra or a loop that \texttt{gen} cannot express, and treat an observation-by-observation loop as the method of last resort.\marginnote{Timings vary from run to run: across three runs on the same machine the loop took 1.10 seconds each time and \texttt{gen} about 0.02 seconds. The loop runs \texttt{replace} quietly; let it print its million messages and you time the display as well. A different loop body also changes the ratio, so time the actual operation before extrapolating this benchmark.}
 
 Hold extra languages out of a pipeline the way you hold unrequested options out of a command. When a slow step seems to demand a Mata rewrite, run a timer first: ten lines on simulated data, like the benchmark above, settle in a minute what a hallway debate about speed never settles, and the verdict is often that the rewrite buys nothing a vectorized line does not already deliver. The box below describes \texttt{lstrfun}, the packaged example introduced earlier in this section: a case where Mata supplied something ordinary Stata code of its time could not.
 
@@ -353,7 +353,7 @@ sysuse nlsw88, clear
 keep idcode age race married collgrad union wage hours tenure
 char union[question] "Are you covered by a union contract at work?"
 char wage[question]  "What is your hourly pay, before taxes?"
-notes wage: Hourly wage in 1988 dollars; the survey top-codes it at 40.75.
+notes wage: Hourly wage in 1988 dollars.
 replace union = .d if missing(union) & mod(idcode, 3) == 0
 label define unionlbl .d "Don't know", modify
 
@@ -361,7 +361,7 @@ datadeposit, to(nlsw88_deposit) authors("Evaluation team") replace ///
     title("NLSW 1988 extract for the wage team")
 \end{verbatim}
 }
-Stata answers with a short receipt (we have shortened the folder path), and the line to read first is the round-trip line:
+Stata answers with a short receipt (we have shortened the folder path), and the line to read first is the round-trip line:\marginnote{The \texttt{.rds} copy is written by R, which the command finds by itself. On a machine without R the deposit is still written; the receipt says the \texttt{.rds} was skipped and how to add it, and R users rebuild the data from the csv instead.}
 \par
 {\scriptsize
 \begin{verbatim}
@@ -375,7 +375,7 @@ datadeposit wrote .../nlsw88_deposit
 ------------------------------------------------------------------------
 \end{verbatim}
 }
-The round-trip line reports a test the command ran on its own output. It rebuilt the dataset from the plain-text csv with the Stata setup script it had just written, then compared the result with the data in memory: values, storage types, formats, labels, notes, and characteristics. \marginnote{The \texttt{.rds} copy is written by R, which the command finds by itself. On a machine without R the deposit is still written; the receipt says the \texttt{.rds} was skipped and how to add it, and R users rebuild the data from the csv instead.}When it says \texttt{passed}, you know the portable copy contains everything the Stata file contains. Figure~\ref{fig:ch15-deposit-folder} lists what is now in the folder.
+The round-trip line reports a test the command ran on its own output. It rebuilt the dataset from the plain-text csv with the Stata setup script it had just written, then compared the result with the data in memory: values, storage types, formats, labels, notes, and characteristics. When it says \texttt{passed}, you know the portable copy contains everything the Stata file contains. Figure~\ref{fig:ch15-deposit-folder} lists what is now in the folder.
 
 \begin{figure*}[htbp]
 \centering
@@ -429,7 +429,7 @@ The script first prints one line reporting what it built (\texttt{setup: built n
 {\footnotesize
 \begin{verbatim}
 [1] "Are you covered by a union contract at work?"
-[1] "Hourly wage in 1988 dollars; the survey top-codes it at 40.75."
+[1] "Hourly wage in 1988 dollars."
 
   Nonunion      Union Don't know       <NA>
       1417        461        134        234
@@ -454,7 +454,7 @@ Sooner or later someone picks up the deposit, fixes something, and wants to send
 \begin{verbatim}
 datadeposit use nlsw88_deposit, clear
 replace wage = . if wage > 40
-datadeposit, changes("Top-coded wages set to missing")
+datadeposit, changes("Wages above 40 dollars an hour set to missing")
 \end{verbatim}
 }
 \texttt{datadeposit use} loads the data and remembers where they came from. Because of that, the last line needs no folder name: it writes \texttt{nlsw88\_deposit\_v2} beside the original, marks it version~2, prints your description of the change in its README, and records in its \texttt{MANIFEST.json} the folder, version, and hash of the deposit it was derived from. The R and Python packages offer the same pair (\texttt{deposit\_use()}, then \texttt{datadeposit()}), so the modeler can be the one who writes version~2 and you can be the one who opens it. Before you rely on a deposit that someone sends you, run \texttt{datadeposit verify} on the folder. It checks every file against the hashes in the manifest and repeats the round-trip test, and for the example it reports \texttt{files: 17 checked, 0 problems}.\marginnote{Only a draft that nobody else has used should be overwritten. The \texttt{replace} option does that, and it refuses to touch a folder that is not a deposit.}
@@ -477,13 +477,13 @@ The R and Python packages install from the same repository; its README gives the
 A deposit and the replication archive of the next section do different jobs, and a finished project wants both. The deposit makes one analysis file usable by people who do not share your software. The archive preserves the whole project, raw data and code included, so the work can be rebuilt. The deposit folder is a natural item to place inside that archive, and it fills the codebook row of the manifest below with something a reader in any language can use.
 
 \section{A replication archive that outlives the engagement}\label{sec:archive}
-Years after the engagement ends, someone will ask how a number in the final report was computed, and a workflow that cannot be rerun then has failed replicability, the first principle this book asks of every analysis.\marginnote{The replication standard, that a study should ship enough for someone else to reproduce every number, was argued for social science by \textcite{king1995replication} long before it was routine. \textcite{stodden2018reproducibility} later showed the sobering sequel: even journals that require data and code achieve reproducibility far below 100\%, because an archive is only as good as what actually goes in it.} Build the replication archive in two tiers: a canonical copy on a repository like openICPSR\index{openICPSR} \parencite{openicpsr}, which gives the deposit a permanent DOI, versioning, and longevity, paired with a convenience mirror on GitHub, from which a single \texttt{use} of the file's raw URL loads the data with no login.\marginnote{Cite the openICPSR DOI in the paper: it resolves for decades and freezes an exact version. A GitHub raw URL can move or vanish, so never cite it as the archival record.} The canonical copy is for permanence and citation; the mirror is for the colleague who just wants to run the code today.
+Years after the engagement ends, someone will ask how a number in the final report was computed, and a workflow that cannot be rerun then has failed replicability, the first principle this book asks of every analysis.\marginnote{The replication standard, that a study should ship enough for someone else to reproduce every number, was argued for social science by \textcite{king1995replication} long before it was routine. \textcite{stodden2018reproducibility} later showed the sobering sequel: for articles in \emph{Science} published under a policy that asked authors to share data and code, they could obtain the materials for 44\% and reproduce the findings for 26\%, because an archive is only as good as what actually goes in it.} Build the replication archive in two tiers: a canonical copy on a repository like openICPSR\index{openICPSR} \parencite{openicpsr}, which gives the deposit a permanent DOI, versioning, and longevity, paired with a convenience mirror on GitHub, from which a single \texttt{use} of the file's raw URL loads the data with no login.\marginnote{Cite the openICPSR DOI in the paper: it is designed to resolve permanently, and it freezes an exact version. A GitHub raw URL can move or vanish, so never cite it as the archival record.} The canonical copy is for permanence and citation; the mirror is for the colleague who just wants to run the code today.
 
-What goes into the archive is not a folder dump but a manifest, so a stranger can tell at a glance that nothing is missing. The manifest below is the one this book's own replication archive\index{replication archive} uses, and it doubles as a checklist: every row names an item, points at where the book demonstrated it, and says why a replicator needs it.
+What goes into the archive is not a folder dump but a manifest, so a stranger can tell at a glance that nothing is missing. The manifest below\index{replication archive} draws its examples from this book's own materials, and it doubles as a checklist: every row names an item, points at where the book demonstrated it, and says why a replicator needs it.
 
 \begin{table*}[htbp]
 \centering
-\caption[A replication-archive manifest]{The replication-archive manifest for this book's own materials. Each row is an item a stranger needs to reproduce the work without asking, the chapter or command that demonstrates it, and the reason it belongs in the archive.}
+\caption[A replication-archive manifest]{A replication-archive manifest, with an example of each item from this book's materials. Each row is an item a stranger needs to reproduce the work without asking, the chapter or command that demonstrates it, and the reason it belongs in the archive.}
 \label{tab:manifest}
 \begin{tabular}{@{}p{3.0cm}p{3.4cm}p{8.4cm}@{}}
 \hline

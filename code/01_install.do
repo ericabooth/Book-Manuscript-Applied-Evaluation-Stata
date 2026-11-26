@@ -13,6 +13,7 @@
 * project's toolchain. Installed here the ordinary way; see help usepackage.
 * reghdfe needs ftools and require, so those come first; csdid is used by
 * ch08_did.do (drdid is kept for readers on csdid 1.x).
+version 16                     // written for Stata 16 or newer
 foreach pkg in estout coefplot gtools ftools require reghdfe usepackage ///
     oaxaca drdid csdid {
     capture which `pkg'
