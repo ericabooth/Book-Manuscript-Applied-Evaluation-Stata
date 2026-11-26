@@ -58,6 +58,7 @@ if `run_all' {
     do "$code/ch03_webapi.do"
     do "$code/ch03_educationdata.do"
     do "$code/ch03_getcensus.do"        // skips with a message if no censuskey
+    do "$code/ch03_bls_unemployment.do"
     do "$code/ch04_chr.do"
     do "$code/ch05_monitoring.do"
     do "$code/ch06_longitudinal.do"

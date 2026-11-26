@@ -14,10 +14,10 @@ This appendix helps you install packages and configure the accounts used by the 
 
 \paragraph{Packages.} The companion \texttt{01\_install.do} installs the core community and book packages. Optional installations, including \texttt{googlesheets} and the dashboard tools, are commented out; remove the leading comment marker from the installation lines needed for your example. Each chapter's Package Integration box gives its installation commands, and Appendix~\ref{app:toolkit} provides a package guide. If Stata reports \enquote{command unrecognized}, use \texttt{which} followed by the command name to check whether Stata can find it. If the installation failed, read the earlier download error in the log before repeating it.
 
-\paragraph{API keys and \texttt{profile.do} hygiene.} Several sources need a free key. Request them once (Census at \texttt{api.census.gov/data/key\_signup.html}; FRED at \texttt{fred.stlouisfed.org}), then store them where shared code will never see them:
+\paragraph{API keys and \texttt{profile.do} hygiene.} Some sources need a free key. Request them once (Census at \texttt{api.census.gov/data/key\_signup.html}; FRED at \texttt{fred.stlouisfed.org} if you use \texttt{import fred}, which the book's examples do not require), then store them where shared code will never see them:
 \begin{itemize}
     \item Put \texttt{global censuskey "YOUR\_KEY"} in your \texttt{profile.do}, which Stata runs at startup, so the key loads automatically and stays out of your do-files.
-    \item For FRED, run \texttt{set fredkey YOUR\_KEY, permanently} once; Stata remembers it.
+    \item For FRED, if you use it, run \texttt{set fredkey YOUR\_KEY, permanently} once; Stata remembers it.
     \item Never paste a key into a do-file you will commit to a repository. A key in public version control is a key someone else will spend, and deleting it in a later commit does not help: git keeps every past commit, so anyone with a copy of the repository can still read the key out of its history. If a key does reach a repository, revoke it at the provider and reissue a new one, because that is the only step that actually ends the exposure; tools like \texttt{git-secrets} or GitHub push protection catch the mistake before the push.
 \end{itemize}
 
@@ -126,11 +126,11 @@ The companion \texttt{01\_install.do} installs the packages that the companion d
 In the chapters we lay out the workflow one piece at a time; in the two examples here we run it end to end on real files, so you can watch the pieces connect. They bracket the two kinds of trouble an embedded evaluator meets most. Example D.1 is small but messy: a set of human-formatted PRAMS workbooks that fight every import. Example D.2 is large but clean: a stack of multi-hundred-megabyte STAAR files that will not fit in memory at once. Both walk the same path from raw ingest to an honest finding, and both end the way we end every analysis in this book, on a claim pitched at the level of rigor the data can actually support.
 
 \section*{Example D.1: Maternal Health, a Messy Workbook to an Ecological Regression}
-You can set this example up before reading on: the box below lists the files to download, the do-file to run, and the outputs to expect.
-\begin{kaobox}[frametitle=Get the files: \texttt{221043-V2/}]
-\textbf{Data:} CDC PRAMS Maternal and Child Health Indicators, 2022 (one public Excel workbook from openICPSR study 221043).
-\textbf{Run:} \texttt{prams\_2022\_analysis.do} from the \texttt{221043-V2/} example folder. \textbf{Outputs:} \texttt{output\_2022/} (a master \Option{.dta}/\Option{.csv} and seven figures).
-\textbf{Unit:} state/jurisdiction ($N=32$). Runs in seconds; no special hardware. \emph{Install note:} depends on \texttt{estout} and \texttt{coefplot} (\texttt{ssc install}).
+You can set this example up before reading on: the box below lists the files, the do-file to run, and the outputs to expect.
+\begin{kaobox}[frametitle=Get the files: \texttt{code/appendix\_d/prams/}]
+\textbf{Data:} CDC PRAMS Maternal and Child Health Indicators, 2022: one public Excel workbook, \texttt{PRAMS-MCH-Indicators-2022-508.xlsx}, which ships in the folder (CDC publishes it at \texttt{cdc.gov/prams}; it is also archived as openICPSR study 221043).
+\textbf{Run:} \texttt{do prams\_2022\_analysis.do} from \texttt{code/appendix\_d/prams/} in the companion repository. \textbf{Outputs:} \texttt{output\_2022/} (a master \texttt{.dta}/\texttt{.csv} and seven figures) and a log.
+\textbf{Unit:} state/jurisdiction ($N=32$). Runs in seconds on Stata 16 or later; no special hardware. \emph{Install note:} depends on \texttt{estout} and \texttt{coefplot} (\texttt{ssc install}).
 \end{kaobox}
 
 \paragraph{The question.} Do state-level rates of being uninsured before pregnancy predict pre-pregnancy depression among postpartum women? It is a clean ecological question with an obvious-seeming hypothesis, and, as it turns out, a useful lesson in why the obvious hypothesis is not always the one the data support.

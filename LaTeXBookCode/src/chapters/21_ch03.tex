@@ -145,16 +145,53 @@ twoway connected enroll_m year, ///
 
 The whole example, download to figure, is one short do-file (\texttt{ch03\_educationdata.do}) that reruns from the same portal call. The command printed with the figure is its core; the do-file adds the colors, axis labels and titles, the COVID-19 label, the source note, and the figure's size. To add next year's data point, change 2022 to 2023 in \texttt{sub()}. With it, you can hand a finance office a defensible enrollment trend to act on rather than a rumor about the COVID year.
 
-\section{Economic series with import fred}\label{sec:fred}
-If you are building the comparison story for a workforce or place-based evaluation, you need economic context: unemployment and wages. By the end of this short section, you will be able to pull a multi-state unemployment series in one line and handle two structural quirks of FRED data. First, a multi-series request returns a wide table (one column per series ID) that needs a \texttt{reshape long} before it acts as a panel. Second, recent months get revised in subsequent releases, so you must cache the raw pull in \$raw/ and note the date you pulled any figure you quote. Stata reads the Federal Reserve's FRED\index{import fred@\texttt{import fred}}\index{FRED (Federal Reserve Economic Data)} database natively via import fred, no third-party package required (though you do register a free FRED API key once with set fredkey, much like censuskey in profile.do):
+\section{Economic series from the BLS, no key}\label{sec:fred}
+If you are building the comparison story for a workforce or place-based evaluation, you need economic context: unemployment and wages. By the end of this short section, you will be able to pull a multi-state monthly unemployment series without any key and handle two quirks of official labor statistics: months that a release marks as unavailable, and recent months that later releases revise. The Bureau of Labor Statistics publishes state and county unemployment rates through its Local Area Unemployment Statistics (LAUS)\index{Local Area Unemployment Statistics (LAUS)} program and serves them from a public API that needs no key for small requests. The reply is JSON, so we read it with \texttt{webapi}\index{webapi@\texttt{webapi}} (\texttt{ssc install webapi}; Section~\ref{sec:webapi} introduces the command in full), one request per state, and stack the replies into one long panel:
 \par
 {\footnotesize
 \begin{verbatim}
-set fredkey YOUR_KEY, permanently
-import fred TXUR CAUR NYUR, daterange(2010-01-01 .) clear
+* Monthly unemployment rate, 2016-2025: Texas, California, New York.
+local url "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+local yrs `""startyear":"2016","endyear":"2025""'
+tempfile panel
+clear
+save `panel', emptyok
+foreach s in 48 06 36 {
+    local id "LASST`s'0000000000003"
+    webapi post using "`url'", records("Results.series.0.data") ///
+        body(`"{"seriesid":["`id'"],`yrs'}"') clear
+    generate str2 statefips = "`s'"
+    append using `panel'
+    save `panel', replace
+}
+generate mdate = ym(year, real(substr(period, 2, 2)))
+format mdate %tm
+destring value, generate(urate) force
+keep statefips mdate urate
+order statefips mdate urate
+sort mdate statefips
+list if inlist(mdate, tm(2020m4), tm(2025m10)), sepby(mdate) ///
+    noobs abbreviate(9)
 \end{verbatim}
 }
-The call above pulls the monthly unemployment rate for Texas, California, and New York (\texttt{TXUR}, \texttt{CAUR}, \texttt{NYUR}) from 2010 forward. FRED returns wide data, one column per series, so your first step toward a panel is a \texttt{reshape long}.\marginnote{FRED series are also mixed-frequency: \texttt{TXUR} is monthly but a GDP series is quarterly, and stacking them without aligning the date grid leaves ragged gaps. Decide your target frequency before you reshape, not after.} You will also want FRED in the source inventory of Section~\ref{ch03-sc-inventory} early, because its series revise: last month's unemployment rate is provisional and gets restated in subsequent releases. Record a monthly refresh cadence in your inventory, and when you quote a figure from an old pull, print the pull date beside it. FRED needs a free key (Appendix~\ref{app:setup}); the next source needs none at all.
+Each LAUS series ID follows one pattern: \texttt{LASST}, the two-digit state FIPS code, and a fixed suffix whose final \texttt{3} selects the seasonally adjusted unemployment rate; a county series swaps in \texttt{LAUCN} and the five-digit county FIPS code (Travis County is \texttt{LAUCN484530000000003}). The \texttt{records()} path walks into the reply to the first series' monthly rows, and \texttt{destring} turns the reported values into numbers:
+\par
+{\footnotesize
+\begin{verbatim}
+  +-----------------------------+
+  | statefips     mdate   urate |
+  |-----------------------------|
+  |        06    2020m4    16.1 |
+  |        36    2020m4    15.7 |
+  |        48    2020m4    12.8 |
+  |-----------------------------|
+  |        06   2025m10       . |
+  |        36   2025m10       . |
+  |        48   2025m10       . |
+  +-----------------------------+
+\end{verbatim}
+}
+The panel holds 360 rows, three states by 120 months, and April 2020 shows the pandemic peak in all three. October 2025 is missing in all three, and that is not a download error: BLS published no estimate for that month, and the reply marks it with footnote code \texttt{X}, \enquote{Data unavailable due to the 2025 lapse in appropriations.} The value arrives as a dash, \texttt{destring, force} turns it into a missing value, and the note \texttt{(3 missing values generated)} is your cue to find out why before you draw a trend line through the gap.\marginnote{These are the same series FRED republishes as \texttt{TXUR}, \texttt{CAUR}, and \texttt{NYUR}, and the values match. Stata's \texttt{import fred} reads them in one line once you register a free FRED key (Appendix~\ref{app:setup}).} Two limits shape how you use this endpoint. The keyless API answers 25 requests a day and up to ten years per request; past the daily limit it replies \texttt{REQUEST\_NOT\_PROCESSED}, which \texttt{webapi} reports as a \texttt{records()} path that did not resolve. A free BLS registration key raises both limits. And BLS revises past estimates when it benchmarks the series each year, so add LAUS to the source inventory of Section~\ref{ch03-sc-inventory}, cache the stacked panel in \texttt{\$clean}, and print the pull date beside any figure you quote from an old pull. The companion \texttt{ch03\_bls\_unemployment.do} runs this block and asserts the 360 rows and the three missing months; the next source needs no key at all.
 
 \section{A worked example: county wages from the BLS, no key}\label{sec:qcew}
 A workforce board asks a concrete question: what does a job pay here, compared with the metros we compete with? The Bureau of Labor Statistics answers it through the Quarterly Census of Employment and Wages (QCEW)\index{Quarterly Census of Employment and Wages (QCEW)}, posting the data as plain CSV files, one per county-quarter, that Stata reads directly from a URL with no API key.\marginnote{Chapter~\ref{ch:embedded}'s jobs-not-people caveat applies with force here: QCEW covers only employment subject to unemployment insurance, so the self-employed and most agricultural labor are excluded. For a headcount of residents, reach for the Census ACS instead.} You pull each file with a plain \texttt{import delimited}. We ran this pull on the extraction contract of Section~\ref{ch03-sc-contract}: five counties, one quarter, two variables, tested first on Travis County alone by running the import once with \texttt{48453} hard-coded, before we wrote any loop. To compare five major Texas metro counties, we loop over their county FIPS codes and keep the one row we want, the total private-sector line (ownership code~5, industry code~10):
@@ -267,7 +304,7 @@ Write-out & you send data up & \texttt{googlesheets}, \texttt{googlechart} & you
 Keep one working template per route in your project toolkit; that is the extensible principle of Chapter~\ref{ch:embedded} applied to data acquisition. When a state agency stands up a new endpoint next year, you will not need a new chapter; you will check its authentication and reply format, recognize which route applies, and reuse the template. That is the difference between learning five APIs and learning how APIs work.
 
 \subsection{The source inventory: one row per endpoint}\label{ch03-sc-inventory}
-Once a project draws on more than two endpoints, the details stop fitting in anyone's head, so we suggest you keep this chapter's instance of the tracking spine that Chapter~\ref{ch:workshop} sets up for the project as a whole: a source-inventory sheet with one row per source and five columns, the endpoint URL, authentication method (such as an API key in profile.do), the refresh cadence, the date last pulled, and the owner who confirmed the extraction contract and the pull. The Texas context panel in the applied example below needs three rows: ACS through \texttt{getcensus}, key in \texttt{profile.do}, new release each fall; FRED, key, monthly and subject to revision; and QCEW, no key, quarterly, published about five months after the quarter closes. The sheet matters most at hand-off and at rebuild, because a colleague who inherits the project reads five columns instead of reverse-engineering a do-file, and next year's update starts by scanning the cadence column for whatever has gone stale.
+Once a project draws on more than two endpoints, the details stop fitting in anyone's head, so we suggest you keep this chapter's instance of the tracking spine that Chapter~\ref{ch:workshop} sets up for the project as a whole: a source-inventory sheet with one row per source and five columns, the endpoint URL, authentication method (such as an API key in profile.do), the refresh cadence, the date last pulled, and the owner who confirmed the extraction contract and the pull. The Texas context panel in the applied example below needs three rows: ACS through \texttt{getcensus}, key in \texttt{profile.do}, new release each fall; BLS LAUS, no key, monthly and subject to revision; and QCEW, no key, quarterly, published about five months after the quarter closes. The sheet matters most at hand-off and at rebuild, because a colleague who inherits the project reads five columns instead of reverse-engineering a do-file, and next year's update starts by scanning the cadence column for whatever has gone stale.
 
 \subsection{JSON and the \texttt{webapi} command}\label{sec:webapi}
 The moment an evaluator hits an API that answers in JSON rather than a tidy CSV, the twenty-minute job threatens to become a Python project. Here we give you the shortcut: what JSON is, in one paragraph, and the one command that turns it into a Stata dataset.
@@ -391,7 +428,7 @@ With the combining step accounted for, Applied Example~\ref{ae:ch03-countypanel}
 \textbf{Scenario.} A county workforce board wants a one-page context exhibit: income, child poverty, wages, and unemployment for its counties, 2015--2023, next to the state benchmark.
 
 \medskip
-\textbf{The build.} Pull five-year ACS income and poverty with \texttt{getcensus} (county, \texttt{statefips(48)}, \texttt{sample(5)}); pull monthly county unemployment series from FRED with \texttt{import fred} (using each county's FRED series ID); assemble quarterly QCEW wages from the no-key CSV loop. Prepare each source at the same five-digit string county FIPS and year unit, then merge the measures on that key (using merge 1:1 or combineall); append is appropriate for adding periods of the same measure, not for placing income beside unemployment. Choose explicitly how monthly unemployment and quarterly wages become annual measures, and label ACS five-year estimates with their collection periods (such as 2019-2023 for the 2023 release). Keep state totals in a separate benchmark table so they do not enter county summaries, and record each variable's source and pull date. Next year, the whole exhibit rebuilds by rerunning the do-file, and it reports in the counties and dollars the board plans in: replicable because it is scripted, actionable because it speaks the board's units.
+\textbf{The build.} Pull five-year ACS income and poverty with \texttt{getcensus} (county, \texttt{statefips(48)}, \texttt{sample(5)}); pull monthly county unemployment for the board's counties from the BLS LAUS API with \texttt{webapi} (one request per county series, \texttt{LAUCN} plus the county FIPS code, as in Section~\ref{sec:fred}); assemble quarterly QCEW wages from the no-key CSV loop. Prepare each source at the same five-digit string county FIPS and year unit, then merge the measures on that key (using merge 1:1 or combineall); append is appropriate for adding periods of the same measure, not for placing income beside unemployment. Choose explicitly how monthly unemployment and quarterly wages become annual measures, and label ACS five-year estimates with their collection periods (such as 2019-2023 for the 2023 release). Keep state totals in a separate benchmark table so they do not enter county summaries, and record each variable's source and pull date. Next year, the whole exhibit rebuilds by rerunning the do-file, and it reports in the counties and dollars the board plans in: replicable because it is scripted, actionable because it speaks the board's units.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.}\marginnote{A test worth running this week: find one number your last report copied from a website by hand and pull it through an endpoint instead. Twenty minutes, one URL, and that number never depends on anyone's memory again.} You can now pull public data from the Census, education, economic, and health APIs into Stata, handle a JSON reply in one line with \texttt{webapi}, and place any new endpoint into the three-route pattern. Every one of those downloads is replicable because it runs from a URL rather than a manual browser export, and JSON is no longer a reason to reach for a programmer. The habits are as reusable as the commands: write the extraction contract before the loop, pace requests and cache raw files, add a source-inventory row per endpoint, and run the two benchmark checks before you believe the numbers. Keep those habits, and the next unfamiliar portal turns into a routine pull. But plenty of agencies publish data with no API at all; Chapter~\ref{ch:noapi} is how you get it anyway.
@@ -405,7 +442,7 @@ With the combining step accounted for, Applied Example~\ref{ae:ch03-countypanel}
   \item Rerun \texttt{20\_ch03\_apis.do} for two more Texas counties by adding their FIPS codes to the \texttt{counties} local (and adding display labels for them), and report where each new county's private-sector weekly wage falls relative to the five metros already in the exhibit.
   \item Predict, before you run anything, how many rows the CDC mortality call in Section~\ref{sec:webapi} returns for \texttt{year=2017} and \texttt{cause\_name=All causes}; then run the \texttt{webapi get} line and compare your guess to the count the chapter reports.
   \item Break the enrollment example on purpose: change the \texttt{assert grade == 99} line to \texttt{assert grade == 9} before the \texttt{collapse}, rerun it, and confirm the assertion stops the do-file (with error r(9)) rather than letting a wrong-grade total reach your report.
-  \item Extend the FRED example (Section~\ref{sec:fred}) by adding one more state's unemployment series to the \texttt{import fred} call, then \texttt{reshape long} the wide result and describe how the reshape aligns all four series onto one date grid.
+  \item Extend the BLS example (Section~\ref{sec:fred}) by adding a fourth state to the \texttt{foreach} list (Florida is \texttt{12}), rerun it, and confirm the panel grows to 480 rows with four missing values in October 2025. Then \texttt{reshape wide urate, i(mdate) j(statefips) string} and describe what the wide layout makes easier and what it makes harder.
   \item Write an extraction contract (Section~\ref{ch03-sc-contract}) for one context number your own reporting needs: name the geographies, years, and variables, pick the route and endpoint using Table~\ref{tab:ch03-viz-routes}, and pull only the single-slice test case before anything else.
 \end{enumerate}
 

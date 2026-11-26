@@ -72,6 +72,7 @@ Launch Stata in the project folder, then either:
 | `ch03_webapi.do` | 3 | JSON APIs in one line with `webapi` (jsonplaceholder, CDC); no key, stdlib Python. |
 | `ch03_educationdata.do` | 3 | Urban Institute CCD enrollment (no key); Texas state-year enrollment trend. |
 | `ch03_getcensus.do` | 3 | Five-year ACS county income panel with `getcensus` (needs a free `censuskey`; skips with a message without one). |
+| `ch03_bls_unemployment.do` | 3 | Monthly state unemployment rates from the BLS LAUS API with `webapi`, no key; asserts the October 2025 gap. |
 | `ch04_chr.do` | 4 | Downloads the County Health Rankings analytic CSV (one `local yr` sets the release); cleans the label row; county scatter. |
 | `ch05_monitoring.do` | 5 | Simulated survey response monitoring; control chart + alert list + Likert alpha. |
 | `ch05_datadictionary.do` | 5 | The label round-trip across languages: `datadictionary, dofile()` writes a relabel do-file; export `nolabel` → edit elsewhere → re-import → `do` it back with a re-ingestion receipt; also the `dictionary()` infile read. |
@@ -108,5 +109,5 @@ chapter figure built from data is produced by one of these files.
 
 A few small data files are committed (in `raw/`, `clean/`, and `data/`) so
 that some examples and figures rebuild offline; everything else downloads at run
-time from public sources. Census ACS pulls via `getcensus` and FRED pulls via
-`import fred` need a free API key; setup is in Appendix A of the book.
+time from public sources. Census ACS pulls via `getcensus` need a free API key; setup is in Appendix A of the book.
+The BLS unemployment pull needs no key (the keyless BLS API allows 25 requests a day).
