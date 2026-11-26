@@ -121,7 +121,7 @@ assert r(N) == 757      // expected count, per checklist
 di as result "STEP 120 PASSED"
 \end{verbatim}
 }
-Run it in batch from the shell, whether you type the command or the assistant launches it after you approve the code, so the run is real and its log is on disk for you to read. The \texttt{-b} flag is Stata's batch mode: it runs the do-file top to bottom with no interface and writes a log with the do-file's name to the current working folder\marginnote{Swap \texttt{stata-mp} for whichever executable your license installs; the \texttt{-b} flag behaves the same way in each.}:
+Run it in batch from the shell, whether you type the command or the assistant launches it after you approve the code, so the run is real and its log is on disk for you to read. The \texttt{-b} flag is Stata's batch mode: it runs the do-file top to bottom with no interface and writes a log with the do-file's name to the current working folder\marginnote{Swap \texttt{stata-mp} for whichever executable your license installs; the \texttt{-b} flag behaves the same way in each. On Windows, batch mode uses \texttt{/e} instead, run from the folder that holds the do-file, for example \texttt{"C:\textbackslash Program Files\textbackslash Stata19\textbackslash StataSE-64.exe" /e do 120\_clean.do}; it also writes \texttt{120\_clean.log}.}:
 \par
 {\footnotesize
 \begin{verbatim}

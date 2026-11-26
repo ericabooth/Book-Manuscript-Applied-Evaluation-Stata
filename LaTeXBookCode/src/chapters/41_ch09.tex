@@ -18,14 +18,14 @@ You can see the difference most easily side by side, on data every Stata user ha
 {\footnotesize
 \begin{verbatim}
 * cluttered (everything on): saved as g_bad
-graph hbar (mean) wage, over(occ) ///
+graph hbar (mean) wage, over(occupation) ///
     ytitle("mean wage") legend(on) ///
     graphregion(color(gs14)) ///
     ylabel(, grid glcolor(gs10)) ///
     name(g_bad, replace)
 * stripped (data-ink only): saved as g_good
 graph hbar (mean) wage, ///
-    over(occ, sort(1) descending ///
+    over(occupation, sort(1) descending ///
         label(labsize(vsmall))) ///
     bar(1, color(navy)) ///
     blabel(bar, format(%3.1f) size(vsmall)) ///
@@ -217,9 +217,9 @@ The \texttt{assert} line checks the layout before anything is drawn: if the neut
 Figure~\ref{fig:likert-div} is the result. You can rank the three items by eye from where each bar sits against the center line. The K-12 item leans right, with 48~percent agreeing and 38~percent disagreeing. The water item leans left, and the affordability item leans furthest left, with 64~percent disagreeing. In a stacked bar running from 0 to 100, the same reader would have to add two segments on each side for every item before making that comparison. Your job is to match the chart to how the audience will read it, and for survey data that usually means resisting the default stack.\marginnote{Venue matters: a diverging bar that reads at a glance on the page has too many segments for a projected slide. For a deck, collapse five response categories to three and let the slide title state the balance; the full version stays in the report, where the reader has the seconds to use it.} Chapter~\ref{ch:interactive} draws these same three items as an interactive page, where a reader can hover a segment for its value (Section~\ref{sec:gc-divbar}).
 
 \section{Coefficients as pictures}
-A regression table is a wall of numbers that invites no comparison; the same estimates drawn as a coefficient plot invite the eye to compare them at once. By the end of this section you will be able to replace three regression tables with one panel a board reads in seconds, and to render that panel three ways, for a slide, the report, and a technical appendix, from a single do-file. We use \texttt{coefplot}\index{coefplot@\texttt{coefplot}}\marginnote{Ben Jann's \texttt{coefplot} (install once with \texttt{ssc install coefplot}) reads stored estimates straight from \texttt{e()}, so you can plot several models side by side without retyping a single number. Its \texttt{keep()} and \texttt{rename()} options are what tame a busy plot.} to show effects with their confidence intervals as points and whiskers, and for models across several outcomes or subgroups, small multiples\index{small multiples}, one small panel per model on a shared scale, let the reader see instantly where an effect is large, where it is null, and where the uncertainty is wide.
+A regression table is a wall of numbers that invites no comparison; the same estimates drawn as a coefficient plot invite the eye to compare them at once. By the end of this section you will be able to replace three regression tables with one figure a board reads in seconds, and to render that panel three ways, for a slide, the report, and a technical appendix, from a single do-file. We use \texttt{coefplot}\index{coefplot@\texttt{coefplot}}\marginnote{Ben Jann's \texttt{coefplot} (install once with \texttt{ssc install coefplot}) reads stored estimates straight from \texttt{e()}, so you can plot several models side by side without retyping a single number. Its \texttt{keep()} and \texttt{rename()} options are what tame a busy plot.} to show effects with their confidence intervals as points and whiskers, and for models across several outcomes or subgroups, small multiples\index{small multiples}, one small panel per model on a shared scale, let the reader see instantly where an effect is large, where it is null, and where the uncertainty is wide.
 
-We build the small-multiple version, because a stakeholder's real question is comparative: where is the effect, and where is it not? Figure~\ref{fig:coefplot} answers it for one predictor, union membership, across three outcomes from the NLSW extract, each a separate regression on the same controls. We store each model under its own name with \texttt{estimates store}, which files the results Stata keeps in \texttt{e()} after a regression so a later command can reuse them, and let \texttt{coefplot} draw all three in one frame, one row per outcome, on a shared zero line:
+We build the small-multiple version, because a stakeholder's real question is comparative: where is the effect, and where is it not? Figure~\ref{fig:coefplot} answers it for one predictor, union membership, across three outcomes from the NLSW extract, each a separate regression on the same controls. We store each model under its own name with \texttt{estimates store}, which files the results Stata keeps in \texttt{e()} after a regression so a later command can reuse them, and draw one \texttt{coefplot} panel per outcome, each on its own scale with its own zero line, then set the three side by side with \texttt{graph combine}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -227,27 +227,33 @@ foreach y in wage hours ttl_exp {
     regress `y' union age collgrad south
     estimates store m_`y'
 }
-coefplot (m_wage, aseq("Wage ($/hr)")) ///
-         (m_hours, aseq("Hours/week")) ///
-         (m_ttl_exp, aseq("Experience (yrs)")), ///
-    keep(union) legend(off) ///
-    xline(0, lpattern(dash)) ///
-    aseq swapnames ///
-    msymbol(D) mcolor(navy) ///
-    ciopts(recast(rcap) lcolor(navy)) ///
-    xtitle("Estimated union coefficient")
+local t1 "Wage (dollars per hour)"
+local t2 "Hours per week"
+local t3 "Experience (years)"
+local x1 "0(.5)1.5"
+local x2 "0(1)3"
+local x3 "0(.5)1"
+local i 0
+foreach y in wage hours ttl_exp {
+    local ++i
+    coefplot m_`y', keep(union) coeflabels(union = "Union member") ///
+        xline(0, lpattern(dash) lcolor(gs8)) xlabel(`x`i'') ///
+        msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
+        title("`t`i''", size(medium)) name(p`i', replace) nodraw
+}
+graph combine p1 p2 p3, rows(1)
 \end{verbatim}
 }
-\marginnote{Two \texttt{coefplot} options do the arranging: \texttt{aseq} tags each model with the label given in its parentheses, and \texttt{swapnames} swaps model and coefficient names so the rows read by outcome rather than all saying \texttt{union}.}
+\marginnote{Each panel is drawn with \texttt{nodraw} and stored under \texttt{name()}, so \texttt{graph combine} can lay them out together. The \texttt{xlabel()} ticks are set per panel so that every axis includes zero; the do-file adds the overall title and note.}
 
 Read the panel in effect units, not stars. Holding age, degree, and region fixed, union membership is associated with about \$0.91 more per hour, roughly 1.5 more usual weekly hours, and about half a year more of total work experience. The wage and hours intervals sit clear of zero; the experience interval, from $-0.02$ to $0.96$ years, just crosses it. Compare each interval in its own outcome units before deciding whether the corresponding association matters for the program. These regressions describe adjusted associations. Their intervals do not distinguish an effect of union membership from differences in who joins a union; that distinction requires the design reasoning in Chapter~\ref{ch:claims}.
 
-The shared zero line does the work here: it turns \enquote{is this coefficient different from zero} into a question the eye answers, and that is why you draw coefficients instead of tabling them. When comparing subgroups, an interval that crosses zero in one group and excludes it in another does not establish that the groups differ. Estimate that difference directly, for example through the relevant interaction in a combined regression, and report its interval. This matters when a board is deciding whether to target services: separate significance labels can suggest a difference that the data do not resolve. The callout below the figure states the reusable pattern in one place, so you can rebuild the same exhibit for any set of outcomes or subgroups.
+The zero line in each panel does the work here: it turns \enquote{is this coefficient different from zero} into a question the eye answers, and that is why you draw coefficients instead of tabling them. When comparing subgroups, an interval that crosses zero in one group and excludes it in another does not establish that the groups differ. Estimate that difference directly, for example through the relevant interaction in a combined regression, and report its interval. This matters when a board is deciding whether to target services: separate significance labels can suggest a difference that the data do not resolve. The callout below the figure states the reusable pattern in one place, so you can rebuild the same exhibit for any set of outcomes or subgroups.
 
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\linewidth]{ch09_coefplot.png}
-\caption[Coefficient small multiples]{The union coefficient from three separate regressions on \texttt{sysuse nlsw88}, drawn one row per outcome on a shared zero line (dashed). Points are estimates, caps are 95\% confidence intervals. Built by \texttt{ch09\_graphs.do} with the command printed above, plus a title and note. The wage and hours premiums sit clear of zero; the experience interval just crosses it. All three estimates are adjusted associations, and these regressions cannot separate selection into unions from a causal effect of membership.}
+\caption[Coefficient small multiples]{The union coefficient from three separate regressions on \texttt{sysuse nlsw88}, drawn as one panel per outcome, each on its own scale with a dashed zero line, because dollars, hours, and years do not share a unit. Points are estimates, caps are 95\% confidence intervals. Built by \texttt{ch09\_graphs.do} with the commands printed above, plus a title and note. The wage and hours premiums sit clear of zero; the experience interval just crosses it. All three estimates are adjusted associations, and these regressions cannot separate selection into unions from a causal effect of membership.}
 \label{fig:coefplot}
 \end{figure*}
 

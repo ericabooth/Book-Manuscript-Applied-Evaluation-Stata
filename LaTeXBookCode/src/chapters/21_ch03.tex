@@ -87,7 +87,7 @@ The Urban Institute's Education Data Portal harmonizes federal education data\ma
 {\footnotesize
 \begin{verbatim}
 educationdata using "school ccd enrollment", ///
-    sub(year=2015:2022 fips=48) clear
+    sub(year=2022 grade=99 fips=48) clear
 educationdata using "school ccd directory", meta clear
 \end{verbatim}
 }

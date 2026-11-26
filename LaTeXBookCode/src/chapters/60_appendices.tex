@@ -86,9 +86,8 @@ net install sparkta2, ///
     \item \texttt{sparkta2-stata-public} (the first map call downloads its drawing code and boundary files; Section~\ref{sec:sparkta2})
     \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc} and a follow-up \texttt{net get webdoc2} for its header template; its Chapter~\ref{ch:portals} box shows all three lines)
     \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also holds the R and Python packages; Section~\ref{sec:deposit} shows the line)
-    \item \texttt{driveuse-stata-public}, which lives under the \texttt{texas-2036} account: put \texttt{texas-2036} in place of \texttt{ericabooth} in the \texttt{gh} local
 \end{itemize}
-The companion \texttt{01\_install.do} installs the packages that the companion do-files call and lists the optional ones in commented lines.
+The companion \texttt{01\_install.do} installs every package that the companion do-files call.
 
 \paragraph{Published packages.}
 \begin{itemize}
@@ -111,7 +110,7 @@ The companion \texttt{01\_install.do} installs the packages that the companion d
     \item \texttt{nearmrg} -- nearest-value merges on dates and amounts, optionally within exact-match groups and with a match direction and a distance limit (Chapter~\ref{ch:panels}).
     \item \texttt{validemail} -- three-tier email validation (Chapter~\ref{ch:surveys}).
     \item \texttt{gemini} -- the LLM bridge (Chapter~\ref{ch:ai}).
-    \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{driveuse}, \texttt{importr}, \texttt{lstrfun} -- reproducibility, packaging, and interop utilities (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}); \texttt{scrapessc} and \texttt{driveuse} install from GitHub, and \texttt{lstrfun} is Dan Blanchette's package on SSC.
+    \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{importr}, \texttt{lstrfun} -- reproducibility, packaging, and interop utilities (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}); \texttt{scrapessc} installs from GitHub, and \texttt{lstrfun} is Dan Blanchette's package on SSC.
 \end{itemize}
 
 \paragraph{Proposed tools (roadmap, not yet code).}
@@ -158,31 +157,37 @@ This is the counterpoint to \texttt{convertanything} (Chapter~\ref{ch:noapi}): w
 
 \section*{Example D.2: Education Policy, Big Administrative Data and a Careful Counterfactual}
 In the box below we collect the files, the run command, and the outputs for this example.
-\begin{kaobox}[frametitle=Get the files: \texttt{edc-3.0-texas/}]
-\textbf{Data:} Texas school performance (STAAR), 2012--2025, school level (Texas Education Agency STAAR results via Zelma, a public research export that republishes the agency's files as analysis-ready CSVs; $\approx$400\,MB per year).
-\textbf{Run:} \texttt{analyze\_performance.do} from the \texttt{edc-3.0-texas/} example folder. \textbf{Outputs:} \texttt{analytic\_performance.dta}, four trend figures, a log.
-\textbf{Unit:} school-grade-subject-year panel ($\approx$176K observations). \emph{Ship note:} distribute the 15.6\,MB \texttt{analytic\_performance.dta} checkpoint rather than the $\approx$5\,GB of raw CSVs, with download instructions for the raw layer.
+\begin{kaobox}[frametitle=Get the files: \texttt{code/appendix\_d/staar/}]
+\textbf{Data:} Texas school performance on STAAR, 2012--2025 (no test in 2020), school level, from the Education Data Center's State Assessment Data Repository, version~3.1, which republishes the Texas Education Agency's files in one layout. One public zip, about 470\,MB (5.4\,GB unzipped), no key or account; the do-file downloads and unzips it on the first run.
+\textbf{Run:} \texttt{do staar\_redesign.do} from \texttt{code/appendix\_d/staar/}. \textbf{Outputs:} \texttt{staar\_panel.dta}, four trend figures, \texttt{staar\_estimates.csv}, and a log. A full run took under three minutes after the download on an Apple-silicon laptop.
+\textbf{Unit:} school-grade-subject-year panel (176,819 rows). Needs under 4\,GB of memory, because each year's file is read and filtered before the next one loads.
 \end{kaobox}
 
 \paragraph{The question.} How did Grade~4 and Grade~8 proficiency shift after the 2023 STAAR redesign (HB~3906), and did the shift differ for reading versus math? This is a real, contested Texas policy question, the kind an embedded evaluator gets asked.
 
 \paragraph{How you would plan this.} The unit is the school-grade-subject-year, chosen because the question turns on grade and subject rather than campus totals. The yearly files share a column layout, so you append their rows and build a panel identifier afterward. Define the pre-period before estimating the contrast, and state what the coefficient will measure: an average change after 2023 among the observed school-grade-subject panels. School fixed effects remove persistent differences across those panels, but they do not provide an untreated group or isolate the redesign from other events at the same time.
 
-\paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale: a dozen multi-hundred-megabyte CSVs that must be appended without exhausting memory. The do-file loops the yearly files and filters aggressively \emph{on import} (school level, Grades 4/8, \enquote{All Students}, English assessment) so Stata never loads more than the needed slice into memory, then collapses to one row per school-grade-subject-year and builds a panel ID:
+\paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale: thirteen yearly CSVs of about 400\,MB each that must be stacked without exhausting memory. The do-file reads one year at a time, only the 31 columns it needs (\texttt{colrange()}), keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math), and appends that slice before the next file loads; it then collapses to one row per school-grade-subject-year and builds a panel ID:
 \par
 {\footnotesize
 \begin{verbatim}
-local files : dir . files "edc-3.0-texas-*.csv"
-foreach f in `files' {
-    import delimited using "`f'", varnames(1) clear
-    keep if lower(datalevel)=="school"
-    keep if inlist(upper(gradelevel),"G04","G08")
+local years 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025
+foreach y of local years {
+    import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
+        colrange(4:34) stringcols(_all) case(lower) clear
+    keep if datalevel == "School"
+    keep if inlist(gradelevel, "G04", "G08")
+    keep if studentsubgroup == "All Students"
+    keep if assmtname == "STAAR - English"
+    keep if inlist(subject, "ela", "math")
+    keep schyear stateassignedschid schname subject gradelevel ///
+        proficientorabove_percent
     append using `master'
     save `master', replace
 }
 \end{verbatim}
 }
-The do-file also models good data-quality hygiene, documenting and flagging the 2016 \enquote{polluted} year (a vendor-transition testing failure plus a cut-score change), exactly the kind of caveat Chapter~\ref{ch:panels} argues you must carry forward rather than silently average over.\marginnote{Why single out 2016? Texas switched testing vendors that spring and the online platform failed mid-administration; a redrawn cut score on top of that means a 2016-vs-2015 change mixes a real shift, a scoring rule change, and a measurement glitch. Dropping the year is defensible; \emph{silently} keeping it is not.}
+The do-file also models good data-quality hygiene: it flags 2016, the first year a new vendor ran the test, as a year whose scores need a caveat, exactly the kind of caveat Chapter~\ref{ch:panels} argues you must carry forward rather than silently average over.\marginnote{Why single out 2016? It was the first year Educational Testing Service ran STAAR for Texas, and in late March its online system lost students' answers on more than 14{,}000 computerized tests, among them Grade~8 math. Most students tested on paper, so school averages may move little, but a 2016-versus-2015 change can mix a real shift with a measurement failure. Dropping the year is defensible; \emph{silently} keeping it is not. The estimates below use 2018 or later.}
 
 \paragraph{The analysis and its interpretation.} The do-file estimates a pre/post indicator with school-grade-subject fixed effects and standard errors clustered by school (\texttt{xtreg, fe vce(cluster ...)}), then changes the baseline from 2021--2022 to 2018--2022.\marginnote{Clustering allows observations from the same school to have related errors. The large number of schools helps the usual large-cluster approximation, but clustering does not correct an omitted statewide shock that begins in 2023.} For math, the estimated post-2023 contrast changes from about $+6.9$ percentage points against the 2021--2022 baseline to about $+1.8$ points against the longer baseline. The ELA contrast changes from about $+3.7$ to $+3.9$ points. This sensitivity shows that the chosen pre-period matters, especially for math. Neither specification separates the assessment redesign from pandemic recovery, curriculum changes, or other statewide events. Present the coefficients as pre/post descriptions and use external series such as NAEP to assess whether the timing and subject patterns are consistent with proposed explanations.
 

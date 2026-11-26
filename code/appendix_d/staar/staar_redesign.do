@@ -40,7 +40,8 @@ if _rc {
 tempfile master
 clear
 save `master', emptyok
-foreach y in 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025 {
+local years 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025
+foreach y of local years {
     import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
         colrange(4:34) stringcols(_all) case(lower) clear
     keep if datalevel == "School"
@@ -59,11 +60,16 @@ generate year = 2000 + real(substr(schyear, -2, 2))      // "2018-19" -> 2019
 destring proficientorabove_percent, generate(prof) force  // "--" = suppressed
 replace prof = 100*prof                                   // share -> percent
 label variable prof "Percent proficient or above"
+* 2016 was the first year a new vendor (ETS) ran STAAR, and its online system
+* lost answers on more than 14,000 tests, including Grade 8 math. Flag the year
+* so no average mixes it in silently; the estimates below start in 2018 or later.
+generate byte flag2016 = year == 2016
+label variable flag2016 "2016: online testing failures (new vendor)"
 generate byte redesign = year >= 2023
 label define redesign 0 "Before 2023" 1 "2023 and after"
 label values redesign redesign
 * one row per school-grade-subject-year
-collapse (mean) prof, by(stateassignedschid schname subject gradelevel year redesign)
+collapse (mean) prof, by(stateassignedschid schname subject gradelevel year redesign flag2016)
 egen long panel_id = group(stateassignedschid gradelevel subject)
 egen long school_id = group(stateassignedschid)
 label variable panel_id "School-grade-subject panel"
@@ -91,7 +97,7 @@ foreach sub in ela math {
         xtitle("Spring of school year") ///
         ytitle("Mean school % proficient or above") ///
         title("`S': mean school proficiency, 2012-2025") ///
-        note("Dashed line: 2023 STAAR redesign. No test in 2020.")
+        note("Dashed line: 2023 STAAR redesign. No test in 2020; 2016 flagged (online testing failures).")
     graph export "trends_`sub'.png", replace width(2000)
     keep if year >= 2018
     twoway (connected prof year if gradelevel == "G04") ///

@@ -11,9 +11,10 @@
 * usepackage (Booth, SSC) is itself a package-loader: -usepackage- installs
 * and loads a named list of packages in one call, which teams use to pin a
 * project's toolchain. Installed here the ordinary way; see help usepackage.
-* csdid needs drdid; both are used by ch08_did.do.
-foreach pkg in estout coefplot gtools ftools reghdfe usepackage oaxaca ///
-    drdid csdid {
+* reghdfe needs ftools and require, so those come first; csdid is used by
+* ch08_did.do (drdid is kept for readers on csdid 1.x).
+foreach pkg in estout coefplot gtools ftools require reghdfe usepackage ///
+    oaxaca drdid csdid {
     capture which `pkg'
     if _rc ssc install `pkg', replace
 }
@@ -45,15 +46,16 @@ foreach pkg in webapi googlechart statplot nearmrg srctag ///
     capture which `pkg'
     if _rc ssc install `pkg', replace
 }
-* Uncomment the ones you want:
-* ssc install googlesheets, replace       // also needs the OAuth setup (Appendix A)
-* ssc install statashiny, replace
-* ssc install dashboardbuilder, replace  // needs Python 3 (stdlib only); required by ch12_dashboardbuilder.do
-* ssc install convertanything, replace
-* ssc install importr, replace  // needs R (haven) or python pyreadstat to run
-* ssc install surveymap, replace
-* ssc install writeinput, replace
-* ssc install editanything, replace
+* The rest of the authors' SSC packages the chapters teach:
+*   googlesheets (Ch 11; also needs the OAuth setup in Appendix A),
+*   statashiny and dashboardbuilder (Ch 12), convertanything and importr (Ch 4;
+*   importr needs R with haven or Python with pyreadr to run), surveymap (Ch 5),
+*   editanything and writeinput (Ch 15).
+foreach pkg in googlesheets statashiny dashboardbuilder convertanything ///
+    importr surveymap editanything writeinput {
+    capture which `pkg'
+    if _rc ssc install `pkg', replace
+}
 
 *--- The book's own packages on GitHub ----------------------------------------*
 * Ten of the packages built for this book, plus peerpick (Chapter 8 and the
@@ -70,16 +72,20 @@ foreach pkg in cxchangelog rateshrink conformalpred hlmr2 peermatch roisim ///
 capture which datadeposit
 if _rc net install datadeposit, from("`gh'/datadeposit/main/") replace force
 
-* Optional GitHub packages. Uncomment the ones you want:
-* webdoc2 needs Ben Jann's webdoc first, and a separate net get for its
-* Bootstrap header.html (net get drops ancillary files in the current dir):
-* ssc install webdoc, replace
-* net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace force
-* net get webdoc2, from("`gh'/webdoc2-stata-public/main/")
-* sparkta2 (Stata 17+); the first map call downloads its JavaScript and boundary
-* files into PLUS; required by ch10_sparkta2.do:
-* net install sparkta2, from("`gh'/sparkta2-stata-public/main/") replace force
+* webdoc2 (Chapter 12) needs Ben Jann's webdoc first; net get copies its
+* editable Bootstrap header.html into the current folder (optional to edit).
+capture which webdoc
+if _rc ssc install webdoc, replace
+capture which webdoc2
+if _rc net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace force
 * mergemap (Chapter 6):
-* net install mergemap, from("`gh'/mergemap-stata-public/main/") replace force
+capture which mergemap
+if _rc net install mergemap, from("`gh'/mergemap-stata-public/main/") replace force
+* sparkta2 (Chapter 10) needs Stata 17 or later; its first map call downloads
+* its JavaScript and boundary files into PLUS.
+if c(stata_version) >= 17 {
+    capture which sparkta2
+    if _rc net install sparkta2, from("`gh'/sparkta2-stata-public/main/") replace force
+}
 
 di as result "Package setup complete."

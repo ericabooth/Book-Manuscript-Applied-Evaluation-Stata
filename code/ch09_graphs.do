@@ -30,7 +30,7 @@ if "$figures" == "" {
 sysuse nlsw88, clear
 
 * cluttered (everything on): saved as g_bad
-graph hbar (mean) wage, over(occ) ///
+graph hbar (mean) wage, over(occupation) ///
     ytitle("mean wage") legend(on) ///
     graphregion(color(gs14)) ///
     ylabel(, grid glcolor(gs10)) ///
@@ -39,7 +39,7 @@ graph hbar (mean) wage, over(occ) ///
 
 * stripped (data-ink only): saved as g_good
 graph hbar (mean) wage, ///
-    over(occ, sort(1) descending ///
+    over(occupation, sort(1) descending ///
         label(labsize(vsmall))) ///
     bar(1, color(navy)) ///
     blabel(bar, format(%3.1f) size(vsmall)) ///
@@ -61,18 +61,25 @@ foreach y in wage hours ttl_exp {
     quietly regress `y' union age collgrad south
     estimates store m_`y'
 }
-coefplot (m_wage, aseq("Wage ($/hr)")) ///
-         (m_hours, aseq("Hours/week")) ///
-         (m_ttl_exp, aseq("Experience (yrs)")), ///
-    keep(union) aseq swapnames legend(off) ///
-    xline(0, lpattern(dash) lcolor(gs8)) ///
-    msymbol(D) mcolor(navy) ///
-    ciopts(recast(rcap) lcolor(navy)) ///
-    xtitle("Estimated union coefficient", size(small)) ///
+local t1 "Wage (dollars per hour)"
+local t2 "Hours per week"
+local t3 "Experience (years)"
+local x1 "0(.5)1.5"
+local x2 "0(1)3"
+local x3 "0(.5)1"
+local i 0
+foreach y in wage hours ttl_exp {
+    local ++i
+    coefplot m_`y', keep(union) coeflabels(union = "Union member") ///
+        xline(0, lpattern(dash) lcolor(gs8)) xlabel(`x`i'') ///
+        msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
+        title("`t`i''", size(medium)) name(p`i', replace) nodraw
+}
+graph combine p1 p2 p3, rows(1) ///
     title("Union gap by outcome, NLSW 1988", size(medium)) ///
-    note("Points are OLS estimates; caps are 95% CIs. Controls: age, college, South.", ///
-        size(vsmall)) ///
-    graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
+    note("Points are OLS estimates of the union coefficient; caps are 95% CIs." ///
+        " Controls: age, college, South. Each panel has its own scale.", size(vsmall)) ///
+    graphregion(margin(l=2 r=6)) ysize(2.6) xsize(7.2)
 graph export "$figures/ch09_coefplot.png", replace width(2400)
 di "COEFPLOT_OK"
 

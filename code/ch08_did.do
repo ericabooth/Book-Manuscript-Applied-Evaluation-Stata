@@ -40,7 +40,12 @@ gen unit_fe = rnormal(0, 2)
 
 expand 12
 bysort unit: gen period = _n
-bysort period: gen time_fe = rnormal(0, 1)
+* One time effect per period, drawn in a fixed sort order, so the panel is
+* the same whatever ran before this file.
+sort period unit
+by period: gen double time_fe = rnormal(0, 1) if _n == 1
+by period: replace time_fe = time_fe[1]
+sort unit period
 
 gen exposure = cond(cohort==0, ., period - cohort)
 gen treated  = cohort>0 & period>=cohort
@@ -69,9 +74,9 @@ estat simple
 matrix T = r(table)
 scalar cs_b  = T[1,1]
 scalar cs_se = T[2,1]
-* freeze: the chapter prints 3.26 (0.29) and 4.86 (0.37)
-assert abs(twfe_b - 3.26) < 0.005 & abs(twfe_se - 0.29) < 0.005
-assert abs(cs_b - 4.86) < 0.005 & abs(cs_se - 0.37) < 0.005
+* freeze: the chapter prints 3.40 (0.24) and 4.62 (0.28)
+assert abs(twfe_b - 3.40) < 0.005 & abs(twfe_se - 0.24) < 0.005
+assert abs(cs_b - 4.62) < 0.005 & abs(cs_se - 0.28) < 0.005
 
 di "---THREE NUMBERS SIDE BY SIDE---"
 di "true ATT  = " %5.3f true_att

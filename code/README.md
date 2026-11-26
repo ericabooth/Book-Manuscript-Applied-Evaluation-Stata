@@ -12,9 +12,8 @@ seed. The chapters' figures are produced by these files.
    project folder. That is the only path you ever edit.
 3. Run `01_install.do` once. It installs the community packages and the
    authors' packages that these do-files call, from SSC or from the authors'
-   GitHub. Optional packages (`googlesheets`, `statashiny`, `dashboardbuilder`,
-   `webdoc2`, `sparkta2`, and others) sit in commented lines in the same file;
-   uncomment the ones you want.
+   GitHub, including `googlesheets`, `statashiny`, `dashboardbuilder`,
+   `webdoc2`, `mergemap`, and (on Stata 17 or later) `sparkta2`.
 
 ## The fourteen book packages
 
