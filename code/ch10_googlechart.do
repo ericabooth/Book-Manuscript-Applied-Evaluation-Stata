@@ -21,7 +21,7 @@
 *   (Ch.11); the finished charts get wrapped into one report or portal by
 *   statashiny / webdoc2 (Ch.12).
 *
-* PREREQUISITE (once): googlechart 0.1.7 or later, from SSC
+* PREREQUISITE (once): googlechart 0.1.8 or later, from SSC
 *   ssc install googlechart
 *
 * DATA: two tidied CHR extracts ship in ./data next to this file.
@@ -165,9 +165,9 @@ googlechart, type(table)                                   ///
 *------------------------------------------------------------------------------*
 * divbar needs name() (the item) + level() (the Likert response). levelorder()
 * fixes the stack order; centerlevel() names the level that splits the sides:
-* levels before it are sign-flipped to the left of zero, and it and the levels
-* after it run to the right (googlechart 0.1.7 does not split the neutral share
-* across zero). Data here is synthetic, for shape.
+* levels before it are sign-flipped to the left of zero, the levels after it run
+* to the right, and its own share is split half on each side of zero
+* (googlechart 0.1.8 or later). Data here is synthetic, for shape.
 * FIGURE: ch10_gc_divbar.png
 *==============================================================================*
 preserve

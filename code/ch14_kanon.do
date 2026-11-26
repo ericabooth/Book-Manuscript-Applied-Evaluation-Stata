@@ -152,7 +152,7 @@ di "FIGURE_SAVED"
 di "DONE"
 
 *==============================================================================*
-* (r) rawsweep demo: manifest of a simulated intake folder, PII flagged
+*--- 7. rawsweep demo: manifest of a simulated intake folder, PII flagged
 *==============================================================================*
 adopath ++ "`c(pwd)'/rawsweep"
 * Build the folder under c(tmpdir) and run the command from there, so the
@@ -181,7 +181,7 @@ di "RAWSWEEP_DEMO_OK"
 
 
 *==============================================================================*
-* (s) Synthetic stand-in with synthgen: same quasi-identifiers plus wage,
+*--- 8. Synthetic stand-in with synthgen: same quasi-identifiers plus wage,
 *     rank-preserving copula draw, and fidelity and source-match diagnostics.
 *     Numbers frozen in the chapter prose.
 *==============================================================================*
