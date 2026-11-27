@@ -122,6 +122,7 @@ assert r(N) == 757      // expected count, per checklist
 di as result "STEP 120 PASSED"
 \end{verbatim}
 }
+\needspace{\dimexpr\baselineskip*"C*"A/"F\relax}% keep the colon sentence, its margin note, and the command together ("C*"A/"F = eight lines)
 Run the do-file as a batch job in a shell. You may type the command yourself, or the assistant may launch it after you approve the code. Either way the run is real, and the log is on disk for you to read. In batch mode, set by the \texttt{-b} flag, Stata runs a file top to bottom with no interface and writes a log, named after the file, to the current working folder\marginnote{Swap \texttt{stata-mp} for whichever executable your license installs; the \texttt{-b} flag behaves the same way in each. On Windows, the batch flags are \texttt{/b} and \texttt{/e}; use \texttt{/e}, which closes Stata when the do-file finishes, because \texttt{/b} waits for you to close it. Run the command from the folder that holds the do-file, for example \texttt{"C:\textbackslash Program Files\textbackslash Stata19\textbackslash StataSE-64.exe" /e do 120\_clean.do}; the log, \texttt{120\_clean.log}, is written to that folder.}:
 \par
 {\footnotesize
@@ -197,7 +198,7 @@ Code that passes all checks on your computer may still fail on a colleague's mac
 
 The four failures below came from Stata packages we wrote, several of which are used in this book. All four passed tests on a Mac running StataNow~19.5 and then broke for users elsewhere:
 \begin{itemize}
-\item An option declared as \texttt{PLOT2STyle} worked in StataNow~19.5 but was rejected as \enquote{not allowed} in older Stata. Stata reads the capital letters in a \texttt{syntax} option as its minimum abbreviation, and older and newer versions treat a capital that follows a digit differently, so the full option name differed by version. Adding \texttt{version 16} to the file does not bring back the older rule; only an older Stata does.
+\item An option declared as \texttt{PLOT2STyle} worked in StataNow~19.5 but was rejected as \enquote{not allowed} in older Stata. Stata reads the capital letters in a \texttt{syntax} option as its minimum abbreviation, and older and newer versions treat a capital that follows a digit differently, so the full option name differed by version. Adding \texttt{version 16} to the file does not restore the older rule; only older Stata does.
 \item A folder check written as \texttt{confirm file "dir/."} worked on macOS and Linux but is unreliable on Windows, because Windows does not open a folder as if it were a file (Section~\ref{sec:control}).
 \item A path beginning with \texttt{\textasciitilde} worked when Stata opened the file but failed when the same path was handed to a Python helper, because Stata on macOS expands \texttt{\textasciitilde} to the home folder and the helper does not.
 \item Text with line breaks, such as open-ended survey answers, split into several rows after a round trip through \texttt{export delimited} and \texttt{import delimited}. The fix was the \texttt{quote} option on the export and the \texttt{bindquote(strict)} option on the import.
@@ -350,24 +351,6 @@ The gate recognizes six classes of formatted text: Social Security numbers, phon
 
 In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For eligible text, mask a \emph{copy}, rerun the gate on the masked copy, inspect indirect identifiers, and send this reviewed copy and nothing else. Unmasked originals stay in the approved environment.
 
-\begin{figure*}[htbp]
-\centering
-\resizebox{0.98\linewidth}{!}{%
-\begin{tikzpicture}[node distance=0.55cm and 1.3cm]
-  \node[stage] (notes) {Case\\notes};
-  \node[stage, right=of notes] (gate) {\texttt{ai\_privacy\_gate}\\\texttt{action(stop)}};
-  \node[stage, above right=0.9cm and 5.2cm of gate] (api) {Hosted\\LLM};
-  \node[stage, below right=0.9cm and 5.2cm of gate] (mask) {Mask a\\copy};
-  \draw[flow] (notes) -- (gate);
-  \draw[flow] (gate) -- node[annot, above, sloped] {no listed pattern: review eligibility} (api);
-  \draw[flow] (gate) -- node[annot, below, sloped] {flagged: halts} (mask);
-  \draw[flow] (mask) -- node[annot, right=2pt] {re-gate, then send the copy} (api);
-  \node[substep, below=0.55cm of notes, text width=2.6cm] {Unmasked originals stay local, always};
-\end{tikzpicture}}
-\caption[The privacy pattern screen in a coding pipeline]{The privacy pattern screen in a coding pipeline. The screen halts on a recognized identifier. Text with a clean result goes on to contextual review and a documented hosted-processing decision, but a clean result does not establish de-identification. Built by \texttt{ch13\_validation.do}.}
-\label{fig:ch13-aigate}
-\end{figure*}
-
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (f) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
@@ -399,6 +382,23 @@ ai_privacy_gate notes comments, action(mask)
 ai_privacy_gate notes comments, action(stop)
 \end{verbatim}
 }
+\begin{figure*}[htbp]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.55cm and 1.3cm]
+  \node[stage] (notes) {Case\\notes};
+  \node[stage, right=of notes] (gate) {\texttt{ai\_privacy\_gate}\\\texttt{action(stop)}};
+  \node[stage, above right=0.9cm and 5.2cm of gate] (api) {Hosted\\LLM};
+  \node[stage, below right=0.9cm and 5.2cm of gate] (mask) {Mask a\\copy};
+  \draw[flow] (notes) -- (gate);
+  \draw[flow] (gate) -- node[annot, above, sloped] {no listed pattern: review eligibility} (api);
+  \draw[flow] (gate) -- node[annot, below, sloped] {flagged: halts} (mask);
+  \draw[flow] (mask) -- node[annot, right=2pt] {re-gate, then send the copy} (api);
+  \node[substep, below=0.55cm of notes, text width=2.6cm] {Unmasked originals stay local, always};
+\end{tikzpicture}}
+\caption[The privacy pattern screen in a coding pipeline]{The privacy pattern screen in a coding pipeline. The screen halts on a recognized identifier. Text with a clean result goes on to contextual review and a documented hosted-processing decision, but a clean result does not establish de-identification. Built by \texttt{ch13\_validation.do}.}
+\label{fig:ch13-aigate}
+\end{figure*}
 The second gate run confirms that the recognized patterns were removed. It does not test whether the remaining text identifies a person through context. The companion do-file makes this limit visible with five known misses: a personal name, a rare occupation and town, a phone number written in words, a written-out birth date, and an untagged badge code. Document the human review and the rule that authorized hosted processing.
 
 The data boundary also shapes how you debug. When the code that fails runs on records the assistant may not see, you can still use the assistant on the code itself, as Applied Example~\ref{ae:ch13-harness} shows.
@@ -673,6 +673,7 @@ The strongest architectural answer keeps untrusted text away from anything that 
 This check is short enough to read in full, and it fires on simulated output in which two of five returned labels contain injected control text. The allowlist names the five values a label is allowed to take, every returned label is tested against this list, and off-list labels go to a human and never downstream. A \texttt{capture assert} lets the code print a specific diagnostic before the \texttt{exit 459} that stops the run. The example checks membership in the allowlist, and a separate distribution review can detect unexpected shifts among valid labels:
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"E\relax}% keep the gate listing on one page ("E = fourteen lines)
 \begin{verbatim}
 * raw_label: the label column the LLM returned
 local ok "transport childcare schedule none other"

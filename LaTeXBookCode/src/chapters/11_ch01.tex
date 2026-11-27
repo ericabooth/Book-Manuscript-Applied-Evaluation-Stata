@@ -96,7 +96,10 @@ The row for \texttt{wage} shows 2{,}246 observations, 967 distinct values, and a
 
 In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that opened this chapter and trace it through the full workflow, mapping each step to the later chapter where we build it.
 
-Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings. The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
+Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings.
+
+\needspace{\dimexpr\baselineskip*"E\relax}% keep this lead-in with the listing below ("E = 14 lines)
+The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
 \needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 {\footnotesize
@@ -115,6 +118,13 @@ graph export "$figures/ch01_reach.png", ///
 \end{verbatim}
 }
 
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{ch01_reach.png}
+\caption[Rural reach against target, simulated]{Observed versus targeted rural enrollment share across five host sites, on simulated data (seed 20260704). Two sites clear their target and three fall short, with the largest shortfalls at Cedar and Fork. Reach is uneven across nameable sites, which is the pattern the funder's Thursday email asks about. The command printed above omits the size and margin options that the do-file adds. On real exports the same code answers the real question. Built by \texttt{ch01\_reach.do}.}
+\label{fig:reach}
+\end{figure*}
+
 \index{convertanything@\texttt{convertanything}}%
 \begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
 \textbf{Scenario.} In the Thursday email, a funder asks whether the program is reaching rural students or mostly suburban students near the host sites. There is an enrollment spreadsheet, and you have until Monday.
@@ -129,13 +139,6 @@ graph export "$figures/ch01_reach.png", ///
 \end{enumerate}
 Before calculating rural shares by site, deduplicate the data so that each enrolled student counts once, and agree on how to handle any records that cannot be classified. Divide the number of students classified as rural by the number with a usable classification, and report the unclassified count alongside the rural share. Some ZIP codes straddle county boundaries, in which case a ZIP-to-county lookup may yield several candidate counties. Use a documented allocation rule or find a more precise address, and never count a student twice across matches. A shortfall identifies a site to investigate, though deciding whether moving the site would help still requires staff knowledge of recruitment, transport, and eligibility.
 \end{appliedexample}
-
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{ch01_reach.png}
-\caption[Rural reach against target, simulated]{Observed versus targeted rural enrollment share across five host sites, on simulated data (seed 20260704). Two sites clear their target and three fall short, with the largest shortfalls at Cedar and Fork. Reach is uneven across nameable sites, which is the pattern the funder's Thursday email asks about. The command printed above omits the size and margin options that the do-file adds. On real exports the same code answers the real question. Built by \texttt{ch01\_reach.do}.}
-\label{fig:reach}
-\end{figure*}
 
 The codebook commands audit a new dataset, whereas auditing a new project takes no code at all, because the scoping note and the charter (Sections~\ref{sec:ch01-sc-scoping} and~\ref{sec:ch01-charter}) serve as your checklist. A document a partner signs protects you more than a script a partner never runs. We take the scoping note first.
 
@@ -242,7 +245,7 @@ BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four lines and needs no key:
 \par
-\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
+\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the short listing on one page
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"

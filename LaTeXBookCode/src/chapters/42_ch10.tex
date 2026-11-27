@@ -71,7 +71,7 @@ Native Stata can draw a related compact display, small multiples\index{small mul
 
 We build the wall from the no-key BLS files introduced in Chapter~\ref{ch:apis} and assemble the county-quarter panel promised there. The loop makes one \texttt{import delimited} call per county-quarter, across six Texas counties and twenty-four quarters. The Quarterly Census of Employment and Wages posts one CSV per county-year-quarter at a stable URL, and from each CSV we keep the total private-sector line (ownership code~5, industry code~10):
 \par
-\vbox{\footnotesize
+{\footnotesize
 \begin{verbatim}
 local counties 48453 48201 48113 48029 48439 48141
 tempfile master
@@ -262,7 +262,7 @@ Read the roles one at a time, because \texttt{type(bubble)} uses more of them th
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_gc_bubble.png}
-\caption[A googlechart animated bubble]{Child poverty against premature death by state, drawn as a \texttt{type(bubble)} chart with \texttt{time(year)} and shown at one frame. Circles are states, sized by rurality and colored by an uninsured rate of ten percent or more. In the browser, a Play button moves all fifty states and DC from 2016 to 2025, and here we print the final frame. Only 2024 and 2025 use observed CHR releases, while earlier frames are simulated for the demonstration and do not document a historical trajectory. Built by \texttt{ch10\_googlechart.do}.}
+\caption[A googlechart animated bubble]{Child poverty against premature death by state, drawn as a \texttt{type(bubble)} chart with \texttt{time(year)} and shown at one frame. Circles are states, sized by rurality and colored by an uninsured rate of ten percent or more. In the browser, a Play button moves all fifty states and DC from 2016 to 2025, and here we print the opening frame. Only 2024 and 2025 use observed CHR releases, while earlier frames are simulated for the demonstration and do not document a historical trajectory. Built by \texttt{ch10\_googlechart.do}.}
 \label{fig:gc-bubble}
 \end{figure*}
 

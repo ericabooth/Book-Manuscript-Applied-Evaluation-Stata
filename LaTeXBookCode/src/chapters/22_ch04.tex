@@ -211,7 +211,7 @@ Counties in the upper-right quadrant exceed the statewide reference values on bo
 \section{Streaming files too large to download whole}
 When public data are too big to download whole, we suggest you stop trying to hold all of the data at once. You do not need the example file on your own machine to use this section. You will learn to size a filtering job before you start it, decide which records to keep, and restart a job that died overnight without losing the hours already spent.
 
-Federal insurer price-transparency\index{price transparency files} files are cloud-hosted JSON documents that can run past 100\,GB apiece, and insurers' download pages warn of single files as large as a terabyte. Files of this size are far beyond a laptop's memory or patience. The hospital price-transparency files are smaller and follow a CMS template, but the insurer files need a sieve (Figure~\ref{fig:ch04-viz-sieve}). You stream\index{streaming large files} the cloud file through an event-driven parser such as Python's \texttt{ijson}, keep only the records that match your target procedure codes, and write the selected records to a Stata dataset. The parser never holds more than a slice of the file in memory. Our price-transparency pipeline works this way. It extracts negotiated rates for a target set of codes into a \texttt{.dta} that fits comfortably in memory.\marginnote[50mm]{The sieve depends on streaming JSON parsers (\texttt{ijson} in Python, or \texttt{jq --stream} at the shell), which never hold the whole document in memory. A plain \texttt{json.load} call crashes on a file this size.}
+Federal insurer price-transparency\index{price transparency files} files are cloud-hosted JSON documents that can run past 100\,GB apiece, and insurers' download pages warn of single files as large as a terabyte. Files of this size are far beyond a laptop's memory or patience. The hospital price-transparency files are smaller and follow a CMS template, but the insurer files need a sieve (Figure~\ref{fig:ch04-viz-sieve}). You stream\index{streaming large files} the cloud file through an event-driven parser such as Python's \texttt{ijson}, keep only the records that match your target procedure codes, and write the selected records to a Stata dataset. The parser never holds more than a slice of the file in memory. Our price-transparency pipeline works this way. It extracts negotiated rates for a target set of codes into a \texttt{.dta} that fits comfortably in memory.\marginnote{The sieve depends on streaming JSON parsers (\texttt{ijson} in Python, or \texttt{jq --stream} at the shell), which never hold the whole document in memory. A plain \texttt{json.load} call crashes on a file this size.}
 
 \begin{figure*}[htbp]
 \centering
@@ -328,12 +328,13 @@ One shared-drive problem remains that no format converter solves: two files desc
     geometry in a comment at the top of your do-file so that the next
     analyst can reproduce the import.
   \item \emph{Stack two vintages with \texttt{combineall}.} With the
-    \texttt{sysuse auto} data, export \texttt{cars\_2019.csv} and, after
-    \texttt{rename price price\_usd}, \texttt{cars\_2020.csv} into a
-    \texttt{raw/} folder. Write the one-row map CSV
-    (\texttt{price\_usd,price,2020,}) outside this folder and run
-    \texttt{combineall using "built/cars\_panel", cmethod(append)
-    directory("raw/") map("map.csv")}. Open the stacked file with \texttt{use},
+    \texttt{sysuse auto} data, export \texttt{cars\_2019.csv} into a
+    \texttt{raw/} folder. Then run \texttt{rename price price\_usd} and export
+    \texttt{cars\_2020.csv} to the same folder. Write the one-row map CSV
+    (\texttt{price\_usd,price,2020,}) outside this folder and run\\
+    \mbox{}\quad\texttt{combineall using "built/cars\_panel", cmethod(append)}\\
+    \mbox{}\qquad\texttt{directory("raw/") map("map.csv")}.\\
+    Open the stacked file with \texttt{use},
     and confirm from the harmonization table and the
     \texttt{char list price[source]} output that the two years stacked into
     one \texttt{price} column that records its 2020 provenance.

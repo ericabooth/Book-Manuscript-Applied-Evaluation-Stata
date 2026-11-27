@@ -252,6 +252,7 @@ A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{dra
 A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"E+\baselineskip*"E\relax}% keep the whole receipt on one page ("E+"E = twenty-eight lines)
 \begin{verbatim}
 . mergemap build/
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
@@ -874,7 +875,7 @@ Use Table~\ref{tab:ch06-dbdecision} to discuss requirements with the team respon
 \footnotesize
 \caption[Questions to ask before adopting a database]{Questions for the evaluation team and the people who would maintain a database. Use the answers to identify the actual constraint, compare alternatives, and budget implementation and continuing support.}
 \label{tab:ch06-dbdecision}
-\begin{tabular}{@{}p{9.8cm}p{4.2cm}@{}}
+\begin{tabular}{@{}p{9.8cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
 \hline
 \multicolumn{2}{@{}p{14.2cm}@{}}{\emph{Requirements to investigate before choosing storage}} \\
 \hline

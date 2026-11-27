@@ -388,6 +388,8 @@ webapi get using "https://api.example.org/v1/search", ///
 }
 Each element of the list at the end of that path becomes one observation. When an element contains a nested object rather than a plain value, \texttt{webapi} writes each inner field as its own variable, which is where the \texttt{addresscity} column in the practice example came from. You can avoid guessing in two ways. Look up the field name in the endpoint's documentation, and when the documentation is thin, run the call once with no \texttt{records()} at all. \texttt{webapi} then treats the whole reply as the list, and even a one-observation result shows you the field names in the path.\marginnote{\texttt{webapi} needs Stata~16 or later and a \texttt{python3} on your system path (\texttt{python} on Windows). The command calls this interpreter through the shell and does not use Stata's Python integration, so you test readiness with \texttt{shell python3 -{}-version} instead of \texttt{python query}.}
 
+These examples give you templates for sources that publish nested JSON records, not only flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you promise numbers from it.
+
 Before you take \texttt{webapi} to a state data portal, we want to warn you about one Stata-specific trap with \$-prefixed query parameters.
 
 \begin{vizcallout}[The one JSON trap in Stata: the \$ sign]
@@ -406,8 +408,6 @@ ssc install webapi
 }
 The companion file \texttt{ch03\_webapi.do} runs the two live examples of this section, an escaped \texttt{\$limit}, and a short polling session against public endpoints that need no key. The two \texttt{api.example.org} calls are schematic and are left out of the run.
 \end{kaobox}
-
-These examples give you templates for sources that publish nested JSON records, not only flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you promise numbers from it.
 
 The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step.
 

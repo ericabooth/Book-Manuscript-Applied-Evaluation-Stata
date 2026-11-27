@@ -68,6 +68,7 @@ Draft the claim sentence before the \texttt{oaxaca} call, and give it the shape 
 Community-contributed commands run this decomposition and turn it into a figure or a report table, and the box below collects them with their install lines.
 
 \begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}},nobreak=false]
+\interlinepenalty="FFFF % split the box only between items, never inside one
 \textbf{Use what exists:} Jann's three community-contributed commands on SSC run, draw, and table a Blinder--Oaxaca decomposition in one sitting:
 \begin{itemize}
     \item \texttt{oaxaca} (Jann) \emph{runs} twofold and threefold decompositions with pooled or group references, breakdowns by characteristic through the \texttt{detail} option, and robust or bootstrapped standard errors. \texttt{ssc install oaxaca}.
@@ -85,7 +86,7 @@ When the outcome is not a mean, the family extends: \texttt{oaxaca\_rif} and \te
 \end{figure*}
 
 \section{When only a causal claim will do: a working DiD kit}\label{sec:did}
-Sometimes a comparison is not enough, even one decomposed characteristic by characteristic, and the question is causal: did this policy \emph{cause} this change, net of what would have happened anyway? For that question, we teach one causal method end to end, difference-in-differences\index{difference-in-differences} (DiD), which we regard as the right first choice because policy rollouts so often supply its ingredients: some units change, others do not, and the timing separates them. By the end of the section, you will be able to build a rollout whose true effect you know, watch a one-line two-way fixed-effects regression miss it, recover it with \texttt{csdid}, and show the event-study plot before quoting the headline number. You will want that sequence in hand when a board member asks how you know the change came from the program.
+Sometimes a comparison is not enough, even one decomposed characteristic by characteristic, and the question is causal: did this policy \emph{cause} this change, net of what would have happened anyway? For that question, we teach one causal method end to end, difference-in-differences\index{difference-in-differences} (DiD), which we regard as the best first choice because policy rollouts so often supply its ingredients: some units change, others do not, and the timing separates them. By the end of the section, you will be able to build a rollout whose true effect you know, watch a one-line two-way fixed-effects regression miss it, recover it with \texttt{csdid}, and show the event-study plot before quoting the headline number. You will want that sequence when a board member asks how you know the change came from the program.
 
 DiD compares the before-and-after change in treated units with the before-and-after change in untreated units, so that trends common to both groups cancel out. In the simplest case, with two groups and two periods, the DiD estimate is one subtraction of two subtractions:
 \[
@@ -285,6 +286,7 @@ net get peerpick, from("`gh'/peerpick-stata-public/main/")
 }
 The example file holds all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2023 release) and four features of the 2019--23 American Community Survey. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the ten nearest by Mahalanobis distance:
 \par
+\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the three-line call whole
 {\footnotesize
 \begin{verbatim}
 use tx_counties, clear
@@ -368,6 +370,7 @@ Start a cost-effectiveness or return-on-investment\index{return on investment} a
 \subsection{A worked ROI: from point estimate to a distribution}
 Take the training program from the DiD example and price it. Suppose the effect we just estimated translates to an annual earnings gain per participant, that the program costs a fixed amount per seat, and that the gain persists for several years but is discounted back to today. Here ROI is net discounted benefits divided by costs. The benefit-cost ratio instead divides gross benefits by costs. To report the ROI with its uncertainty, you draw each uncertain input from a distribution ten thousand times and report the spread:
 \par
+\needspace{\dimexpr\baselineskip*"A\relax}% start the listing with at least ten lines ("A = 10)
 {\footnotesize
 \begin{verbatim}
 clear
@@ -494,7 +497,7 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
-\needspace{\textwidth}
+\needspace{\dimexpr\baselineskip*"D\relax}% keep the list output whole ("D = 13 lines)
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)
@@ -527,6 +530,6 @@ When you want the data to \emph{find} the subgroups rather than test the ones yo
   \item \emph{Predict, then check.} Before you run anything, write down whether the naive two-way fixed-effects estimate will land above or below the true ATT when the built-in effect \emph{grows} over time. Then run the regression and confirm the sign of the gap you predicted.
   \item \emph{Break the never-treated coding.} In \texttt{ch08\_did.do}, replace the zero cohort value of the never-treated units with a period inside the panel (say 7). Rerun \texttt{csdid}, read the printed warning, and watch the distance between the aggregate and 4.83 grow without the clean comparison group. A value past the last period, such as 13, changes nothing, because units with such a value remain never treated within the panel. Restore the zero and confirm an estimate of 4.62 again.
   \item Rerun the ROI Monte Carlo with the earnings gain drawn from \texttt{rnormal(3000, 900)}, then predict whether widening that gain's standard deviation to 1500 will move the median ROI or mainly fatten the loss tail below the tenth percentile. Rerun and check your prediction against \texttt{summarize roi, detail}.
-  \item \sloppy\emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{\mbox{effect(3000)} \mbox{se(900)} \mbox{costlow(3800)} \mbox{costhigh(4600)} \mbox{discountrange(0.02 0.07)} \mbox{horizonrange(3 5)} \mbox{seed(20260706)}}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.
+  \item {\raggedright\emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{\mbox{effect(3000)} \mbox{se(900)} \mbox{costlow(3800)} \mbox{costhigh(4600)} \mbox{discountrange(0.02 0.07)} \mbox{horizonrange(3 5)} \mbox{seed(20260706)}}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.\par}
   \item \emph{Start the ledger.} For exercise 1, keep a robustness ledger with one row per \texttt{csdid} variant (date, specification, N, estimate, standard error, why run, kept or dropped). Run at least three variants: an alternative comparison group, a dropped cohort, and a placebo outcome. Write the board version of the ledger's findings in one sentence, and an appendix footnote of one line for the dropped variant.
 \end{enumerate}

@@ -229,3 +229,10 @@
 \makeatletter
 \renewcommand{\BreakableUnderscore}{\leavevmode\prw@zbreak\textunderscore\discretionary{}{}{}\prw@zbreak}
 \makeatother
+
+% Bibliography: set ragged right and prefer URL breaks after numbers/letters,
+% so DOIs and URLs are not letter-spaced to fill a justified line (2026-11-27).
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\AtBeginBibliography{\raggedright}

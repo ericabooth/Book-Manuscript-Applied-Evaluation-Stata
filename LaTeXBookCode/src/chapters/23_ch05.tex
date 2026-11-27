@@ -11,7 +11,7 @@ Survey design begins before the download. In their account of tailored design, \
 \section{Pulling responses automatically}
 Once we script the response download, data held behind a vendor's login become files that we can rebuild on command. We take platforms in turn, from REDCap's single tokened request to Qualtrics's three-step export, and end this section on a Google Form shortcut that needs no API at all. Adapt one of them to your own program's platform, and you can rerun the pull any morning without opening a browser.
 
-Every major platform exposes an API\index{API!survey platforms}, and the platforms differ mainly in how much setup each requires. REDCap\index{REDCap} needs one POST request (a web call that carries data in its body, here your token plus \texttt{content=record\&format=csv}), and the records come back in reply. Because REDCap usually runs on the institution's own server, the review boards that approve human-subjects handling tend to trust it. REDCap pulls are also straightforward to script, and in our own tooling the call takes the shape \texttt{webapi post using "https://redcap.youruni.edu/api/", body("token=...\&content=record\&format=csv")}. Qualtrics\index{Qualtrics} uses a three-step export (request the file, poll until it is ready, and download it), because Qualtrics prepares large exports in the background and releases the file only when the export is finished.\marginnote{REDCap issues one project-scoped API token that identifies you and names the dataset. Qualtrics wants an account-wide \texttt{X-API-TOKEN} header plus a separate datacenter ID and survey ID, which makes three values to store instead of one.} SurveyMonkey pages through responses in bulk but caps API calls (a new private app starts at 500 a day at this writing). It also reserves response export, and API access for private apps, for paid plans, so we suggest you check your plan before promising a client a live feed. KoBoToolbox, common in field and humanitarian work, returns responses as JSON through an asset endpoint.
+Every major platform exposes an API\index{API!survey platforms}, and the platforms differ mainly in how much setup each requires. REDCap\index{REDCap} needs one POST request (a web call that carries data in its body, here your token plus \texttt{content=record\&\allowbreak format=csv}), and the records come back in reply. Because REDCap usually runs on the institution's own server, the review boards that approve human-subjects handling tend to trust it. REDCap pulls are also straightforward to script, and in our own tooling the call takes the shape \texttt{webapi post using "https://\allowbreak redcap.youruni.edu/\allowbreak api/", body("token=...\&\allowbreak content=record\&\allowbreak format=csv")}. Qualtrics\index{Qualtrics} uses a three-step export (request the file, poll until it is ready, and download it), because Qualtrics prepares large exports in the background and releases the file only when the export is finished.\marginnote{REDCap issues one project-scoped API token that identifies you and names the dataset. Qualtrics wants an account-wide \texttt{X-API-TOKEN} header plus a separate datacenter ID and survey ID, which makes three values to store instead of one.} SurveyMonkey pages through responses in bulk but caps API calls (a new private app starts at 500 a day at this writing). It also reserves response export, and API access for private apps, for paid plans, so we suggest you check your plan before promising a client a live feed. KoBoToolbox, common in field and humanitarian work, returns responses as JSON through an asset endpoint.
 
 Before you script the full download, rehearse it on two respondents you can identify on the platform's dashboard. Pull only their records and check the export against the screen. Disagreements between export and dashboard cluster in multi-select fields, timestamps, and text with accented characters. Ten minutes on two known cases settles the export options while the stakes are still low.
 
@@ -310,6 +310,7 @@ Sequence the diagnostics the way the questions arrive. Mid-field, watching the m
 \subsection{The one-line frame comparison}\label{sec:ch05-reach}
 Putting the frame comparison first only helps if it is cheap enough to run at every wave, and by hand it is not. A crosstab, a transcribed set of frame margins, a subtraction, and a judgment call, rebuilt from scratch each time, is the chore nobody gets back to once the next deadline is close. A full frame merge also assumes you hold the sampling frame as a dataset, and often you do not: what you hold are published margins, the census figures for the county, the roster totals the program office circulated, or the enrollment counts in last year's report. The \texttt{reachcheck} command is sized to what you have. Type the target margins into one option, and the category gaps, a goodness-of-fit test, and a recommendation come back in seconds. A check this cheap gets run at every wave, and a check you run is worth more than a better one you skip.
 
+\needspace{\dimexpr\baselineskip*"F+\baselineskip+\baselineskip+\baselineskip\relax}% keep lead-in and reachcheck output on one page ("F = 15 lines)
 Try it first on the running NLSW extract, treating its 2{,}246 respondents as a survey return and supposing the sampling plan had called for margins of 70/20/10~percent across the three race categories:
 \par
 {\footnotesize
@@ -433,7 +434,7 @@ This split requires extended missing codes, and many delivered files lack them. 
 
 For the rest of this section we use \texttt{surveymap}, described in the next box, to tell the two kinds of blank apart and to see where the questionnaire routed people.
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{surveymap}]
+\begin{kaobox}[frametitle=Package Integration: \texttt{surveymap},nobreak=false]
 \textbf{Integrated command:} \texttt{surveymap}\index{surveymap@\texttt{surveymap}} reads a survey dataset, one row per respondent and one column per item in questionnaire order, and reports for every item who answered, who declined, and who was never shown the item. It changes nothing in your data. Install it from SSC:
 \par
 {\footnotesize
@@ -575,6 +576,7 @@ From that one worksheet you can see the shape of the \texttt{auto} data. The \te
 
 For a repeated survey, compare the contents of each wave with the previous one before estimating a trend. Take a staff-wellbeing survey run in 2019, 2021, and 2023 (180, 210, and 195 responses). Hand \texttt{datadictionary} the three wave files and you get a row for every variable in every wave, plus a \texttt{changed} column that marks any variable whose label or categories moved from the wave before:
 \par
+\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the datadictionary call whole
 {\footnotesize
 \begin{verbatim}
 local w "staff_survey_w1.dta staff_survey_w2.dta staff_survey_w3.dta"
@@ -635,6 +637,7 @@ The round trip depends on two choices in the block above. First, the relabel fil
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator working in another tool may rename a header, drop a column they thought was junk, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. Because \texttt{do} echoes each line of the relabel file, the excerpt starts at the receipt:
 \par
+\needspace{\dimexpr\baselineskip*"C+\baselineskip*"C\relax}% keep the receipt log on one page ("C = 12 lines)
 {\footnotesize
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear
