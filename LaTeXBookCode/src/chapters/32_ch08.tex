@@ -286,7 +286,7 @@ net get peerpick, from("`gh'/peerpick-stata-public/main/")
 }
 The example file holds all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2023 release) and four features of the 2019--23 American Community Survey. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the ten nearest by Mahalanobis distance:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the three-line call whole
+\needspace{4\baselineskip}
 {\footnotesize
 \begin{verbatim}
 use tx_counties, clear
@@ -370,7 +370,7 @@ Start a cost-effectiveness or return-on-investment\index{return on investment} a
 \subsection{A worked ROI: from point estimate to a distribution}
 Take the training program from the DiD example and price it. Suppose the effect we just estimated translates to an annual earnings gain per participant, that the program costs a fixed amount per seat, and that the gain persists for several years but is discounted back to today. Here ROI is net discounted benefits divided by costs. The benefit-cost ratio instead divides gross benefits by costs. To report the ROI with its uncertainty, you draw each uncertain input from a distribution ten thousand times and report the spread:
 \par
-\needspace{\dimexpr\baselineskip*"A\relax}% start the listing with at least ten lines ("A = 10)
+\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 clear
@@ -497,7 +497,7 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
-\needspace{\dimexpr\baselineskip*"D\relax}% keep the list output whole ("D = 13 lines)
+\needspace{13\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)

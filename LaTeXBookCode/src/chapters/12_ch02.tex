@@ -306,7 +306,7 @@ Two more options are worth turning on, because they write the documentation a pa
 
 \textbf{A codebook, written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records which raw file it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
 
-\vskip\parskip\vbox{% keep the lead-in with its install code (unbreakable)
+\par\noindent\begin{minipage}{\linewidth}% keep the lead-in with its install code (unbreakable)
 \textbf{A documentation website.} Add the \texttt{builddocs} option, and the command renders \texttt{\_documentation/website/index.html} with \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}}, the report tool of Chapter~\ref{ch:portals}. A page is written either way; this option makes it a styled site rather than a plain one. Installing \texttt{webdoc2} needs one extra step because its header template ships as an ancillary file that \texttt{net install} does not copy automatically:
 \par
 {\footnotesize
@@ -316,7 +316,7 @@ local gh "https://raw.githubusercontent.com/ericabooth"
 net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
 net get     webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
 \end{verbatim}
-}\par}
+}\end{minipage}\par
 \noindent Keep that \texttt{header.html} somewhere on your adopath, and the \texttt{builddocs} option will find it from any working directory. If the render fails, the built-in page is kept and the run still succeeds, so a documentation snag never costs you the scaffold.
 \end{kaobox}
 

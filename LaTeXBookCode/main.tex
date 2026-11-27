@@ -458,10 +458,10 @@ In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that ope
 
 Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings.
 
-\needspace{\dimexpr\baselineskip*"E\relax}% keep this lead-in with the listing below ("E = 14 lines)
+\needspace{14\baselineskip}
 The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
-\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
+\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 graph bar (asis) target observed, ///
@@ -605,7 +605,7 @@ BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four lines and needs no key:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the short listing on one page
+\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"
@@ -956,7 +956,7 @@ Two more options are worth turning on, because they write the documentation a pa
 
 \textbf{A codebook, written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records which raw file it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
 
-\vskip\parskip\vbox{% keep the lead-in with its install code (unbreakable)
+\par\noindent\begin{minipage}{\linewidth}% keep the lead-in with its install code (unbreakable)
 \textbf{A documentation website.} Add the \texttt{builddocs} option, and the command renders \texttt{\_documentation/website/index.html} with \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}}, the report tool of Chapter~\ref{ch:portals}. A page is written either way; this option makes it a styled site rather than a plain one. Installing \texttt{webdoc2} needs one extra step because its header template ships as an ancillary file that \texttt{net install} does not copy automatically:
 \par
 {\footnotesize
@@ -966,7 +966,7 @@ local gh "https://raw.githubusercontent.com/ericabooth"
 net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
 net get     webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
 \end{verbatim}
-}\par}
+}\end{minipage}\par
 \noindent Keep that \texttt{header.html} somewhere on your adopath, and the \texttt{builddocs} option will find it from any working directory. If the render fails, the built-in page is kept and the run still succeeds, so a documentation snag never costs you the scaffold.
 \end{kaobox}
 
@@ -2240,7 +2240,7 @@ Sequence the diagnostics the way the questions arrive. Mid-field, watching the m
 \subsection{The one-line frame comparison}\label{sec:ch05-reach}
 Putting the frame comparison first only helps if it is cheap enough to run at every wave, and by hand it is not. A crosstab, a transcribed set of frame margins, a subtraction, and a judgment call, rebuilt from scratch each time, is the chore nobody gets back to once the next deadline is close. A full frame merge also assumes you hold the sampling frame as a dataset, and often you do not: what you hold are published margins, the census figures for the county, the roster totals the program office circulated, or the enrollment counts in last year's report. The \texttt{reachcheck} command is sized to what you have. Type the target margins into one option, and the category gaps, a goodness-of-fit test, and a recommendation come back in seconds. A check this cheap gets run at every wave, and a check you run is worth more than a better one you skip.
 
-\needspace{\dimexpr\baselineskip*"F+\baselineskip+\baselineskip+\baselineskip\relax}% keep lead-in and reachcheck output on one page ("F = 15 lines)
+\needspace{18\baselineskip}
 Try it first on the running NLSW extract, treating its 2{,}246 respondents as a survey return and supposing the sampling plan had called for margins of 70/20/10~percent across the three race categories:
 \par
 {\footnotesize
@@ -2506,7 +2506,7 @@ From that one worksheet you can see the shape of the \texttt{auto} data. The \te
 
 For a repeated survey, compare the contents of each wave with the previous one before estimating a trend. Take a staff-wellbeing survey run in 2019, 2021, and 2023 (180, 210, and 195 responses). Hand \texttt{datadictionary} the three wave files and you get a row for every variable in every wave, plus a \texttt{changed} column that marks any variable whose label or categories moved from the wave before:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the datadictionary call whole
+\needspace{5\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local w "staff_survey_w1.dta staff_survey_w2.dta staff_survey_w3.dta"
@@ -2567,7 +2567,7 @@ The round trip depends on two choices in the block above. First, the relabel fil
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator working in another tool may rename a header, drop a column they thought was junk, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. Because \texttt{do} echoes each line of the relabel file, the excerpt starts at the receipt:
 \par
-\needspace{\dimexpr\baselineskip*"C+\baselineskip*"C\relax}% keep the receipt log on one page ("C = 12 lines)
+\needspace{24\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear
@@ -2896,7 +2896,7 @@ A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{dra
 A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"E+\baselineskip*"E\relax}% keep the whole receipt on one page ("E+"E = twenty-eight lines)
+\needspace{28\baselineskip}
 \begin{verbatim}
 . mergemap build/
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
@@ -4451,7 +4451,7 @@ net get peerpick, from("`gh'/peerpick-stata-public/main/")
 }
 The example file holds all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2023 release) and four features of the 2019--23 American Community Survey. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the ten nearest by Mahalanobis distance:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the three-line call whole
+\needspace{4\baselineskip}
 {\footnotesize
 \begin{verbatim}
 use tx_counties, clear
@@ -4535,7 +4535,7 @@ Start a cost-effectiveness or return-on-investment\index{return on investment} a
 \subsection{A worked ROI: from point estimate to a distribution}
 Take the training program from the DiD example and price it. Suppose the effect we just estimated translates to an annual earnings gain per participant, that the program costs a fixed amount per seat, and that the gain persists for several years but is discounted back to today. Here ROI is net discounted benefits divided by costs. The benefit-cost ratio instead divides gross benefits by costs. To report the ROI with its uncertainty, you draw each uncertain input from a distribution ten thousand times and report the spread:
 \par
-\needspace{\dimexpr\baselineskip*"A\relax}% start the listing with at least ten lines ("A = 10)
+\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 clear
@@ -4662,7 +4662,7 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
-\needspace{\dimexpr\baselineskip*"D\relax}% keep the list output whole ("D = 13 lines)
+\needspace{13\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)
@@ -5385,7 +5385,8 @@ Figure~\ref{fig:gc-table} shows the intended use. A client opens the page, types
 \subsection{Worked example 4: a diverging stacked bar}\label{sec:gc-divbar}
 The last type is the one survey work needs most and general tools handle worst, the diverging stacked bar\index{diverging stacked bar} for Likert data. Chapter~\ref{ch:graphs} built this chart by hand for Likert\index{Likert scale} items and explained why centering the neutral response on zero lets a reader see the balance of opinion (Section~\ref{sec:likert-div}). The \texttt{type(divbar)} option draws a similar layout in one command and makes it interactive. It needs two roles, \texttt{name()} for the question and \texttt{level()} for the response category, plus \texttt{levelorder()} to fix the stack order and \texttt{centerlevel()} to name the level where the disagree side ends:
 \par
-\vbox{\footnotesize
+\needspace{15\baselineskip}
+{\footnotesize
 \begin{verbatim}
 local lv "Strongly disagree|Disagree|Neutral"
 local lv "`lv'|Agree|Strongly agree"
@@ -6207,7 +6208,7 @@ Read the three moves in order. The first \texttt{statashiny} line, with \texttt{
 
 Most real dashboards add a few more elements before they build, and the two worth adding first are value cards and an input. A \emph{value card} puts one headline number in a box at the top of the page, so the figure that matters is read before the table below it. An \emph{input} is a control the reader changes in the browser, with nothing recomputed on a server. Each is one line, added between init and build, and a \texttt{calc()} line of JavaScript puts a number in each card:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip\relax}
+\needspace{3\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse auto, clear
@@ -6754,7 +6755,7 @@ This step is the heart of the method. The LLM drafts one do-file, you run it in 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract on purpose. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
+\needspace{10\baselineskip}
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
@@ -6767,7 +6768,7 @@ assert r(N) == 757      // expected count, per checklist
 di as result "STEP 120 PASSED"
 \end{verbatim}
 }
-\needspace{\dimexpr\baselineskip*"C*"A/"F\relax}% keep the colon sentence, its margin note, and the command together ("C*"A/"F = eight lines)
+\needspace{8\baselineskip}
 Run the do-file as a batch job in a shell. You may type the command yourself, or the assistant may launch it after you approve the code. Either way the run is real, and the log is on disk for you to read. In batch mode, set by the \texttt{-b} flag, Stata runs a file top to bottom with no interface and writes a log, named after the file, to the current working folder\marginnote{Swap \texttt{stata-mp} for whichever executable your license installs; the \texttt{-b} flag behaves the same way in each. On Windows, the batch flags are \texttt{/b} and \texttt{/e}; use \texttt{/e}, which closes Stata when the do-file finishes, because \texttt{/b} waits for you to close it. Run the command from the folder that holds the do-file, for example \texttt{"C:\textbackslash Program Files\textbackslash Stata19\textbackslash StataSE-64.exe" /e do 120\_clean.do}; the log, \texttt{120\_clean.log}, is written to that folder.}:
 \par
 {\footnotesize
@@ -6999,7 +7000,7 @@ In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (f) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"F\relax}% keep the output table on one page ("F = 15 lines)
+\needspace{15\baselineskip}
 \begin{verbatim}
 . ai_privacy_gate notes comments, genflag(pii)
 
@@ -7318,7 +7319,7 @@ The strongest architectural answer keeps untrusted text away from anything that 
 This check is short enough to read in full, and it fires on simulated output in which two of five returned labels contain injected control text. The allowlist names the five values a label is allowed to take, every returned label is tested against this list, and off-list labels go to a human and never downstream. A \texttt{capture assert} lets the code print a specific diagnostic before the \texttt{exit 459} that stops the run. The example checks membership in the allowlist, and a separate distribution review can detect unexpected shifts among valid labels:
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"E\relax}% keep the gate listing on one page ("E = fourteen lines)
+\needspace{14\baselineskip}
 \begin{verbatim}
 * raw_label: the label column the LLM returned
 local ok "transport childcare schedule none other"
@@ -7711,7 +7712,7 @@ The problem is easiest to see in a two-way table small enough to hold in your he
 tabulate collgrad industry if industry<=4
 \end{verbatim}
 }
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep cross-tab output with its lead-in
+\needspace{8\baselineskip}
 Stata prints the cross-tabulation:
 \par
 {\scriptsize
@@ -8217,7 +8218,7 @@ Data archives worked out the answer decades ago, and we can borrow it.\marginnot
 \subsection{A worked example: one extract, three languages}\label{sec:deposit-example}
 We work through a full handoff with an extract of \texttt{nlsw88}, and you can run every line yourself. The extract needs the kind of documentation a real survey file has, so we first store the wording of two questions in characteristics, attach a note to the wage variable, and mark some of the missing union answers as \enquote{Don't know}. That last step is for illustration only. It gives the file a labeled missing code, which real survey files usually have. The deposit itself is the final command:\marginnote{We name the folder in the \texttt{to()} option, and we suggest you do the same in a project do-file. Without \texttt{to()}, the deposit is written to the working directory. It is never written beside the source file, so a cleaned-data folder that other do-files read stays as it was.}
 \par
-\needspace{\dimexpr\baselineskip*"B\relax}% keep the worked-example do-file on one page ("B = 11 lines)
+\needspace{11\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse nlsw88, clear
@@ -8561,7 +8562,7 @@ For this example, we collect the files, the run command, and the outputs in one 
 
 \paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale. Thirteen yearly CSVs of about 400\,MB each must be stacked without exhausting memory. The do-file reads one year at a time and only columns 4 through 34 (the \texttt{colrange()} option), which hold every field it uses. It keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math) and appends that slice before the next file loads. It then collapses to one row per school-grade-subject-year and builds a panel ID:
 \par
-\needspace{\dimexpr\baselineskip*"F\relax}% keep the listing on one page ("F = 15 lines)
+\needspace{15\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///

@@ -98,10 +98,10 @@ In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that ope
 
 Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings.
 
-\needspace{\dimexpr\baselineskip*"E\relax}% keep this lead-in with the listing below ("E = 14 lines)
+\needspace{14\baselineskip}
 The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
-\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
+\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 graph bar (asis) target observed, ///
@@ -245,7 +245,7 @@ BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four lines and needs no key:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the short listing on one page
+\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"

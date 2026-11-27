@@ -171,7 +171,7 @@ For this example, we collect the files, the run command, and the outputs in one 
 
 \paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale. Thirteen yearly CSVs of about 400\,MB each must be stacked without exhausting memory. The do-file reads one year at a time and only columns 4 through 34 (the \texttt{colrange()} option), which hold every field it uses. It keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math) and appends that slice before the next file loads. It then collapses to one row per school-grade-subject-year and builds a panel ID:
 \par
-\needspace{\dimexpr\baselineskip*"F\relax}% keep the listing on one page ("F = 15 lines)
+\needspace{15\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///

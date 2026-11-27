@@ -310,7 +310,7 @@ Sequence the diagnostics the way the questions arrive. Mid-field, watching the m
 \subsection{The one-line frame comparison}\label{sec:ch05-reach}
 Putting the frame comparison first only helps if it is cheap enough to run at every wave, and by hand it is not. A crosstab, a transcribed set of frame margins, a subtraction, and a judgment call, rebuilt from scratch each time, is the chore nobody gets back to once the next deadline is close. A full frame merge also assumes you hold the sampling frame as a dataset, and often you do not: what you hold are published margins, the census figures for the county, the roster totals the program office circulated, or the enrollment counts in last year's report. The \texttt{reachcheck} command is sized to what you have. Type the target margins into one option, and the category gaps, a goodness-of-fit test, and a recommendation come back in seconds. A check this cheap gets run at every wave, and a check you run is worth more than a better one you skip.
 
-\needspace{\dimexpr\baselineskip*"F+\baselineskip+\baselineskip+\baselineskip\relax}% keep lead-in and reachcheck output on one page ("F = 15 lines)
+\needspace{18\baselineskip}
 Try it first on the running NLSW extract, treating its 2{,}246 respondents as a survey return and supposing the sampling plan had called for margins of 70/20/10~percent across the three race categories:
 \par
 {\footnotesize
@@ -576,7 +576,7 @@ From that one worksheet you can see the shape of the \texttt{auto} data. The \te
 
 For a repeated survey, compare the contents of each wave with the previous one before estimating a trend. Take a staff-wellbeing survey run in 2019, 2021, and 2023 (180, 210, and 195 responses). Hand \texttt{datadictionary} the three wave files and you get a row for every variable in every wave, plus a \texttt{changed} column that marks any variable whose label or categories moved from the wave before:
 \par
-\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep the datadictionary call whole
+\needspace{5\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local w "staff_survey_w1.dta staff_survey_w2.dta staff_survey_w3.dta"
@@ -637,7 +637,7 @@ The round trip depends on two choices in the block above. First, the relabel fil
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator working in another tool may rename a header, drop a column they thought was junk, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. Because \texttt{do} echoes each line of the relabel file, the excerpt starts at the receipt:
 \par
-\needspace{\dimexpr\baselineskip*"C+\baselineskip*"C\relax}% keep the receipt log on one page ("C = 12 lines)
+\needspace{24\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear

@@ -300,7 +300,8 @@ Figure~\ref{fig:gc-table} shows the intended use. A client opens the page, types
 \subsection{Worked example 4: a diverging stacked bar}\label{sec:gc-divbar}
 The last type is the one survey work needs most and general tools handle worst, the diverging stacked bar\index{diverging stacked bar} for Likert data. Chapter~\ref{ch:graphs} built this chart by hand for Likert\index{Likert scale} items and explained why centering the neutral response on zero lets a reader see the balance of opinion (Section~\ref{sec:likert-div}). The \texttt{type(divbar)} option draws a similar layout in one command and makes it interactive. It needs two roles, \texttt{name()} for the question and \texttt{level()} for the response category, plus \texttt{levelorder()} to fix the stack order and \texttt{centerlevel()} to name the level where the disagree side ends:
 \par
-\vbox{\footnotesize
+\needspace{15\baselineskip}
+{\footnotesize
 \begin{verbatim}
 local lv "Strongly disagree|Disagree|Neutral"
 local lv "`lv'|Agree|Strongly agree"

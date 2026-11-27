@@ -109,7 +109,7 @@ This step is the heart of the method. The LLM drafts one do-file, you run it in 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract on purpose. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
+\needspace{10\baselineskip}
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
@@ -122,7 +122,7 @@ assert r(N) == 757      // expected count, per checklist
 di as result "STEP 120 PASSED"
 \end{verbatim}
 }
-\needspace{\dimexpr\baselineskip*"C*"A/"F\relax}% keep the colon sentence, its margin note, and the command together ("C*"A/"F = eight lines)
+\needspace{8\baselineskip}
 Run the do-file as a batch job in a shell. You may type the command yourself, or the assistant may launch it after you approve the code. Either way the run is real, and the log is on disk for you to read. In batch mode, set by the \texttt{-b} flag, Stata runs a file top to bottom with no interface and writes a log, named after the file, to the current working folder\marginnote{Swap \texttt{stata-mp} for whichever executable your license installs; the \texttt{-b} flag behaves the same way in each. On Windows, the batch flags are \texttt{/b} and \texttt{/e}; use \texttt{/e}, which closes Stata when the do-file finishes, because \texttt{/b} waits for you to close it. Run the command from the folder that holds the do-file, for example \texttt{"C:\textbackslash Program Files\textbackslash Stata19\textbackslash StataSE-64.exe" /e do 120\_clean.do}; the log, \texttt{120\_clean.log}, is written to that folder.}:
 \par
 {\footnotesize
@@ -354,7 +354,7 @@ In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (f) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"F\relax}% keep the output table on one page ("F = 15 lines)
+\needspace{15\baselineskip}
 \begin{verbatim}
 . ai_privacy_gate notes comments, genflag(pii)
 
@@ -673,7 +673,7 @@ The strongest architectural answer keeps untrusted text away from anything that 
 This check is short enough to read in full, and it fires on simulated output in which two of five returned labels contain injected control text. The allowlist names the five values a label is allowed to take, every returned label is tested against this list, and off-list labels go to a human and never downstream. A \texttt{capture assert} lets the code print a specific diagnostic before the \texttt{exit 459} that stops the run. The example checks membership in the allowlist, and a separate distribution review can detect unexpected shifts among valid labels:
 \par
 {\footnotesize
-\needspace{\dimexpr\baselineskip*"E\relax}% keep the gate listing on one page ("E = fourteen lines)
+\needspace{14\baselineskip}
 \begin{verbatim}
 * raw_label: the label column the LLM returned
 local ok "transport childcare schedule none other"
