@@ -224,6 +224,12 @@
 % Raise float ceiling: added text shifted anchors and jammed the 18-float queue (2026-07-23)
 \extrafloats{100}
 
+% hyphenat (loaded by kao.sty) prints a hyphen when a line breaks at \_ in an
+% inline name (01_-raw/). Keep the break point but print no hyphen (2026-11-27).
+\makeatletter
+\renewcommand{\BreakableUnderscore}{\leavevmode\prw@zbreak\textunderscore\discretionary{}{}{}\prw@zbreak}
+\makeatother
+
 \begin{document}
 
 %----------------------------------------------------------------------------------------
@@ -343,7 +349,7 @@ We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataC
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
 After Part~I, we assume you have a working shop: a project that rebuilds itself, an environment a colleague can recreate, and the four principles we measure every deliverable against. We build that shop with you in these first two chapters. The Thursday-afternoon email that opens Chapter~\ref{ch:embedded} is the standing test: when a question arrives with a deadline, you either have a workflow that answers it or you do not.}
-\addpart{Part I: The Embedded Evaluator Workflow \newline Foundations, Environment, and the Four Principles}
+\addpart[Part I: The Embedded Evaluator Workflow \newline Foundations, Environment, and the Four Principles]{Part I: The Embedded\\Evaluator Workflow\\[\medskipamount]{\normalfont\Large\itshape Foundations, Environment, and the Four Principles}}
 \pagelayout{margin}
 \chapter{The embedded evaluator}\label{ch:embedded}
 
@@ -443,22 +449,9 @@ The row for \texttt{wage} shows 2{,}246 observations, 967 distinct values, and a
 
 In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that opened this chapter and trace it through the full workflow, mapping each step to the later chapter where we build it.
 
-\begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
-\textbf{Scenario.} In the Thursday email, a funder asks whether the program is reaching rural students or mostly suburban students near the host sites. There is an enrollment spreadsheet, and you have until Monday.
-
-\medskip
-\textbf{The approach.}
-\begin{enumerate}
-    \item \textbf{Ingest} the shared-drive folder of enrollment exports into one clean dataset (\texttt{convertanything}\index{convertanything@\texttt{convertanything}}, Chapter~\ref{ch:noapi}).
-    \item \textbf{Classify} students using the program's agreed rural definition and a matching geographic identifier. A county crosswalk (a two-column lookup file mapping counties to a rural flag) requires county codes, while ZIP codes need a documented ZIP-to-county conversion first (Chapter~\ref{ch:panels}).
-    \item \textbf{Benchmark} the share of enrollees classified as rural against the program's agreed target. If you also compare reach with the eligible population, pull population counts for the same geography, age range, and rural definition (Chapter~\ref{ch:apis}).
-    \item \textbf{Communicate} the findings with a single bar chart of observed versus targeted rural share, plus a two-sentence takeaway (Chapter~\ref{ch:graphs}).
-\end{enumerate}
-Before calculating rural shares by site, deduplicate the data so that each enrolled student counts once, and agree on how to handle any records that cannot be classified. Divide the number of students classified as rural by the number with a usable classification, and report the unclassified count alongside the rural share. Some ZIP codes straddle county boundaries, in which case a ZIP-to-county lookup may yield several candidate counties. Use a documented allocation rule or find a more precise address, and never count a student twice across matches. A shortfall identifies a site to investigate, though deciding whether moving the site would help still requires staff knowledge of recruitment, transport, and eligibility.
-\end{appliedexample}
-
 Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings. The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 {\footnotesize
 \begin{verbatim}
 graph bar (asis) target observed, ///
@@ -474,6 +467,21 @@ graph export "$figures/ch01_reach.png", ///
     replace width(2400)
 \end{verbatim}
 }
+
+\index{convertanything@\texttt{convertanything}}%
+\begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
+\textbf{Scenario.} In the Thursday email, a funder asks whether the program is reaching rural students or mostly suburban students near the host sites. There is an enrollment spreadsheet, and you have until Monday.
+
+\medskip
+\textbf{The approach.}
+\begin{enumerate}
+    \item \textbf{Ingest} the shared-drive folder of enrollment exports into one clean dataset (\texttt{convertanything}, Chapter~\ref{ch:noapi}).
+    \item \textbf{Classify} students using the program's agreed rural definition and a matching geographic identifier. A county crosswalk (a two-column lookup file mapping counties to a rural flag) requires county codes, while ZIP codes need a documented ZIP-to-county conversion first (Chapter~\ref{ch:panels}).
+    \item \textbf{Benchmark} the share of enrollees classified as rural against the program's agreed target. If you also compare reach with the eligible population, pull population counts for the same geography, age range, and rural definition (Chapter~\ref{ch:apis}).
+    \item \textbf{Communicate} the findings with a single bar chart of observed versus targeted rural share, plus a two-sentence takeaway (Chapter~\ref{ch:graphs}).
+\end{enumerate}
+Before calculating rural shares by site, deduplicate the data so that each enrolled student counts once, and agree on how to handle any records that cannot be classified. Divide the number of students classified as rural by the number with a usable classification, and report the unclassified count alongside the rural share. Some ZIP codes straddle county boundaries, in which case a ZIP-to-county lookup may yield several candidate counties. Use a documented allocation rule or find a more precise address, and never count a student twice across matches. A shortfall identifies a site to investigate, though deciding whether moving the site would help still requires staff knowledge of recruitment, transport, and eligibility.
+\end{appliedexample}
 
 \begin{figure*}[htbp]
 \centering
@@ -521,7 +529,7 @@ Before the first analysis runs, you and the program agree on a one-page charter 
 \caption[The one-page charter's four clauses]{The four clauses named in a workable charter, with the pressure each clause defuses once the data are unblinded. The right column shows why a clause signed while the result was still abstract is easier to keep. Exercise~7 asks you to draft these four for a project you are on now.}
 \label{tab:ch01-viz-charter}
 \footnotesize
-\begin{tabular}{@{}p{2.0cm}p{3.6cm}p{3.5cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
 \hline
 \textbf{Clause} & \textbf{What it fixes in writing} & \textbf{Pressure it defuses} \\
 \hline
@@ -538,7 +546,7 @@ Program directors have reason to sign these charters, because a charter also pro
 \subsection{Logic models, indicators, and standards, restated as tests}
 If you trained as an evaluator, the four principles will read as restatements of tools you already use, and that is deliberate. The principles keep the standard toolkit and turn its parts into tests a script can pass or fail. Take the logic model\index{logic model} you already draw in the Kellogg tradition \parencite{kellogg2004logic}, which lists activities, outputs, and outcomes in the units staff plan in. To make that model extensible and actionable, take it one step further: wire each cell to a named variable in a dataset, so next year's column of the model fills itself when the pipeline reruns. Or take the outcome indicators \textcite{hatry2006performance} asks an agency to track on a regular cycle. A small team can afford that cycle only when the tracking is replicable, because a workflow that needs a day of hand-editing per quarter decays into a stale spreadsheet by year two.
 
-The logic model is the one artifact in that toolkit that an evaluator and a program must draw together. Picture the meeting where you build it. You stand at a whiteboard with the program director and two front-line staff, sketching the program's theory of change\index{theory of change}\marginnote{A theory of change\index{theory of change} is the claimed chain from what a program does to what it hopes will change.}. The temptation in the room is to draw boxes and arrows everyone can nod at. \textcite{funnell2011purposeful} warn against those decorative diagrams and press for something harder: write each causal link as a claim someone at the whiteboard could doubt, so the model marks which step in the chain a study will put to the test. They also treat building the model with the people who run the program as part of its value, not a step before it. \textcite{weiss1998evaluation} called the underlying discipline theory-based evaluation, and the whiteboard makes it a shared drawing. When the director agrees, marker in hand, that one link is the doubtful one, you know which number to produce, and program staff know which result would change their minds.
+The logic model is the one artifact in that toolkit that an evaluator and a program must draw together. Picture the meeting where you build it. You stand at a whiteboard with the program director and two front-line staff, sketching the program's theory of change\index{theory of change}\marginnote{A theory of change is the claimed chain from what a program does to what it hopes will change.}\index{theory of change}. The temptation in the room is to draw boxes and arrows everyone can nod at. \textcite{funnell2011purposeful} warn against those decorative diagrams and press for something harder: write each causal link as a claim someone at the whiteboard could doubt, so the model marks which step in the chain a study will put to the test. They also treat building the model with the people who run the program as part of its value, not a step before it. \textcite{weiss1998evaluation} called the underlying discipline theory-based evaluation, and the whiteboard makes it a shared drawing. When the director agrees, marker in hand, that one link is the doubtful one, you know which number to produce, and program staff know which result would change their minds.
 
 For an embedded evaluator, a shared logic model does a job that a diagram drawn alone cannot. The program describes its work in activities and beliefs, the evaluator needs outcomes and variables, and the shared model is where those two vocabularies meet, one row at a time. Figure~\ref{fig:ch01-viz-logic} shows both kinds of work on one model. Naming the rural-reach link as the tested step and tying it to a variable in the enrollment export is the measurement work of Chapter~\ref{ch:trust}, while stating the threshold that would count as success is the alignment work of the written agreements in Section~\ref{sec:literacy}. An embedded evaluator revises the logic model every cycle rather than filing it after the kickoff meeting, because a model built this way is a working description of what the program believes and what the evaluator will check.
 
@@ -571,7 +579,7 @@ You will work with a handful of public datasets throughout this book, among them
 \footnotesize
 \caption[The book's running datasets]{The running datasets. All six are public, and the last column gives the route to the data. Appendix~\ref{app:setup} gives the full setup for the ACS, the one dataset that needs a free key.}
 \label{tab:data}
-\begin{tabular}{@{}p{2.5cm}p{3.4cm}p{2.1cm}p{3.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
 \hline
 \textbf{Dataset} & \textbf{What it is} & \textbf{Unit} & \textbf{How to get it} \\
 \hline
@@ -587,6 +595,7 @@ BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four lines and needs no key:
 \par
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"
@@ -688,7 +697,7 @@ foreach pkg in estout coefplot gtools reghdfe getcensus {
 }
 You will reuse that two-line body throughout the book. Put \texttt{capture} in front of a command and Stata runs it while swallowing any error, leaving the return code in \texttt{\_rc}, which is zero when the command worked and nonzero when it failed. Because the \texttt{which} command fails on a missing package, the loop checks each name and installs only the ones not yet on the machine. The five names above are only an excerpt; the companion \texttt{01\_install.do} runs a longer list and groups packages by source, since public-data packages, the book's own SSC packages, and the ones that install from GitHub each require a slightly different install line.\marginnote{When you extend the list, remember that the loop takes \emph{package} names, which often differ from command names. The \texttt{esttab} command ships in the \texttt{estout} package, and \texttt{ssc install esttab} fails. If running \texttt{which} on a command reveals a dependency, find the package that ships the command and add that package's name to your list.}
 
-When you would rather not maintain the loop yourself, the SSC command \texttt{usepackage}\index{usepackage@\texttt{usepackage}} \parencite{booth2011usepackage} does the same job in one line: give it the list of packages a do-file needs and it finds, verifies, and installs them, searching SSC first and other archives when a name is not there. A team that names its project toolchain in a single \texttt{usepackage} line gives everyone who opens the folder the same set of dependencies, so the install step becomes one command a new teammate reads and runs rather than a loop they have to trust. Recording the environment in code, not in someone's memory or on a wiki page, is the part of replicability that is easiest to leave for later and hardest to reconstruct afterward.\marginnote{The loop leaves one gap. The \texttt{ssc install} command always fetches \emph{today's} version, and an update by a package author may change your results a year later. In Section~\ref{sec:ch02-pinning}, we close this gap by freezing the toolchain inside your project.} We suggest you add each new dependency to \texttt{01\_install.do} the same day you write the line that needs it, so the file remains the project's living roster of dependencies rather than a static snapshot of week one. If you cannot tell whether a command is an outside dependency, run \texttt{which} on it: built-in commands report as built in, official ado-file commands point to Stata's own \texttt{ado/base} folder, and community commands point to the \texttt{.ado} file they load from, usually under PLUS.\marginnote{When you file a bug or ask for help, write the example in code as well: the \texttt{writeinput}\index{writeinput@\texttt{writeinput}} command (\texttt{ssc install writeinput}) turns the data in memory into a self-contained \texttt{input} block, so the person helping you can run your exact problem without needing your files.}
+When you would rather not maintain the loop yourself, the SSC command \texttt{usepackage}\index{usepackage@\texttt{usepackage}} \parencite{booth2011usepackage} does the same job in one line: give it the list of packages a do-file needs and it finds, verifies, and installs them, searching SSC first and other archives when a name is not there. A team that names its project toolchain in a single \texttt{usepackage} line gives everyone who opens the folder the same set of dependencies, so the install step becomes one command a new teammate reads and runs rather than a loop they have to trust. Recording the environment in code, not in someone's memory or on a wiki page, is the part of replicability that is easiest to leave for later and hardest to reconstruct afterward.\marginnote{The loop leaves one gap. The \texttt{ssc install} command always fetches \emph{today's} version, and an update by a package author may change your results a year later. In Section~\ref{sec:ch02-pinning}, we close this gap by freezing the toolchain inside your project.} We suggest you add each new dependency to \texttt{01\_install.do} the same day you write the line that needs it, so the file remains the project's living roster of dependencies rather than a static snapshot of week one. If you cannot tell whether a command is an outside dependency, run \texttt{which} on it: built-in commands report as built in, official ado-file commands point to Stata's own \texttt{ado/base} folder, and community commands point to the \texttt{.ado} file they load from, usually under PLUS.\marginnote{When you file a bug or ask for help, write the example in code as well: the \texttt{writeinput} command (\texttt{ssc install writeinput}) turns the data in memory into a self-contained \texttt{input} block, so the person helping you can run your exact problem without needing your files.}\index{writeinput@\texttt{writeinput}}
 
 \section{Pin the packages, not just the language}\label{sec:ch02-pinning}
 When you install packages from a rerunnable file, you ensure everyone gets the same commands, but not the same versions, and in that gap a result can drift without warning. Every \texttt{ssc install} call fetches whatever the author has posted \emph{today}, so two teammates who run the same install file a year apart can end up with different code behind the same command name. A package update that changes a default or fixes a rounding rule can then move a published number without touching a line of your own do-files. For a project whose numbers a client may revisit years later, package versions are the part you must keep fixed. In this section, we put copies of every community package the pipeline calls inside your project folder, along with a short note of their version numbers, so a rerun two years from now uses the exact code you tested rather than whatever SSC serves that morning.
@@ -932,7 +941,7 @@ The \texttt{rebuild} call reconverts the raw folder, reappends the analytic file
 
 Two more options are worth turning on, because they write the documentation a partner needs before you hand the project over. The box below works through both.
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{projectbuilder}]
+\begin{kaobox}[frametitle=Package Integration: \texttt{projectbuilder},nobreak=false]
 \textbf{Integrated command:} \texttt{projectbuilder}. Two options make the command generate a project's documentation rather than just a place to put it, and both still produce a plainer output when the underlying tool is not installed.
 
 \textbf{A codebook, written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records which raw file it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
@@ -985,7 +994,7 @@ capture log close mylog
 log using "$output/clean_`today'.log", name(mylog) replace text
 \end{verbatim}
 }
-The \texttt{today} local stores the run date in a sortable form, for example \texttt{2026-07-31}, which sorts correctly in a folder listing, while the raw \texttt{\$S\_DATE} would give you \texttt{31 Jul 2026}, spaces and all, and filenames sorted by day of the month.\marginnote{A folder of \texttt{\$S\_DATE} logs lists as 1~Aug, 2~Jul, 3~Sep, which breaks the sortable-name rule this chapter sets for the numbered pipeline.} Closing a named log \emph{before} you open it makes your do-file safe to rerun. If an earlier run crashed while the log was still open, a bare \texttt{log using} stops with \enquote{log file already open}, and your script fails on line one. With the \texttt{name(mylog)} option, you close the log named \texttt{mylog} and leave alone any log that another file left open. Dated filenames keep the logs from earlier dates, while the \texttt{replace} option overwrites earlier runs on the same day. If you need to keep all attempts, include the time or a run identifier in the filename before using this pattern in scheduled jobs. Ask for \texttt{text} instead of Stata's default \texttt{smcl} markup.\marginnote{\texttt{smcl} is a tagged log format that no program besides Stata renders.} You can open a text log in any editor and search it with any text tool. Close the log explicitly at the end, with \texttt{capture} guarding the close, so that a half-open log left by a crashed run will not stop the next run:
+The \texttt{today} local stores the run date in a sortable form, for example \texttt{2026-07-31}, which sorts correctly in a folder listing, while the raw \texttt{\$S\_DATE} would give you \texttt{31 Jul 2026}, spaces and all, and filenames sorted by day of the month.\marginnote{A folder of \texttt{\$S\_DATE} logs lists as 1~Aug, 2~Jul, 3~Sep, which breaks the sortable-name rule this chapter sets for the numbered pipeline.} Closing a named log \emph{before} you open it makes your do-file safe to rerun. If an earlier run crashed while the log was still open, a bare \texttt{log using} stops with \enquote{log file already open}, and your script fails on line one. With the \texttt{name(mylog)} option, you close the log named \texttt{mylog} and leave alone any log that another file left open. Dated filenames keep the logs from earlier dates, while the \texttt{replace} option overwrites earlier runs on the same day. If you need to keep all attempts, include the time or a run identifier in the filename before using this pattern in scheduled jobs. Ask for \texttt{text} instead of Stata's default \texttt{smcl} markup.\marginnote{\texttt{smcl} is a tagged log format that no program besides Stata renders.} You can open a text log in any editor and search it with any tool. Close the log explicitly at the end, with \texttt{capture} guarding the close, so a half-open log left by a crashed run cannot stop the next run:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -1110,7 +1119,7 @@ Appendix~\ref{app:walkthroughs} walks through a large-file project end to end. I
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
 In Part~I you built a shop that can rebuild its own work. In this part we stock that shop with data. Across four chapters we cover the four ways evidence arrives: through an API, from public files that no API serves, from surveys you field yourself, and as repeated waves that must align into a panel. Whatever the source, each chapter produces the same two things: raw files that a script fetched and a cleaned dataset that a colleague can rebuild without you.}
-\addpart{Part II: Getting the Data \newline APIs, Scrapes, Surveys, and Longitudinal Data}
+\addpart[Part II: Getting the Data \newline APIs, Scrapes, Surveys, and Longitudinal Data]{Part II: Getting the Data\\[\medskipamount]{\normalfont\Large\itshape APIs, Scrapes, Surveys, and Longitudinal Data}}
 \pagelayout{margin}
 \chapter{Downloading public data through APIs}\label{ch:apis}
 
@@ -1157,7 +1166,7 @@ The first step is to build the request. Nearly all of the addresses in this chap
 \node[annot, below=4mm of pathA.south, xshift=6mm] (key)
   {some endpoints add a free \emph{key} identifying you to the server};
 \end{tikzpicture}
-\caption[Anatomy of an API request]{The QCEW request selects a county and quarter within the URL path. In \texttt{data.bls.gov/cew/data/api/2023/1/area/48453.csv}, \texttt{2023/1} selects the year and quarter and \texttt{48453} selects Travis County. This URL has no query string. Services that use a query string place it after a question mark.}
+\caption[Anatomy of an API request]{The QCEW request selects a county and quarter within the URL path. In \texttt{data.bls.gov/\allowbreak cew/\allowbreak data/\allowbreak api/\allowbreak 2023/\allowbreak 1/\allowbreak area/\allowbreak 48453.csv}, \texttt{2023/1} selects the year and quarter and \texttt{48453} selects Travis County. This URL has no query string. Services that use a query string place it after a question mark.}
 \label{fig:ch03-viz-anatomy}
 \end{figure*}
 
@@ -1393,7 +1402,7 @@ Without an explicit row limit, a Socrata endpoint returns only the first 1{,}000
 When a grant narrative says \enquote{this community has real need}, these two sources let you put a number beside the claim.
 
 \section{Three routes from Stata to any API}\label{sec:threeroutes}
-Nearly every API you are likely to encounter reduces to one of three routes, and once you can tell which route a new endpoint needs, you can reuse a template instead of learning each agency from scratch. The first route is a bare \texttt{import delimited} from a URL, which works whenever the endpoint returns comma-separated text and needs no login, as the QCEW and PLACES endpoints earlier in this chapter do. The second route is for endpoints that return JSON or require an authorization token, and it is the one that used to mean writing Python. The \texttt{webapi}\index{webapi@\texttt{webapi}} command (Section~\ref{sec:webapi}) now collapses it into a single line. The third route runs the other direction, pushing data out to a web service\marginnote{The \texttt{googlesheets}\index{googlesheets@\texttt{googlesheets}} and \texttt{googlechart}\index{googlechart@\texttt{googlechart}} tools of Chapters~\ref{ch:sheets} and~\ref{ch:interactive} use the write-out route to publish results back to the browser.}.
+Nearly every API you are likely to encounter reduces to one of three routes, and once you can tell which route a new endpoint needs, you can reuse a template instead of learning each agency from scratch. The first route is a bare \texttt{import delimited} from a URL, which works whenever the endpoint returns comma-separated text and needs no login, as the QCEW and PLACES endpoints earlier in this chapter do. The second route is for endpoints that return JSON or require an authorization token, and it is the one that used to mean writing Python. The \texttt{webapi}\index{webapi@\texttt{webapi}} command (Section~\ref{sec:webapi}) now collapses it into a single line. The third route runs the other direction, pushing data out to a web service\marginnote{The \texttt{googlesheets} and \texttt{googlechart} tools of Chapters~\ref{ch:sheets} and~\ref{ch:interactive} use the write-out route to publish results back to the browser.}\index{googlesheets@\texttt{googlesheets}}\index{googlechart@\texttt{googlechart}}.
 
 Table~\ref{tab:ch03-viz-routes} compresses the decision to one line per route. Match an endpoint's direction, authentication requirements, and reply format to a row, and you have the command and the template.
 
@@ -1523,7 +1532,7 @@ The companion file \texttt{ch03\_webapi.do} runs the two live examples of this s
 
 These examples give you templates for sources that publish nested JSON records, not only flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you promise numbers from it.
 
-The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step:
+The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{combineall}]
 \textbf{Integrated command:} \texttt{combineall}\index{combineall@\texttt{combineall}}. The command supplies the \enquote{combine} half of the download loops above. Given a folder, \texttt{combineall} appends (or merges, or converts) every file in the folder. With a rename-map CSV (old name, new name, first year, last year), \texttt{combineall} applies vintage-aware renames, writes each variable's source into a characteristic, and reports what failed to match. A multi-year panel then takes one command instead of a fragile copy-and-edit. Chapter~\ref{ch:noapi} works the command in full. Like \texttt{webapi}, \texttt{combineall} installs from SSC in one line:
@@ -1603,7 +1612,6 @@ Individuals' pages, personal data & High & Different method; formal review \\
 
 Public-records law offers a second route to these records. \textcite{walby2019foi} collect social-science practice built on freedom-of-information requests and treat each request as research design rather than journalism. You specify records, fields, and years as you would specify a sample. Embedded evaluators often need both routes. When the state posts files, the script we build in this chapter retrieves them at minimal marginal cost to the agency, provided you pace requests responsibly. When the state does not post files, a public-information request reaches the same records by another route. To make a released extract replicable, name the years and fields in the request and keep the correspondence in the project folder.\marginnote{Log which route each file took, the scripted walk or a public-information request. When a board member asks where a number came from, you can say.}
 
-\pagelayout{wide}
 \section{A real case: thirteen years of Texas school report cards}
 We now assemble a thirteen-year Texas education panel from the state's download form. If you record the form selections in a script, colleagues can rerun the script instead of opening the form and selecting each year by hand. In a research-practice partnership, the do-file behind the panel is the part partners keep using. With a replicable extract they can refresh the numbers themselves, so the deliverable is something both sides can run \parencite{coburn2016partnerships}. Utilization-focused evaluation calls this designing for use \parencite{patton2008utilization}.
 
@@ -1648,7 +1656,6 @@ We have packaged the download half of the job as well. The next box points you t
 \textbf{Existing tool:} the authors' TAPR downloader (Python, no browser) parses the agency form, discovers categories dynamically, and organizes multi-year output with resumability. A companion downloader handles TEA Summary-of-Finances workbooks. Both are hosted on the authors' GitHub, and the Stata code to merge the flat files via the scraped reference sheet pairs with \texttt{combineall}.
 \end{kaobox}
 
-\pagelayout{margin}
 \section{A file behind a download button: County Health Rankings}\label{sec:chr}
 Not every no-API source is a scrape. Some agencies post a single flat file at a stable web address, and the whole job is to pull it down cleanly and survive the header. For years County Health Rankings published one national analytic file per year, one row per county, covering premature death, child poverty, insurance, and clinical-care measures, at a URL that changed only in the year. The 2025 release was the program's last annual release; as this book went to press, the university institute that runs it had announced new funding to keep its county-level data available and updated in a changed form.\marginnote{Chapter~\ref{ch:apis} introduced the file in its tour of public health sources, and in this section we download and clean the full file.} A \texttt{copy}\index{copy@\texttt{copy}} command followed by \texttt{import delimited}\index{import delimited@\texttt{import delimited}} pulls all 3{,}143 counties (plus state and national summary rows) with no key and no login. Split the year and the address across local macros, so that a change of year means editing one number:
 \par
@@ -1808,7 +1815,7 @@ Streaming limits memory use because the parser processes records as they arrive.
 \section{Converting whatever arrives in the shared drive}
 Much of an evaluator's data never comes from a server at all. It arrives as a folder of spreadsheets, CSVs, and stray \texttt{.dta} files that a partner dropped in a shared drive. The \texttt{convertanything}\index{convertanything@\texttt{convertanything}} command walks such a folder tree, detects each file's format, imports it (every worksheet of every workbook, if you ask), mirrors the directory structure, and standardizes names, so a chaotic drop becomes a clean set of datasets in one pass.\marginnote{The one format that still fights you is the legacy \texttt{.xls} binary. Stata's \texttt{import excel} reads it, but an old workbook saved in an extended-ASCII code page can turn accented names into garbled characters. Try the \texttt{locale()} option (it has no effect on Windows) or convert the file to \texttt{.xlsx} first.} The command takes files as they actually arrive, not as you wish they had been sent. That is the accessible principle turned inward, toward the evaluator who has to open every one of those formats.
 
-One call replaces an afternoon of opening files by hand. Point \texttt{convertanything} at the top of the drop with the \texttt{recursive} option, name a clean output folder with the \texttt{saving()} option, and the command rebuilds the same subfolder tree in \texttt{.dta} format, converting every file it recognizes. Other options fit this pass to your drop: \texttt{allsheets} splits workbooks into one dataset per worksheet, \texttt{cleannames} makes variable names Stata-legal and lowercase, \texttt{destring} converts text-coded numbers back to numbers, \texttt{compress} shrinks files, and \texttt{extension()} restricts the pass to the formats you trust. Because \texttt{convertanything} mirrors the source folder tree instead of flattening it, the path of each converted dataset still records its provenance (which year, which agency folder).
+One call replaces an afternoon of opening files by hand. Point \texttt{convertanything} at the top of the drop with the \texttt{recursive} option, name a clean output folder with the \texttt{saving()} option, and the command rebuilds the same subfolder tree in \texttt{.dta} format, converting every file it recognizes. Other options tune the pass: \texttt{allsheets} splits workbooks into one dataset per worksheet, \texttt{cleannames} makes variable names Stata-legal and lowercase, \texttt{destring} converts text-coded numbers back to numbers, \texttt{compress} shrinks files, and \texttt{extension()} restricts the pass to the formats you trust. Because \texttt{convertanything} mirrors the source folder tree instead of flattening it, the path of each converted dataset still records its provenance (which year, which agency folder).
 
 The mirrored tree is also where the triage read happens for a shared-drive drop. Sort \texttt{\_converted} by file size and open the outliers first. A worksheet that arrived empty converts to an empty dataset without complaint, and a workbook whose header row slid down a line yields variables named for spreadsheet column letters, with the real headers trapped in observation 1. Spend ten minutes with the smallest and strangest files before any harmonizing. If they pass, go on to the harmonization in Chapter~\ref{ch:panels}. If one fails, go back to the partner with a specific filename rather than a vague complaint.\marginnote{If your partner drops three more files next month, a rerun of this call on the tree converts the new files into the existing layout with no new code, which is the rerun habit of the download loop applied to a folder instead of a site.}
 
@@ -1965,7 +1972,7 @@ The new \texttt{origin} variable has two categories labeled \texttt{fd1} and \te
 We also suggest you use the \texttt{varnames} option whenever the labels matter, because category numbers depend on how the dummies are stored. For numeric dummies the first-listed variable becomes category~1, but for string dummies the numbering runs in reverse order. The \texttt{varnames} option matches each label to its dummy by name, so the labels are correct under either numbering.\marginnote{You can close the loop with a quick cross-check: tabulate the recombined variable against the platform dashboard's own topline for that question. When the two disagree, the export, not the dashboard, usually dropped a category.}
 
 \section{Watching response rates while the survey is open}\label{sec:monitor}
-An evaluator who first looks at survey data after the survey closes can no longer steer fieldwork, so we suggest you watch response while there is still time to act. On a set schedule, the operating system runs a do-file that pulls current responses, counts the responses against the enrollment roster for a response rate by site, and flags sites drifting below target.\marginnote{On macOS or Linux this is a \texttt{cron} entry (\texttt{cron} is the operating system's own scheduler, running commands on a timetable) calling \texttt{stata -b do monitor.do}, Stata's batch mode, which runs the do-file top to bottom with no interface and writes its log beside it. On Windows it is a Task Scheduler action.} Whether a dip is noise or news is the question a control chart\index{control chart} answers, so we borrow its logic. The chart sets a centerline at the expected rate and limits a few standard deviations out, and we read points outside the limits as alarms rather than worries.
+An evaluator who first looks at survey data after the survey closes can no longer steer fieldwork, so we watch response while there is still time to act. On a set schedule, the operating system runs a do-file that pulls current responses, counts them against the enrollment roster for a response rate by site, and flags sites drifting below target.\marginnote{On macOS or Linux this is a \texttt{cron} entry (\texttt{cron} is the operating system's own scheduler, running commands on a timetable) calling \texttt{stata -b do monitor.do}, Stata's batch mode, which runs the do-file top to bottom with no interface and writes its log beside it. On Windows it is a Task Scheduler action.} A control chart\index{control chart} tells whether a dip is noise or news, so we borrow its logic. The chart sets a centerline at the expected rate and limits a few standard deviations out, and points outside the limits are alarms, not worries.
 
 The chart is worth building only if the team agrees, before launch, on what to do when it fires. In the week before the survey opens, sit with the program team and fix three things in writing: the target rate and the standard-deviation multiplier $k$ that sets the limits, the cadence of the pull, and the response plan (who calls whom when a site trips the lower limit, and within how many days). Match the pulls to the team's decision schedule, not to the arrival of data. If the team meets Tuesday mornings and reminders go out Wednesdays, a Monday-night pull is worth more than a daily feed nobody reads. If you settle the threshold in advance, an alarm is a trigger; if you settle it after the field opens, it becomes a debate, because a limit negotiated after site~3 has already tripped it will be negotiated in site~3's favor.
 
@@ -2030,7 +2037,7 @@ LCL = 53.7
        6      6   51.09  
 \end{verbatim}
 }
-The alarm list names sites~3 and~6, where we planted the drop, and no others. It flags both sites in week~4, when the drop began, and again in week 6. A manager watching this feed would have made two calls two weeks before the survey closed instead of reading about the shortfall in the final report. The automated pull of the previous section matters because it puts these two sites on a screen while there is still time to act.
+The alarm list names sites~3 and~6, where we planted the drop, and no others. It flags both sites in week~4, when the drop began, and again in week 6. A manager watching this feed would have made two calls two weeks before the survey closed, not read about the shortfall in the final report. The automated pull of the previous section matters because it puts these two sites on screen while there is still time to act.
 
 An alarm tells you which site is lagging without telling you why, and any remedy waits until the cause is known. Use the site and week to guide follow-up without treating the shape of a line as a diagnosis. A decline across sites may reflect a common calendar event, a changed export, or survey fatigue, while a decline at one site may reflect roster changes or staff turnover. Before choosing a response, compare exported counts with the platform dashboard, check the logs of invitations and reminders, and ask the site liaison what changed. A mid-field change to the instrument also changes what later respondents answer, so we record any such revision and consider its effect on comparisons.\marginnote{Record the explanation and the supporting check next to the alarm. If the cause is still unclear when you escalate, say so.}
 
@@ -2098,7 +2105,7 @@ The schedule launches the do-file, but notification requires a separate tested a
 
   \node[annot, below=1mm of pull] {roster + records};
   \draw[flow] (alert.west) -- ++(-1.1,0)
-        |- node[annot,above,pos=0.24] {next morning} (cron.south);
+        |- node[annot,left,pos=0.24] {next morning} (cron.south);
 \end{tikzpicture}
 \caption[The scheduled monitoring loop]{The scheduled monitoring loop. On weekday mornings the scheduler starts the do-file, which pulls responses through the platform API, computes site response rates against the roster, and compares the rates with the lower control limit. A separately configured notification step sends any triggered alarm list after a successful pull and reports a failed pull as a data-access problem. Test the notification step and the schedule before you treat the monitor as operational.}
 \label{fig:ch05-viz-cronloop}
@@ -2109,9 +2116,9 @@ The schedule launches the do-file, but notification requires a separate tested a
 \end{kaobox}
 
 \section{From platform metadata to labeled variables}
-Your survey platform has already recorded the text of every question and the coding of every response, so retyping what it can hand you is wasted work. Pulling that metadata into Stata labels (\texttt{label variable} and \texttt{label define}) and variable characteristics (\texttt{char define}\index{char define@\texttt{char define}}) stores both concise labels and the full question wording with the variable itself, so the analyst reading \texttt{q17} six months later can recover what was asked without opening the instrument.\marginnote{Characteristics survive \texttt{save} and stay in the \texttt{.dta} (Stata stores \texttt{notes} the same way). Read one back with \texttt{char list q17[]}. Stata's own commands, such as the \texttt{xtset} command of Chapter~\ref{ch:panels}, keep their settings in the same slot, so you are storing metadata the way Stata itself does.} This builds accessibility into the data itself, since the meaning travels inside the file instead of in a separate document that will be lost.
+Your survey platform has already recorded the text of every question and the coding of every response, so retyping what it can hand you is wasted work. Pulling that metadata into Stata labels (\texttt{label variable} and \texttt{label define}) and variable characteristics (\texttt{char define}\index{char define@\texttt{char define}}) stores concise labels and the full question wording with the variable itself, so the analyst reading \texttt{q17} six months later can recover what was asked without opening the instrument.\marginnote{Characteristics survive \texttt{save} and stay in the \texttt{.dta} (Stata stores \texttt{notes} the same way). Read one back with \texttt{char list q17[]}. Stata's own commands, such as the \texttt{xtset} command of Chapter~\ref{ch:panels}, keep their settings in the same slot, so you are storing metadata the way Stata itself does.} This builds accessibility into the data, since the meaning travels inside the file, not in a separate document that will be lost.
 
-We take the metadata snapshot on launch day because platforms let editors reword questions mid-field. If an editor does, the wording the first respondents saw is recoverable only from a launch-day pull. A closing pull captures any mid-field revision, and the launch-day metadata pull, filed with the first data pull, serves as the baseline for all later comparisons.
+We take the metadata snapshot on launch day because platforms let editors reword questions mid-field. If one does, the wording the first respondents saw is recoverable only from a launch-day pull. A closing pull captures any revision, and the launch-day metadata pull, filed with the first data pull, serves as the baseline for later comparisons.
 
 Across waves, the same idea scales into an instrument history. Running \texttt{surveytracker} records each wave's variables, labels, and value-label text in a running tracker file, so you can see which items are new, which changed, and which were dropped. That inventory is the backbone of the cross-wave codebook of Section~\ref{sec:cxchangelog}; without it, a multi-wave survey is a pile of unrelated files rather than an extensible longitudinal study.
 
@@ -2972,7 +2979,7 @@ Once you have the output, do three things with it. Put the receipt in the method
 \section{Document the panel as you combine the yearly files}\label{sec:ch06-ecosystem}
 Each tool in this book so far solved one problem in isolation: a folder layout in Chapter~\ref{ch:workshop}, a converter and a stacker in Chapter~\ref{ch:noapi}, a codebook in Chapter~\ref{ch:surveys}, lineage tags in Section~\ref{sec:lineage}, and a map of the joins in Section~\ref{sec:ch06-mergemap}. A real project meets all of those problems in the same week, so this section connects the tools into one workflow and walks it end to end on a small, complete example. As Chapter~\ref{ch:embedded} described, the workflow extends \textcite{long2009workflow} to the parts of a project an evaluation shop cannot take as given: metadata that must survive years of merges, column names that drift across vintages, extracts that arrive with undocumented surprises, and a reviewer who needs to correct the record without touching the data. Figure~\ref{fig:ch06-ecosystem} shows the whole route on one page. The steps below execute the workflow directly, and the companion do-file \texttt{ch06\_provenance.do} reruns every step with assertions attached.
 
-\begin{figure*}[p]
+\begin{figure*}[!tp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\footnotesize, node distance=9mm]
@@ -3597,7 +3604,7 @@ A reader who can see how much of the data were missing, and where, can hold the 
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
 Once the data are in, the next question is what they can defensibly support. In Chapter~\ref{ch:trust}, we make single numbers trustworthy by testing scales, weighting samples, and steadying rates with small denominators. In Chapter~\ref{ch:claims}, we build comparisons that a skeptical reader will accept, from descriptive gaps through the one causal design an embedded evaluator meets most often. Together, the two chapters show how to defend a number to readers who doubt it.}
-\addpart{Part III: Turning Data into Evidence \newline Measurement, Comparison, and the Causal Question}
+\addpart[Part III: Turning Data into Evidence \newline Measurement, Comparison, and the Causal Question]{Part III: Turning Data into Evidence\\[\medskipamount]{\normalfont\Large\itshape Measurement, Comparison, and the Causal Question}}
 \pagelayout{margin}
 \chapter{Making numbers trustworthy}\label{ch:trust}
 
@@ -3788,10 +3795,7 @@ list site n praw pshrunk move in 1/3, noobs
   +--------------------------------------+
 \end{verbatim}
 }
-Site~26 recorded zero successes out of seven and would rank dead last on the raw rate. Seven cases are too few to show that the site never succeeds, and shrinkage lifts its rate to 0.160, close to the other sites. Site~11 posted 0.400 on only 15 cases and is pulled down to 0.260. All three moves are large because the denominators are small, and no site with a caseload in the hundreds appears in the list. Figure~\ref{fig:shrink} plots all 50 sites, and the smallest markers moved farthest.
-
-\begin{figure*}[htbp]
-\centering
+Site~26 recorded zero successes out of seven and would rank dead last on the raw rate. Seven cases are too few to show that the site never succeeds, and shrinkage lifts its rate to 0.160, close to the other sites. Site~11 posted 0.400 on only 15 cases and is pulled down to 0.260. All three moves are large because the denominators are small, and no site with a caseload in the hundreds appears in the list. Figure~\ref{fig:shrink}, drawn by the code below, plots all 50 sites, and the smallest markers moved farthest.
 \par
 {\footnotesize
 \begin{verbatim}
@@ -3805,6 +3809,9 @@ twoway (function y = x, range(0 `pmax')                   ///
     yline(`pb', lcolor(cranberry) lpattern(shortdash))
 \end{verbatim}
 }
+
+\begin{figure*}[htbp]
+\centering
 \includegraphics[width=\linewidth]{ch07_shrink.png}
 \caption[Empirical-Bayes shrinkage of small-site rates]{Raw versus empirical-Bayes rates for 50 simulated sites, with marker area showing caseload. Points on the dashed 45-degree line did not move, and the vertical distance from the line to a marker is the shrinkage. Small markers (tiny caseloads) sit far off the line, pulled hard toward the grand-mean line at 0.195, and the large markers barely move. The three most-moved sites listed above all have small denominators. Built by \texttt{ch07\_trust.do}.}
 \label{fig:shrink}
@@ -3914,7 +3921,9 @@ An underpowered design carries a second hazard, less familiar than the null it m
 Framing the design in MDE terms sets stakeholder expectations before data collection begins. The program director learns what the study will not be able to see, which is often the most useful thing you can tell a funder about a small study. A shortfall found before the budget locks has three levers; one found after enrollment closes has only the third.
 
 \section{Calibrating prediction intervals for new cases}\label{sec:conformal}
-When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band in three steps by hand and then in one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box below.
+When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band in three steps by hand and then in one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box that follows.
+
+A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with finite-sample coverage guaranteed under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
 \begin{restson}[What the conformal guarantee depends on]
 \begin{enumerate}
@@ -3924,7 +3933,6 @@ When you quote a regression's confidence interval, you are trusting the regressi
 \end{enumerate}
 \end{restson}
 
-A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with finite-sample coverage guaranteed under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
 The recipe is three steps, each with a named product, and Figure~\ref{fig:ch07-viz-recipe} tracks the product each step hands the next. Split the data once, producing a fitting half and a calibration half. Fit the model on the fitting half and predict the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:
 \begin{equation}
@@ -3963,6 +3971,13 @@ where $\hat f$ is the point predictor fit on the training half, $\mathcal{C}$ is
 
 The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package wraps the recipe around an ordinary Stata estimation command.
 
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{ch07_conformal.png}
+\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. Of the 2{,}229 respondents with a band, 8.2~percent fall outside the band. That share describes the observations used to train or calibrate the procedure and does not estimate coverage for future respondents. The constant width shows a limitation of the basic method, because every respondent receives the same margin even if prediction error varies across the wage distribution. Built by \texttt{ch07\_trust.do}.}
+\label{fig:ch07-conformal}
+\end{figure*}
+
 \begin{kaobox}[frametitle=Package Integration: \texttt{conformalpred}]
 \textbf{Integrated command:} \texttt{conformalpred} builds split-conformal prediction intervals for \texttt{regress} or \texttt{poisson} fits. The command splits the sample into training and calibration halves and writes lower and upper bounds for every observation. Install \texttt{conformalpred} from the book's public repository:
 \par
@@ -3986,13 +4001,6 @@ conformalpred, command(regress wage grade tenure) ///
 \end{verbatim}
 }
 The command splits the 2{,}229 respondents with complete wage, grade, and tenure into 1{,}144 training and 1{,}085 calibration cases, fits on the training half, and reads the half-width off the calibration residuals as $Q=5.77$ wage-dollars. It then attaches the same $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90~percent marginal coverage for new cases. The \texttt{target coverage} of 0.900 in the output restates $1-\alpha$; the command did not measure that coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{The \texttt{conformalpred} command supports \texttt{regress} and \texttt{poisson}. It excludes \texttt{logit} by design, because a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call, \texttt{e()} holds the training-half fit, so refit on the full sample before quoting coefficients.}
-
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{ch07_conformal.png}
-\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. Of the 2{,}229 respondents with a band, 8.2~percent fall outside the band. That share describes the observations used to train or calibrate the procedure and does not estimate coverage for future respondents. The constant width shows a limitation of the basic method, because every respondent receives the same margin even if prediction error varies across the wage distribution. Built by \texttt{ch07\_trust.do}.}
-\label{fig:ch07-conformal}
-\end{figure*}
 
 Conformal bands give an embedded evaluator a prediction interval to quote beside the confidence interval. The confidence interval describes the average. The conformal band describes where the next case is likely to land, and it does not rely on the model's error assumptions. If a funder wants the range for one new clinic, quote this conformal interval and state the guarantee in one sentence: \enquote{for participants exchangeable with our calibration sample, this procedure targets coverage of at least 90~percent across new cases; the interval for this participant is about \$1 to \$13.} What you do next depends on the width. If a $\pm 5.77$ band is too wide for the decision at hand, look for stronger predictors or collect more calibration data. Raising the \texttt{alpha()} value buys a tighter band that misses more often, and a program officer handed an 80~percent band should be told that one new case in five will land outside it.
 
@@ -4206,16 +4214,9 @@ The per-characteristic detail is more useful than the single split, and it reads
 
 Draft the claim sentence before the \texttt{oaxaca} call, and give it the shape a decomposition demands: \enquote{of the 15 percent wage gap, about a fifth reflects measured characteristics, driven by schooling; the rest is unexplained by anything we measured.} A board hears that sentence and nothing more. A funder's paragraph keeps the sentence and adds the per-characteristic figure plus the caveat that unexplained is not a synonym for discrimination. The technical appendix records what both dropped: the full \texttt{oaxaca, detail} output, the covariate list, and the choice of pooled reference\marginnote[-13mm]{The choice of pooled reference moves the explained/unexplained split, and it is the first thing a technical reader will ask about.}.
 
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{images/ch08_oaxaca.png}
-\caption[The explained part of a wage gap, characteristic by characteristic]{Endowment (explained) contributions of education, experience, tenure, hours, and union status to the white--Black log-wage gap in \texttt{nlsw88}, in a twofold Blinder--Oaxaca decomposition with a pooled reference. Education alone ($-0.068$) contributes more than the whole net explained gap ($-0.035$), while the other characteristics push in the opposite direction and offset about half of the education contribution. Points left of zero widen the gap, and points right of zero narrow the gap. Most of the gap, however, is \emph{unexplained} and not shown here, which is a limit of the method. Built by \texttt{ch08\_oaxaca.do}.}
-\label{fig:ch08-oaxaca}
-\end{figure*}
-
 Community-contributed commands run this decomposition and turn it into a figure or a report table, and the box below collects them with their install lines.
 
-\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}}]
+\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}},nobreak=false]
 \textbf{Use what exists:} Jann's three community-contributed commands on SSC run, draw, and table a Blinder--Oaxaca decomposition in one sitting:
 \begin{itemize}
     \item \texttt{oaxaca} (Jann) \emph{runs} twofold and threefold decompositions with pooled or group references, breakdowns by characteristic through the \texttt{detail} option, and robust or bootstrapped standard errors. \texttt{ssc install oaxaca}.
@@ -4224,6 +4225,13 @@ Community-contributed commands run this decomposition and turn it into a figure 
 \end{itemize}
 When the outcome is not a mean, the family extends: \texttt{oaxaca\_rif} and \texttt{rifhdreg} (Rios-Avila) decompose \emph{distributional} statistics (a median, a 90/10 ratio) via recentered influence functions, a device that turns a quantile or ratio into a per-person variable an ordinary regression can then decompose. \texttt{mvdcmp} (Powers, Yoshioka, Yun) handles nonlinear models like logit and probit. Reach for those when the gap you care about is in the tails, not the average.
 \end{kaobox}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/ch08_oaxaca.png}
+\caption[The explained part of a wage gap, characteristic by characteristic]{Endowment (explained) contributions of education, experience, tenure, hours, and union status to the white--Black log-wage gap in \texttt{nlsw88}, in a twofold Blinder--Oaxaca decomposition with a pooled reference. Education alone ($-0.068$) contributes more than the whole net explained gap ($-0.035$), while the other characteristics push in the opposite direction and offset about half of the education contribution. Points left of zero widen the gap, and points right of zero narrow the gap. Most of the gap, however, is \emph{unexplained} and not shown here, which is a limit of the method. Built by \texttt{ch08\_oaxaca.do}.}
+\label{fig:ch08-oaxaca}
+\end{figure*}
 
 \section{When only a causal claim will do: a working DiD kit}\label{sec:did}
 Sometimes a comparison is not enough, even one decomposed characteristic by characteristic, and the question is causal: did this policy \emph{cause} this change, net of what would have happened anyway? For that question, we teach one causal method end to end, difference-in-differences\index{difference-in-differences} (DiD), which we regard as the right first choice because policy rollouts so often supply its ingredients: some units change, others do not, and the timing separates them. By the end of the section, you will be able to build a rollout whose true effect you know, watch a one-line two-way fixed-effects regression miss it, recover it with \texttt{csdid}, and show the event-study plot before quoting the headline number. You will want that sequence in hand when a board member asks how you know the change came from the program.
@@ -4332,7 +4340,7 @@ Std. errors: analytical (influence function); 95% pointwise bands
          .     4.61741     .279789     4.61741     .279789 
 \end{verbatim}
 }
-Run the sense check on the pair: the estimator that keeps its comparison group clean recovers 4.62 compared with a truth of 4.83, within one standard error, while the naive regression misses by almost a unit and a half in the same data. The 95~percent interval, $4.62 \pm 1.96 \times 0.28$ or 4.07 to 5.17, covers the truth.\marginnote[-5mm]{Both estimates come from one panel and one seed, yet they differ by more than a unit, and only the clean-comparison interval covers the truth.} Table~\ref{tab:did-compare} lays the three numbers side by side.
+Run the sense check on the pair: the estimator that keeps its comparison group clean recovers 4.62 compared with a truth of 4.83, within one standard error, while the naive regression misses by almost a unit and a half in the same data. The 95~percent interval, $4.62 \pm 1.96 \times 0.28$ or 4.07 to 5.17, covers the truth.\marginnote[-14mm]{Both estimates come from one panel and one seed, yet they differ by more than a unit, and only the clean-comparison interval covers the truth.} Table~\ref{tab:did-compare} lays the three numbers side by side.
 
 \begin{table*}[htbp]
 \centering
@@ -4368,7 +4376,7 @@ estat event
 csdid_plot
 \end{verbatim}
 }
-In \texttt{csdid} 2.0, \texttt{csdid\_plot} draws a quick look and takes no styling options. The \texttt{csdid\_plot, saving()} variant writes the plotted numbers to a dataset instead, and \texttt{ch08\_did.do} draws Figure~\ref{fig:event} from them with \texttt{twoway}. We read the figure in two passes. First, the left half, the pre-treatment periods: each point sits near zero with an interval that covers zero, yet the joint pretest that \texttt{csdid} prints after estimation has a $p$-value of 0.04. In this simulation parallel trends\index{parallel trends} hold by construction, so the small $p$-value is a false alarm, the kind a 5~percent test raises about one time in twenty. On real data you cannot know that, so treat a small pretest $p$-value as a reason to look harder at the pre-period and the program's history, not as an automatic verdict either way.\marginnote{Flat pre-trends are reassurance, not proof. Parallel trends is an assumption about the unobserved counterfactual that no pre-period can verify. \textcite{rambachan2023honest} turn this into a sensitivity analysis: their \texttt{honestdid} asks how large a violation of parallel trends your headline effect could survive, and reports the answer as a breakdown value.} Then the right half, the post-treatment periods: the effect enters at about~1.8 in the first exposed period and climbs roughly one unit per period, tracing the dynamic effect we built in and passing~6 five periods out on its way to about~8.6 at the far edge. We show the pre-trend reading first because an audience that has checked it is more ready to believe the ramp.
+In \texttt{csdid} 2.0, \texttt{csdid\_plot} draws a quick look and takes no styling options. The \texttt{csdid\_plot, saving()} variant writes the plotted numbers to a dataset instead, and \texttt{ch08\_did.do} draws Figure~\ref{fig:event} from them with \texttt{twoway}. We read the figure in two passes. First, the left half, the pre-treatment periods: each point sits near zero with an interval that covers zero, yet the joint pretest that \texttt{csdid} prints after estimation has a $p$-value of 0.04. In this simulation parallel trends\index{parallel trends} hold by construction, so the small $p$-value is a false alarm, the kind a 5~percent test raises about one time in twenty. On real data you cannot know that, so treat a small pretest $p$-value as a reason to look harder at the pre-period and the program's history, not as an automatic verdict either way.\marginnote[-18mm]{Flat pre-trends are reassurance, not proof. Parallel trends is an assumption about the unobserved counterfactual that no pre-period can verify. \textcite{rambachan2023honest} turn this into a sensitivity analysis: their \texttt{honestdid} asks how large a violation of parallel trends your headline effect could survive, and reports the answer as a breakdown value.} Then the right half, the post-treatment periods: the effect enters at about~1.8 in the first exposed period and climbs roughly one unit per period, tracing the dynamic effect we built in and passing~6 five periods out on its way to about~8.6 at the far edge. We show the pre-trend reading first because an audience that has checked it is more ready to believe the ramp.
 
 \begin{figure*}[htbp]
 \centering
@@ -4571,12 +4579,6 @@ graph export "$figures/ch08_tornado.png", ///
 \end{verbatim}
 }
 
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{ch08_tornado.png}
-\caption[ROI tornado from a Monte Carlo]{Sensitivity of the return-on-investment estimate to the uncertain inputs, one bar per input, longest at the top (simulated, seed \texttt{20260704}). Each bar is the swing in ROI as that input alone moves between the low and high ends of its plausible range, with all other inputs held at their central values. The earnings gain and the persistence horizon dominate, while the discount rate barely registers.}
-\label{fig:tornado}
-\end{figure*}
 
 For routine ROI pricing, \texttt{roisim} runs the whole simulation, tornado sweep included, as one installable command, described in the next box.
 
@@ -4603,8 +4605,15 @@ display "median ROI = " r(p50)
 display "Pr(ROI>0)  = " r(prpos)
 \end{verbatim}
 }
-The command reports a median ROI of about 1.48, in line with the hand-coded median of 1.47, and a break-even probability \texttt{r(prpos)} of 0.97, which confirms in one number what the percentile table said the long way: discounted benefits exceed costs across nearly all draws under these assumptions. \texttt{roisim} also prints the tornado sweep, and it ranks the inputs as Section~\ref{sec:roi} argued: effect first, then horizon, with cost and discount far behind. The saved \texttt{r(tornado)} matrix holds the sweep for a figure like Figure~\ref{fig:tornado}. Its swings differ from the figure's because \texttt{roisim} sweeps the effect over $\pm 1.96$ standard errors and the cost and discount over their full ranges, while the figure uses roughly the 10th and 90th percentiles of the input draws.\marginnote{Keep the v0.1.1 caveat visible. Effect draws are Normal and cost draws Uniform, drawn independently, so \texttt{roisim} does not yet model correlated inputs. When two assumptions move together (a larger effect that also costs more to deliver), the independent draws overstate how much the tails cancel, and the hand-coded loop, where you control the joint draw, remains the safe fallback.}
+The command reports a median ROI of about 1.48, in line with the hand-coded median of 1.47, and a break-even probability \texttt{r(prpos)} of 0.97, which confirms in one number what the percentile table said the long way: discounted benefits exceed costs across nearly all draws under these assumptions. \texttt{roisim} also prints the tornado sweep, and it ranks the inputs as Section~\ref{sec:roi} argued: effect first, then horizon, with cost and discount far behind. The saved \texttt{r(tornado)} matrix holds the sweep for a figure like Figure~\ref{fig:tornado}. Its swings differ from the figure's because \texttt{roisim} sweeps the effect over $\pm 1.96$ standard errors and the cost and discount over their full ranges, while the figure uses roughly the 10th and 90th percentiles of the input draws.\marginnote[-42mm]{Keep the v0.1.1 caveat visible. Effect draws are Normal and cost draws Uniform, drawn independently, so \texttt{roisim} does not yet model correlated inputs. When two assumptions move together (a larger effect that also costs more to deliver), the independent draws overstate how much the tails cancel, and the hand-coded loop, where you control the joint draw, remains the safe fallback.}
 \end{kaobox}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{ch08_tornado.png}
+\caption[ROI tornado from a Monte Carlo]{Sensitivity of the return-on-investment estimate to the uncertain inputs, one bar per input, longest at the top (simulated, seed \texttt{20260704}). Each bar is the swing in ROI as that input alone moves between the low and high ends of its plausible range, with all other inputs held at their central values. The earnings gain and the persistence horizon dominate, while the discount rate barely registers.}
+\label{fig:tornado}
+\end{figure*}
 
 Reported as a distribution, the ROI gives funders a range to plan against and promises no more than the inputs support. A bare point estimate does neither.
 
@@ -4634,6 +4643,7 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
+\needspace{\textwidth}
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)
@@ -4666,7 +4676,7 @@ When you want the data to \emph{find} the subgroups rather than test the ones yo
   \item \emph{Predict, then check.} Before you run anything, write down whether the naive two-way fixed-effects estimate will land above or below the true ATT when the built-in effect \emph{grows} over time. Then run the regression and confirm the sign of the gap you predicted.
   \item \emph{Break the never-treated coding.} In \texttt{ch08\_did.do}, replace the zero cohort value of the never-treated units with a period inside the panel (say 7). Rerun \texttt{csdid}, read the printed warning, and watch the distance between the aggregate and 4.83 grow without the clean comparison group. A value past the last period, such as 13, changes nothing, because units with such a value remain never treated within the panel. Restore the zero and confirm an estimate of 4.62 again.
   \item Rerun the ROI Monte Carlo with the earnings gain drawn from \texttt{rnormal(3000, 900)}, then predict whether widening that gain's standard deviation to 1500 will move the median ROI or mainly fatten the loss tail below the tenth percentile. Rerun and check your prediction against \texttt{summarize roi, detail}.
-  \item \emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{effect(3000) se(900) costlow(3800) costhigh(4600) discountrange(0.02 0.07) horizonrange(3 5) seed(20260706)}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.
+  \item \sloppy\emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{\mbox{effect(3000)} \mbox{se(900)} \mbox{costlow(3800)} \mbox{costhigh(4600)} \mbox{discountrange(0.02 0.07)} \mbox{horizonrange(3 5)} \mbox{seed(20260706)}}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.
   \item \emph{Start the ledger.} For exercise 1, keep a robustness ledger with one row per \texttt{csdid} variant (date, specification, N, estimate, standard error, why run, kept or dropped). Run at least three variants: an alternative comparison group, a dropped cohort, and a placebo outcome. Write the board version of the ledger's findings in one sentence, and an appendix footnote of one line for the dropped variant.
 \end{enumerate}
 
@@ -4678,7 +4688,7 @@ When you want the data to \emph{find} the subgroups rather than test the ones yo
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
 Defensible numbers still have to reach the people who act on them. In these four chapters, we work outward from the page: static graphics a busy reader grasps in seconds, interactive charts and dashboards for the reader who explores, spreadsheets that meet a program team inside the tools the team already uses, and self-contained reports and portals, including some that open behind a locked-down firewall. The medium changes, but every deliverable rebuilds from the do-file.}
-\addpart{Part IV: Communicating Results \newline Graphics, Infographics, Spreadsheets, and Portals}
+\addpart[Part IV: Communicating Results \newline Graphics, Infographics, Spreadsheets, and Portals]{Part IV: Communicating Results\\[\medskipamount]{\normalfont\Large\itshape Graphics, Infographics, Spreadsheets, and Portals}}
 \pagelayout{margin}
 \chapter{Graphing for busy readers}\label{ch:graphs}
 
@@ -4887,7 +4897,7 @@ twoway ///
   xlabel(-80 "80" -40 "40" 0 "0" 40 "40" 80 "80")
 \end{verbatim}
 }
-The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops.\marginnote{The listing leaves out the colors, legend, and bar width to keep the logic visible. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.} The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}
+The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops.\marginnote[-15mm]{The listing leaves out the colors, legend, and bar width to keep the logic visible. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.} The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}
 
 \begin{figure*}[htbp]
 \centering
@@ -5127,7 +5137,7 @@ Native Stata can draw a related compact display, small multiples\index{small mul
 
 We build the wall from the no-key BLS files introduced in Chapter~\ref{ch:apis} and assemble the county-quarter panel promised there. The loop makes one \texttt{import delimited} call per county-quarter, across six Texas counties and twenty-four quarters. The Quarterly Census of Employment and Wages posts one CSV per county-year-quarter at a stable URL, and from each CSV we keep the total private-sector line (ownership code~5, industry code~10):
 \par
-{\footnotesize
+\vbox{\footnotesize
 \begin{verbatim}
 local counties 48453 48201 48113 48029 48439 48141
 tempfile master
@@ -5262,7 +5272,7 @@ The \enquote{no key} promise and the \enquote{needs network at view time} caveat
 All four examples below follow one pattern. You load data, call \texttt{googlechart} with a \texttt{type()} option and a few others, and the command writes one \texttt{.html} file named in the \texttt{export()} option. \texttt{googlechart} never opens a browser by itself and instead prints a link to the file. We still write \texttt{noopen} throughout because \texttt{googlechart} accepts the option for compatibility, and in \texttt{sparkta2} the option stops each page from opening automatically, so a do-file can build a dozen pages without a dozen browser tabs. These commands are runnable. The companion \texttt{ch10\_googlechart.do} builds all four pages shown here as well as two more (a bar chart and a scatter plot), offline and with no key, and any browser opens the results. The \texttt{DATA} and \texttt{OUT} locals in these listings follow the header-block habit of the spark wall's county list. The do-file defines both paths once at the top, so one edit points all six builds at a new data release or a different output folder, and no \texttt{export()} call needs changing.
 
 \subsection{Worked example 1: a US-state choropleth}\label{sec:gc-geo}
-Evaluators hear one request again and again, \enquote{show me my states on a map,} and the geographic choropleth is how you answer it.\marginnote{A \emph{choropleth}\index{choropleth} shades each region by a value, darker for more, so the eye finds the hot spots without reading a single number.} We use the County Health Rankings \& Roadmaps (CHR) 2025 state extract, with one row per state, and map the share of residents without health insurance. The geographic key is stored in \texttt{geo\_code} as a \enquote{US-XX} code (\texttt{US-TX}, \texttt{US-CA}), and the \texttt{name()} option points \texttt{googlechart} to this variable:
+Evaluators hear one request again and again, \enquote{show me my states on a map,} and the geographic choropleth is how you answer it.\marginnote{A \emph{choropleth} shades each region by a value, darker for more, so the eye finds the hot spots without reading a single number.}\index{choropleth} We use the County Health Rankings \& Roadmaps (CHR) 2025 state extract, with one row per state, and map the share of residents without health insurance. The geographic key is stored in \texttt{geo\_code} as a \enquote{US-XX} code (\texttt{US-TX}, \texttt{US-CA}), and the \texttt{name()} option points \texttt{googlechart} to this variable:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -5356,7 +5366,7 @@ Figure~\ref{fig:gc-table} shows the intended use. A client opens the page, types
 \subsection{Worked example 4: a diverging stacked bar}\label{sec:gc-divbar}
 The last type is the one survey work needs most and general tools handle worst, the diverging stacked bar\index{diverging stacked bar} for Likert data. Chapter~\ref{ch:graphs} built this chart by hand for Likert\index{Likert scale} items and explained why centering the neutral response on zero lets a reader see the balance of opinion (Section~\ref{sec:likert-div}). The \texttt{type(divbar)} option draws a similar layout in one command and makes it interactive. It needs two roles, \texttt{name()} for the question and \texttt{level()} for the response category, plus \texttt{levelorder()} to fix the stack order and \texttt{centerlevel()} to name the level where the disagree side ends:
 \par
-{\footnotesize
+\vbox{\footnotesize
 \begin{verbatim}
 local lv "Strongly disagree|Disagree|Neutral"
 local lv "`lv'|Agree|Strongly agree"
@@ -5528,10 +5538,10 @@ If the trigger is a calendar date, consider taking the rerun out of human memory
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
 \item \emph{Try it on your own data.} Take a dataset you already report on that has one outcome measured over time for several sites. Build a spark wall with the \texttt{twoway line} command and the \texttt{by()} option, strip the axes as in Section~\ref{sec:sparkwall}, and confirm that every site's panel drew by checking the panel count against your number of sites.
-\item Add two Texas counties to the \texttt{counties} local and rerun \texttt{ch10\_smallmult.do}. Report whether the panels for the added counties repeat the first-quarter bonus spike of the original six.
+\item Add two Texas counties to the \texttt{counties} local and rerun \mbox{\texttt{ch10\_}}\allowbreak\texttt{smallmult.do}. Report whether the panels for the added counties repeat the first-quarter bonus spike of the original six.
 \item Before you run the loop, predict how many of the 144 QCEW downloads in Section~\ref{sec:sparkwall} will succeed for your county set. Rerun the loop, compare \texttt{\_N} with your prediction, and explain any gap by recent quarters that have not yet posted.
 \item Break the FIPS loop on purpose. Drop the \texttt{capture} prefix and the \texttt{if \_rc continue} guard, rerun the download over a range that includes an unposted quarter, and confirm the loop now aborts on the first missing file instead of skipping it.
-\item Rebuild the \texttt{type(geo)} choropleth by rerunning \texttt{ch10\_googlechart.do}, open the resulting HTML with your network turned off, and confirm the map is blank. Next, replace the \texttt{scheme(blues)} option with \texttt{scheme(rdbu)} and describe how the new color ramp changes which states read as extreme.
+\item Rerun \mbox{\texttt{ch10\_}}\allowbreak\texttt{googlechart.do} to rebuild the \texttt{type(geo)} choropleth, open the resulting HTML with your network turned off, and confirm the map is blank. Next, replace the \texttt{scheme(blues)} option with \texttt{scheme(rdbu)} and describe how the new color ramp changes which states read as extreme.
 \item \emph{Place a deliverable on the control spectrum.} Take one interactive page you built in this chapter and locate it on the author-driven to reader-driven spectrum of \textcite{segel2010narrative}. Name the default view it opens on, name the drill-down it delegates to the reader, and name the stakeholder who would perform that drill-down. If you cannot name that stakeholder, rebuild the finding as a static panel and say what the interactivity was costing without buying.
 \item \emph{Check one page for accessibility.} Take a screenshot of an interactive page you built in this chapter and desaturate it to grayscale (or run the page through a color-blindness simulator), and say whether the finding still reads with hue gone. Check normal-size axis and legend text for the 4.5:1 ratio and essential graphical marks for the 3:1 ratio of Section~\ref{ch10-sec:a11y}. Name one change that would let channel-limited readers use the page, such as a colorblind-safe palette in the \texttt{scheme()} option, a darker label, or the \texttt{download datatable} panel.
 \item \emph{Write the refresh calendar.} Following Section~\ref{ch10-sec:maintenance}, draft a one-page refresh note for the portal deliverable of the applied example above. Name the person responsible for reruns of \texttt{ch10\_smallmult.do}, the trigger that prompts a rerun, and a filename pattern for archiving superseded HTML. Confirm that the next-quarter refresh is a one-line change by finding the single line you must edit at rerun time, and move this value into a header local.
@@ -5947,13 +5957,14 @@ A shared Sheet suits a team that wants one place to find the latest approved sum
 The live Sheet puts two of this chapter's arguments in tension. Section~\ref{sec:ch11-rationale} argued that people use findings that reach them where they already work, and for such users nothing is closer than a shared tab the team already opens from a bookmark, with none of the friction of an attachment. Yet the openness of the Sheet invites helpful colleagues to fix numbers by hand, and hand-edited cells reintroduce the risk \textcite{panko1998errors} documents. So the discipline that protects the emailed workbook must protect the live Sheet as well. The fix is the editing boundary from the deliverable spec. The do-file owns the computed cells, and the team owns the notes and flags around them. If the refresh writes the summary block from \texttt{\_b[]} and \texttt{r()} and trusts no cell someone might have retyped, you can check the Sheet against the computed summary, and the boundary object of Section~\ref{sec:ch11-rationale} stays trustworthy for both sides. After each rebuild, check the numbers in the Sheet and confirm that the team's editing permissions still match that boundary.
 
 \section{Toolkits program teams keep using}\label{sec:teamtoolkit}
-A program team may also need a tool it can keep using after the evaluator moves on. The enrollment tracker below is one such tool, refreshed by the evaluator's do-file.\marginnote{A blunt test of embedded work asks whether, a year after you leave, the artifact is still in weekly use or sits as a PDF in an inbox. Tools that the team can edit and rerun on its own survive, and reports that only you could regenerate do not.}
+A program team may also need a tool it can keep using after the evaluator moves on. The enrollment tracker below is one such tool, refreshed by the evaluator's do-file.\marginnote[-25mm]{A blunt test of embedded work asks whether, a year after you leave, the artifact is still in weekly use or sits as a PDF in an inbox. Tools that the team can edit and rerun on its own survive, and reports that only you could regenerate do not.}
 
+\index{datadictionary@\texttt{datadictionary}}%
 \begin{appliedexample}[An enrollment tracker the field team keeps]\label{ae:ch11-tracker}
 \textbf{Scenario.} A field team enters enrollments all year and needs to see its own progress without waiting on the evaluator or breaking the data.
 
 \medskip
-\textbf{The build.} The field team gets a Google Sheets workbook with a validated entry tab, an auto-updating charts tab redrawn as rows arrive, and a plain-language data dictionary tab. Dropdowns and checks on the entry tab stop bad values at the source. The \texttt{googlesheets} command does not write validation rules, so you set these rules once in the Sheets menu. The \texttt{datadictionary} command\index{datadictionary@\texttt{datadictionary}} (Chapter~\ref{ch:surveys}) writes the dictionary tab, which explains every field to the team. Scheduled runs of the evaluator's do-file build and refresh this workbook. In each run, Stata pulls in the latest Form responses with \texttt{googlesheets import}, rebuilds the summary, and writes the summary back with a fresh \texttt{addchart}. When team members open the sheet on Monday, the numbers are already current. When a stakeholder needs the same picture behind a firewall, where the live Sheet cannot reach, the same rebuilt table feeds an offline \texttt{sparkta2} chart (Chapter~\ref{ch:interactive}), an HTML file that draws with the network off.
+\textbf{The build.} The field team gets a Google Sheets workbook with a validated entry tab, an auto-updating charts tab redrawn as rows arrive, and a plain-language data dictionary tab. Dropdowns and checks on the entry tab stop bad values at the source. The \texttt{googlesheets} command does not write validation rules, so you set these rules once in the Sheets menu. The \texttt{datadictionary} command (Chapter~\ref{ch:surveys}) writes the dictionary tab, which explains every field to the team. Scheduled runs of the evaluator's do-file build and refresh this workbook. In each run, Stata pulls in the latest Form responses with \texttt{googlesheets import}, rebuilds the summary, and writes the summary back with a fresh \texttt{addchart}. When team members open the sheet on Monday, the numbers are already current. When a stakeholder needs the same picture behind a firewall, where the live Sheet cannot reach, the same rebuilt table feeds an offline \texttt{sparkta2} chart (Chapter~\ref{ch:interactive}), an HTML file that draws with the network off.
 
 \medskip
 \begin{center}
@@ -6127,7 +6138,7 @@ wdiframe "charts/dashboard.html", ///
 webdoc close
 \end{verbatim}
 }
-The two embed lines show the pipeline. The \texttt{wdimg} line pulls in a static graph exported by Stata, and the \texttt{wdiframe} line pulls the interactive dashboard built by \texttt{statashiny}, whole and live, into the scrolling page. Keep every \texttt{wdiframe} and \texttt{wdimg} path relative to the portal folder, never absolute, so the page that works on your machine still works on the laptop the folder is copied to. The rebuild rehearsal at the end of this chapter catches this slip. The page header written by \texttt{wdinit} links to Bootstrap and web fonts hosted on public content-delivery networks. Opened offline, the report stays readable, but collapsed code panels show expanded and fonts fall back to system fonts. The live \texttt{webdoc2} example site shows a finished report of this shape.\marginnote{See \texttt{ericabooth.github.io/} \texttt{Webdoc2\_Example\_Site} for a full report, as well as the \texttt{statashiny} example site, which is itself a \texttt{webdoc2} page that embeds a dashboard with \texttt{wdiframe}. Both sites are hosted free on GitHub Pages, which is the last step of the capstone below.}
+The two embed lines show the pipeline. The \texttt{wdimg} line pulls in a static graph exported by Stata, and the \texttt{wdiframe} line pulls the interactive dashboard built by \texttt{statashiny}, whole and live, into the scrolling page. Keep every \texttt{wdiframe} and \texttt{wdimg} path relative to the portal folder, never absolute, so the page that works on your machine still works on the laptop the folder is copied to. The rebuild rehearsal at the end of this chapter catches this slip. The page header written by \texttt{wdinit} links to Bootstrap and web fonts hosted on public content-delivery networks. Opened offline, the report stays readable, but collapsed code panels show expanded and fonts fall back to system fonts. The live \texttt{webdoc2} example site shows a finished report of this shape.\marginnote{\raggedright See \url{ericabooth.github.io/Webdoc2_Example_Site} for a full report, as well as the \texttt{statashiny} example site, which is itself a \texttt{webdoc2} page that embeds a dashboard with \texttt{wdiframe}. Both sites are hosted free on GitHub Pages, which is the last step of the capstone below.}
 
 \section{Interactive without a server}
 Clients without a server of their own still deserve interactivity, and \texttt{statashiny}\index{statashiny@\texttt{statashiny}} provides it, compiling a Stata dataset into one static file that behaves like a small app: searchable tables, charts, and value cards, all running in the browser.\marginnote{When it opens, the page loads Bootstrap, jQuery, DataTables, and Chart.js from public content-delivery networks, so readers need an internet connection. For readers without internet access, we use \texttt{dashboardbuilder} (Section~\ref{sec:dashboardbuilder}), which embeds everything in the file.}
@@ -6177,6 +6188,7 @@ Read the three moves in order. The first \texttt{statashiny} line, with \texttt{
 
 Most real dashboards add a few more elements before they build, and the two worth adding first are value cards and an input. A \emph{value card} puts one headline number in a box at the top of the page, so the figure that matters is read before the table below it. An \emph{input} is a control the reader changes in the browser, with nothing recomputed on a server. Each is one line, added between init and build, and a \texttt{calc()} line of JavaScript puts a number in each card:
 \par
+\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip\relax}
 {\footnotesize
 \begin{verbatim}
 sysuse auto, clear
@@ -6204,7 +6216,7 @@ statashiny, build ///
     export("dashboard.html") open
 \end{verbatim}
 }
-The two \texttt{output(val)} lines are the value cards, each a labeled box, and \texttt{prefix("\$")} stamps a dollar sign in front of the price. A card stays empty until JavaScript fills it: the two \texttt{calc()} lines write the means Stata computed (6,165 dollars and 21.3 miles per gallon) into the cards by their ids. The \texttt{output(table)} line is the searchable table as before. The \texttt{input(num)} line is a number box: \texttt{val()} sets its starting value and \texttt{min()}, \texttt{max()}, and \texttt{step()} its range and grain. An input filters nothing on its own; \texttt{calc()} JavaScript reads its value and updates the page, as the examples in \texttt{help statashiny} show. The workflow never changes: init, add as many elements as the page needs, build one file. The live \texttt{statashiny} example site shows the finished form and is itself built with \texttt{statashiny} and \texttt{webdoc2} together, the pairing we assemble over the rest of this chapter.\marginnote{See the live dashboard at \texttt{ericabooth.github.io/} \texttt{StataShiny\_Example\_Site}. The build step inlines the data and the page logic in one HTML file, so the page source shows the two side by side. When it opens, the page fetches only its open-source libraries.}
+The two \texttt{output(val)} lines are the value cards, each a labeled box, and \texttt{prefix("\$")} stamps a dollar sign in front of the price. A card stays empty until JavaScript fills it: the two \texttt{calc()} lines write the means Stata computed (6,165 dollars and 21.3 miles per gallon) into the cards by their ids. The \texttt{output(table)} line is the searchable table as before. The \texttt{input(num)} line is a number box: \texttt{val()} sets its starting value and \texttt{min()}, \texttt{max()}, and \texttt{step()} its range and grain. An input filters nothing on its own; \texttt{calc()} JavaScript reads its value and updates the page, as the examples in \texttt{help statashiny} show. The workflow never changes: init, add as many elements as the page needs, build one file. The live \texttt{statashiny} example site shows the finished form and is itself built with \texttt{statashiny} and \texttt{webdoc2} together, the pairing we assemble over the rest of this chapter.\marginnote{\raggedright See \url{ericabooth.github.io/StataShiny_Example_Site} for the live dashboard. The build step inlines the data and the page logic in one HTML file, so the page source shows the two side by side. When it opens, the page fetches only its open-source libraries.}
 
 Before you add a control to the page, ask what decision it lets a reader make, because that is the only test it has to pass. A director changing a threshold is answering a live question, roughly, \enquote{How many sites clear the threshold we are debating?} The control exists because that question gets argued in meetings. If no such question exists, the control is decoration that slows the page and the reader. We suggest one control per question that the steering committee actually argues about. Add a control when you can explain which rows it changes and why a reader would want that selection.
 
@@ -6215,8 +6227,6 @@ Ask an AI assistant for \enquote{a quick dashboard for the board} and you will g
 
 You can escape the trap by demoting the dashboard from application to artifact. Every figure in this book is an artifact that a do-file builds from data, and when the data change, you rerun the do-file instead of editing the picture. The \texttt{dashboardbuilder}\index{dashboardbuilder@\texttt{dashboardbuilder}} command extends this discipline to interactive dashboards. You describe the page in Stata, panel by panel, and \texttt{dashboardbuilder} writes one self-contained HTML file, which holds the data inlined as JSON and a small engine of plain JavaScript and SVG (scalable vector graphics, the text-based image format browsers draw natively) that draws the charts. There is no framework, no build chain, and no content-delivery network at build time or at view time.\marginnote{There is one opt-in exception. The \texttt{truepdf} build option adds a one-click PDF button that pulls a JS library from a CDN when clicked, and the build receipt says so whenever you use it. The default \texttt{pdf} button drives the browser's own print dialog and stays offline.} For a refresh, you rerun the do-file and review both its changes and the resulting page. A \texttt{git diff} helps a colleague see which panel definitions changed. When an LLM assists with this work, apply the review procedure in Chapter~\ref{ch:ai}: the assistant proposes a change to the panel spec in your do-file, you read the dozen lines and run them, and the page that results is still one your code built.
 
-The choice between \texttt{dashboardbuilder} and \texttt{statashiny} turns first on the reader's connection and then on what the reader will do with the page. Both commands are serverless containers in the suite grid (Table~\ref{tab:suite-matrix}), and only \texttt{dashboardbuilder} works offline. Readers who \emph{explore rows}, by searching and sorting a table or by changing an input that recomputes a value, want \texttt{statashiny}. Readers who \emph{read headline numbers against a benchmark}, in the form of tiles on top and bars below that compare this site with a declared reference, want \texttt{dashboardbuilder}, whose built-in parts are KPI tiles, tabs, and a unit selector with a declared reference unit. Boards, funders, and steering committees are usually readers of the second kind.
-
 \begin{kaobox}[frametitle=Package Integration: \texttt{dashboardbuilder}]
 \textbf{Integrated command:} \texttt{dashboardbuilder}. The command builds self-contained interactive KPI dashboards (tiles; line, bar, horizontal-bar, bullet-compare, and table panels; tabs; a unit selector with a reference benchmark; per-panel CSV downloads and PNG downloads of charts) from a panel-by-panel grammar: \texttt{init}, then \texttt{tab} and \texttt{panel} calls, then \texttt{build}. It requires Stata~16 or later and a Python~3 that is visible to Stata (standard library only; \texttt{python query} shows whether Stata sees one, and \texttt{set python\_exec} points it at yours). It is published on SSC, so one line installs it:
 \par
@@ -6226,6 +6236,8 @@ ssc install dashboardbuilder
 \end{verbatim}
 }
 \end{kaobox}
+
+The choice between \texttt{dashboardbuilder} and \texttt{statashiny} turns first on the reader's connection and then on what the reader will do with the page. Both commands are serverless containers in the suite grid (Table~\ref{tab:suite-matrix}), and only \texttt{dashboardbuilder} works offline. Readers who \emph{explore rows}, by searching and sorting a table or by changing an input that recomputes a value, want \texttt{statashiny}. Readers who \emph{read headline numbers against a benchmark}, in the form of tiles on top and bars below that compare this site with a declared reference, want \texttt{dashboardbuilder}, whose built-in parts are KPI tiles, tabs, and a unit selector with a declared reference unit. Boards, funders, and steering committees are usually readers of the second kind.
 
 \subsection{Initialize the page, add panels, and build}
 The grammar mirrors the \texttt{statashiny} moves you just learned: initialize, add, and build. A short block takes you from a dataset in memory to one HTML file that contains its own data. Initialize the dashboard with a title, add one panel per exhibit, and build to a single file. The smallest useful dashboard is a chart and the numbers behind it:
@@ -6580,11 +6592,12 @@ The two \texttt{googlechart} pages that this pipeline embeds first appear in Cha
 
 Applied Example~\ref{ae:ch12-onefolder} gathers the chapter into a single commission, with each tool appearing once, in the order the pipeline runs them.
 
+\index{projectbuilder@\texttt{projectbuilder}}%
 \begin{appliedexample}[One evaluation, one folder]\label{ae:ch12-onefolder}
 \textbf{Scenario.} A client wants one folder to share with their steering committee. The folder should hold a narrative report, an interactive dashboard of site outcomes, a county map, and an optional online chart that is clearly marked as requiring internet access. Six months from now, the client will need to know which cut the committee approved.
 
 \medskip
-\textbf{The build.} Scaffold the portal folder in the \texttt{projectbuilder}\index{projectbuilder@\texttt{projectbuilder}} layout, which is the installable version of the folder plan that Chapter~\ref{ch:workshop} first lays out by hand. Ingest the data with \texttt{webapi} (Chapter~\ref{ch:apis}) or \texttt{googlesheets} (Chapter~\ref{ch:sheets}). Render the online chart with \texttt{googlechart} and the offline county map with \texttt{sparkta2} into \texttt{charts/} (Chapter~\ref{ch:interactive}). Build the drill-down dashboard with \texttt{statashiny}. Wrap narrative, dashboard, chart, and map into \texttt{index.html} with \texttt{webdoc2}, where \texttt{wdiframe} embeds the interactive pieces. Stamp the version and date into the footer at build time, tag the commit that built the folder, and name the folder to match (Section~\ref{sec:versioning}). The companion \texttt{ch12\_portal.do} sketches this sequence and scaffolds the stamped folder. Test the folder on a recipient's laptop, record which panels require internet access, and include a version stamp and rebuild instructions. The live example sites show the finished form.
+\textbf{The build.} Scaffold the portal folder in the \texttt{projectbuilder} layout, which is the installable version of the folder plan that Chapter~\ref{ch:workshop} first lays out by hand. Ingest the data with \texttt{webapi} (Chapter~\ref{ch:apis}) or \texttt{googlesheets} (Chapter~\ref{ch:sheets}). Render the online chart with \texttt{googlechart} and the offline county map with \texttt{sparkta2} into \texttt{charts/} (Chapter~\ref{ch:interactive}). Build the drill-down dashboard with \texttt{statashiny}. Wrap narrative, dashboard, chart, and map into \texttt{index.html} with \texttt{webdoc2}, where \texttt{wdiframe} embeds the interactive pieces. Stamp the version and date into the footer at build time, tag the commit that built the folder, and name the folder to match (Section~\ref{sec:versioning}). The companion \texttt{ch12\_portal.do} sketches this sequence and scaffolds the stamped folder. Test the folder on a recipient's laptop, record which panels require internet access, and include a version stamp and rebuild instructions. The live example sites show the finished form.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.} For the client who may be unable to use a dashboard that depends on an external server, you can deliver a folder that opens in a browser. The folder holds a generated report, interactive panels, and supporting data, and it carries a version. Before an offline release, bundle and test the viewing dependencies. Before a refreshed release, review the narrative against the new results. Keep the code revision, data vintage, and delivery record together, and rehearse the rebuild in a clean location. Part~V covers how to sustain this practice, beginning with the use of AI in Chapter~\ref{ch:ai}.
@@ -6609,7 +6622,7 @@ Applied Example~\ref{ae:ch12-onefolder} gathers the chapter into a single commis
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
 A practice that works once still has to survive time, staff turnover, and new temptations. In this closing part, we take on three challenges: keeping AI assistance from outrunning verification, sharing data and results without exposing the people behind them, and turning scripts you repeat into shared tools and a replication archive that outlive the engagement. The four principles return one last time, applied to the practice itself.}
-\addpart{Part V: Sustaining the Practice \newline Careful AI, Safe Sharing, and Shared Tools}
+\addpart[Part V: Sustaining the Practice \newline Careful AI, Safe Sharing, and Shared Tools]{Part V: Sustaining the Practice\\[\medskipamount]{\normalfont\Large\itshape Careful AI, Safe Sharing, and Shared Tools}}
 \pagelayout{margin}
 \chapter{Using AI in a reproducible evaluation workflow}\label{ch:ai}
 
@@ -6671,8 +6684,12 @@ Because the work is recorded in logged do-files, you can review and resume it ou
 \subsection{Step 1: give the LLM an external checklist it must keep}
 The first file you create, before any code, is a plain-text checklist that you keep outside the LLM. Because the LLM forgets the middle of a long exchange (Section~\ref{sec:llm-limits}) and because a real prompt contains many requirements, we suggest you write the plan down in a Markdown file and require the LLM to update it after every step, recording what it did, or that it skipped an item and why. You can then compare the completed files and logs with the checklist to find an omitted step.
 
+A checklist is only as checkable as its steps, so we suggest you hold each step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is really two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
+
+Draw the data-touching boundary during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that ship, and anything that moves identified records. One extra checklist column, marked \texttt{llm} or \texttt{human}, settles the question in writing and in advance, which spares you from answering it badly under deadline pressure.
+
 \begin{kaobox}[frametitle=The checklist the LLM maintains: \texttt{TODO.md}]
-\par
+\par\vspace*{\medskipamount}% clear the title rule
 {\footnotesize
 \begin{verbatim}
 # Analysis checklist  (LLM updates after every step)
@@ -6685,10 +6702,6 @@ The first file you create, before any code, is a plain-text checklist that you k
 }
 In the system prompt (standing instructions that an assistant reads before anything you type), instruct the LLM to treat \texttt{TODO.md} as the source of truth. The LLM then reads the checklist first, works on the next unchecked item, and writes back what it did at the end of the step. The \texttt{[\textasciitilde]} marker for an item skipped on purpose, with the reason beside it, keeps a caveat from silently vanishing.
 \end{kaobox}
-
-A checklist is only as checkable as its steps, so we suggest you hold each step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is really two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
-
-Draw the data-touching boundary during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that ship, and anything that moves identified records. One extra checklist column, marked \texttt{llm} or \texttt{human}, settles the question in writing and in advance, which spares you from answering it badly under deadline pressure.
 
 \paragraph{Two more files the assistant reads first.} The checklist records what to do next. Two companion files record how to work and what has already gone wrong, so the assistant does not relearn either in every session. The first is a standing-instructions file, which many coding assistants read automatically at the start of a session. It holds the project's purpose, the folder layout and control file, the data boundary, the style rules for code and prose, and the actions that need your approval, which by default include every run. The second is a traps log, with one entry for each surprise that a run has confirmed, giving the symptom, the cause, and the fix, so the same failure costs you time only once. We suggest you have the assistant add an entry only after a run demonstrates the problem, and have it read both files before it touches the checklist.
 \par
@@ -6722,6 +6735,7 @@ This step is the heart of the method. The LLM drafts one do-file, you run it in 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract on purpose. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
@@ -6983,6 +6997,7 @@ In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (f) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"F\relax}% keep the output table on one page ("F = 15 lines)
 \begin{verbatim}
 . ai_privacy_gate notes comments, genflag(pii)
 
@@ -7394,8 +7409,8 @@ The checks in this chapter help only if someone runs them on every project. In a
 
 The procedure names an owner, approved and prohibited uses, the data boundary, the record kept for each call, the events that trigger a review, incident handling, a retention period for records, and a process for correcting published results. As you adapt this procedure, we suggest you link each item to the project file that implements it, so the page describes controls that exist. For example, the hosted-processing boundary is recorded in the checklist of Section~\ref{sec:backbone}, and the call record is the prompt-and-version log of Section~\ref{ch13-sc-promptlog}.
 
-\begin{kaobox}[frametitle={A one-page AI-use procedure for a two-person shop}]
-\par
+\begin{kaobox}[frametitle={A one-page AI-use procedure for a two-person shop},nobreak=false]
+\par\vspace*{\medskipamount}% clear the title rule
 {\footnotesize
 \begin{verbatim}
 AI-USE PROCEDURE  (v1, reviewed each project)
@@ -7676,6 +7691,7 @@ The problem is easiest to see in a two-way table small enough to hold in your he
 tabulate collgrad industry if industry<=4
 \end{verbatim}
 }
+\needspace{\dimexpr\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip+\baselineskip\relax}% keep cross-tab output with its lead-in
 Stata prints the cross-tabulation:
 \par
 {\scriptsize
@@ -7863,6 +7879,7 @@ By the end, a block you keep pasting will be a version-locked \texttt{.ado} comm
 \section{When to turn repeated code into a command}
 When the same block of code sits in five projects, every fix has to be made five times, and the copies drift apart into the three-answers problem. Turning the block into a command retires it. We suggest you extract the repeated logic into an \texttt{.ado} file, which is a text file that defines a program. After you save the file in a folder on Stata's search path, the program's name works as a command. Then replace hard-coded specifics with arguments, and generalize the command just enough to serve the cases you have.\marginnote{Resist over-generalizing on the first pass. A command written for cases you do not yet have tends to pick up unused options and untested code paths, which is where bugs hide. The rule of three (refactor into a command after you paste a block a third time) limits abstraction to cases you have already seen.} In our \texttt{dsload}\index{dsload@\texttt{dsload}} example, three colleagues had each modified their own copy of the same block of project controls and path settings. The three versions became one command that takes paths as arguments, so everyone runs the same logic. The applied example below lists the four steps of this packaging path, which you can reuse for any block of your own.
 
+\index{net install@\texttt{net install}}%
 \begin{appliedexample}[Turning a one-off script into a shared tool]\label{ae:ch15-sharedtool}
 \textbf{Scenario.} You have a do-file block that loads project controls and verifies file paths. Three colleagues use slightly different versions, and path errors follow.
 
@@ -7872,7 +7889,7 @@ When the same block of code sits in five projects, every fix has to be made five
     \item Extract the logic into \texttt{dsload.ado}, replacing hard-coded paths with command arguments.
     \item Write \texttt{dsload.sthlp} in SMCL to document the syntax and options.
     \item Create the \texttt{dsload.pkg} and \texttt{stata.toc} metadata for distribution.
-    \item Push to the team's GitHub repository so colleagues install and update with \texttt{net install}\index{net install@\texttt{net install}}.
+    \item Push to the team's GitHub repository so colleagues install and update with \texttt{net install}.
 \end{enumerate}
 Colleagues can now install the same implementation and record which release they used. To compare results, they still need to agree on the input data and settings.
 \end{appliedexample}
@@ -7932,7 +7949,7 @@ This example needs a file named \texttt{data.dta} to run. In a help file you dis
 
 Written after the code, the help file is documentation; drafted first, it is a specification. Sketching \texttt{dsload.sthlp} before \texttt{dsload.ado} forces the main design decisions (what the required argument is, which options abbreviate, what the one canonical example looks like) while they still cost nothing to change. To check the draft, hand the syntax line to a colleague and ask what they expect \texttt{dsload} to do. Wherever their guess differs from your intent, the design needs revising, not the reader. Two house commands, described in the next box, support this documentation work: \texttt{editanything} opens drafts from the command line, and \texttt{writeinput} writes a dataset out as code that a reader can run to reproduce your example or bug report exactly.
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{editanything} and \texttt{writeinput}]
+\begin{kaobox}[frametitle=Package Integration: \texttt{editanything} and \texttt{writeinput},nobreak=false]
 \textbf{Integrated commands:} \texttt{editanything} opens any text file for editing from the Stata command line. The command finds the file on the ado-path and refuses to overwrite base files. \texttt{writeinput}\index{writeinput@\texttt{writeinput}} converts the dataset in memory into a reproducible \texttt{input} block for tests and bug reports.
 
 A useful bug report includes a small dataset that reproduces the problem, and \texttt{writeinput} writes the rows of that dataset as code you can paste into a plain-text message. The command copies the selected values as they are and does not anonymize them. If the original records are confidential, first create a nonconfidential stand-in that fails in the same way. In this example, the command writes two rows of the \texttt{auto} data:
@@ -7957,7 +7974,7 @@ end
 Paste a block like this into a Statalist post or a test battery, and the reader reproduces your exact data before touching your problem. It is also how the test do-files in this chapter get their fixtures, because a failing case becomes a permanent test the moment you can write it down.\marginnote{The default output is already round-trip exact. Doubles are written with \texttt{\%21.0g}, integer types with \texttt{\%12.0g}, and floats with the fewest digits (up to nine) that read back to the same value, so the pasted block reproduces your values bit for bit. Reach for the \texttt{precision(hex)} option when you want the bits shown explicitly, as \texttt{\%21x}, so a reader can see at a glance that a \texttt{double} is the issue.}
 \end{kaobox}
 
-With a working example in the help file, whoever inherits your tool can use it without you in the room, which is what the accessible principle asks of code. Documentation is also the step most often put off, and an undocumented tool usually falls out of use once its author moves on.\marginnote{In the \emph{Speaking Stata} column, which has taught a generation of user-programmers, \textcite{cox2002lists} shows how to write loops and list-handling code that a stranger can follow. We suggest adopting his style as a whole, because a shared command written that way reads like the commands that ship with Stata.}
+With a working example in the help file, whoever inherits your tool can use it without you in the room, which is what the accessible principle asks of code. Documentation is also the step most often put off, and an undocumented tool usually falls out of use once its author moves on.\marginnote[13mm]{In the \emph{Speaking Stata} column, which has taught a generation of user-programmers, \textcite{cox2002lists} shows how to write loops and list-handling code that a stranger can follow. We suggest adopting his style as a whole, because a shared command written that way reads like the commands that ship with Stata.}
 
 \section{Distributing through GitHub and \texttt{net install}}
 A personal fix becomes the team standard only when colleagues can install it. In this section, we move a tool out of your personal ado folder and into a GitHub repository that colleagues install from. We close on the obligation that a published version number creates, because a team that pins your command in its code counts on the command's behavior staying the same.
@@ -7987,7 +8004,7 @@ Publishing a version number sends a signal and takes on an obligation. Once a co
 Publishing widens a tool's reach, because nobody uses a tool they cannot install. A tool that installs with one line reaches the rest of the team and evaluators you have never met, so work you did once serves people well beyond the readers of one report. You are now writing for a different audience, a fellow evaluator with an ado-path rather than the reader of a report.
 
 \section{One tool, all the way through the checklist}\label{sec:rateshrink-walk}
-Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the help file, and the two distribution files) together on one tool and check it against all seven rows of the checklist. Each package built alongside this book began as a one-off block in a past engagement, and we hardened that block into a versioned, tested, documented, installable command. Follow \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}}\marginnote{\texttt{rateshrink} is the empirical-Bayes rate stabilizer introduced in Chapter~\ref{ch:trust}. A box later in this section restates what the command does.} through the seven rows a colleague would use to judge whether any community tool is safe to depend on.
+Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the help file, and the two distribution files) together on one tool and check it against all seven rows of the checklist. Each package built alongside this book began as a one-off block in a past engagement, and we hardened that block into a versioned, tested, documented, installable command. Follow \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}}\marginnote[-5mm]{\texttt{rateshrink} is the empirical-Bayes rate stabilizer introduced in Chapter~\ref{ch:trust}. A box later in this section restates what the command does.} through the seven rows a colleague would use to judge whether any community tool is safe to depend on.
 
 \begin{figure*}[htbp]
 \centering
@@ -8051,7 +8068,7 @@ The \enquote{weighted blend} that the test guards is one line of arithmetic, and
 \]
 where $\bar p$ is the pooled mean, $w_i$ is the per-unit reliability returned by the \texttt{rel()} option, and $\kappa$ is the prior strength, which the command estimates by the method of moments. Section~\ref{sec:shrink} worked through the intuition behind the weight. What matters here is that $w_i$ \emph{is} the reliability column, and the test battery asserts two exact properties of $w_i$: the weight rises with $n_i$ and stays inside the unit interval.\index{empirical Bayes shrinkage} The next box gives the command's install line and a seeded worked passage with numbers you can reproduce.
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{rateshrink}]
+\begin{kaobox}[frametitle=Package Integration: \texttt{rateshrink},nobreak=false]
 \textbf{Integrated command:} \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}} applies empirical-Bayes shrinkage to rates computed on small denominators, pulling each unit's raw rate toward the pooled mean in proportion to how few observations support it. It is the worked instance of this chapter's argument, a one-off shrinkage block hardened into a versioned, tested, documented, installable tool.
 
 \medskip
@@ -8290,7 +8307,7 @@ replace wage = . if wage > 40
 datadeposit, changes("Wages above 40 dollars an hour set to missing")
 \end{verbatim}
 }
-\texttt{datadeposit use} loads the data and remembers the folder they came from, so the last line needs no folder name. That line writes \texttt{nlsw88\_deposit\_v2} beside the original, marks the new folder as version~2, prints your description of the change in its README, and records the parent deposit's folder, version, and hash in its \texttt{MANIFEST.json}. The R and Python packages offer the same pair of functions (\texttt{deposit\_use()}, then \texttt{datadeposit()}), so the modeler can write version~2 and you can open it. Before you rely on a deposit someone sends you, run \texttt{datadeposit verify} on the folder. The \texttt{verify} subcommand checks every file against the hashes in the manifest and repeats the round-trip test. In this example, it reports \texttt{files: 17 checked, 0 problems}.\marginnote{Overwrite only drafts nobody else has used. The \texttt{replace} option overwrites a deposit and refuses to touch a folder that is not a deposit.}
+\texttt{datadeposit use} loads the data and remembers the folder they came from, so the last line needs no folder name. That line writes \mbox{\texttt{nlsw88\_deposit\_v2}} beside the original, marks the new folder as version~2, prints your description of the change in its README, and records the parent deposit's folder, version, and hash in its \texttt{MANIFEST.json}. The R and Python packages offer the same pair of functions (\texttt{deposit\_use()}, then \texttt{datadeposit()}), so the modeler can write version~2 and you can open it. Before you rely on a deposit someone sends you, run \texttt{datadeposit verify} on the folder. The \texttt{verify} subcommand checks every file against the hashes in the manifest and repeats the round-trip test. In this example, it reports \texttt{files: 17 checked, 0 problems}.\marginnote{Overwrite only drafts nobody else has used. The \texttt{replace} option overwrites a deposit and refuses to touch a folder that is not a deposit.}
 
 Two practical points shape how you use \texttt{datadeposit} day to day. First, a deposit multiplies storage, because the full form writes the data three times. Before writing anything, \texttt{datadeposit} estimates file sizes and stops if any file would pass 5 GB. The \texttt{lean} option then keeps the Stata file and one csv, and \texttt{onlarge(lean)} makes this switch automatic, which suits a deposit written in the last line of a do-file whose data grow month by month. Second, \texttt{datadeposit} reads more than Stata datasets. Point the \texttt{files()} or \texttt{folder()} option at text, Excel, or SPSS files, and \texttt{datadeposit} identifies each file's type by its contents. A pipe-delimited export named \texttt{.txt} deposits correctly, a column of ZIP codes keeps its leading zeros, and a file that is not a table is refused with the reason.
 
@@ -8368,7 +8385,7 @@ This appendix helps you install packages and configure the accounts used by the 
 
 \paragraph{Packages.} Our companion file \texttt{01\_install.do} installs our own packages and the community-contributed packages that the chapters use, including \texttt{googlesheets} and the dashboard tools. The \texttt{googlesheets} command works only after you complete the account setup described below. Each chapter's Package Integration box gives the installation commands for its tools, and Appendix~\ref{app:toolkit} is a guide to the packages. If Stata reports \enquote{command unrecognized}, type \texttt{which} followed by the command name to check whether Stata can find the command. If an installation failed, read the download error earlier in your log, and then try again.
 
-\paragraph{API keys and \texttt{profile.do} hygiene.} Some sources need a free key. Request each key once (Census at \texttt{api.census.gov/data/key\_signup.html}, and FRED at \texttt{fred.stlouisfed.org} if you use \texttt{import fred}, which the book's examples do not require), and then store it where shared code will never see it:
+\paragraph{API keys and \texttt{profile.do} hygiene.} Some sources need a free key. Request each key once (Census at \path{api.census.gov/data/key_signup.html}, and FRED at \texttt{fred.stlouisfed.org} if you use \texttt{import fred}, which the book's examples do not require), and then store it where shared code will never see it:
 \begin{itemize}
     \item Put \texttt{global censuskey "YOUR\_KEY"} in your \texttt{profile.do}, which Stata runs at startup, so the key loads automatically and stays out of your do-files.
     \item If you use FRED, run \texttt{set fredkey YOUR\_KEY, permanently} once, and Stata stores the key for future sessions.
@@ -8382,7 +8399,7 @@ This appendix helps you install packages and configure the accounts used by the 
     \item Create a free project at \texttt{console.cloud.google.com}; any name will do. The project is only a container that Google uses to track the permission you are about to grant.
     \item Inside that project, switch on both the Google Sheets API and the Google Drive API. Stata calls both, so enabling one and not the other is the most common reason a first run fails.
     \item On the consent screen, choose \emph{External}, add your own Google address as a test user, and grant the three scopes that the package requests: \texttt{.../auth/spreadsheets}, \texttt{.../auth/drive.file}, and \texttt{.../auth/drive.metadata.readonly}. This is where you say which account Stata may act as and what it may touch.
-    \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google. Save it somewhere stable, such as \texttt{\~{}/.config/stata-googlesheets/client.json}.
+    \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google. Save it somewhere stable, such as \texttt{\textasciitilde/.config/stata-googlesheets/client.json}.
     \item Point Stata to your credentials file with a global, \texttt{global GS\_CLIENT "\ldots"}. We suggest you put this line in your \texttt{profile.do} so that you set the path once and never paste it into a script you share.
     \item Run any \texttt{googlesheets} command. A browser opens, and you pick your account and click \emph{Allow}. Stata then saves a reusable token next to your credentials file, and all later calls run without opening a browser.
 \end{enumerate}
@@ -8398,7 +8415,7 @@ This appendix helps you install packages and configure the accounts used by the 
 Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did}). Here we introduce related designs, the circumstances in which you might consider them, and Stata commands for investigating them further. Begin by writing down how people or sites received the program, which outcomes you observe before and after the program began, and which untreated units could provide a comparison. A staggered rollout across districts may support difference-in-differences, and an eligibility threshold may support regression discontinuity. Neither one makes the design credible on its own. Use the entries below to identify the assumptions you would need to defend, then consult the specialist references before estimating a program effect.
 
 \begin{description}
-    \item[Staggered treatment timing.] If units adopt a policy at different times, consider \texttt{csdid} (Callaway and Sant'Anna) or \texttt{jwdid} (Wooldridge). Stata~18 and later add the official \texttt{hdidregress} and \texttt{xthdidregress} commands. Their regression-adjustment and (augmented) inverse-probability-weighting estimators follow Callaway and Sant'Anna, and their extended two-way fixed-effects estimator follows Wooldridge. These approaches address the problems that arise when plain two-way fixed effects uses already-treated units as comparisons and treatment effects change over time. Read an event-study plot together with your account of how the program was assigned. \emph{Caveat:} similar pre-trends in the observed years cannot establish the parallel trends assumption for untreated outcomes after adoption.\marginnote{In Goodman-Bacon's basic decomposition, the weights on the $2\times2$ comparisons are nonnegative. The problem is that some comparisons use already-treated units whose outcomes may still be changing because of treatment. Negative weights can arise in the separate representation in terms of the underlying treatment effects. Adding leads and lags to a conventional two-way fixed-effects regression does not generally fix this problem.}
+    \item[Staggered treatment timing.] If units adopt a policy at different times, consider \texttt{csdid} (Callaway and Sant'Anna) or \texttt{jwdid} (Wooldridge). Stata~18 and later add the official \texttt{hdidregress} and \texttt{xthdidregress} commands. Their regression-adjustment and (augmented) inverse-probability-weighting estimators follow Callaway and Sant'Anna, and their extended two-way fixed-effects estimator follows Wooldridge. These approaches address the problems that arise when plain two-way fixed effects uses already-treated units as comparisons and treatment effects change over time. Read an event-study plot together with your account of how the program was assigned. \emph{Caveat:} similar pre-trends in the observed years cannot establish the parallel trends assumption for untreated outcomes after adoption.\marginnote[-40mm]{In Goodman-Bacon's basic decomposition, the weights on the $2\times2$ comparisons are nonnegative. The problem is that some comparisons use already-treated units whose outcomes may still be changing because of treatment. Negative weights can arise in the separate representation in terms of the underlying treatment effects. Adding leads and lags to a conventional two-way fixed-effects regression does not generally fix this problem.}
     \item[Sharp eligibility cutoff.] If a rule assigns treatment at a threshold, regression discontinuity compares units just above the threshold with units just below. Estimate the effect with \texttt{rdrobust}, inspect the density of the running variable with \texttt{rddensity}, and plot outcomes with \texttt{rdplot}. Check whether another policy also changes at the cutoff and whether applicants could precisely manipulate their position relative to it. \emph{Caveat:} a density test by itself cannot establish credible assignment, and the estimate applies only at the cutoff.\marginnote{The bandwidth sets how far from the cutoff an observation can be and still enter the local estimate. Report the selected bandwidth along with the number of observations on either side of the cutoff, and check the sensitivity of your estimate to reasonable alternatives. The robust bias-corrected interval accounts for estimating and correcting smoothing bias. It is not simply an interval widened because the bandwidth was chosen from the data.}
     \item[A single treated unit.] If one state or site is treated, synthetic control (\texttt{synth}) uses a weighted combination of untreated units to approximate its pre-treatment outcome path. Compare the post-treatment gap with placebo gaps obtained by assigning treatment to donors, taking their pre-treatment fit into account. \emph{Caveat:} the donors must offer a credible untreated comparison and be unaffected by the intervention.\marginnote{Inspect the donor weights, and rerun the analysis with the influential donors left out. A large weight on one donor is not by itself evidence of a failed match, but it is a reason to examine that donor's comparability. Even with a close pre-treatment fit, results may mislead if a donor is hit by a different shock in the post-treatment period.}
     \item[Panels with time-varying shocks.] Synthetic difference-in-differences (\texttt{sdid}) adds unit and time weights to a DiD, and the weights adjust for pre-trends and common shocks together. \emph{Caveat:} you will still have to explain the weights to readers, and that is its own communication job (Chapter~\ref{ch:graphs}).
@@ -8523,6 +8540,7 @@ For this example, we collect the files, the run command, and the outputs in one 
 
 \paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale. Thirteen yearly CSVs of about 400\,MB each must be stacked without exhausting memory. The do-file reads one year at a time and only columns 4 through 34 (the \texttt{colrange()} option), which hold every field it uses. It keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math) and appends that slice before the next file loads. It then collapses to one row per school-grade-subject-year and builds a panel ID:
 \par
+\needspace{\dimexpr\baselineskip*"F\relax}% keep the listing on one page ("F = 15 lines)
 {\footnotesize
 \begin{verbatim}
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
@@ -8625,7 +8643,8 @@ Every worked example in this book runs on data you can put your hands on, and th
 \footnotesize
 \caption[Datasets used in this book]{Datasets in the book's examples, with each dataset's source and the chapters that use it.}
 \label{tab:app-data}
-\begin{tabular}{p{3.4cm}p{4.6cm}p{2.6cm}p{2.2cm}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}p}% ragged-right p-column
+\begin{tabular}{Y{3.4cm}Y{4.6cm}Y{2.6cm}Y{2.2cm}}
 \hline
 Data & Where it comes from & One row per & Chapters \\
 \hline
@@ -8640,7 +8659,7 @@ BLS QCEW & Quarterly wage API at \texttt{data.bls.gov/cew} & county-quarter & \r
 BLS LAUS & No-key BLS public API, read with \texttt{webapi} & state- or county-month & \ref{ch:apis} \\
 Common Core of Data & Urban Institute Education Data Portal (\texttt{educationdata}) & district-year & \ref{ch:apis} \\
 CDC PLACES & Socrata endpoint at \texttt{data.cdc.gov} & county, tract, or ZIP area & \ref{ch:apis}, \ref{ch:claims} \\
-CDC PRAMS & One public Excel workbook of 2022 indicators, shipped in \texttt{code/appendix\_d/prams/} & jurisdiction & \ref{ch:noapi}, \ref{app:walkthroughs} \\
+CDC PRAMS & One public Excel workbook of 2022 indicators, shipped in \path{code/appendix_d/prams/} & jurisdiction & \ref{ch:noapi}, \ref{app:walkthroughs} \\
 Texas STAAR & Education Data Center repository, version~3.1, one public zip & school-grade-subject-year & \ref{ch:workshop}, \ref{ch:panels}, \ref{app:walkthroughs} \\
 Census and ACS endpoints & The API patterns of Chapter~\ref{ch:apis} & varies by pull & \ref{ch:apis} \\
 Simulated data & Built in each chapter's do-file with a fixed seed (most use \texttt{set seed 20260704}) & varies by demonstration & \ref{ch:embedded}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:tools} \\
@@ -8649,10 +8668,12 @@ Simulated data & Built in each chapter's do-file with a fixed seed (most use \te
 \end{table*}
 
 \backmatter
+\pagestyle{scrheadings}
 \pagelayout{margin}
 
 \chapter*{Afterword}
 \addcontentsline{toc}{chapter}{Afterword}
+\markboth{Afterword}{Afterword}
 Chapter~\ref{ch:embedded} opened with a Thursday-afternoon email in which a foundation officer asked whether the program was reaching the rural students it promised. You can now answer that email by Monday and explain how you got the answer. You start with the definition of rural that you and the officer agreed on. You count each enrolled student once, report the number of students with no location on file, and compare the proportion of rural students with the program's target. You keep all of the source files, the code, the log, and the dated exhibit, so that a colleague can check your number and run your analysis again next quarter. The four principles of Chapter~\ref{ch:embedded} describe what the program gains from working in this way. The answer is actionable because it is tied to a decision, and extensible because the pipeline accepts the next data delivery. It is accessible because the intended audience can read it, and replicable because another analyst can trace it from the raw files.
 
 The habit that runs through every chapter is to write down a consequential choice before you see the result it could change. In the scoping note you define the decision and the deadline. In the extraction contract you record what you expect a data source to return. In the analysis plan you name the comparison, in the deliverable specification you state what the audience will receive, and in the disclosure record you explain what left the protected environment. When you write a command of your own, as in Chapter~\ref{ch:tools}, the syntax statement plays the same role for the researchers who will use it. With these records in hand, you can show a skeptical reader which choices you made before the analysis and which you changed because of new evidence.

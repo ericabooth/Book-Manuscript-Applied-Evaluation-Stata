@@ -65,16 +65,9 @@ The per-characteristic detail is more useful than the single split, and it reads
 
 Draft the claim sentence before the \texttt{oaxaca} call, and give it the shape a decomposition demands: \enquote{of the 15 percent wage gap, about a fifth reflects measured characteristics, driven by schooling; the rest is unexplained by anything we measured.} A board hears that sentence and nothing more. A funder's paragraph keeps the sentence and adds the per-characteristic figure plus the caveat that unexplained is not a synonym for discrimination. The technical appendix records what both dropped: the full \texttt{oaxaca, detail} output, the covariate list, and the choice of pooled reference\marginnote[-13mm]{The choice of pooled reference moves the explained/unexplained split, and it is the first thing a technical reader will ask about.}.
 
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{images/ch08_oaxaca.png}
-\caption[The explained part of a wage gap, characteristic by characteristic]{Endowment (explained) contributions of education, experience, tenure, hours, and union status to the white--Black log-wage gap in \texttt{nlsw88}, in a twofold Blinder--Oaxaca decomposition with a pooled reference. Education alone ($-0.068$) contributes more than the whole net explained gap ($-0.035$), while the other characteristics push in the opposite direction and offset about half of the education contribution. Points left of zero widen the gap, and points right of zero narrow the gap. Most of the gap, however, is \emph{unexplained} and not shown here, which is a limit of the method. Built by \texttt{ch08\_oaxaca.do}.}
-\label{fig:ch08-oaxaca}
-\end{figure*}
-
 Community-contributed commands run this decomposition and turn it into a figure or a report table, and the box below collects them with their install lines.
 
-\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}}]
+\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}},nobreak=false]
 \textbf{Use what exists:} Jann's three community-contributed commands on SSC run, draw, and table a Blinder--Oaxaca decomposition in one sitting:
 \begin{itemize}
     \item \texttt{oaxaca} (Jann) \emph{runs} twofold and threefold decompositions with pooled or group references, breakdowns by characteristic through the \texttt{detail} option, and robust or bootstrapped standard errors. \texttt{ssc install oaxaca}.
@@ -83,6 +76,13 @@ Community-contributed commands run this decomposition and turn it into a figure 
 \end{itemize}
 When the outcome is not a mean, the family extends: \texttt{oaxaca\_rif} and \texttt{rifhdreg} (Rios-Avila) decompose \emph{distributional} statistics (a median, a 90/10 ratio) via recentered influence functions, a device that turns a quantile or ratio into a per-person variable an ordinary regression can then decompose. \texttt{mvdcmp} (Powers, Yoshioka, Yun) handles nonlinear models like logit and probit. Reach for those when the gap you care about is in the tails, not the average.
 \end{kaobox}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/ch08_oaxaca.png}
+\caption[The explained part of a wage gap, characteristic by characteristic]{Endowment (explained) contributions of education, experience, tenure, hours, and union status to the white--Black log-wage gap in \texttt{nlsw88}, in a twofold Blinder--Oaxaca decomposition with a pooled reference. Education alone ($-0.068$) contributes more than the whole net explained gap ($-0.035$), while the other characteristics push in the opposite direction and offset about half of the education contribution. Points left of zero widen the gap, and points right of zero narrow the gap. Most of the gap, however, is \emph{unexplained} and not shown here, which is a limit of the method. Built by \texttt{ch08\_oaxaca.do}.}
+\label{fig:ch08-oaxaca}
+\end{figure*}
 
 \section{When only a causal claim will do: a working DiD kit}\label{sec:did}
 Sometimes a comparison is not enough, even one decomposed characteristic by characteristic, and the question is causal: did this policy \emph{cause} this change, net of what would have happened anyway? For that question, we teach one causal method end to end, difference-in-differences\index{difference-in-differences} (DiD), which we regard as the right first choice because policy rollouts so often supply its ingredients: some units change, others do not, and the timing separates them. By the end of the section, you will be able to build a rollout whose true effect you know, watch a one-line two-way fixed-effects regression miss it, recover it with \texttt{csdid}, and show the event-study plot before quoting the headline number. You will want that sequence in hand when a board member asks how you know the change came from the program.
@@ -191,7 +191,7 @@ Std. errors: analytical (influence function); 95% pointwise bands
          .     4.61741     .279789     4.61741     .279789 
 \end{verbatim}
 }
-Run the sense check on the pair: the estimator that keeps its comparison group clean recovers 4.62 compared with a truth of 4.83, within one standard error, while the naive regression misses by almost a unit and a half in the same data. The 95~percent interval, $4.62 \pm 1.96 \times 0.28$ or 4.07 to 5.17, covers the truth.\marginnote[-5mm]{Both estimates come from one panel and one seed, yet they differ by more than a unit, and only the clean-comparison interval covers the truth.} Table~\ref{tab:did-compare} lays the three numbers side by side.
+Run the sense check on the pair: the estimator that keeps its comparison group clean recovers 4.62 compared with a truth of 4.83, within one standard error, while the naive regression misses by almost a unit and a half in the same data. The 95~percent interval, $4.62 \pm 1.96 \times 0.28$ or 4.07 to 5.17, covers the truth.\marginnote[-14mm]{Both estimates come from one panel and one seed, yet they differ by more than a unit, and only the clean-comparison interval covers the truth.} Table~\ref{tab:did-compare} lays the three numbers side by side.
 
 \begin{table*}[htbp]
 \centering
@@ -227,7 +227,7 @@ estat event
 csdid_plot
 \end{verbatim}
 }
-In \texttt{csdid} 2.0, \texttt{csdid\_plot} draws a quick look and takes no styling options. The \texttt{csdid\_plot, saving()} variant writes the plotted numbers to a dataset instead, and \texttt{ch08\_did.do} draws Figure~\ref{fig:event} from them with \texttt{twoway}. We read the figure in two passes. First, the left half, the pre-treatment periods: each point sits near zero with an interval that covers zero, yet the joint pretest that \texttt{csdid} prints after estimation has a $p$-value of 0.04. In this simulation parallel trends\index{parallel trends} hold by construction, so the small $p$-value is a false alarm, the kind a 5~percent test raises about one time in twenty. On real data you cannot know that, so treat a small pretest $p$-value as a reason to look harder at the pre-period and the program's history, not as an automatic verdict either way.\marginnote{Flat pre-trends are reassurance, not proof. Parallel trends is an assumption about the unobserved counterfactual that no pre-period can verify. \textcite{rambachan2023honest} turn this into a sensitivity analysis: their \texttt{honestdid} asks how large a violation of parallel trends your headline effect could survive, and reports the answer as a breakdown value.} Then the right half, the post-treatment periods: the effect enters at about~1.8 in the first exposed period and climbs roughly one unit per period, tracing the dynamic effect we built in and passing~6 five periods out on its way to about~8.6 at the far edge. We show the pre-trend reading first because an audience that has checked it is more ready to believe the ramp.
+In \texttt{csdid} 2.0, \texttt{csdid\_plot} draws a quick look and takes no styling options. The \texttt{csdid\_plot, saving()} variant writes the plotted numbers to a dataset instead, and \texttt{ch08\_did.do} draws Figure~\ref{fig:event} from them with \texttt{twoway}. We read the figure in two passes. First, the left half, the pre-treatment periods: each point sits near zero with an interval that covers zero, yet the joint pretest that \texttt{csdid} prints after estimation has a $p$-value of 0.04. In this simulation parallel trends\index{parallel trends} hold by construction, so the small $p$-value is a false alarm, the kind a 5~percent test raises about one time in twenty. On real data you cannot know that, so treat a small pretest $p$-value as a reason to look harder at the pre-period and the program's history, not as an automatic verdict either way.\marginnote[-18mm]{Flat pre-trends are reassurance, not proof. Parallel trends is an assumption about the unobserved counterfactual that no pre-period can verify. \textcite{rambachan2023honest} turn this into a sensitivity analysis: their \texttt{honestdid} asks how large a violation of parallel trends your headline effect could survive, and reports the answer as a breakdown value.} Then the right half, the post-treatment periods: the effect enters at about~1.8 in the first exposed period and climbs roughly one unit per period, tracing the dynamic effect we built in and passing~6 five periods out on its way to about~8.6 at the far edge. We show the pre-trend reading first because an audience that has checked it is more ready to believe the ramp.
 
 \begin{figure*}[htbp]
 \centering
@@ -430,12 +430,6 @@ graph export "$figures/ch08_tornado.png", ///
 \end{verbatim}
 }
 
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{ch08_tornado.png}
-\caption[ROI tornado from a Monte Carlo]{Sensitivity of the return-on-investment estimate to the uncertain inputs, one bar per input, longest at the top (simulated, seed \texttt{20260704}). Each bar is the swing in ROI as that input alone moves between the low and high ends of its plausible range, with all other inputs held at their central values. The earnings gain and the persistence horizon dominate, while the discount rate barely registers.}
-\label{fig:tornado}
-\end{figure*}
 
 For routine ROI pricing, \texttt{roisim} runs the whole simulation, tornado sweep included, as one installable command, described in the next box.
 
@@ -462,8 +456,15 @@ display "median ROI = " r(p50)
 display "Pr(ROI>0)  = " r(prpos)
 \end{verbatim}
 }
-The command reports a median ROI of about 1.48, in line with the hand-coded median of 1.47, and a break-even probability \texttt{r(prpos)} of 0.97, which confirms in one number what the percentile table said the long way: discounted benefits exceed costs across nearly all draws under these assumptions. \texttt{roisim} also prints the tornado sweep, and it ranks the inputs as Section~\ref{sec:roi} argued: effect first, then horizon, with cost and discount far behind. The saved \texttt{r(tornado)} matrix holds the sweep for a figure like Figure~\ref{fig:tornado}. Its swings differ from the figure's because \texttt{roisim} sweeps the effect over $\pm 1.96$ standard errors and the cost and discount over their full ranges, while the figure uses roughly the 10th and 90th percentiles of the input draws.\marginnote{Keep the v0.1.1 caveat visible. Effect draws are Normal and cost draws Uniform, drawn independently, so \texttt{roisim} does not yet model correlated inputs. When two assumptions move together (a larger effect that also costs more to deliver), the independent draws overstate how much the tails cancel, and the hand-coded loop, where you control the joint draw, remains the safe fallback.}
+The command reports a median ROI of about 1.48, in line with the hand-coded median of 1.47, and a break-even probability \texttt{r(prpos)} of 0.97, which confirms in one number what the percentile table said the long way: discounted benefits exceed costs across nearly all draws under these assumptions. \texttt{roisim} also prints the tornado sweep, and it ranks the inputs as Section~\ref{sec:roi} argued: effect first, then horizon, with cost and discount far behind. The saved \texttt{r(tornado)} matrix holds the sweep for a figure like Figure~\ref{fig:tornado}. Its swings differ from the figure's because \texttt{roisim} sweeps the effect over $\pm 1.96$ standard errors and the cost and discount over their full ranges, while the figure uses roughly the 10th and 90th percentiles of the input draws.\marginnote[-42mm]{Keep the v0.1.1 caveat visible. Effect draws are Normal and cost draws Uniform, drawn independently, so \texttt{roisim} does not yet model correlated inputs. When two assumptions move together (a larger effect that also costs more to deliver), the independent draws overstate how much the tails cancel, and the hand-coded loop, where you control the joint draw, remains the safe fallback.}
 \end{kaobox}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{ch08_tornado.png}
+\caption[ROI tornado from a Monte Carlo]{Sensitivity of the return-on-investment estimate to the uncertain inputs, one bar per input, longest at the top (simulated, seed \texttt{20260704}). Each bar is the swing in ROI as that input alone moves between the low and high ends of its plausible range, with all other inputs held at their central values. The earnings gain and the persistence horizon dominate, while the discount rate barely registers.}
+\label{fig:tornado}
+\end{figure*}
 
 Reported as a distribution, the ROI gives funders a range to plan against and promises no more than the inputs support. A bare point estimate does neither.
 
@@ -493,6 +494,7 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
+\needspace{\textwidth}
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)
@@ -525,6 +527,6 @@ When you want the data to \emph{find} the subgroups rather than test the ones yo
   \item \emph{Predict, then check.} Before you run anything, write down whether the naive two-way fixed-effects estimate will land above or below the true ATT when the built-in effect \emph{grows} over time. Then run the regression and confirm the sign of the gap you predicted.
   \item \emph{Break the never-treated coding.} In \texttt{ch08\_did.do}, replace the zero cohort value of the never-treated units with a period inside the panel (say 7). Rerun \texttt{csdid}, read the printed warning, and watch the distance between the aggregate and 4.83 grow without the clean comparison group. A value past the last period, such as 13, changes nothing, because units with such a value remain never treated within the panel. Restore the zero and confirm an estimate of 4.62 again.
   \item Rerun the ROI Monte Carlo with the earnings gain drawn from \texttt{rnormal(3000, 900)}, then predict whether widening that gain's standard deviation to 1500 will move the median ROI or mainly fatten the loss tail below the tenth percentile. Rerun and check your prediction against \texttt{summarize roi, detail}.
-  \item \emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{effect(3000) se(900) costlow(3800) costhigh(4600) discountrange(0.02 0.07) horizonrange(3 5) seed(20260706)}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.
+  \item \sloppy\emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{\mbox{effect(3000)} \mbox{se(900)} \mbox{costlow(3800)} \mbox{costhigh(4600)} \mbox{discountrange(0.02 0.07)} \mbox{horizonrange(3 5)} \mbox{seed(20260706)}}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep, then say in one sentence which input a board should argue about first and why the discount rate is not it.
   \item \emph{Start the ledger.} For exercise 1, keep a robustness ledger with one row per \texttt{csdid} variant (date, specification, N, estimate, standard error, why run, kept or dropped). Run at least three variants: an alternative comparison group, a dropped cohort, and a placebo outcome. Write the board version of the ledger's findings in one sentence, and an appendix footnote of one line for the dropped variant.
 \end{enumerate}

@@ -96,22 +96,9 @@ The row for \texttt{wage} shows 2{,}246 observations, 967 distinct values, and a
 
 In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that opened this chapter and trace it through the full workflow, mapping each step to the later chapter where we build it.
 
-\begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
-\textbf{Scenario.} In the Thursday email, a funder asks whether the program is reaching rural students or mostly suburban students near the host sites. There is an enrollment spreadsheet, and you have until Monday.
-
-\medskip
-\textbf{The approach.}
-\begin{enumerate}
-    \item \textbf{Ingest} the shared-drive folder of enrollment exports into one clean dataset (\texttt{convertanything}\index{convertanything@\texttt{convertanything}}, Chapter~\ref{ch:noapi}).
-    \item \textbf{Classify} students using the program's agreed rural definition and a matching geographic identifier. A county crosswalk (a two-column lookup file mapping counties to a rural flag) requires county codes, while ZIP codes need a documented ZIP-to-county conversion first (Chapter~\ref{ch:panels}).
-    \item \textbf{Benchmark} the share of enrollees classified as rural against the program's agreed target. If you also compare reach with the eligible population, pull population counts for the same geography, age range, and rural definition (Chapter~\ref{ch:apis}).
-    \item \textbf{Communicate} the findings with a single bar chart of observed versus targeted rural share, plus a two-sentence takeaway (Chapter~\ref{ch:graphs}).
-\end{enumerate}
-Before calculating rural shares by site, deduplicate the data so that each enrolled student counts once, and agree on how to handle any records that cannot be classified. Divide the number of students classified as rural by the number with a usable classification, and report the unclassified count alongside the rural share. Some ZIP codes straddle county boundaries, in which case a ZIP-to-county lookup may yield several candidate counties. Use a documented allocation rule or find a more precise address, and never count a student twice across matches. A shortfall identifies a site to investigate, though deciding whether moving the site would help still requires staff knowledge of recruitment, transport, and eligibility.
-\end{appliedexample}
-
 Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer she can act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command is printed above the figure, and the do-file adds the size and margin settings. The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global that the control file in Chapter~\ref{ch:workshop} defines.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 {\footnotesize
 \begin{verbatim}
 graph bar (asis) target observed, ///
@@ -127,6 +114,21 @@ graph export "$figures/ch01_reach.png", ///
     replace width(2400)
 \end{verbatim}
 }
+
+\index{convertanything@\texttt{convertanything}}%
+\begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
+\textbf{Scenario.} In the Thursday email, a funder asks whether the program is reaching rural students or mostly suburban students near the host sites. There is an enrollment spreadsheet, and you have until Monday.
+
+\medskip
+\textbf{The approach.}
+\begin{enumerate}
+    \item \textbf{Ingest} the shared-drive folder of enrollment exports into one clean dataset (\texttt{convertanything}, Chapter~\ref{ch:noapi}).
+    \item \textbf{Classify} students using the program's agreed rural definition and a matching geographic identifier. A county crosswalk (a two-column lookup file mapping counties to a rural flag) requires county codes, while ZIP codes need a documented ZIP-to-county conversion first (Chapter~\ref{ch:panels}).
+    \item \textbf{Benchmark} the share of enrollees classified as rural against the program's agreed target. If you also compare reach with the eligible population, pull population counts for the same geography, age range, and rural definition (Chapter~\ref{ch:apis}).
+    \item \textbf{Communicate} the findings with a single bar chart of observed versus targeted rural share, plus a two-sentence takeaway (Chapter~\ref{ch:graphs}).
+\end{enumerate}
+Before calculating rural shares by site, deduplicate the data so that each enrolled student counts once, and agree on how to handle any records that cannot be classified. Divide the number of students classified as rural by the number with a usable classification, and report the unclassified count alongside the rural share. Some ZIP codes straddle county boundaries, in which case a ZIP-to-county lookup may yield several candidate counties. Use a documented allocation rule or find a more precise address, and never count a student twice across matches. A shortfall identifies a site to investigate, though deciding whether moving the site would help still requires staff knowledge of recruitment, transport, and eligibility.
+\end{appliedexample}
 
 \begin{figure*}[htbp]
 \centering
@@ -174,7 +176,7 @@ Before the first analysis runs, you and the program agree on a one-page charter 
 \caption[The one-page charter's four clauses]{The four clauses named in a workable charter, with the pressure each clause defuses once the data are unblinded. The right column shows why a clause signed while the result was still abstract is easier to keep. Exercise~7 asks you to draft these four for a project you are on now.}
 \label{tab:ch01-viz-charter}
 \footnotesize
-\begin{tabular}{@{}p{2.0cm}p{3.6cm}p{3.5cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
 \hline
 \textbf{Clause} & \textbf{What it fixes in writing} & \textbf{Pressure it defuses} \\
 \hline
@@ -191,7 +193,7 @@ Program directors have reason to sign these charters, because a charter also pro
 \subsection{Logic models, indicators, and standards, restated as tests}
 If you trained as an evaluator, the four principles will read as restatements of tools you already use, and that is deliberate. The principles keep the standard toolkit and turn its parts into tests a script can pass or fail. Take the logic model\index{logic model} you already draw in the Kellogg tradition \parencite{kellogg2004logic}, which lists activities, outputs, and outcomes in the units staff plan in. To make that model extensible and actionable, take it one step further: wire each cell to a named variable in a dataset, so next year's column of the model fills itself when the pipeline reruns. Or take the outcome indicators \textcite{hatry2006performance} asks an agency to track on a regular cycle. A small team can afford that cycle only when the tracking is replicable, because a workflow that needs a day of hand-editing per quarter decays into a stale spreadsheet by year two.
 
-The logic model is the one artifact in that toolkit that an evaluator and a program must draw together. Picture the meeting where you build it. You stand at a whiteboard with the program director and two front-line staff, sketching the program's theory of change\index{theory of change}\marginnote{A theory of change\index{theory of change} is the claimed chain from what a program does to what it hopes will change.}. The temptation in the room is to draw boxes and arrows everyone can nod at. \textcite{funnell2011purposeful} warn against those decorative diagrams and press for something harder: write each causal link as a claim someone at the whiteboard could doubt, so the model marks which step in the chain a study will put to the test. They also treat building the model with the people who run the program as part of its value, not a step before it. \textcite{weiss1998evaluation} called the underlying discipline theory-based evaluation, and the whiteboard makes it a shared drawing. When the director agrees, marker in hand, that one link is the doubtful one, you know which number to produce, and program staff know which result would change their minds.
+The logic model is the one artifact in that toolkit that an evaluator and a program must draw together. Picture the meeting where you build it. You stand at a whiteboard with the program director and two front-line staff, sketching the program's theory of change\index{theory of change}\marginnote{A theory of change is the claimed chain from what a program does to what it hopes will change.}\index{theory of change}. The temptation in the room is to draw boxes and arrows everyone can nod at. \textcite{funnell2011purposeful} warn against those decorative diagrams and press for something harder: write each causal link as a claim someone at the whiteboard could doubt, so the model marks which step in the chain a study will put to the test. They also treat building the model with the people who run the program as part of its value, not a step before it. \textcite{weiss1998evaluation} called the underlying discipline theory-based evaluation, and the whiteboard makes it a shared drawing. When the director agrees, marker in hand, that one link is the doubtful one, you know which number to produce, and program staff know which result would change their minds.
 
 For an embedded evaluator, a shared logic model does a job that a diagram drawn alone cannot. The program describes its work in activities and beliefs, the evaluator needs outcomes and variables, and the shared model is where those two vocabularies meet, one row at a time. Figure~\ref{fig:ch01-viz-logic} shows both kinds of work on one model. Naming the rural-reach link as the tested step and tying it to a variable in the enrollment export is the measurement work of Chapter~\ref{ch:trust}, while stating the threshold that would count as success is the alignment work of the written agreements in Section~\ref{sec:literacy}. An embedded evaluator revises the logic model every cycle rather than filing it after the kickoff meeting, because a model built this way is a working description of what the program believes and what the evaluator will check.
 
@@ -224,7 +226,7 @@ You will work with a handful of public datasets throughout this book, among them
 \footnotesize
 \caption[The book's running datasets]{The running datasets. All six are public, and the last column gives the route to the data. Appendix~\ref{app:setup} gives the full setup for the ACS, the one dataset that needs a free key.}
 \label{tab:data}
-\begin{tabular}{@{}p{2.5cm}p{3.4cm}p{2.1cm}p{3.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
 \hline
 \textbf{Dataset} & \textbf{What it is} & \textbf{Unit} & \textbf{How to get it} \\
 \hline
@@ -240,6 +242,7 @@ BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four lines and needs no key:
 \par
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"

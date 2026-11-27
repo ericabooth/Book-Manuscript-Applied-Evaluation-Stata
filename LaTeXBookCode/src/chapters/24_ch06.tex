@@ -350,7 +350,7 @@ Once you have the output, do three things with it. Put the receipt in the method
 \section{Document the panel as you combine the yearly files}\label{sec:ch06-ecosystem}
 Each tool in this book so far solved one problem in isolation: a folder layout in Chapter~\ref{ch:workshop}, a converter and a stacker in Chapter~\ref{ch:noapi}, a codebook in Chapter~\ref{ch:surveys}, lineage tags in Section~\ref{sec:lineage}, and a map of the joins in Section~\ref{sec:ch06-mergemap}. A real project meets all of those problems in the same week, so this section connects the tools into one workflow and walks it end to end on a small, complete example. As Chapter~\ref{ch:embedded} described, the workflow extends \textcite{long2009workflow} to the parts of a project an evaluation shop cannot take as given: metadata that must survive years of merges, column names that drift across vintages, extracts that arrive with undocumented surprises, and a reviewer who needs to correct the record without touching the data. Figure~\ref{fig:ch06-ecosystem} shows the whole route on one page. The steps below execute the workflow directly, and the companion do-file \texttt{ch06\_provenance.do} reruns every step with assertions attached.
 
-\begin{figure*}[p]
+\begin{figure*}[!tp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\footnotesize, node distance=9mm]

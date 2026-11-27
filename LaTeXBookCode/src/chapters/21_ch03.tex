@@ -43,7 +43,7 @@ The first step is to build the request. Nearly all of the addresses in this chap
 \node[annot, below=4mm of pathA.south, xshift=6mm] (key)
   {some endpoints add a free \emph{key} identifying you to the server};
 \end{tikzpicture}
-\caption[Anatomy of an API request]{The QCEW request selects a county and quarter within the URL path. In \texttt{data.bls.gov/cew/data/api/2023/1/area/48453.csv}, \texttt{2023/1} selects the year and quarter and \texttt{48453} selects Travis County. This URL has no query string. Services that use a query string place it after a question mark.}
+\caption[Anatomy of an API request]{The QCEW request selects a county and quarter within the URL path. In \texttt{data.bls.gov/\allowbreak cew/\allowbreak data/\allowbreak api/\allowbreak 2023/\allowbreak 1/\allowbreak area/\allowbreak 48453.csv}, \texttt{2023/1} selects the year and quarter and \texttt{48453} selects Travis County. This URL has no query string. Services that use a query string place it after a question mark.}
 \label{fig:ch03-viz-anatomy}
 \end{figure*}
 
@@ -279,7 +279,7 @@ Without an explicit row limit, a Socrata endpoint returns only the first 1{,}000
 When a grant narrative says \enquote{this community has real need}, these two sources let you put a number beside the claim.
 
 \section{Three routes from Stata to any API}\label{sec:threeroutes}
-Nearly every API you are likely to encounter reduces to one of three routes, and once you can tell which route a new endpoint needs, you can reuse a template instead of learning each agency from scratch. The first route is a bare \texttt{import delimited} from a URL, which works whenever the endpoint returns comma-separated text and needs no login, as the QCEW and PLACES endpoints earlier in this chapter do. The second route is for endpoints that return JSON or require an authorization token, and it is the one that used to mean writing Python. The \texttt{webapi}\index{webapi@\texttt{webapi}} command (Section~\ref{sec:webapi}) now collapses it into a single line. The third route runs the other direction, pushing data out to a web service\marginnote{The \texttt{googlesheets}\index{googlesheets@\texttt{googlesheets}} and \texttt{googlechart}\index{googlechart@\texttt{googlechart}} tools of Chapters~\ref{ch:sheets} and~\ref{ch:interactive} use the write-out route to publish results back to the browser.}.
+Nearly every API you are likely to encounter reduces to one of three routes, and once you can tell which route a new endpoint needs, you can reuse a template instead of learning each agency from scratch. The first route is a bare \texttt{import delimited} from a URL, which works whenever the endpoint returns comma-separated text and needs no login, as the QCEW and PLACES endpoints earlier in this chapter do. The second route is for endpoints that return JSON or require an authorization token, and it is the one that used to mean writing Python. The \texttt{webapi}\index{webapi@\texttt{webapi}} command (Section~\ref{sec:webapi}) now collapses it into a single line. The third route runs the other direction, pushing data out to a web service\marginnote{The \texttt{googlesheets} and \texttt{googlechart} tools of Chapters~\ref{ch:sheets} and~\ref{ch:interactive} use the write-out route to publish results back to the browser.}\index{googlesheets@\texttt{googlesheets}}\index{googlechart@\texttt{googlechart}}.
 
 Table~\ref{tab:ch03-viz-routes} compresses the decision to one line per route. Match an endpoint's direction, authentication requirements, and reply format to a row, and you have the command and the template.
 
@@ -409,7 +409,7 @@ The companion file \texttt{ch03\_webapi.do} runs the two live examples of this s
 
 These examples give you templates for sources that publish nested JSON records, not only flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you promise numbers from it.
 
-The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step:
+The applied example that closes the chapter pulls from three endpoints at once, and combining three replies into one panel is a step of its own. The \texttt{combineall} command, worked in full in Chapter~\ref{ch:noapi}, packages that step.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{combineall}]
 \textbf{Integrated command:} \texttt{combineall}\index{combineall@\texttt{combineall}}. The command supplies the \enquote{combine} half of the download loops above. Given a folder, \texttt{combineall} appends (or merges, or converts) every file in the folder. With a rename-map CSV (old name, new name, first year, last year), \texttt{combineall} applies vintage-aware renames, writes each variable's source into a characteristic, and reports what failed to match. A multi-year panel then takes one command instead of a fragile copy-and-edit. Chapter~\ref{ch:noapi} works the command in full. Like \texttt{webapi}, \texttt{combineall} installs from SSC in one line:

@@ -187,10 +187,7 @@ list site n praw pshrunk move in 1/3, noobs
   +--------------------------------------+
 \end{verbatim}
 }
-Site~26 recorded zero successes out of seven and would rank dead last on the raw rate. Seven cases are too few to show that the site never succeeds, and shrinkage lifts its rate to 0.160, close to the other sites. Site~11 posted 0.400 on only 15 cases and is pulled down to 0.260. All three moves are large because the denominators are small, and no site with a caseload in the hundreds appears in the list. Figure~\ref{fig:shrink} plots all 50 sites, and the smallest markers moved farthest.
-
-\begin{figure*}[htbp]
-\centering
+Site~26 recorded zero successes out of seven and would rank dead last on the raw rate. Seven cases are too few to show that the site never succeeds, and shrinkage lifts its rate to 0.160, close to the other sites. Site~11 posted 0.400 on only 15 cases and is pulled down to 0.260. All three moves are large because the denominators are small, and no site with a caseload in the hundreds appears in the list. Figure~\ref{fig:shrink}, drawn by the code below, plots all 50 sites, and the smallest markers moved farthest.
 \par
 {\footnotesize
 \begin{verbatim}
@@ -204,6 +201,9 @@ twoway (function y = x, range(0 `pmax')                   ///
     yline(`pb', lcolor(cranberry) lpattern(shortdash))
 \end{verbatim}
 }
+
+\begin{figure*}[htbp]
+\centering
 \includegraphics[width=\linewidth]{ch07_shrink.png}
 \caption[Empirical-Bayes shrinkage of small-site rates]{Raw versus empirical-Bayes rates for 50 simulated sites, with marker area showing caseload. Points on the dashed 45-degree line did not move, and the vertical distance from the line to a marker is the shrinkage. Small markers (tiny caseloads) sit far off the line, pulled hard toward the grand-mean line at 0.195, and the large markers barely move. The three most-moved sites listed above all have small denominators. Built by \texttt{ch07\_trust.do}.}
 \label{fig:shrink}
@@ -313,7 +313,9 @@ An underpowered design carries a second hazard, less familiar than the null it m
 Framing the design in MDE terms sets stakeholder expectations before data collection begins. The program director learns what the study will not be able to see, which is often the most useful thing you can tell a funder about a small study. A shortfall found before the budget locks has three levers; one found after enrollment closes has only the third.
 
 \section{Calibrating prediction intervals for new cases}\label{sec:conformal}
-When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band in three steps by hand and then in one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box below.
+When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band in three steps by hand and then in one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box that follows.
+
+A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with finite-sample coverage guaranteed under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
 \begin{restson}[What the conformal guarantee depends on]
 \begin{enumerate}
@@ -323,7 +325,6 @@ When you quote a regression's confidence interval, you are trusting the regressi
 \end{enumerate}
 \end{restson}
 
-A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with finite-sample coverage guaranteed under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
 The recipe is three steps, each with a named product, and Figure~\ref{fig:ch07-viz-recipe} tracks the product each step hands the next. Split the data once, producing a fitting half and a calibration half. Fit the model on the fitting half and predict the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:
 \begin{equation}
@@ -362,6 +363,13 @@ where $\hat f$ is the point predictor fit on the training half, $\mathcal{C}$ is
 
 The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package wraps the recipe around an ordinary Stata estimation command.
 
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{ch07_conformal.png}
+\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. Of the 2{,}229 respondents with a band, 8.2~percent fall outside the band. That share describes the observations used to train or calibrate the procedure and does not estimate coverage for future respondents. The constant width shows a limitation of the basic method, because every respondent receives the same margin even if prediction error varies across the wage distribution. Built by \texttt{ch07\_trust.do}.}
+\label{fig:ch07-conformal}
+\end{figure*}
+
 \begin{kaobox}[frametitle=Package Integration: \texttt{conformalpred}]
 \textbf{Integrated command:} \texttt{conformalpred} builds split-conformal prediction intervals for \texttt{regress} or \texttt{poisson} fits. The command splits the sample into training and calibration halves and writes lower and upper bounds for every observation. Install \texttt{conformalpred} from the book's public repository:
 \par
@@ -385,13 +393,6 @@ conformalpred, command(regress wage grade tenure) ///
 \end{verbatim}
 }
 The command splits the 2{,}229 respondents with complete wage, grade, and tenure into 1{,}144 training and 1{,}085 calibration cases, fits on the training half, and reads the half-width off the calibration residuals as $Q=5.77$ wage-dollars. It then attaches the same $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90~percent marginal coverage for new cases. The \texttt{target coverage} of 0.900 in the output restates $1-\alpha$; the command did not measure that coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{The \texttt{conformalpred} command supports \texttt{regress} and \texttt{poisson}. It excludes \texttt{logit} by design, because a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call, \texttt{e()} holds the training-half fit, so refit on the full sample before quoting coefficients.}
-
-\begin{figure*}[htbp]
-\centering
-\includegraphics[width=\linewidth]{ch07_conformal.png}
-\caption[The conformal band on \texttt{nlsw88}]{Actual hourly wage against the fitted prediction, with dashed lines at the prediction $\pm\$5.77$, the half-width selected from calibration residuals. Hollow navy circles fall inside the fitted band and red crosses fall outside. Of the 2{,}229 respondents with a band, 8.2~percent fall outside the band. That share describes the observations used to train or calibrate the procedure and does not estimate coverage for future respondents. The constant width shows a limitation of the basic method, because every respondent receives the same margin even if prediction error varies across the wage distribution. Built by \texttt{ch07\_trust.do}.}
-\label{fig:ch07-conformal}
-\end{figure*}
 
 Conformal bands give an embedded evaluator a prediction interval to quote beside the confidence interval. The confidence interval describes the average. The conformal band describes where the next case is likely to land, and it does not rely on the model's error assumptions. If a funder wants the range for one new clinic, quote this conformal interval and state the guarantee in one sentence: \enquote{for participants exchangeable with our calibration sample, this procedure targets coverage of at least 90~percent across new cases; the interval for this participant is about \$1 to \$13.} What you do next depends on the width. If a $\pm 5.77$ band is too wide for the decision at hand, look for stronger predictors or collect more calibration data. Raising the \texttt{alpha()} value buys a tighter band that misses more often, and a program officer handed an 80~percent band should be told that one new case in five will land outside it.
 

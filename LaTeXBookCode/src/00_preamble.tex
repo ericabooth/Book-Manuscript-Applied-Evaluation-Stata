@@ -223,3 +223,9 @@
 
 % Raise float ceiling: added text shifted anchors and jammed the 18-float queue (2026-07-23)
 \extrafloats{100}
+
+% hyphenat (loaded by kao.sty) prints a hyphen when a line breaks at \_ in an
+% inline name (01_-raw/). Keep the break point but print no hyphen (2026-11-27).
+\makeatletter
+\renewcommand{\BreakableUnderscore}{\leavevmode\prw@zbreak\textunderscore\discretionary{}{}{}\prw@zbreak}
+\makeatother

@@ -58,8 +58,12 @@ Because the work is recorded in logged do-files, you can review and resume it ou
 \subsection{Step 1: give the LLM an external checklist it must keep}
 The first file you create, before any code, is a plain-text checklist that you keep outside the LLM. Because the LLM forgets the middle of a long exchange (Section~\ref{sec:llm-limits}) and because a real prompt contains many requirements, we suggest you write the plan down in a Markdown file and require the LLM to update it after every step, recording what it did, or that it skipped an item and why. You can then compare the completed files and logs with the checklist to find an omitted step.
 
+A checklist is only as checkable as its steps, so we suggest you hold each step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is really two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
+
+Draw the data-touching boundary during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that ship, and anything that moves identified records. One extra checklist column, marked \texttt{llm} or \texttt{human}, settles the question in writing and in advance, which spares you from answering it badly under deadline pressure.
+
 \begin{kaobox}[frametitle=The checklist the LLM maintains: \texttt{TODO.md}]
-\par
+\par\vspace*{\medskipamount}% clear the title rule
 {\footnotesize
 \begin{verbatim}
 # Analysis checklist  (LLM updates after every step)
@@ -72,10 +76,6 @@ The first file you create, before any code, is a plain-text checklist that you k
 }
 In the system prompt (standing instructions that an assistant reads before anything you type), instruct the LLM to treat \texttt{TODO.md} as the source of truth. The LLM then reads the checklist first, works on the next unchecked item, and writes back what it did at the end of the step. The \texttt{[\textasciitilde]} marker for an item skipped on purpose, with the reason beside it, keeps a caveat from silently vanishing.
 \end{kaobox}
-
-A checklist is only as checkable as its steps, so we suggest you hold each step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is really two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
-
-Draw the data-touching boundary during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that ship, and anything that moves identified records. One extra checklist column, marked \texttt{llm} or \texttt{human}, settles the question in writing and in advance, which spares you from answering it badly under deadline pressure.
 
 \paragraph{Two more files the assistant reads first.} The checklist records what to do next. Two companion files record how to work and what has already gone wrong, so the assistant does not relearn either in every session. The first is a standing-instructions file, which many coding assistants read automatically at the start of a session. It holds the project's purpose, the folder layout and control file, the data boundary, the style rules for code and prose, and the actions that need your approval, which by default include every run. The second is a traps log, with one entry for each surprise that a run has confirmed, giving the symptom, the cause, and the fix, so the same failure costs you time only once. We suggest you have the assistant add an entry only after a run demonstrates the problem, and have it read both files before it touches the checklist.
 \par
@@ -109,6 +109,7 @@ This step is the heart of the method. The LLM drafts one do-file, you run it in 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract on purpose. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"A\relax}% keep the listing on one page ("A = 10 lines)
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
@@ -370,6 +371,7 @@ In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (f) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
+\needspace{\dimexpr\baselineskip*"F\relax}% keep the output table on one page ("F = 15 lines)
 \begin{verbatim}
 . ai_privacy_gate notes comments, genflag(pii)
 
@@ -781,8 +783,8 @@ The checks in this chapter help only if someone runs them on every project. In a
 
 The procedure names an owner, approved and prohibited uses, the data boundary, the record kept for each call, the events that trigger a review, incident handling, a retention period for records, and a process for correcting published results. As you adapt this procedure, we suggest you link each item to the project file that implements it, so the page describes controls that exist. For example, the hosted-processing boundary is recorded in the checklist of Section~\ref{sec:backbone}, and the call record is the prompt-and-version log of Section~\ref{ch13-sc-promptlog}.
 
-\begin{kaobox}[frametitle={A one-page AI-use procedure for a two-person shop}]
-\par
+\begin{kaobox}[frametitle={A one-page AI-use procedure for a two-person shop},nobreak=false]
+\par\vspace*{\medskipamount}% clear the title rule
 {\footnotesize
 \begin{verbatim}
 AI-USE PROCEDURE  (v1, reviewed each project)
