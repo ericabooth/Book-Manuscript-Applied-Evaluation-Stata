@@ -36,7 +36,7 @@ This appendix helps you install packages and configure the accounts used by the 
 \end{enumerate}
 \emph{OAuth} is a protocol that lets you authorize a program to act inside your account without giving it your password. The program saves a \emph{refresh token} and uses it to get new access without asking you again, for as long as your authorization stands. For an External app in \enquote{Testing} status using the Sheets and Drive scopes above, Google issues refresh tokens that expire after seven days.\marginnote{Google lists the Testing limit, and other reasons that tokens expire, at \url{https://developers.google.com/identity/protocols/oauth2} (checked September 2026). Google's exception for basic identity scopes does not extend to Sheets and Drive access.} An unattended weekly report can therefore stop working even though its first run succeeded. We suggest you test the renewal before scheduling the report, and adopt an authentication method that your organization permits for unattended use. If the package supports a service account, that account needs permission for the particular files it will read or write. For a response sheet set up to be readable without signing in, Chapter~\ref{ch:surveys} shows a credential-free import.
 
-\paragraph{LLM setup, hosted and local.} To use a hosted LLM, install the vendor's SDK (for example \texttt{pip install google-genai}) and keep your API key in an environment variable, never in your code. For protected data that must not leave the building, install Ollama locally, pull an LLM (\texttt{ollama pull llama3} or a Gemma model), and confirm that the local server is running before Stata calls it. Budget for the download, because a quantized 7B LLM is 4 to 5\,GB. A laptop with 16\,GB of RAM can run an LLM of this size, but the larger LLMs that rival hosted ones in quality need a GPU. Ollama serves on \texttt{localhost:11434} by default, so a \texttt{curl} to that port is the fastest check that the server is running. The LLM-agnostic wrapper of Chapter~\ref{ch:ai} lets you switch between hosted and local LLMs by changing one macro.
+\paragraph{LLM setup, hosted and local.} To use a hosted LLM, install the vendor's Python SDK and keep your API key in an environment variable, never in your code. For protected data that must not leave the building, install Ollama locally, pull an LLM (\texttt{ollama pull llama3} or a Gemma model), and confirm that the local server is running before Stata calls it. Budget for the download, because a quantized 7B LLM is 4 to 5\,GB. A laptop with 16\,GB of RAM can run an LLM of this size, but the larger LLMs that rival hosted ones in quality need a GPU. Ollama serves on \texttt{localhost:11434} by default, so a \texttt{curl} to that port is the fastest check that the server is running. The LLM-agnostic wrapper of Chapter~\ref{ch:ai} lets you switch between hosted and local LLMs by changing one macro.
 
 \paragraph{Setup instructions for your team.} Once an example works on your machine, record its setup in \texttt{SETUP.md} or a commented header in \texttt{01\_install.do}. Include the required Stata version, packages, paths, and account permissions, then ask a colleague to follow those instructions on another machine. Where your colleague gets stuck, add the missing instruction and the expected result. The next analyst can then check the environment before changing analysis code that already works.
 
@@ -62,14 +62,14 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages are on SSC, where one \texttt{ssc install} line installs each package. The loop below, run from a do-file, installs all twenty:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Nineteen of the packages in this book are on SSC, where one \texttt{ssc install} line installs each package. The loop below, run from a do-file, installs all nineteen:
 \par
 {\footnotesize
 \begin{verbatim}
 foreach p in webapi googlesheets googlechart statashiny ///
     dashboardbuilder projectbuilder combineall          ///
     convertanything datadictionary reshapehelper        ///
-    statplot srctag surveymap nearmrg validemail gemini ///
+    statplot srctag surveymap nearmrg validemail        ///
     writeinput editanything usepackage importr {
     ssc install `p'
 }
@@ -111,7 +111,6 @@ The companion \texttt{01\_install.do} installs all of the packages that our comp
     \item \texttt{convertanything}: folder trees of mixed formats to clean datasets (Chapter~\ref{ch:noapi}).
     \item \texttt{nearmrg}: nearest-value merges on dates and amounts, optionally within exact-match groups and with a match direction and a distance limit (Chapter~\ref{ch:panels}).
     \item \texttt{validemail}: three-tier email validation (Chapter~\ref{ch:surveys}).
-    \item \texttt{gemini}: the LLM bridge (Chapter~\ref{ch:ai}).
     \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{importr}, \texttt{lstrfun}: utilities for replication, packaging, and interoperability (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}). \texttt{scrapessc} installs from GitHub, while \texttt{lstrfun} is a package by Dan Blanchette on SSC.
 \end{itemize}
 

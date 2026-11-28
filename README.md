@@ -55,18 +55,18 @@ To run the examples:
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each; this loop, run from a do-file, installs them all:
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Nineteen are on SSC and install in one line each; this loop, run from a do-file, installs them all:
 
 ```stata
 foreach p in webapi googlesheets googlechart statashiny dashboardbuilder ///
     projectbuilder combineall convertanything datadictionary reshapehelper ///
-    statplot srctag surveymap nearmrg validemail gemini writeinput ///
+    statplot srctag surveymap nearmrg validemail writeinput ///
     editanything usepackage importr {
     ssc install `p'
 }
 ```
 
-The fourteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, `peermatch`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the twenty on SSC; the other ten install from GitHub with one line each, for example:
+The fourteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, `peermatch`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the nineteen on SSC; the other ten install from GitHub with one line each, for example:
 
 ```stata
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
