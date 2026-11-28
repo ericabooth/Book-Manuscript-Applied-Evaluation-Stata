@@ -3028,7 +3028,7 @@ Each tool in this book so far solved one problem in isolation: a folder layout i
 \node[annot, right=14mm of pb]   {Chapter~\ref{ch:workshop}, \S\ref{sec:ch02-projectbuilder}};
 \node[annot, right=14mm of conv] {Chapter~\ref{ch:noapi}};
 \node[annot, right=14mm of comb] {Chapter~\ref{ch:noapi}, \S\ref{sec:ch04-combine}};
-\node[annot, right=14mm of rule] {this chapter, \S\ref{sec:lineage}ff.};
+\node[annot, right=14mm of rule] {this chapter, \S\ref{sec:ch06-schemadrift}};
 \node[annot, left=14mm of tag]   {this chapter, \S\ref{sec:lineage}};
 \node[annot, left=14mm of doc, yshift=13mm]  {Chapter~\ref{ch:surveys}, \S\ref{sec:datadictionary}};
 \end{tikzpicture}%
@@ -6644,7 +6644,7 @@ A practice that works once still has to survive time, staff turnover, and new te
 \pagelayout{margin}
 \chapter{Using AI in a reproducible evaluation workflow}\label{ch:ai}
 
-Suppose a workforce program hands you four thousand free-text case notes and asks which barriers participants report most often. You have two analysts and three weeks. A large language model (LLM) can read the notes, propose labels, and draft tabulation code. Before you rely on the labels or the code, you have to answer four questions a funder or a privacy officer will ask: whether the notes may leave your building, whether the labels will be the same if you run the job again next month, whether any of them were invented, and how often they are wrong.
+Suppose a workforce program hands you 4,000 free-text case notes and asks which barriers participants report most often. You have two analysts and three weeks. A large language model (LLM) can read the notes, propose labels, and draft tabulation code. Before you rely on the labels or the code, you have to answer four questions a funder or a privacy officer will ask: whether the notes may leave your building, whether the labels will be the same if you run the job again next month, whether any of them were invented, and how often they are wrong.
 
 In this chapter, we answer those questions inside a logged Stata workflow. We keep one division of labor throughout: Stata performs the computations and records their output, and the language model proposes code, classifications, or plans that you check. We start with that workflow and the files that keep a long project anchored, build an evidence ledger that ties every number and reference in a report to the run that produced it, and put the assistant to work as a thought partner on planning, inherited code, and tests. We then decide which data may be sent to a hosted service, validate the LLM's labels against human coding, make the job reproducible, defend it against instructions hidden in the text, and check its accuracy group by group. By the end of the worked example, you will have a reported estimate, the validation evidence behind it, and the records a colleague needs to rerun the job after the LLM changes.\marginnote{The diagnostics in this chapter use a simulated dataset with seed \texttt{20260704}, so anyone can reproduce them. Apply the procedure to human-coded labels from the intended task before using an LLM's output in a decision.}
 
@@ -7460,8 +7460,8 @@ Keep the procedure in the project folder beside the analysis it governs, and rev
 
 Before work begins, name the person who owns the procedure. Write down the date of each review, and revise the procedure whenever the LLM, the data, the use, or the governing agreement changes.
 
-\begin{appliedexample}[Coding 5,000 case notes with a reproducible workflow]\label{ae:ch13-notes}
-\textbf{Scenario.} A workforce program has 5,000 free-text case notes. You want each note tagged with the primary barrier a participant faced (transportation, childcare, scheduling, none, other) to see which barriers predict drop-off.
+\begin{appliedexample}[Coding 4,000 case notes with a reproducible workflow]\label{ae:ch13-notes}
+\textbf{Scenario.} A workforce program has 4,000 free-text case notes. You want each note tagged with the primary barrier a participant faced (transportation, childcare, scheduling, none, other) to see which barriers predict drop-off.
 
 \medskip
 \textbf{The build.}
@@ -7477,7 +7477,7 @@ Before work begins, name the person who owns the procedure. Write down the date 
 Each guardrail appears once in the example, and the order matters: privacy, then validation, then correction and reproducibility, then disclosure.
 \end{appliedexample}
 
-\paragraph{Where this leaves you.} Return to the four thousand case notes from the start of the chapter. You can now tell the privacy officer which notes stayed inside their approved environment and show the gate that enforced it. You can show the funder the saved code, the frozen LLM output, the agreement between the LLM's labels and a random human-coded sample, and an estimate corrected for measured label error. You also know the limits of two of these checks. A format check stops a label outside the allowed set but passes a wrong label inside it, so you watch the distribution as well. A single fairness ratio does not settle whether a classifier treats groups fairly, so you report the group-specific error rates beside it. Stata ran and logged every statistical step, and you checked each LLM proposal. In Chapter~\ref{ch:sharing} we turn to the last decision before delivery: what you may release, to whom, and in what form.
+\paragraph{Where this leaves you.} Return to the 4,000 case notes from the start of the chapter. You can now tell the privacy officer which notes stayed inside their approved environment and show the gate that enforced it. You can show the funder the saved code, the frozen LLM output, the agreement between the LLM's labels and a random human-coded sample, and an estimate corrected for measured label error. You also know the limits of two of these checks. A format check stops a label outside the allowed set but passes a wrong label inside it, so you watch the distribution as well. A single fairness ratio does not settle whether a classifier treats groups fairly, so you report the group-specific error rates beside it. Stata ran and logged every statistical step, and you checked each LLM proposal. In Chapter~\ref{ch:sharing} we turn to the last decision before delivery: what you may release, to whom, and in what form.
 
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
