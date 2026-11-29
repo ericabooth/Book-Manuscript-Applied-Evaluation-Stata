@@ -135,6 +135,23 @@ di "FIGURE_POWER_SAVED"
 * (f) ch07_conformal.png -- the 90% band drawn: observed vs predicted wage,
 *     parallel bounds at +/-Q, the promised 10% marked. Printed in sec:conformal.
 *==============================================================================*
+* The recipe by hand, as printed in sec:conformal, before the one-command call.
+preserve
+sysuse nlsw88, clear
+set seed 20260706
+quietly regress wage grade tenure
+generate byte train = runiform() < 0.5 if e(sample)
+regress wage grade tenure if train == 1
+predict double yhat
+generate double absres = abs(wage - yhat) if train == 0
+count if !missing(absres)
+local k = ceil(0.9 * (r(N) + 1))
+assert `k' == 978
+sort absres
+display "Q = " %5.2f absres[`k']
+assert abs(absres[`k'] - 5.77) < 0.005
+restore
+
 adopath ++ "`c(pwd)'/../conformalpred-stata-public"
 sysuse nlsw88, clear
 conformalpred, command(regress wage grade tenure) alpha(0.1) seed(20260706)

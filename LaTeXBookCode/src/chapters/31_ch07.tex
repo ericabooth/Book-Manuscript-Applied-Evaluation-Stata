@@ -8,7 +8,7 @@ A skeptical program officer will ask whether the scale holds together, whether t
 
 \begin{table*}[htbp]
 \centering
-\caption[The chapter's safeguards and the question each answers]{Seven safeguards, the program officer's questions behind them, and the Stata tools that do the work. Read down the middle column for the question, then across to the safeguard and the tool. The last three rows are newer to evaluation practice. Prediction intervals and variance partitioning ship as commands here, and the label correction takes a dozen lines in the companion do-file. Model-based small-area estimation, which this chapter also names, is not yet a command.}
+\caption[The chapter's safeguards and the question each answers]{The chapter's safeguards, the program officer's questions behind them, and the Stata tools that do the work. Read down the middle column for the question, then across to the safeguard and the tool. The last three rows are newer to evaluation practice. Prediction intervals and variance partitioning are commands here, and the label correction takes a dozen lines in the companion do-file. Model-based small-area estimation, which this chapter also names, is not yet a command.}
 \label{tab:ch07-viz-map}
 {\footnotesize
 \begin{tabular}{p{2.3cm}p{4.7cm}p{2.4cm}}
@@ -27,7 +27,7 @@ Variance split & How much of the spread is the site vs.\ the person? & \texttt{m
 }
 \end{table*}
 
-We put these safeguards on the calendar before the analysis, because each failure has its own lead time. A failed reliability check costs a survey wave, because the items must be rewritten and fielded again. An unweightable sample sends you to whoever holds the population margins, and a power shortfall forces a redesign while the budget can still move.\marginnote{Draft a one-page pre-analysis measurement checklist alongside the evaluation plan. Give each of the four checks a date and an owner, and schedule reliability and power first, because their fixes take longest.} An alpha of 0.55 found in the final month can only be caveated. Found in the pilot, it can still be repaired.
+We put these safeguards on the calendar before the analysis, because each failure has its own lead time. A failed reliability check costs a survey wave, because the items must be rewritten and fielded again. An unweightable sample sends you to whoever holds the population margins, and a power shortfall forces a redesign while the budget can still move.\marginnote{Draft a one-page pre-analysis measurement checklist alongside the evaluation plan. Give each check a date and an owner, and schedule reliability and power first, because their fixes take longest.} An alpha of 0.55 found in the final month can only be caveated. Found in the pilot, it can still be repaired.
 
 \section{From items to reliable scales}
 Before you average six survey items into one score, confirm that the six items measure the same thing. A scale that does not hold together will not replicate across waves, and any comparison built on it inherits that instability. We check reliability before we model. Here we read a reliability table item by item to find the item to cut, then work out which decisions the shorter scale can and cannot support.
@@ -253,7 +253,7 @@ The reliability column is this section's shrinkage weight under another name. In
 \end{equation}
 with $\alpha$ and $\beta$ the two parameters of the fitted Beta prior (their sum is the prior sample size $M$) and $w_i$ the shrinkage weight in Equation~\eqref{eq:ch07-viz-shrink}. If the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight. It is not a probability that the site rate is correct. The authors of the pre-print present the identity as a more coherent alternative to the Adams signal-to-noise reliability, the between-site proportion of total variance long used for healthcare quality measures. Readers who know the empirical-Bayes work of \textcite{efron1975data} and Stein's paradox will find the identity unsurprising. Pulling a small site toward the mean and discounting its unreliable rate are the same adjustment.\marginnote{The \texttt{rel()} option of \texttt{rateshrink} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy. If the sites vary too much to identify a prior at all, the command says so and falls back to a uniform prior. The \texttt{rateshrink} command does not support covariate-adjusted shrinkage, so if covariates matter, fit a multilevel model instead.}
 
-For site~26, a program officer needs one sentence: \enquote{seven cases cannot tell us whether this site differs from average, so we treat it as average until it has more data.} That sentence gives the officer more to act on than a bare \enquote{its rate is 0.160}, and it also points to the dashboard's next step. Publish the shrunken rates with reliability in the next column, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5. Negotiate that floor with the program team before the first dashboard ships, not after a site protests its ranking. A site that stays near the bottom after shrinkage, with a caseload in the hundreds, is worth a phone call, because its position reflects real data and not a thin denominator.
+For site~26, a program officer needs one sentence: \enquote{seven cases cannot tell us whether this site differs from average, so we treat it as average until it has more data.} That sentence gives the officer more to act on than a bare \enquote{its rate is 0.160}, and it also points to the dashboard's next step. Publish the shrunken rates with reliability in the next column, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5. Negotiate that floor with the program team before the first dashboard goes out, not after a site protests its ranking. A site that stays near the bottom after shrinkage, with a caseload in the hundreds, is worth a phone call, because its position reflects real data and not a thin denominator.
 
 Shrinkage can damp chance swings at small sites, but it also pulls sites that really are unusual toward the common mean. For that reason we print the raw rate, the adjusted rate, and its uncertainty side by side, and we check whether some sites serve populations so different that a shared prior does not fit them.
 
@@ -314,7 +314,7 @@ An underpowered design carries a second hazard, less familiar than the null it m
 Framing the design in MDE terms sets stakeholder expectations before data collection begins. The program director learns what the study will not be able to see, which is often the most useful thing you can tell a funder about a small study. A shortfall found before the budget locks has three levers; one found after enrollment closes has only the third.
 
 \section{Calibrating prediction intervals for new cases}\label{sec:conformal}
-When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band in three steps by hand and then in one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box that follows.
+When you quote a regression's confidence interval, you are trusting the regression itself, and if a program director asks where the next client will land, that trust is often the weak link. Split-conformal prediction\index{conformal prediction} builds a prediction interval whose coverage holds even when the regression is badly misspecified. That guarantee rests on two conditions: new cases must be exchangeable with the calibration cases, and the band must use a prescribed quantile of the calibration errors. A weak predictor still produces wide intervals. We build that band by hand, then with one command, and we say in one sentence what the band guarantees and what a narrower one would cost. This guarantee is an average across cases like the calibration cases, a limit spelled out in the box that follows.
 
 A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with finite-sample coverage guaranteed under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
@@ -327,7 +327,7 @@ A model-based prediction interval inherits every assumption of the model. A dire
 \end{restson}
 
 
-The recipe is three steps, each with a named product, and Figure~\ref{fig:ch07-viz-recipe} tracks the product each step hands the next. Split the data once, producing a fitting half and a calibration half. Fit the model on the fitting half and predict the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:
+Figure~\ref{fig:ch07-viz-recipe} tracks what each step of the recipe hands the next. Split the data once, producing a training half and a calibration half. Fit the model on the training half and predict the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:
 \begin{equation}
   Q \;=\; \widehat{Q}_{1-\alpha}\!\bigl(\,\lvert y_j - \hat f(x_j)\rvert : j \in \mathcal{C}\,\bigr),
   \qquad
@@ -347,7 +347,7 @@ where $\hat f$ is the point predictor fit on the training half, $\mathcal{C}$ is
 \draw[flow] (fitp) -- (quant);
 \draw[flow] (quant) -- (band);
 \node[substep, below=5mm of split, text width=3.2cm] (splitA)
-  {\emph{product:} a fitting half and a calibration half (1{,}144 and 1{,}085 here)};
+  {\emph{product:} a training half and a calibration half (1{,}144 and 1{,}085 here)};
 \node[substep, below=5mm of fitp, text width=3.4cm] (fitA)
   {\emph{product:} calibration residuals, errors measured where the truth is known};
 \node[substep, below=5mm of quant, text width=3.2cm] (quantA)
@@ -358,9 +358,30 @@ where $\hat f$ is the point predictor fit on the training half, $\mathcal{C}$ is
 \node[annot, below=4mm of fitA.south, text width=7.6cm] (guar)
   {the fitted predictor sets the center; calibration residuals set the width. Coverage requires exchangeable new cases and the adjusted quantile};
 \end{tikzpicture}
-\caption[The split-conformal recipe]{The split-conformal recipe in three steps. We fit the predictor on one subset and use absolute prediction errors in a separate calibration subset to choose $Q$, and every new prediction then uses that $\pm Q$. The equation in the text gives the strip in symbols.}
+\caption[The split-conformal recipe]{The split-conformal recipe. We fit the predictor on one subset and use absolute prediction errors in a separate calibration subset to choose $Q$, and every new prediction then uses that $\pm Q$. The equation in the text gives the strip in symbols.}
 \label{fig:ch07-viz-recipe}
 \end{figure*}
+
+On \texttt{nlsw88},\marginnote{\texttt{nlsw88} is the book's running sample of 2{,}246 working women, introduced in Chapter~\ref{ch:embedded}.} the recipe takes about a dozen lines. The first \texttt{regress} fixes the estimation sample, so the split covers only respondents with complete data:
+\par
+{\footnotesize
+\begin{verbatim}
+sysuse nlsw88, clear
+set seed 20260706
+quietly regress wage grade tenure
+generate byte train = runiform() < 0.5 if e(sample)
+* fit on the training half, score the calibration half
+regress wage grade tenure if train == 1
+predict double yhat
+generate double absres = abs(wage - yhat) if train == 0
+* the half-width is the k-th smallest calibration residual
+count if !missing(absres)
+local k = ceil(0.9 * (r(N) + 1))
+sort absres
+display "Q = " %5.2f absres[`k']
+\end{verbatim}
+}
+The split puts 1{,}144 respondents in the training half and 1{,}085 in the calibration half. With 1{,}085 calibration residuals the rank is $k=\lceil 0.9 \times 1{,}086\rceil = 978$, and the 978th smallest residual is $Q=5.77$ wage-dollars. Every predicted wage then gets the band $\hat f(x) \pm 5.77$.
 
 The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package wraps the recipe around an ordinary Stata estimation command.
 
@@ -384,7 +405,7 @@ net install conformalpred, ///
 Pass the estimation command in the \texttt{command()} option and set the miscoverage rate in the \texttt{alpha()} option (\texttt{alpha(0.1)} targets 90~percent coverage).
 \end{kaobox}
 
-On \texttt{nlsw88},\marginnote{\texttt{nlsw88} is the book's running sample of 2{,}246 working women, introduced in Chapter~\ref{ch:embedded}.} one call produces a distribution-free 90~percent band around each predicted wage:
+With the same seed, one call produces the same distribution-free 90~percent band around each predicted wage:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -393,7 +414,7 @@ conformalpred, command(regress wage grade tenure) ///
     alpha(0.1) seed(20260706)
 \end{verbatim}
 }
-The command splits the 2{,}229 respondents with complete wage, grade, and tenure into 1{,}144 training and 1{,}085 calibration cases, fits on the training half, and reads the half-width off the calibration residuals as $Q=5.77$ wage-dollars. It then attaches the same $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90~percent marginal coverage for new cases. The \texttt{target coverage} of 0.900 in the output restates $1-\alpha$; the command did not measure that coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{The \texttt{conformalpred} command supports \texttt{regress} and \texttt{poisson}. It excludes \texttt{logit} by design, because a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call, \texttt{e()} holds the training-half fit, so refit on the full sample before quoting coefficients.}
+The command makes the same split of the 2{,}229 respondents with complete wage, grade, and tenure, returns the same $Q=5.77$, and attaches the $\pm 5.77$ band to every predicted wage, so the first respondent's prediction arrives as an interval from 1.04 to 12.58. Under exchangeability, the procedure targets at least 90~percent marginal coverage for new cases. The \texttt{target coverage} of 0.900 in the output restates $1-\alpha$; the command did not measure that coverage. Figure~\ref{fig:ch07-conformal} draws the result over the full sample.\marginnote{The \texttt{conformalpred} command supports \texttt{regress} and \texttt{poisson}. It excludes \texttt{logit} by design, because a $\pm$ band around a predicted probability is not meaningful for a 0/1 outcome. After the call, \texttt{e()} holds the training-half fit, so refit on the full sample before quoting coefficients.}
 
 Conformal bands give an embedded evaluator a prediction interval to quote beside the confidence interval. The confidence interval describes the average. The conformal band describes where the next case is likely to land, and it does not rely on the model's error assumptions. If a funder wants the range for one new participant, quote this conformal interval and state the guarantee in one sentence: \enquote{for participants exchangeable with our calibration sample, this procedure targets coverage of at least 90~percent across new cases; the interval for this participant is about \$1 to \$13.} What you do next depends on the width. If a $\pm 5.77$ band is too wide for the decision at hand, look for stronger predictors or collect more calibration data. Raising the \texttt{alpha()} value buys a tighter band that misses more often, and a program officer handed an 80~percent band should be told that one new case in five will land outside it.
 
@@ -520,11 +541,11 @@ Shrinkage in Section~\ref{sec:shrink} pulls every small site toward one common m
 
 Applied Example~\ref{ae:ch07-scorecard} runs the chapter's safeguards through one quarterly scorecard, in the order the calendar requires.
 
-\begin{appliedexample}[One quarterly scorecard, four safeguards]\label{ae:ch07-scorecard}
-\textbf{Scenario.} A caregiver-support program runs at fifty sites, most of them small. Each quarter the evaluator ships one scorecard: an engagement score from a six-item survey scale, a completion rate per site, and a population claim about the families served. The board wants a site ranking, while the director wants to know whether next year's evaluation can detect the improvement the program hopes for.
+\begin{appliedexample}[One quarterly scorecard]\label{ae:ch07-scorecard}
+\textbf{Scenario.} A caregiver-support program runs at fifty sites, most of them small. Each quarter the evaluator delivers one scorecard: an engagement score from a six-item survey scale, a completion rate per site, and a population claim about the families served. The board wants a site ranking, while the director wants to know whether next year's evaluation can detect the improvement the program hopes for.
 
 \medskip
-\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the people served. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our shrinkage simulation, a seven-case site with zero completions moves to 0.160, with its reliability printed beside the rate, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74, and a two-point gain at only 41, so the proposal promises the effect the design can find and nothing more. Two newer checks run alongside these four. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) answers \enquote{where will the next case land} for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
+\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the people served. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our shrinkage simulation, a seven-case site with zero completions moves to 0.160, with its reliability printed beside the rate, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74, and a two-point gain at only 41, so the proposal promises the effect the design can find and nothing more. Two newer checks run alongside these. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) answers \enquote{where will the next case land} for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.} The funder in this chapter's opening needed to know how uncertain a small site's rate was before using it in a ranking. That rate can now go out with its reliability and uncertainty beside it. So can a scale score, with its item checks, and a weighted estimate, with its survey design. A power calculation done before enrollment tells you what a study can see. Prediction intervals and variance components answer two other questions, where the next case will land and how much of an outcome belongs to the site. These checks document the limits of the numbers you will compare in Chapter~\ref{ch:claims}, but none of them removes the need to match the eventual claim to the study design.
@@ -537,6 +558,6 @@ Applied Example~\ref{ae:ch07-scorecard} runs the chapter's safeguards through on
   \item Using \texttt{power twomeans} with the chapter's control mean of 50 and \texttt{sd(10)}, find the smallest total sample size at which the 3-point effect reaches 0.80 power, and report whether it falls above or below the budgeted $N=300$.
   \item Simulate one five-person site with three successes, add this site to the 50 simulated sites, and compare its raw rate of 0.60 with its shrunken rate. In one sentence, explain why empirical Bayes pulls it so far toward the grand mean of 0.195.
   \item Run \texttt{rateshrink} with the \texttt{rel()} option on our 50-site draw, and confirm the reliability identity by hand. For the site with the largest shrinkage, check that its reliability equals $n/(n+\alpha+\beta)$, using the $\alpha$ and $\beta$ in the header. In one sentence, explain why a site pulled halfway to the grand mean has a reliability near 0.5.
-  \item For each of the chapter's four safeguards, write the one-sentence translation a program officer could act on, with one clause of finding and one of license, using the chapter's own numbers: the 0.79 alpha, the 0.37 weighted rate, the shrunken 0.160 at site~26, and the 41~percent power at a 2-point effect.
+  \item For the scale, weight, shrinkage, and power checks, write the one-sentence translation a program officer could act on, with one clause of finding and one of license, using the chapter's own numbers: the 0.79 alpha, the 0.37 weighted rate, the shrunken 0.160 at site~26, and the 41~percent power at a 2-point effect.
   \item \emph{Break the correction on purpose.} Rerun the prediction-powered correction of Section~\ref{sec:ppi} (part (e) of \texttt{ch07\_trust.do}), but replace the random gold subset with a convenience sample: 150 notes on which the machine label agrees with the truth. Report the corrected estimate and its interval, say whether the interval still covers 0.30, and explain in one sentence why a hand-picked gold standard cannot repair a bias it was selected not to contain.
 \end{enumerate}
