@@ -6406,13 +6406,13 @@ Format & Opens offline & Interactive & Client-editable & Rebuild from code \\
 PDF               & Yes & Limited & Limited & Yes \\
 Excel workbook    & Yes & Yes & Yes & Yes \\
 Google Sheet      & Usually no & Yes & Yes & Yes \\
-Offline portal    & Yes & Yes & Via source & Yes \\
+Static portal folder & If bundled & Yes & Via source & Yes \\
 Hosted dashboard  & No & Yes & Via source & Yes \\
 \hline
 \end{tabular}
 \end{table*}
 
-A PDF is a fixed reading copy, and a workbook lets the recipient sort, filter, and calculate with the delivered data. A Google Sheet is a shared location that your scheduled process can refresh, subject to permissions and network access. An offline portal lets readers explore a particular extract in the browser, and a hosted dashboard can show continuously refreshed data if someone maintains the service. Whatever the format, we agree on who updates the deliverable, how readers get the update, and where they find the last approved version.
+A PDF is a fixed reading copy, and a workbook lets the recipient sort, filter, and calculate with the delivered data. A Google Sheet is a shared location that your scheduled process can refresh, subject to permissions and network access. A static portal folder lets readers explore a particular extract in the browser, and a hosted dashboard can show continuously refreshed data if someone maintains the service. Whatever the format, we agree on who updates the deliverable, how readers get the update, and where they find the last approved version.
 
 A simpler test settles most deliveries without the table. Ask whether the reader will act inside the artifact or only read it. A funder who reads the completion rate, files the document, and moves on is served by a PDF, or often by a two-paragraph email with the number in the first sentence. A director who will filter sites, drag a threshold, and argue over the live view in a meeting needs the portal. An analyst who will reslice the data herself needs the workbook.\marginnote{The test cuts the other way too: if you catch yourself building a portal for a reader who will only ever read page one, the email was the right deliverable all along, and the portal is a week of effort the four principles never asked for.}
 
@@ -6429,7 +6429,7 @@ Table~\ref{tab:formats} scores the options, and Figure~\ref{fig:ch12-viz-choose}
   \node[stage, right=1.9cm of edit, text width=2.0cm, fill=aeBg] (sheet) {Spreadsheet\\(Excel offline)};
   \node[decision, below=1.0cm of edit, text width=2.0cm] (change) {Need browser\\interaction?};
   \node[stage, right=1.9cm of change, text width=2.0cm, fill=aeBg] (pdf) {PDF\\snapshot};
-  \node[stage, below=1.0cm of change, text width=2.4cm] (portal) {\textbf{Offline portal}\\\scriptsize this chapter};
+  \node[stage, below=1.0cm of change, text width=2.4cm] (portal) {\textbf{Static portal folder}\\\scriptsize this chapter};
   \draw[flow] (fw) -- node[annot,above]{no} (live);
   \draw[flow] (live) -- node[annot,above]{yes} (host);
   \draw[flow] (fw) -- node[annot,left]{yes} (edit);
@@ -6441,7 +6441,7 @@ Table~\ref{tab:formats} scores the options, and Figure~\ref{fig:ch12-viz-choose}
   \draw[flow] (change) -- node[annot,left]{yes} (portal);
 \end{tikzpicture}%
 }
-\caption[Choosing a delivery format]{Questions for choosing a delivery format. Use the questions to begin the delivery discussion. A maintained online service can provide live refresh, a spreadsheet lets readers recalculate, a PDF is a fixed reading copy, and an offline portal supports interaction with a bundled extract. The portal needs rebuilding and redistribution when the source data change.}
+\caption[Choosing a delivery format]{Questions for choosing a delivery format. Use the questions to begin the delivery discussion. A maintained online service can provide live refresh, a spreadsheet lets readers recalculate, a PDF is a fixed reading copy, and a static portal folder supports interaction with a bundled extract. The portal needs rebuilding and redistribution when the source data change.}
 \label{fig:ch12-viz-choose}
 \end{figure*}
 
