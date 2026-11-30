@@ -285,13 +285,13 @@ A correlation table that a client would otherwise ask you to retype arrives in t
 \caption[Choosing among put's writing modes]{Choosing a \texttt{put} argument. The deciding question is whether the cell should stay live. Use \texttt{formula()} when the cell must recompute against cells the team edits, and \texttt{value()} or \texttt{matrix()} when the run produced a fixed number or block.}
 \label{tab:ch11-viz-put}
 \begin{tabular}{@{}llp{8.6cm}@{}}
-\toprule
+\hline
 \texttt{put} & Live in browser? & Reach for it when \\
-\midrule
+\hline
 \texttt{value()}   & No (frozen)  & the figure is final this run \\
 \texttt{formula()} & Yes (Sheets recomputes) & it must track cells the team edits \\
 \texttt{matrix()}  & No (frozen)  & a whole table (e.g.\ \texttt{r(C)}) arrives at once \\
-\bottomrule
+\hline
 \end{tabular}
 \end{table*}
 
