@@ -16,7 +16,11 @@ Every rename is written down twice. The map CSV is the human-readable record of 
 
 ## Install
 
-From GitHub:
+```stata
+ssc install combineall
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install combineall, from("https://raw.githubusercontent.com/ericabooth/combineall-stata-public/main/") replace force
@@ -136,7 +140,7 @@ Blank `firstyear` or `lastyear` leaves that end of the window open. A row whose 
 
 ## Lineage and license
 
-combineall v1.0.0: April 2011, Eric A. Booth. v2.0.0: 2026, Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com) and Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC (elizabeth@farharbor.com). v2.0.0 replaces the short-lived `panelstack` package; its `map()`/`year()`/`strict` layer now lives here.
+combineall v1.0.0: April 2011, Eric A. Booth. v2.0.0: 2026, Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com) and Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC (easohns@gmail.com). v2.0.0 replaces the short-lived `panelstack` package; its `map()`/`year()`/`strict` layer now lives here.
 
 MIT. Copyright (c) 2026 Eric A. Booth. See [LICENSE](LICENSE).
 

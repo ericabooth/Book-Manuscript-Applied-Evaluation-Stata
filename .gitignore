@@ -10,3 +10,6 @@ code/ref[0-9].bib
 code/appendix_d/staar/*.csv
 code/appendix_d/staar/*.zip
 code/appendix_d/staar/*.pdf
+
+# The compiled book lives at the top level as StataBook_main.pdf; the build output stays local
+LaTeXBookCode/main.pdf

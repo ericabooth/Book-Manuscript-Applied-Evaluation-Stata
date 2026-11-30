@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.1 09nov2026 Eric A. Booth and Elizabeth Teas}{...}
+{* *! version 2.0.3 26nov2026 Eric A. Booth and Elizabeth Teas}{...}
 {vieweralsosee "srctag" "help srctag"}{...}
 {vieweralsosee "[P] char" "help char"}{...}
 {vieweralsosee "[D] lookfor" "help lookfor"}{...}
@@ -338,7 +338,7 @@ Eric A. Booth{break}
 
 {pstd}
 Elizabeth Teas{break}
-{browse "mailto:elizabeth@farharbor.com":elizabeth@farharbor.com}{p_end}
+{browse "mailto:easohns@gmail.com":easohns@gmail.com}{p_end}
 
 {pstd}
 Companion package to {it:Applied Program Evaluation Using Stata}.{p_end}

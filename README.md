@@ -3,9 +3,9 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 364 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
+**Status:** complete manuscript draft (preprint). 360 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
-**Read it:** [`LaTeXBookCode/main.pdf`](LaTeXBookCode/main.pdf)
+**Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) (Word copy: [`StataBook_main.docx`](StataBook_main.docx))
 
 ---
 <img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v2.png" />
@@ -78,7 +78,7 @@ Other packages, such as `sparkta2`, `webdoc2`, `mergemap`, `peerpick`, and `data
 
 | Path | Contents |
 |---|---|
-| `LaTeXBookCode/main.pdf` | The compiled book (`main.pdf` at the top level is a copy) |
+| `StataBook_main.pdf`, `StataBook_main.docx` | The compiled book and its Word copy, rebuilt from the source on every update |
 | `LaTeXBookCode/src/` | The manuscript source: one `.tex` file per chapter in `src/chapters/`, the preamble, and the assembly script |
 | `LaTeXBookCode/images/` | The book's figures, produced by the companion do-files, and its screenshots |
 | `code/` | The companion do-files and the commands that ship with them |
