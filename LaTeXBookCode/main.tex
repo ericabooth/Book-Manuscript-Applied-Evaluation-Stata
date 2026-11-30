@@ -423,7 +423,7 @@ Actionable & It names a next step in the units staff plan in: students, dollars,
 \section{Working embedded: partners, power, and bad news}\label{sec:literacy}
 Embedded evaluation runs on trust, and trust is easiest to keep when the ground rules pre-date the findings. For the day a program manager asks you to soften a null, we build protections in turn: a written agreement dated ahead of unblinding, a plain way to deliver a number nobody wanted, and a short set of questions every finding must pass before it leaves your desk. Program managers hope for good news, and this hope can turn into quiet pressure to move a baseline or explain away a disappointing result. You defend against this pressure by procedure. Agree in writing on data ownership, primary outcomes, and success thresholds while the data are still blinded, and treat a pre-registered analysis plan\index{pre-registered analysis plan} (Section~\ref{sec:prereg}) as a document to point to when the pressure comes.\sidenote{The phrase \enquote{garden of forking paths}, borrowed from a Borges story, entered statistics by way of \textcite{gelman2013forking}. Even with no cheating, analysts who would have made different choices had the data looked different are implicitly running many tests. A plan written down before unblinding closes the garden gate.} None of this requires distrusting your partners. The written steps protect the relationship from the incentives around it.
 
-You can turn the analysis provisions of that agreement into a plan written before you inspect the outcomes. While outcome data are still blinded, you write down in a dated file the primary outcome, the comparison, the model, and the threshold that will count as success. To pre-register the plan, deposit the dated file in a registry or another agreed repository that preserves the original and records later amendments.\marginnote{Three public registries accept evaluation plans: OSF Registries (\texttt{osf.io/registries}) for any discipline, the AEA RCT Registry (\texttt{socialscienceregistry.org}) for randomized trials in the social sciences, and the Registry of Efficacy and Effectiveness Studies (\texttt{sreereg.icpsr.umich.edu}) for education studies.} A private file you can overwrite is a planning document but does not provide the same independent record. The plan does not forbid you from looking at anything else. It only marks which analysis was the one you promised to report, so that a null on the primary outcome cannot be quietly demoted in favor of a subgroup that happened to shine. When a program manager later asks whether you could \enquote{just check} a different cut, the plan lets you say yes to the exploration and still report the pre-specified test as the headline.
+You can turn the analysis provisions of that agreement into a plan written before you inspect the outcomes. While outcome data are still blinded, you write down in a dated file the primary outcome, the comparison, the model, and the threshold that will count as success. To pre-register the plan, deposit the dated file in a registry or another agreed repository that preserves the original and records later amendments.\marginnote{Public registries that accept evaluation plans include OSF Registries (\texttt{osf.io/registries}) for any discipline, the AEA RCT Registry (\texttt{socialscienceregistry.org}) for randomized trials in the social sciences, and the Registry of Efficacy and Effectiveness Studies (\texttt{sreereg.icpsr.umich.edu}) for education studies.} A private file you can overwrite is a planning document but does not provide the same independent record. The plan does not forbid you from looking at anything else. It only marks which analysis was the one you promised to report, so that a null on the primary outcome cannot be quietly demoted in favor of a subgroup that happened to shine. When a program manager later asks whether you could \enquote{just check} a different cut, the plan lets you say yes to the exploration and still report the pre-specified test as the headline.
 
 Pressure to soften a finding arrives with a null result, a missed target, or an underperforming site, and those are the times when the pre-registered plan matters most. We suggest you deliver the bad number plainly, in the same units and format you would have used for a good one, and pair it with the next decision it implies rather than an excuse. \marginnote{A missed rural-reach target is a finding to report, and it tells the program where to place next year's host site.}Delivered that way, bad news builds more trust than a string of flattering results, because the funder learns that your good news is worth believing.
 
@@ -536,7 +536,7 @@ Before the first analysis runs, you and the program agree on a one-page charter 
 \begin{table*}[htbp]
 \centering
 \footnotesize
-\caption[The one-page charter's four clauses]{The four clauses named in a workable charter, with the pressure each clause defuses once the data are unblinded. The right column shows why a clause signed while the result was still abstract is easier to keep. Exercise~7 asks you to draft these four for a project you are on now.}
+\caption[The one-page charter's clauses]{The clauses named in a workable charter, with the pressure each clause defuses once the data are unblinded. The right column shows why a clause signed while the result was still abstract is easier to keep. Exercise~7 asks you to draft them for a project you are on now.}
 \label{tab:ch01-viz-charter}
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
@@ -870,7 +870,7 @@ You may have \emph{nothing yet}, which is the most common case at kickoff: the p
 \draw[flow, dashed] (o3.south) -- (rb.north);
 \node[annot, text width=4.0cm, align=center] at (6.0,-3.6) {all three paths converge on the same tree and the same refresh call};
 \end{tikzpicture}
-\caption[Ways to start a project]{The decision that starts a project, and what each answer builds. The three paths differ only in what you hand \texttt{projectbuilder} on the first call, and all three end with the same folder tree and the same refresh call. An empty shell costs nothing later, because the \texttt{rebuild} call ingests the data whenever they arrive.}
+\caption[Ways to start a project]{The decision that starts a project, and what each answer builds. The paths differ only in what you hand \texttt{projectbuilder} on the first call, and all of them end with the same folder tree and the same refresh call. An empty shell costs nothing later, because the \texttt{rebuild} call ingests the data whenever they arrive.}
 \label{fig:ch02-viz-pbpaths}
 \end{figure*}
 
@@ -5481,7 +5481,7 @@ We suggest you match medium to audience and venue, and prefer the simplest form 
 
 \begin{table*}[htbp]
 \centering
-\caption[Choosing static, interactive, or animated]{A decision table for the three delivery forms. Match the row to your audience and venue, then read the failure column before committing. The three forms break in different ways, and the cheapest mistake to avoid is delivering motion or interactivity that the venue cannot render.}
+\caption[Choosing static, interactive, or animated]{A decision table for the delivery forms. Match the row to your audience and venue, then read the failure column before committing. The forms break in different ways, and the cheapest mistake to avoid is delivering motion or interactivity that the venue cannot render.}
 \label{tab:interactive-choice}
 {\footnotesize
 \begin{tabular}{@{}llllp{6.0cm}@{}}
@@ -5639,7 +5639,7 @@ The choice among the three formats rests on two questions about the audience: wh
 \draw[flow] (xl) -- (mgr);
 \draw[flow] (gs) -- (team);
 \end{tikzpicture}
-\caption[One do-file, three audiences]{Stata estimates the model \emph{once}, and three writers read the stored results. The funder's \LaTeX{} appendix, the manager's Excel tab, and the team's live Google Sheet show the same numbers rendered three ways and can be checked against the same run. No number is typed between the estimate and any audience.}
+\caption[One do-file, three audiences]{Stata estimates the model \emph{once}, and three writers read the stored results. The funder's \LaTeX{} appendix, the manager's Excel tab, and the team's live Google Sheet show the same numbers and can be checked against the same run. No number is typed between the estimate and any audience.}
 \label{fig:ch11-viz-fanout}
 \end{figure*}
 
@@ -6453,7 +6453,7 @@ We put version information in the delivered files as well as in the release reco
 \begin{table*}[htbp]
 \centering
 \footnotesize
-\caption[What to stamp on a delivered portal]{The three stamps that keep delivered copies from being confused, and the question each one answers. The visible stamp is for a board member skimming, the folder name is for a colleague browsing a shared drive, and the code tag is for the auditor who has to reproduce the exact numbers.}
+\caption[What to stamp on a delivered portal]{The stamps that keep delivered copies from being confused, and the question each one answers. The visible stamp is for a board member skimming, the folder name is for a colleague browsing a shared drive, and the code tag is for the auditor who has to reproduce the exact numbers.}
 \label{tab:stamps}
 \begin{tabular}{lll}
 \hline
@@ -7327,7 +7327,7 @@ The strongest architectural answer keeps untrusted text away from anything that 
   \node[annot, above=0.1cm of allow] {Layer 2};
   \node[annot, above=0.12cm of dist] {Layer 3};
 \end{tikzpicture}
-\caption[Prompt-injection defense in depth]{Three layers between an untrusted survey field and Stata. Layer~1 fences the text as data. Layer~2 is the allowlist gate, which routes returned labels outside the five permitted values to a human instead of letting them drive a command. Layer~3 audits the label distribution and catches injections that return on-list values but skew the counts. No single layer is complete, and untrusted text must clear all three before it can affect the analysis.}
+\caption[Prompt-injection defense in depth]{The layers between an untrusted survey field and Stata. Layer~1 fences the text as data. Layer~2 is the allowlist gate, which routes returned labels outside the five permitted values to a human instead of letting them drive a command. Layer~3 audits the label distribution and catches injections that return on-list values but skew the counts. No single layer is complete, and untrusted text must clear every layer before it can affect the analysis.}
 \label{fig:ch13-viz-injection}
 \end{figure*}
 
@@ -8226,7 +8226,7 @@ Data archives worked out the answer decades ago, and we can borrow it.\marginnot
 \draw[flow] (team) |- (arc);
 \end{tikzpicture}%
 }
-\caption[When and how to write a data deposit]{When to write a deposit, and which kind. Most files take the top lane and get every format. A file over the 5 GB limit takes the middle lane, which keeps the Stata file and one portable csv and leaves the R and Python copies to the setup scripts. When the data are shared some other way, the bottom lane sends the documentation alone. All three lanes end in a folder for colleagues to open in their own software. A change by one of them returns as a new version, and the checked folder goes into the archive.}
+\caption[When and how to write a data deposit]{When to write a deposit, and which kind. Most files take the top lane and get every format. A file over the 5 GB limit takes the middle lane, which keeps the Stata file and one portable csv and leaves the R and Python copies to the setup scripts. When the data are shared some other way, the bottom lane sends the documentation alone. Every lane ends in a folder for colleagues to open in their own software. A change by one of them returns as a new version, and the checked folder goes into the archive.}
 \label{fig:ch15-deposit-flow}
 \end{figure*}
 

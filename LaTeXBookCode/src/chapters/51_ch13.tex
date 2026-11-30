@@ -662,7 +662,7 @@ The strongest architectural answer keeps untrusted text away from anything that 
   \node[annot, above=0.1cm of allow] {Layer 2};
   \node[annot, above=0.12cm of dist] {Layer 3};
 \end{tikzpicture}
-\caption[Prompt-injection defense in depth]{Three layers between an untrusted survey field and Stata. Layer~1 fences the text as data. Layer~2 is the allowlist gate, which routes returned labels outside the five permitted values to a human instead of letting them drive a command. Layer~3 audits the label distribution and catches injections that return on-list values but skew the counts. No single layer is complete, and untrusted text must clear all three before it can affect the analysis.}
+\caption[Prompt-injection defense in depth]{The layers between an untrusted survey field and Stata. Layer~1 fences the text as data. Layer~2 is the allowlist gate, which routes returned labels outside the five permitted values to a human instead of letting them drive a command. Layer~3 audits the label distribution and catches injections that return on-list values but skew the counts. No single layer is complete, and untrusted text must clear every layer before it can affect the analysis.}
 \label{fig:ch13-viz-injection}
 \end{figure*}
 

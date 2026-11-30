@@ -220,7 +220,7 @@ You may have \emph{nothing yet}, which is the most common case at kickoff: the p
 \draw[flow, dashed] (o3.south) -- (rb.north);
 \node[annot, text width=4.0cm, align=center] at (6.0,-3.6) {all three paths converge on the same tree and the same refresh call};
 \end{tikzpicture}
-\caption[Ways to start a project]{The decision that starts a project, and what each answer builds. The three paths differ only in what you hand \texttt{projectbuilder} on the first call, and all three end with the same folder tree and the same refresh call. An empty shell costs nothing later, because the \texttt{rebuild} call ingests the data whenever they arrive.}
+\caption[Ways to start a project]{The decision that starts a project, and what each answer builds. The paths differ only in what you hand \texttt{projectbuilder} on the first call, and all of them end with the same folder tree and the same refresh call. An empty shell costs nothing later, because the \texttt{rebuild} call ingests the data whenever they arrive.}
 \label{fig:ch02-viz-pbpaths}
 \end{figure*}
 
