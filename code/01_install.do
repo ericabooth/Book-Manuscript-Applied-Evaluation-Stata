@@ -81,7 +81,7 @@ capture which webdoc2
 if _rc net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace force
 * mergemap (Chapter 6):
 capture which mergemap
-if _rc net install mergemap, from("`gh'/mergemap-stata-public/main/") replace force
+if _rc ssc install mergemap, replace
 * sparkta2 (Chapter 10) needs Stata 17 or later; its first map call downloads
 * its JavaScript and boundary files into PLUS.
 if c(stata_version) >= 17 {

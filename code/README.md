@@ -80,7 +80,7 @@ Launch Stata in the project folder, then either:
 | `ch05_monitoring.do` | 5 | Simulated survey response monitoring; control chart + alert list + Likert alpha. |
 | `ch05_datadictionary.do` | 5 | The label round-trip across languages: `datadictionary, dofile()` writes a relabel do-file; export `nolabel` → edit elsewhere → re-import → `do` it back with a re-ingestion receipt; also the `dictionary()` infile read. |
 | `ch05_surveymap.do` | 5 | Refusal or routing: `surveymap` receipt on a simulated follow-up survey, plus the band chart and flow map figures. Works in a temporary folder, so run it on its own. |
-| `ch06_mergemap.do` | 6 | Where the rows went: `mergemap` scans and runs a three-step build (2,400 roster rows to 1,293) and draws the linking step. Needs `mergemap` from GitHub. Works in a temporary folder. |
+| `ch06_mergemap.do` | 6 | Where the rows went: `mergemap` scans and runs a three-step build (2,400 roster rows to 1,293) and draws the linking step. Needs `mergemap` from SSC. Works in a temporary folder. |
 | `ch06_provenance.do` | 6 | The provenance workflow end to end: `projectbuilder`, `combineall` with a rename map, `srctag`/`srcfind`, `datadictionary`, a reviewer's correction folded back with `srctag apply`. Works in a temporary folder. |
 | `ch06_frames.do` | 6 | Frames: each woman's wage against her own industry's average in `nlsw88`, without duplicating rows. |
 | `ch06_longitudinal.do` | 6 | `nlswork` panel description; percent-missing-by-variable bar chart; wage-quartile transition matrix; fuzzy merge. |

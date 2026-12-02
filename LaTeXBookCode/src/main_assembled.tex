@@ -2867,13 +2867,11 @@ If the data are bad for a known reason, flagging the period tells readers more t
 A build runs cleanly and the estimation sample comes out smaller than the roster. The roster holds 2,400 program participants, and the file the models run on holds 1,293. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. This section answers the question from the code itself with the two modes of \texttt{mergemap}, the command described in the box that follows: scan mode reads the build without running it, and run mode runs the build and counts the rows.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
-\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install with the house idiom:
+\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install mergemap, ///
-    from("`gh'/mergemap-stata-public/main/") replace force
+ssc install mergemap
 \end{verbatim}
 }
 Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
@@ -7763,7 +7761,7 @@ Total     & 17 &  4 & 29 & 367 & 417 \\
 \label{tab:suppress}
 \end{table*}
 
-Agriculture and construction now each have both cells hidden, so neither column total can be differenced to a single value\marginnote{In the published table the agriculture column shows only its total of 17 split between two blanks, so a reader can bound the graduate cell but cannot recover it.}. Mining shows the limit of that repair. A printed total below the threshold discloses a small count by itself, and no blank inside the column changes that. The check guards against one attack: recovering a blank by subtracting printed cells from this table's own totals. It does not cover other published tables that share these margins, or what a reader already knows from outside the release, so a table that passes is ready for disclosure review, not cleared for release. Suppression also keeps every printed number true, totals included, because the blanks hide cells without changing them. A table that alters its totals to hide a cell has crossed from suppression into fabrication.
+Agriculture and construction now each have both cells hidden, so neither column total can be differenced to a single value\marginnote{In the published table the agriculture column shows only its total of 17 split between two blanks, so a reader can bound the graduate cell but cannot recover it.}. Mining shows the limit of that repair. A printed total below the threshold discloses a small count by itself, and no blank inside the column changes that. The check guards against one attack: recovering a blank by subtracting printed cells from the totals of the groups named in \texttt{by()}, here the industry columns. It does not cover the row totals, other published tables that share these margins, or what a reader already knows from outside the release, so a table that passes is ready for disclosure review, not cleared for release. Suppression also keeps every printed number true, totals included, because the blanks hide cells without changing them. A table that alters its totals to hide a cell has crossed from suppression into fabrication.
 
 Before you publish a table that prints totals, watch out for one common trap.
 
@@ -8469,7 +8467,7 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Nineteen of the packages in this book are on SSC, where one \texttt{ssc install} line installs each package. The loop below, run from a do-file, installs all nineteen:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of the packages in this book are on SSC, where one \texttt{ssc install} line installs each package. The loop below, run from a do-file, installs all twenty:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -8477,7 +8475,7 @@ foreach p in webapi googlesheets googlechart statashiny ///
     dashboardbuilder projectbuilder combineall          ///
     convertanything datadictionary reshapehelper        ///
     statplot srctag surveymap nearmrg validemail        ///
-    writeinput editanything usepackage importr {
+    writeinput editanything usepackage importr mergemap {
     ssc install `p'
 }
 \end{verbatim}
@@ -8496,7 +8494,6 @@ A few of these packages need a note beyond that line:
     \item \texttt{sparkta2-stata-public} (the first map call downloads the drawing code and boundary files, as described in Section~\ref{sec:sparkta2})
     \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc} and a follow-up \texttt{net get webdoc2} for its header template; the box in Chapter~\ref{ch:portals} shows all three lines)
     \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also holds the R and Python packages, and Section~\ref{sec:deposit} gives the install line)
-    \item \texttt{mergemap-stata-public} (the box in Section~\ref{sec:ch06-mergemap} shows the same line)
     \item \texttt{peerpick-stata-public} (add \texttt{net get peerpick} from the same address to copy its example county data into your working folder, as Section~\ref{ch08-sec:peers} shows)
 \end{itemize}
 The companion \texttt{01\_install.do} installs all of the packages that our companion code calls.

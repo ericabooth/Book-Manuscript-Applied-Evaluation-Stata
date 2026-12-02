@@ -226,13 +226,11 @@ If the data are bad for a known reason, flagging the period tells readers more t
 A build runs cleanly and the estimation sample comes out smaller than the roster. The roster holds 2,400 program participants, and the file the models run on holds 1,293. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. This section answers the question from the code itself with the two modes of \texttt{mergemap}, the command described in the box that follows: scan mode reads the build without running it, and run mode runs the build and counts the rows.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
-\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install with the house idiom:
+\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install mergemap, ///
-    from("`gh'/mergemap-stata-public/main/") replace force
+ssc install mergemap
 \end{verbatim}
 }
 Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
