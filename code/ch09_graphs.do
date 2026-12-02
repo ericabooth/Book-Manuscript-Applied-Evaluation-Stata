@@ -41,9 +41,9 @@ graph hbar (mean) wage, over(occupation) ///
 * stripped (data-ink only): saved as g_good
 graph hbar (mean) wage, ///
     over(occupation, sort(1) descending ///
-        label(labsize(vsmall))) ///
+        label(labsize(small))) ///
     bar(1, color(navy)) ///
-    blabel(bar, format(%3.1f) size(vsmall)) ///
+    blabel(bar, format(%3.1f) size(small)) ///
     ytitle("") ylabel(none) ///
     yscale(off) graphregion(color(white)) ///
     title("Data-ink only", size(medium)) ///
@@ -76,10 +76,10 @@ foreach y in wage hours ttl_exp {
         msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
         title("`t`i''", size(medium)) name(p`i', replace) nodraw
 }
-graph combine p1 p2 p3, rows(1) ///
+graph combine p1 p2 p3, rows(1) iscale(*1.5) ///
     title("Union gap by outcome, NLSW 1988", size(medium)) ///
     note("Points are OLS estimates of the union coefficient; caps are 95% CIs." ///
-        " Controls: age, college, South. Each panel has its own scale.", size(vsmall)) ///
+        " Controls: age, college, South. Each panel has its own scale.", size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(2.6) xsize(7.2)
 graph export "$figures/ch09_coefplot.png", replace width(2400)
 di "COEFPLOT_OK"

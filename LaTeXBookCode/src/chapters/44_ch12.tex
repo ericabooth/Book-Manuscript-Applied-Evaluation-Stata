@@ -156,7 +156,7 @@ Read the moves in order. The first \texttt{statashiny} line, with \texttt{title(
 
 Most real dashboards add a few more elements before they build, and the two to add first are value cards and an input. A \emph{value card} puts one headline number in a box at the top of the page, so the figure that matters is read before the table below it. An \emph{input} is a control the reader changes in the browser, with nothing recomputed on a server. Each is one line, added between init and build, and a \texttt{calc()} line of JavaScript puts a number in each card:
 \par
-\needspace{3\baselineskip}
+\needspace{20\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse auto, clear
@@ -264,7 +264,7 @@ dashboardbuilder build using ///
     "dashboards/state_explorer.html", replace pdf
 \end{verbatim}
 }
-One line of that block needs a warning, because it cost us a debugging session while we built the figure. The obvious aggregation, \texttt{collapse (sum) pop [aw=pop]}, silently returns 467{,}012{,}262 for the 1980 United States, more than double the true 225{,}907{,}472. With analytic weights, \texttt{collapse} rescales every \texttt{(sum)} to the sample count times the weighted mean. The \texttt{(rawsum)} statistic leaves totals unweighted while \texttt{medage} keeps its population weighting, which is what a reference row needs. On a dashboard, the wrong total would have appeared in a KPI tile, the largest type on the page. The companion file therefore guards the row with the contract discipline of Chapter~\ref{ch:panels}: state what must be true, then \texttt{assert} it. The assert on 225{,}907{,}472 is what caught the wrong total before it reached a tile.
+One line of that block needs a warning, because it cost us a debugging session while we built the figure. The obvious aggregation, \texttt{collapse (sum) pop [aw=pop]}, silently returns 467{,}012{,}262 for the 1980 United States, more than double the true 225{,}907{,}472. With analytic weights, \texttt{collapse} rescales every \texttt{(sum)} to the sample count times the weighted mean. The \texttt{(rawsum)} statistic leaves totals unweighted, and \texttt{medage} becomes the population-weighted mean of the state medians, an approximation to the national median age. On a dashboard, the wrong total would have appeared in a KPI tile, the largest type on the page. The companion file therefore guards the row with the contract discipline of Chapter~\ref{ch:panels}: state what must be true, then \texttt{assert} it. The assert on 225{,}907{,}472 is what caught the wrong total before it reached a tile.
 
 \begin{figure*}[htbp]
 \centering
@@ -276,6 +276,7 @@ One line of that block needs a warning, because it cost us a debugging session w
 \subsection{Put the dashboard where the readers already are}
 When the build finishes, you have a file, and the file is the deliverable. Delivery is then a decision about where readers already look. Three routes cover nearly every case. The first is the file itself: attach it to the email the committee already expects, and it opens by double-click, because the data are inlined in the HTML and the \texttt{file://} pitfall in this chapter's margin never arises. The second is the organization's existing website, and the mechanism is the \emph{iframe}, the same embed-a-page-in-a-page element \texttt{webdoc2} wraps in \texttt{wdiframe}. Host the built file on any static web host, such as GitHub Pages or the web root the organization already rents, and paste four lines into the page where readers should find the dashboard:
 \par
+\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 <iframe src="https://your.org/dash/state_explorer.html"
@@ -305,14 +306,14 @@ The folder has a shape worth standardizing, so that any file's job is obvious fr
     {\texttt{charts/}\\\scriptsize \texttt{statashiny} tables \& charts};
   \node[substep, below=0.28cm of chr, text width=4.0cm] (dat)
     {\texttt{data/}\\\scriptsize inlined \texttt{.json}, feeds the charts};
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (idx.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (rep.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (chr.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (dat.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(idx.west)+(-0.5,0)$) -- (idx.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(idx.west)+(-0.5,0)$) |- (rep.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(idx.west)+(-0.5,0)$) |- (chr.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(idx.west)+(-0.5,0)$) |- (dat.west);
   \node[stage, right=1.6cm of rep, text width=2.7cm, fill=aeBg] (br)
     {\sffamily any browser};
-  \draw[flow] (idx.east) to[out=0, in=180] node[midway, above,
-     font=\sffamily\scriptsize] {double-click} (br.west);
+  \draw[flow] (idx.east) -| node[pos=0.25, above,
+     font=\sffamily\scriptsize] {double-click} (br.north);
 \end{tikzpicture}
 \caption[The self-contained portal folder]{The self-contained portal folder. A landing page links to the compiled report and the interactive charts, with data embedded in the pages or stored in bundled files. Open \texttt{index.html} with the network disconnected to check that the intended offline panels work. Preserve the folder structure when copying the release.}
 \label{fig:portal}
@@ -362,8 +363,7 @@ Table~\ref{tab:formats} scores the options, and Figure~\ref{fig:ch12-viz-choose}
   \draw[flow] (fw) -- node[annot,above]{no} (live);
   \draw[flow] (live) -- node[annot,above]{yes} (host);
   \draw[flow] (fw) -- node[annot,left]{yes} (edit);
-  \draw[flow] (live) -- node[annot,right]{no}
-      ($(live.south)+(0,-0.15)$) -| (edit.east);
+  \draw[flow] (live.south) -- node[annot,right]{no} ++(0,-0.5) -| (edit.north east);
   \draw[flow] (edit) -- node[annot,above]{yes} (sheet);
   \draw[flow] (edit) -- node[annot,left]{no} (change);
   \draw[flow] (change) -- node[annot,above]{no} (pdf);

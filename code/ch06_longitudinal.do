@@ -166,13 +166,24 @@ list lname_a lname_b byear if soundex_hit==1, ///
 * (5) Is attrition selective? Leavers vs stayers at their first observation   *
 *=============================================================================*
 webuse nlswork, clear
+bysort idcode (year): gen first  = (_n == 1)
+bysort idcode (year): gen leaver = (year[_N] < 88)
+ttest ln_wage if first & year == 68, by(leaver)   // 1.45 vs 1.43
+ttest grade   if first & year == 68, by(leaver)   // 11.9 vs 11.7 grades
+count if first & year == 68 & leaver              // 805 of 1,375 women
+assert r(N) == 805
+
+* A short record is not the same as leaving: three or fewer rows picks up
+* late entrants and women who are still present in the final wave.
 bysort idcode: gen T_i = _N
-bysort idcode (year): gen first = (_n == 1)
-gen leaver = (T_i <= 3)
-ttest ln_wage if first, by(leaver)
-count if first & leaver                       // 1,529 of 4,711 women
+gen short = (T_i <= 3)
+ttest ln_wage if first, by(short)                 // 1.55 vs 1.48
+count if first & short
 assert r(N) == 1529
-ttest grade if first, by(leaver)              // 13.0 vs 12.6 grades
+count if first & short & !leaver
+assert r(N) == 407
+count if first & short & year >= 80
+assert r(N) == 553
 
 *=============================================================================*
 * (6) Nearest-date join: attach each payment to the latest spell on or before *

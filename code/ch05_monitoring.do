@@ -50,6 +50,10 @@ quietly levelsof site if alarm, local(bad)
 di as txt "FLAGGED_SITES: `bad'"
 
 *--- Small-multiples control chart, one panel per site -----------------------*
+forvalues s = 1/8 {
+    label define sitel `s' "Site `s'", add
+}
+label values site sitel
 twoway (line rate week, sort lcolor(navy))                       ///
        (scatter rate week if alarm,                              ///
             mcolor(cranberry) msize(medium)),                    ///
@@ -57,10 +61,11 @@ twoway (line rate week, sort lcolor(navy))                       ///
         " (simulated)", size(medium))                            ///
         legend(off) rows(2) graphregion(margin(l=2 r=6)))        ///
     yline(`cl', lp(dash) lcolor(gs8))                            ///
-    yline(`lcl', lp(dot) lcolor(gs10))                           ///
-    yline(`ucl', lp(dot) lcolor(gs10))                           ///
+    yline(`lcl', lp(dot) lcolor(maroon) lwidth(medthick))        ///
+    yline(`ucl', lp(dot) lcolor(maroon) lwidth(medthick))        ///
     ytitle("Response rate (%)") xtitle("Field week")             ///
-    ylabel(40(20)100, labsize(small)) xlabel(1(1)6, labsize(small))
+    ylabel(40(20)100, labsize(small) format(%3.0f))              ///
+    xlabel(1(1)6, labsize(small))
 graph export "$figures/ch05_monitor.png", replace width(2400)
 
 *==============================================================================*

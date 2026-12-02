@@ -78,13 +78,13 @@ label var div_rt   "Divorces per 1,000"
 * TRIPWIRE -- (rawsum), not (sum). With aweights, collapse rescales every
 * (sum) to N x the weighted mean: (sum) pop [aw=pop] returns 467,012,262,
 * not the true 1980 total of 225,907,472. (rawsum) leaves the totals
-* unweighted while medage stays population-weighted, which is what a
-* reference row needs. The asserts below caught this while we built the
+* unweighted, and medage becomes the population-weighted mean of the state
+* medians, an approximation to the national median. The asserts below caught this while we built the
 * chapter figure.
 preserve
     collapse (rawsum) pop death marriage divorce (mean) medage [aw=pop]
     assert pop == 225907472              // 1980 US total in sysuse census
-    assert abs(medage   - 30.1) < .05    // population-weighted median age
+    assert abs(medage   - 30.1) < .05    // weighted mean of state medians
     gen double death_rt = 1000 * death    / pop
     gen double marr_rt  = 1000 * marriage / pop
     gen double div_rt   = 1000 * divorce  / pop

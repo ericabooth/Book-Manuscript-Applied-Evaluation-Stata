@@ -4,7 +4,7 @@ Three colleagues may keep slightly different copies of the block that loads a pr
 
 In this final chapter, we turn repeated scripts into shared, versioned tools, document the tools for other analysts, distribute them, and archive the whole project so others can use it after the engagement ends. We start with a repeated do-file block and move through documentation and distribution to one finished tool, which we check against the tool-hardening checklist of Table~\ref{tab:ch15-viz-checklist}. We then turn to the cases where Mata and Python each do what Stata's main language cannot, to packaging an analysis file for colleagues who work in R and Python, and to the replication archive.
 
-By the end, a block you keep pasting will be a version-locked \texttt{.ado} command with a help file and a test battery. A colleague will install it with one \texttt{net install} line from a \texttt{.pkg} and \texttt{stata.toc} pair, and the finished project will sit in a manifest-driven replication archive. A program team can then run the tool without asking you to sit with them, and you can answer yes when a funder asks whether last year's tables can still be rebuilt. Earlier chapters asked that others be able to rerun an analysis and build on it. Here we ask the same of the code, so that everyone on the team depends on one implementation. Figure~\ref{fig:ch15-viz-lifecycle} maps the path. Its dashed edge loops back to the start because the next engagement begins by installing the tool.
+By the end, a block you keep pasting will be a version-locked \texttt{.ado} command with a help file and a test battery. A colleague will install it with one \texttt{net install} line from a \texttt{.pkg} and \texttt{stata.toc} pair, and the finished project will sit in a manifest-driven replication archive. A program team can then run the tool without asking you to sit with them, and you can answer yes when a funder asks whether last year's tables can still be rebuilt. Earlier chapters asked that others be able to rerun an analysis and build on it. Here we ask the same of the code, so that everyone on the team depends on one implementation. Figure~\ref{fig:ch15-viz-lifecycle} maps the path. Its dashed edge runs back to the install step because the next engagement begins by installing the tool.
 
 \begin{figure*}[htbp]
 \centering
@@ -20,8 +20,7 @@ By the end, a block you keep pasting will be a version-locked \texttt{.ado} comm
 \draw[flow] (dist) -- (dep);
 \draw[flow] (dep) -- (main);
 \draw[flow] (main) -- (arc);
-\draw[flow, dashed] (arc) -| (blk);
-\node[annot, anchor=north] at (3.6,-0.85) {the next engagement installs it and starts here};
+\draw[flow, dashed] (arc.north) -- node[annot, left, align=right, text width=3.2cm] {the next engagement installs it and starts here} (dist.south);
 \end{tikzpicture}
 \caption[The life of a shared tool]{The life of a shared tool, and the map of this chapter. Figure~\ref{fig:ch15-viz-harden} shows the hardening segment in detail, and Table~\ref{tab:ch15-viz-checklist} lists what a colleague checks before depending on the tool. Maintenance is the semantic-version promise, and the archive (Section~\ref{sec:archive}) pins the exact releases the analysis ran. The dashed return edge shows how a later project can reuse the installed tool.}
 \label{fig:ch15-viz-lifecycle}
@@ -105,6 +104,7 @@ Written after the code, the help file is documentation; drafted first, it is a s
 
 A useful bug report includes a small dataset that reproduces the problem, and \texttt{writeinput} writes the rows of that dataset as code you can paste into a plain-text message. The command copies the selected values as they are and does not anonymize them. If the original records are confidential, first create a nonconfidential stand-in that fails in the same way. In this example, the command writes two rows of the \texttt{auto} data:
 \par
+\needspace{11\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . sysuse auto, clear
@@ -134,6 +134,7 @@ With a \texttt{.pkg} manifest and a \texttt{stata.toc} file in a GitHub reposito
 
 Two small text files do the distributing. The \texttt{stata.toc} file is the table of contents Stata reads first, and it lists the packages a repository offers. The \texttt{.pkg} file is the manifest for one package, with a title line, a distribution date, and an \texttt{f} line for each file to copy. Stata reads both when a colleague runs \texttt{net install}:
 \par
+\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 * --- stata.toc ---
@@ -184,9 +185,9 @@ Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the
 \label{fig:ch15-viz-harden}
 \end{figure*}
 
-The checklist names what a maintainer should give users, and \texttt{rateshrink} supplies all of it. The package includes a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so readers learn \texttt{rateshrink} by pasting the example instead of reading source code. The \texttt{.ado} header opens with a \emph{version line}, \texttt{*! version 0.1.2  09nov2026}, which identifies the package release. This comment is distinct from the executable \texttt{version} statement, which selects Stata's language rules. The package includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose seven blocks assert that shrunken rates fall in the unit interval, that reliability rises with the denominator, and that an unsupported combination of options exits with an error rather than a wrong answer. The \emph{\texttt{.pkg} and \texttt{stata.toc}} manifests tell \texttt{net install} which files to copy. A \emph{README} says what the command does, when to use it, and where the method comes from. The \emph{install URL} is a raw GitHub folder that a colleague pastes once. The seventh row, a \emph{semantic version}, is easy to postpone, but without it users cannot tell what an upgrade will change until they install it.\marginnote{The version string \texttt{0.1.2} is a promise in three numbers \parencite{prestonwerner2013semver}. The leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} began rejecting \texttt{ci(0)}, which had silently meant \enquote{no interval}, it moved from 0.1.1 to 0.1.2 and said why in its changelog.}
+The checklist names what a maintainer should give users, and \texttt{rateshrink} supplies all of it. The package includes a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so readers learn \texttt{rateshrink} by pasting the example instead of reading source code. The \texttt{.ado} header opens with a \emph{version line}, \texttt{*! version 0.1.2  09nov2026}, which identifies the package release. This comment is distinct from the executable \texttt{version} statement, which selects Stata's language rules. The package includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose seven blocks assert that shrunken rates fall in the unit interval, that reliability rises with the denominator, and that an unsupported combination of options exits with an error rather than a wrong answer. The \emph{\texttt{.pkg} and \texttt{stata.toc}} manifests tell \texttt{net install} which files to copy. A \emph{README} says what the command does, when to use it, and where the method comes from. The \emph{install URL} is a raw GitHub folder that a colleague pastes once. The seventh row, a \emph{semantic version}, is easy to postpone, but without it users cannot tell what an upgrade will change until they install it.\marginnote[-45mm]{The version string \texttt{0.1.2} is a promise in three numbers \parencite{prestonwerner2013semver}. The leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} began rejecting \texttt{ci(0)}, which had silently meant \enquote{no interval}, it moved from 0.1.1 to 0.1.2 and said why in its changelog.}
 
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
 \caption[The tool-hardening checklist]{Artifacts to inspect before depending on a shared tool. First check that the artifacts are present. Then read the examples, limits, and tests to see whether they cover your intended use.}
 \label{tab:ch15-viz-checklist}
@@ -204,7 +205,7 @@ Install URL   & raw GitHub folder            & One paste to install \\
 Semantic ver. & \texttt{major.minor.patch}    & What a version jump means \\
 \hline
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Checking the tests and the statistical method}\label{sec:ch15-trust-rows}
 Read the test battery together with the documented statistical method. A command that computes a statistic nobody can check by eye, such as a shrunken rate (a weighted blend of a raw rate and a prior), needs a test that fails loudly when the arithmetic drifts. Without that test, a dashboard may show plausible but wrong numbers to a board. The method reference in the README lets you check the intended calculation. For \texttt{rateshrink}, the help file, the README, and the \texttt{.ado} header all cite the same companion methods paper, so a reader who wants to know why the reliability weight is defined as it is can follow one trail from the command to the statistics.\marginnote{\textcite{smith2016software} asked that all research code be citable and findable, and naming both the tool and the method it implements meets that standard for one small command. Their six software-citation principles are importance, credit and attribution, unique identification, persistence, accessibility, and specificity.}
@@ -217,10 +218,10 @@ The \enquote{weighted blend} that the test guards is one line of arithmetic, and
   \qquad
   w_i \;=\; \frac{n_i}{n_i + \kappa},
 \]
-where $\bar p$ is the pooled mean, $w_i$ is the per-unit reliability returned by the \texttt{rel()} option, and $\kappa$ is the prior strength, which the command estimates by the method of moments. Section~\ref{sec:shrink} worked through the intuition behind the weight. Here $w_i$ \emph{is} the reliability column, and the test battery asserts two exact properties of $w_i$: the weight rises with $n_i$ and stays inside the unit interval.\index{empirical Bayes shrinkage} The next box gives the command's install line and a seeded worked passage with numbers you can reproduce.
+where $\bar p$ is the mean of the unit rates, $w_i$ is the per-unit reliability returned by the \texttt{rel()} option, and $\kappa$ is the prior strength, which the command estimates by the method of moments. Section~\ref{sec:shrink} worked through the intuition behind the weight. Here $w_i$ \emph{is} the reliability column, and the test battery asserts two exact properties of $w_i$: the weight rises with $n_i$ and stays inside the unit interval.\index{empirical Bayes shrinkage} The next box gives the command's install line and a seeded worked passage with numbers you can reproduce.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{rateshrink},nobreak=false]
-\textbf{Integrated command:} \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}} applies empirical-Bayes shrinkage to rates computed on small denominators, pulling each unit's raw rate toward the pooled mean in proportion to how few observations support it. It is the worked instance of this chapter's argument: a one-off shrinkage block that we hardened into an installable command.
+\textbf{Integrated command:} \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}} applies empirical-Bayes shrinkage to rates computed on small denominators, pulling each unit's raw rate toward the mean rate across units in proportion to how few observations support it. It is the worked instance of this chapter's argument: a one-off shrinkage block that we hardened into an installable command.
 
 \medskip
 \textbf{Install (house idiom).}
@@ -247,10 +248,10 @@ rateshrink, success(y) denominator(n) ///
 display r(meanrel)
 \end{verbatim}
 }
-In this seeded run, mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest move, \texttt{r(maxmove)} $= 0.206$, belongs to a site with a raw rate of zero. This zero rests on only a handful of observations, and \texttt{rateshrink} pulls it toward a pooled mean of about 0.21 instead of reporting it as a true zero. The reliability column shows the logic. The command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so readers can see which rates carry weight and which are mostly borrowed from the prior.
+In this seeded run, mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest move, \texttt{r(maxmove)} $= 0.206$, belongs to a site with a raw rate of zero. This zero rests on only a handful of observations, and \texttt{rateshrink} pulls it toward a mean rate of about 0.21 instead of reporting it as a true zero. The reliability column shows the logic. The command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so readers can see which rates carry weight and which are mostly borrowed from the prior.
 \end{kaobox}
 
-Two caveats keep the claim within what the tool was tested to do. The first concerns the prior, which the command estimates by the method of moments from the same units being shrunk, so with fewer than about ten units the prior itself is noisy. If the units vary more than the binomial model allows, \texttt{rateshrink} falls back to a uniform prior and reports the fallback. Posterior intervals treat the estimated prior as known exactly, so when units are few these intervals are slightly narrower than the true uncertainty. The second caveat concerns the \texttt{rel()} reliability, which is defined only for the Beta-binomial model. Asking for \texttt{rel()} under the Poisson-gamma model exits with an error rather than returning a misleading number.\marginnote{We put limits like these in the README, so that a user learns where the tool stops being trustworthy before relying on it there.}
+Two caveats keep the claim within what the tool was tested to do. The first concerns the prior, which the command estimates by the method of moments from the same units being shrunk, so with fewer than about ten units the prior itself is noisy. If the estimated variance between units is too large for any Beta prior with that mean, \texttt{rateshrink} falls back to a uniform prior and reports the fallback. Posterior intervals treat the estimated prior as known exactly, so when units are few these intervals can be too narrow. The second caveat concerns the \texttt{rel()} reliability, which is defined only for the Beta-binomial model. Asking for \texttt{rel()} under the Poisson-gamma model exits with an error rather than returning a misleading number.\marginnote{We put limits like these in the README, so that a user learns where the tool stops being trustworthy before relying on it there.}
 
 You can use the same review for other shared commands. Every shared tool a small evaluation shop shares passes through these rows, whether it stabilizes rates, builds a project skeleton, or suppresses small cells for disclosure review, and a colleague deciding whether to trust the tool reads those rows in this order. For a new tool, we use the checklist as the specification and call the tool done when every row is filled.
 
@@ -258,7 +259,7 @@ You can use the same review for other shared commands. Every shared tool a small
 Before leaving Stata's main language, name the part of the task that another language would do better, and keep the rest of the analysis in Stata. Stata is the system of record and the project manager. As earlier chapters showed, Python handles what Stata does not do natively (web scraping, API calls, PDF parsing, and LLM requests). Mata\index{Mata}, Stata's compiled matrix language, is the right choice only where a matrix computation or a tight loop is too slow in ordinary Stata code.\marginnote{If you plan a Mata rewrite of a slow loop, first find out whether the loop or the disk causes the delay. A vectorized \texttt{gen} is often fast enough and stays readable. For by-group work on very large files, time the official command and an alternative such as \texttt{gtools} (Section~\ref{sec:speed}) side by side before you switch. Mata's main gains are in matrix algebra and in loops that cannot be vectorized.} The community command \texttt{lstrfun}\index{lstrfun@\texttt{lstrfun}} is an example of this narrow case. It applied Mata's string functions to local macros longer than Stata's own string functions could then handle.
 
 \subsection{A worked example: vectorize first, loop last}\label{sec:bench}
-Advice to reach for a loop last is easy to give and easy to ignore, so here we measure what a loop costs. You will finish with wall-clock numbers for three approaches and a ten-line timing recipe for a slow step in your own projects. The recipe takes a minute to rerun and may spare you a rewrite. We compute the square of \texttt{x} as a new variable in three ways on one million simulated rows. The first method, vectorized \texttt{gen}, is Stata's native idiom. In the second, Mata reads the column into a matrix, squares each element, and writes the result back. The third is the anti-pattern, an explicit \texttt{forvalues} loop that changes one observation at a time with \texttt{replace ... in}. We time all three methods with Stata's \texttt{timer}\index{timer@\texttt{timer}}:
+Advice to reach for a loop last is easy to give and easy to ignore, so here we measure what a loop costs. You will finish with wall-clock numbers for three approaches and a short timing recipe for a slow step in your own projects. The recipe takes a minute to rerun and may spare you a rewrite. We compute the square of \texttt{x} as a new variable in three ways on one million simulated rows. The first method, vectorized \texttt{gen}, is Stata's native idiom. In the second, Mata reads the column into a matrix, squares each element, and writes the result back. The third is the anti-pattern, an explicit \texttt{forvalues} loop that changes one observation at a time with \texttt{replace ... in}. We time all three methods with Stata's \texttt{timer}\index{timer@\texttt{timer}}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -284,7 +285,7 @@ timer list
 \end{verbatim}
 }
 The Mata line is the one to decode: \texttt{st\_data(., "x")} pulls the variable into Mata as a column, \texttt{:\^{}2} squares the column\marginnote{Mata's colon operators work element by element, so \texttt{:\^{}2} squares the column one element at a time.}, and \texttt{st\_store} writes the result back into \texttt{y2}.
-The \texttt{timer list} output settles the argument. The timings below come from a recorded run of \texttt{ch15\_bench.do} on simulated data, with Stata held to one processor core, as in Stata/SE:
+The \texttt{timer list} output settles the argument. The timings in Table~\ref{tab:matabench} come from a recorded run of \texttt{ch15\_bench.do} on simulated data, with Stata held to one processor core, as in Stata/SE.
 
 \begin{table*}[htbp]
 \centering
@@ -303,7 +304,7 @@ Explicit \texttt{forvalues}  & 1.098 \\
 
 Read the table in ratios, not milliseconds. Vectorized \texttt{gen} and the Mata routine finish in about two hundredths of a second or less. Mata was slightly faster in this run, but in a real pipeline nobody would notice the difference between \texttt{gen} and Mata. The explicit loop took about a second to produce the same column, about fifty-five times as long as \texttt{gen}. An \texttt{assert} in the benchmark script confirms that all three columns match to twelve digits. The ratio has a mechanical cause. Both \texttt{gen} and Mata hand the whole million-element vector to compiled code in one step, while the loop pays Stata's per-command interpreter overhead a million separate times. We suggest this order: vectorize first, drop to Mata only when the operation is matrix algebra or a loop that \texttt{gen} cannot express, and treat an observation-by-observation loop as the method of last resort.\marginnote{Timings vary from run to run. In three runs on one machine, the loop took 1.10 seconds each time and \texttt{gen} took about 0.02 seconds. The loop runs \texttt{replace} under \texttt{quietly} because a million printed messages would add display time to the timing. A different loop body also changes the ratio, so time your own operation before extrapolating from this benchmark.}
 
-An extra language in a pipeline costs what an unrequested option costs in a command, one more thing to document, test, and maintain. If a slow step seems to demand a Mata rewrite, run a timer first. Ten lines on simulated data, like the benchmark above, take about a minute, and the timing often shows that the rewrite is no faster than a vectorized line. The next box describes \texttt{lstrfun}, the community command introduced at the start of this section, a case where Mata supplied a capability that ordinary Stata code of the time lacked.
+An extra language in a pipeline costs what an unrequested option costs in a command, one more thing to document, test, and maintain. If a slow step seems to demand a Mata rewrite, run a timer first. A short test on simulated data, like the benchmark above, takes about a minute, and the timing often shows that the rewrite is no faster than a vectorized line. The next box describes \texttt{lstrfun}, the community command introduced at the start of this section, a case where Mata supplied a capability that ordinary Stata code of the time lacked.
 
 \begin{kaobox}[frametitle=Existing tool: \texttt{lstrfun}]
 \textbf{Use what exists:} \texttt{lstrfun}, by Dan Blanchette (\texttt{ssc install lstrfun}), modifies local macros with Mata's string functions. In Stata~12 and earlier, Stata's own string functions had a 244-character limit that did not apply to Mata's string functions. Since Stata~13, Stata's string functions accept strings of up to two billion bytes, so check whether ordinary macro functions already handle your macro before adding the dependency.
@@ -337,8 +338,8 @@ Data archives worked out the answer decades ago, and we can borrow it.\marginnot
 \draw[flow] (full) -| (team);
 \draw[flow] (lean) -- (team);
 \draw[flow] (nod) -| (team);
-\draw[flow] (team) |- (v2);
-\draw[flow] (team) |- (arc);
+\draw[flow] (team.east) -- ++(0.35,0) |- (v2.west);
+\draw[flow] (team.east) -- ++(0.35,0) |- (arc.west);
 \end{tikzpicture}%
 }
 \caption[When and how to write a data deposit]{When to write a deposit, and which kind. Most files take the top lane and get every format. A file over the 5 GB limit takes the middle lane, which keeps the Stata file and one portable csv and leaves the R and Python copies to the setup scripts. When the data are shared some other way, the bottom lane sends the documentation alone. Every lane ends in a folder for colleagues to open in their own software. A change by one of them returns as a new version, and the checked folder goes into the archive.}
@@ -377,7 +378,7 @@ datadeposit wrote .../nlsw88_deposit
 ------------------------------------------------------------------------
 \end{verbatim}
 }
-The round-trip line reports a test that \texttt{datadeposit} ran on its own output. It rebuilt the dataset from the plain-text csv with the Stata setup script it had just written, and then compared the result with the data in memory: values, storage types, formats, labels, notes, and characteristics. When the line says \texttt{passed}, you know the portable copy contains everything the Stata file contains. Figure~\ref{fig:ch15-deposit-folder} lists what is now in the folder.
+The round-trip line reports a test that \texttt{datadeposit} ran on its own output. It rebuilt the dataset from the plain-text csv with the Stata setup script it had just written, and then compared the result with the data in memory: values, storage types, formats, labels, notes, and characteristics. When the line says \texttt{passed}, you know that the csv and the setup script together reproduced the data in memory on each of those points. Figure~\ref{fig:ch15-deposit-folder} lists what is now in the folder.
 
 \begin{figure*}[htbp]
 \centering
@@ -418,6 +419,7 @@ nlsw88_deposit/
 
 Now take the R colleague's seat. They have the folder and R, and they have never installed \texttt{datadeposit}. The setup script needs only base R, and the last line below uses the \texttt{haven} package to show the labels. They run the setup script and ask for the things a plain export would have lost:
 \par
+\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 source("setup/nlsw88_setup.R")        # creates the data frame nlsw88
@@ -487,7 +489,7 @@ We organize the archive around a manifest, a list of everything it holds, so a s
 \centering
 \caption[A replication-archive manifest]{A replication-archive manifest, with an example of each item from this book's materials. Each row gives an item a stranger needs to reproduce the work without asking, the chapter or command that demonstrates it, and the reason it belongs in the archive.}
 \label{tab:manifest}
-\begin{tabular}{@{}p{3.0cm}p{3.4cm}p{8.4cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
 \hline
 Item & Example & What a stranger cannot do without it \\
 \hline

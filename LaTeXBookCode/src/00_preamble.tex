@@ -176,6 +176,8 @@
 %    stretched the paragraph skip (0.5\baselineskip plus 0.5\baselineskip)
 %    to fill each page, which opened large gaps after code blocks.
 \raggedbottom
+\widowpenalty=9000
+\clubpenalty=9000
 \AtBeginDocument{\setlength{\parskip}{0.5\baselineskip plus 1pt minus 0.5pt}}
 % 5. Tighter section and subsection headings.
 \RedeclareSectionCommand[beforeskip=-2.6ex plus -0.6ex minus -0.2ex,afterskip=1.0ex plus 0.2ex]{section}
@@ -230,9 +232,23 @@
 \renewcommand{\BreakableUnderscore}{\leavevmode\prw@zbreak\textunderscore\discretionary{}{}{}\prw@zbreak}
 \makeatother
 
+% Citations name authors by surname only, even when two authors share one
+% (Roth, Imbens, Lee), so one person never appears in two forms (2026-12-02).
+\DeclareNameFormat{labelname}{%
+  \nameparts{#1}%
+  \usebibmacro{name:family}{\namepartfamily}{\namepartgiven}{\namepartprefix}{\namepartsuffix}%
+  \usebibmacro{name:andothers}}
+
+% A little air above each table row, so text does not touch the rules (2026-12-02).
+\setlength{\extrarowheight}{1.5pt}
+
 % Bibliography: set ragged right and prefer URL breaks after numbers/letters,
 % so DOIs and URLs are not letter-spaced to fill a justified line (2026-11-27).
 \setcounter{biburlnumpenalty}{9000}
 \setcounter{biburllcpenalty}{7000}
 \setcounter{biburlucpenalty}{8000}
 \AtBeginBibliography{\raggedright}
+% Appendices and the bibliography have no numbered sections, so right-hand pages
+% repeat the chapter title instead of printing an empty running head.
+\newcommand{\appendixmarks}{\renewcommand*{\chaptermark}[1]{\markboth{\Ifnumbered{chapter}{\chaptermarkformat}{}##1}{\Ifnumbered{chapter}{\chaptermarkformat}{}##1}}}
+\AddToHook{cmd/appendix/after}{\appendixmarks}

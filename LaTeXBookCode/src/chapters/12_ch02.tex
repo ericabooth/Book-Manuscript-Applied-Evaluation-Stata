@@ -12,14 +12,14 @@ If that sounds like one shop's house style, consider how widely it is shared. Re
 
 The scaffold you build here is the first piece of a longer workflow. In later chapters it joins the year-stacker of Chapter~\ref{ch:noapi}, the codebook generator of Chapter~\ref{ch:surveys}, and the lineage tags of Chapter~\ref{ch:panels}. Figure~\ref{fig:ch06-ecosystem} draws all of these pieces as one workflow on a single page, and Section~\ref{sec:ch06-ecosystem} walks through it end to end.
 
-We can put a number on what happens when no one imposes this structure, and the number is high enough to plan for. \textcite{trisovic2022code} re-executed more than 9{,}000 R files that authors had deposited in replication archives at the Harvard Dataverse and found that 74~percent failed to run as deposited. Automated cleanup of common errors still left 56~percent failing, with broken file paths and missing package dependencies among the routine culprits. Those are the two failures that this chapter's control file and install file exist to prevent. The deposited archive is also the \emph{best} case, a project its author knowingly packaged for strangers. Every file in that count had run, once, on its author's machine, so the failure rate measures how often the belief \enquote{it works here today} turns out wrong on someone else's computer. \textcite{peng2011reproducible} argues that this rerun-from-deposit standard (reproducibility in his vocabulary, replicability in ours) is the minimum standard for computational work rather than the gold standard. An evaluator whose numbers steer a program budget owes readers at least that much.
+We can put a number on what happens when no one imposes this structure, and the number is high enough to plan for. \textcite{trisovic2022code} re-executed more than 9{,}000 R files that authors had deposited in replication archives at the Harvard Dataverse and found that 74~percent failed to run as deposited. Automated cleanup of common errors still left 56~percent failing, with broken file paths and missing package dependencies among the routine culprits. Those are the two failures that this chapter's control file and install file exist to prevent. The deposited archive is also the \emph{best} case, a project its author knowingly packaged for strangers. Every file in that count had presumably run, once, on its author's machine, so the failure rate measures how often the belief \enquote{it works here today} turns out wrong on someone else's computer. \textcite{peng2011reproducible} argues that this rerun-from-deposit standard (reproducibility in his vocabulary, replicability in ours) is the minimum standard for computational work rather than the gold standard. An evaluator whose numbers steer a program budget owes readers at least that much.
 
 This material belongs in an evaluation book because evaluators ask for the same habits under different names. Hold the setup up to Chapter~\ref{ch:embedded}'s utilization-focused standard \parencite{patton2008utilization}, which asks whether anyone actually uses what the evaluation produces. By that standard, a pipeline the program's own data manager can rerun after the contract ends is the most durable kind of use. In the research-practice partnerships of Chapter~\ref{ch:embedded}, both sides can open, read, and rerun the project folder, so the partnership's evidence stays jointly owned rather than dependent on one analyst's laptop.
 
 \subsection{The handoff test: could a colleague rebuild it after you hand it off?}\label{sec:ch02-handoff}
 The sharpest test of a project's setup is to imagine the person who inherits it. Picture a two-year grant to evaluate a workforce program: the analyst who built the pipeline in month three takes another job in month sixteen, and the successor opens the folder in month eighteen with the final report due in month twenty. The folder is the whole inheritance, and whether the successor can rebuild the results depends entirely on choices the original analyst made before anyone knew they were leaving. We designed the setup in this chapter for that scenario, so that what the first analyst knew is written into the folder before they leave.
 
-Software engineers face the same problem whenever they inherit a codebase, and \textcite{pilgrim2023code} distill their field's response into rules that evaluators can borrow directly. They advise a successor to learn unfamiliar code by running it as well as by reading it. Before the first run, inspect the control file for downloads, overwrites, and other actions that affect files or external services, and then run a working copy with the intended inputs. A successful run proves only that the code executes in that environment, and you must still compare its outputs with the archived report before concluding that the code replicates the published results. An evaluation folder built to the standard of this chapter passes their test by construction. A successor types one command, watches the numbered pipeline rebuild all of the figures from the raw downloads, and opens the do-files only after the output matches, confident that the do-files are the exact code that produced the report. \marginnote{Once a project outlives the analyst who started it, the replicable principle asks it to pass the handoff test.}Figure~\ref{fig:ch02-viz-handoff} traces that loop: you run the inherited pipeline first, and read the code only once it rebuilds end to end.
+Software engineers face the same problem whenever they inherit a codebase, and \textcite{pilgrim2023code} distill their field's response into rules that evaluators can borrow directly. They advise a successor to learn unfamiliar code by running it as well as by reading it. Before the first run, inspect the control file for downloads, overwrites, and other actions that affect files or external services, and then run a working copy with the intended inputs. A successful run proves only that the code executes in that environment, and you must still compare its outputs with the archived report before concluding that the code replicates the published results. An evaluation folder built to the standard of this chapter passes their test by construction. A successor types one command, watches the numbered pipeline rebuild all of the figures from the raw downloads, and opens the do-files only after the output matches, confident that the do-files are the exact code that produced the report. \marginnote{Once a project outlives the analyst who started it, the replicable principle asks it to pass the handoff test.}Figure~\ref{fig:ch02-viz-handoff} traces that loop: you run the inherited pipeline first, and read the code only once its output matches the report.
 
 \begin{figure*}[htbp]
 \centering
@@ -28,9 +28,9 @@ Software engineers face the same problem whenever they inherit a codebase, and \
   \node[stage, below=of inherit, text width=2.2cm] (run) {run the pipeline first};
   \node[decision, below=0.7cm of run, text width=1.9cm] (q) {rebuilds end\\to end?};
   \node[stage, right=1.9cm of q, text width=2.0cm] (fix) {fix paths, installs, versions};
-  \node[stage, below=0.9cm of q, text width=2.2cm] (read) {now read the code};
-  \node[substep, right=0.6cm of read, text width=3.0cm] (trust)
-    {compare rebuilt outputs\\with the archived report};
+  \node[stage, below=0.9cm of q, text width=2.6cm] (read) {compare outputs with the report};
+  \node[substep, right=0.6cm of read, text width=2.6cm, align=center] (trust)
+    {if they match,\\read the code};
   \draw[flow] (inherit) -- (run);
   \draw[flow] (run) -- (q);
   \draw[flow] (q) -- node[annot,above]{no} (fix);
@@ -80,34 +80,34 @@ With the packages installed and pinned, and before you write a line of analysis 
 
 \begin{figure*}[htbp]
 \centering
-\begin{tikzpicture}[node distance=0.28cm]
-  \node[stage, text width=2.4cm] (root) {\texttt{myproject/}};
-  \node[substep, below left=0.55cm and -0.9cm of root, text width=3.4cm] (raw)
+\begin{tikzpicture}[node distance=0.12cm]
+  \node[stage, text width=2.4cm, minimum height=0.7cm] (root) {\texttt{myproject/}};
+  \node[substep, below left=0.4cm and -0.9cm of root, text width=3.4cm] (raw)
     {\texttt{raw/}\\\scriptsize downloads, never edited};
-  \node[substep, below=0.28cm of raw, text width=3.4cm] (clean)
+  \node[substep, below=0.14cm of raw, text width=3.4cm] (clean)
     {\texttt{clean/}\\\scriptsize analysis-ready \texttt{.dta}};
-  \node[substep, below=0.28cm of clean, text width=3.4cm] (code)
+  \node[substep, below=0.14cm of clean, text width=3.4cm] (code)
     {\texttt{code/}\\\scriptsize numbered do-files};
-  \node[substep, below=0.28cm of code, text width=3.4cm] (out)
+  \node[substep, below=0.14cm of code, text width=3.4cm] (out)
     {\texttt{output/}\\\scriptsize logs and tables};
-  \node[substep, below=0.28cm of out, text width=3.4cm] (fig)
+  \node[substep, below=0.14cm of out, text width=3.4cm] (fig)
     {\texttt{figures/}\\\scriptsize exported graphs};
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (raw.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (clean.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (code.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (out.west);
-  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| (fig.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(raw.west)+(-0.5,0)$) -- (raw.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(raw.west)+(-0.5,0)$) |- (clean.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(raw.west)+(-0.5,0)$) |- (code.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(raw.west)+(-0.5,0)$) |- (out.west);
+  \draw[flow] (root.south) -- ($(root.south)+(0,-0.25)$) -| ($(raw.west)+(-0.5,0)$) |- (fig.west);
 \end{tikzpicture}
 \caption[The project folder tree]{The project folder tree. One root holds five folders with one job apiece. The central split is between \texttt{raw/} and \texttt{clean/}. Raw files are write-once, and one rerun repairs a botched cleaning step without losing the original.}
 \label{fig:foldertree}
 \end{figure*}
 
-The distinction that matters most in this layout is \texttt{raw} versus \texttt{clean}. Raw files are write-once: you download them, you never touch them, and every transformation reads from raw and writes to clean. Under that rule, a cleaning bug is never fatal, because the original files are still sitting untouched in \texttt{raw} and the fix is one rerun away.\marginnote{This rule prevents a common failure. Someone opens a raw CSV in Excel to \enquote{just fix one date}, and on save Excel reformats all date columns without warning. If \texttt{raw/} is write-once and read-only, the edit is never saved, and the cleaning step catches the bad date in code, where you can see it.} The rule also lets a teammate audit your work, starting from the downloads you used and following your code forward.
+The distinction that matters most in this layout is \texttt{raw} versus \texttt{clean}. Raw files are write-once: you download them, you never touch them, and every transformation reads from raw and writes to clean. Under that rule, a cleaning bug is never fatal, because the original files are still sitting untouched in \texttt{raw} and the fix is one rerun away.\marginnote{This rule prevents a common failure. Someone opens a raw CSV in Excel to \enquote{just fix one date}, and on save Excel reformats all date columns without warning. If \texttt{raw/} is write-once and read-only, the edit is never saved, and the cleaning step catches the bad date in code, where you can see it.} The rule also lets a teammate audit your work from the downloads forward.
 
-Version numbers and dated archive folders keep the layout working once files multiply. When an output goes through drafts, put a zero-padded version number in the filename, \texttt{fig\_enroll\_v03.png} rather than \texttt{fig\_enroll\_final\_FINAL.png}, so the newest version always sorts last in the listing and no one guesses which \enquote{final} is final. And when a deliverable goes out, copy the exact tables and figures you sent into a dated folder such as \texttt{output/\_archive/2026-07-10\_draft2/}. The live folders keep evolving, while the archive preserves exactly what the client saw.
+Version numbers and dated archive folders keep the layout working once files multiply. When an output goes through drafts, put a zero-padded version number in the filename, \texttt{fig\_enroll\_v03.png} rather than \texttt{fig\_enroll\_final\_FINAL.png}, so the newest version sorts last and no one guesses which \enquote{final} is final. And when a deliverable goes out, copy the exact tables and figures you sent into a dated folder such as \texttt{output/\_archive/2026-07-10\_draft2/}. The live folders keep evolving, while the archive preserves exactly what the client saw.
 
 \section{One control file for every path and preference}\label{sec:control}
-The single most useful file in a project is the control file\index{control file}. It sets every path in one place, so moving the project to a new machine means editing one line; it sets project-wide preferences once, so every do-file behaves the same; and it can run the whole pipeline in order. Here is the heart of the companion \texttt{00\_control.do}:
+The single most useful file in a project is the control file\index{control file}. It sets every path in one place, so moving the project to a new machine means editing one line; it sets project-wide preferences once, so every do-file behaves the same; and it can run the pipeline in order. From \texttt{00\_control.do}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -133,7 +133,6 @@ if !`ok' {                        // fail here, not three do-files later
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"       // safe to rerun
 }
-
 set scheme stcolor    // one graphics style project-wide
 \end{verbatim}
 }
@@ -218,7 +217,9 @@ You may have \emph{nothing yet}, which is the most common case at kickoff: the p
 \draw[flow] (c3) -- (o3);
 \node[io, text width=4.6cm] (rb) at (12.2,-3.8) {then, on every refresh:\\\texttt{projectbuilder \textit{name}, rebuild}};
 \draw[flow, dashed] (o3.south) -- (rb.north);
-\node[annot, text width=4.0cm, align=center] at (6.0,-3.6) {all three paths converge on the same tree and the same refresh call};
+\draw[dashed, line width=0.9pt, draw=aeRule] (o1.east) -- ++(0.35,0) |- (o2.east);
+\draw[flow, dashed] (o2.east) -- ++(0.35,0) |- (rb.east);
+\node[annot, text width=4.6cm, align=center] at (6.4,-3.8) {every path ends in the same tree and the same refresh call};
 \end{tikzpicture}
 \caption[Ways to start a project]{The decision that starts a project, and what each answer builds. The paths differ only in what you hand \texttt{projectbuilder} on the first call, and all of them end with the same folder tree and the same refresh call. An empty shell costs nothing later, because the \texttt{rebuild} call ingests the data whenever they arrive.}
 \label{fig:ch02-viz-pbpaths}
@@ -237,7 +238,7 @@ projectbuilder CountyBudgets,                 ///
 \end{verbatim}
 }
 The first argument names the project, and it becomes the root folder name. The \texttt{data()} option does the heavy lifting here: point it at a file or a folder, and the command copies what it finds into \texttt{01\_raw/}, the write-once raw-data folder of Section~\ref{sec:folders}. The rest of the options are metadata, and you should fill them in while you still remember the answers.\marginnote{The text you give the \texttt{description()} option is stamped into the header of the generated control file and into the documentation page. The \texttt{outcomes()} and \texttt{over()} options name no more than ten variables apiece for the generated profiler, \texttt{400\_data\_profiler.do}, which skips names missing from the analytic file. The \texttt{publicfacing()} option takes \texttt{yes}, \texttt{no}, or \texttt{unsure} and records your sharing stance where colleagues will find it. Type \texttt{help projectbuilder} for other options.} The command reports progress while running and closes with a summary block. We ran the SSC release for the output below, shortened full paths to \texttt{.../}, and left out the file-by-file messages of the two optional companions as well as the closing list of next steps:
-\par
+\par\needspace{8\baselineskip}
 {\scriptsize
 \begin{verbatim}
 projectbuilder: scaffolding .../CountyBudgets
@@ -299,15 +300,15 @@ projectbuilder CountyBudgets, rebuild
 }
 The \texttt{rebuild} call reconverts the raw folder, reappends the analytic file, and regenerates the documentation. You can run it as often as you like, because it protects your work: any do-file in \texttt{\_code/} that you have edited is left alone unless you also pass \texttt{replace}. The documentation is the exception, regenerated on purpose because it is derived rather than authored. A plain call on a folder that already exists stops with error 602 instead of overwriting it. In a scheduled script, use \texttt{rebuild}: it refreshes an existing project, scaffolds one if none exists yet, and sets \texttt{r(rebuilt)} to 1 only when it refreshed an existing one, so check that value to catch a mistyped project name.\marginnote{A fresh build or a rebuild leaves data in memory untouched, so you can scaffold a project in the middle of an analysis session without losing your work.}
 
-Two more options are worth turning on, because they write the documentation a partner needs before you hand the project over. The box below works through both.
+Two more options write the documentation a partner needs before you hand the project over. The box below works through both.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{projectbuilder},nobreak=false]
 \textbf{Integrated command:} \texttt{projectbuilder}. These options make the command generate a project's documentation rather than just a place to put it, and both still produce a plainer output when the underlying tool is not installed.
 
 \textbf{A codebook, written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records which raw file it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
 
-\par\noindent\begin{minipage}{\linewidth}% keep the lead-in with its install code (unbreakable)
-\textbf{A documentation website.} Add the \texttt{builddocs} option, and the command renders \texttt{\_documentation/website/index.html} with \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}}, the report tool of Chapter~\ref{ch:portals}. A page is written either way; this option makes it a styled site rather than a plain one. Installing \texttt{webdoc2} needs one extra step because its header template is an ancillary file that \texttt{net install} does not copy automatically:
+\par\noindent\begin{minipage}{\linewidth}%
+\rule{0pt}{15pt}\textbf{A documentation website.} Add the \texttt{builddocs} option, and the command renders \texttt{\_documentation/website/index.html} with \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}}, the report tool of Chapter~\ref{ch:portals}. Without the option, the page is plain instead of styled. Installing \texttt{webdoc2} needs one extra step because its header template is an ancillary file that \texttt{net install} does not copy:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -331,7 +332,7 @@ When your do-file dies on a teammate's laptop, the phrase you hear back covers f
 \caption[The \enquote{works on my machine} failures]{The failures behind \enquote{works on my machine,} with the hidden assumption, the way the failure shows itself, and the habit in this chapter that removes the failure. The third column gives a triage order as well. Work down the rows from the top, because the last two faults produce no error at all.}
 \label{tab:ch02-worksonmine}
 \footnotesize
-\begin{tabular}{@{}p{2.4cm}p{3.3cm}p{4.0cm}p{5.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
 \hline
 Failure & Hidden assumption & How it announces itself & What this chapter does about it \\
 \hline
@@ -368,7 +369,7 @@ The cost is a few lines per do-file. They pay off the first time a client asks w
 A log records what the code did, but not what you decided, what surprised you, or what you still owe. Those belong in the tracking spine\index{tracking spine}: one small external file, usually a CSV or a modest Excel sheet the pipeline can append to. It holds one row per decision, finding, anomaly, or bug, and columns for the date, the pipeline stage, the item, the decision or finding, the evidence file that backs it, and a status of open or closed. When the cleaning step reveals duplicate IDs and you decide to keep the latest record per person, you record that decision in a spine row, dated and pointing to the log that shows the duplicates. The code carries out the decision, the log proves the code ran, and the spine is the only place the decision itself is written down.
 
 Appending a row costs five lines, and because the \texttt{file write} command with \texttt{append} creates the file when it is missing, the same fragment works on day one and day two hundred.\marginnote{Write the header once, or the file opens in Excel as six unlabeled columns. Guard it: \texttt{capture confirm file "\$output/spine.csv"} and, when the return code is nonzero, write the column names before the first row.}
-\par
+\par\needspace{8\baselineskip}
 {\footnotesize
 \begin{verbatim}
 file open spine using "$output/spine.csv", write append
@@ -392,7 +393,7 @@ Every step from the raw CSV to the final figure runs in code, where a reviewer c
 \item The version line and the frozen \texttt{ado/} folder pin the behavior of Stata and of every package.
 \item No step happens outside a do-file.
 \end{enumerate}
-Break any one of these and the rerun stops replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how each break appears and the order to check them in.
+Break any one of these and the rerun can stop replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how each break appears and the order to check them in.
 \end{restson}
 
 Once the spreadsheet is ruled out as the place where work happens, teams often meet the opposite suggestion in the first planning meeting: should all of this be stored in a database instead? If you are on a small or bootstrapping team, you can stay in Stata with a clear conscience. Frames already keep linked tables at different levels (Section~\ref{sec:ch06-frames} teaches them from scratch),\marginnote{Frames (\texttt{frame create}, \texttt{frlink}, \texttt{frget}) keep several tables in memory and pull attributes across the links on demand, which gives you the structure a database would sell you without the license, the server, or the administrator nobody budgeted for, and without asking a research team to hire for database programming. In Stata~18 and later, \texttt{fralias add} goes one step further: it makes a linked frame's variable available in the current frame without copying it, which saves memory on large files.} the do-file chain keeps every coding rule somewhere a colleague can read and argue with, and rerunning this chapter's pipeline refreshes the numbers the way a database's scheduled job would. That default has two working limits, data that stop fitting in memory and data generated and analyzed in real time, and neither describes an annual or quarterly evaluation cycle. Chapter~\ref{ch:panels} takes the question up properly once the panels grow, with a decision table (Table~\ref{tab:ch06-dbdecision}) for the day a real limit is hit.
@@ -420,7 +421,7 @@ Operation & Native & Community & Speedup & What we would run on this file \\
 \end{tabular}
 \end{table*}
 
-The result tells you when the swap is worth making. On \texttt{collapse}, the community command was faster, but the job took under a quarter of a second either way, so the speedup changes nothing a person would notice. On \texttt{egen}, the gap is large: attaching a group mean to every one of two million rows took native Stata about a second and took \texttt{gegen} about one-tenth, a ten-fold speedup that held with two dozen groups and with two hundred thousand. On the regression, \texttt{reghdfe} fit the model in about a second, against three seconds for \texttt{areg} and four for \texttt{xtreg, fe}. Your Stata version, the number of fixed effects, and the number of cores can all change this ranking, so time both commands on your own file before you swap.
+The result tells you when the swap is worth making. On \texttt{collapse}, the community command was faster, but the job took a quarter of a second or less either way, so the speedup changes nothing a person would notice. On \texttt{egen}, the gap is large: attaching a group mean to every one of two million rows took native Stata about a second and took \texttt{gegen} about one-tenth, a ten-fold speedup that held with two dozen groups and with two hundred thousand. On the regression, \texttt{reghdfe} fit the model in about a second, against three seconds for \texttt{areg} and four for \texttt{xtreg, fe}. Your Stata version, the number of fixed effects, and the number of cores can all change this ranking, so time both commands on your own file before you swap.
 
 These timings hold for the file and machine we tested, and they do not explain why one implementation was faster. Both commands must examine all input rows, even though \texttt{collapse} keeps fewer output rows. A rough accounting of startup and processing time can help you choose what to time next:
 \[

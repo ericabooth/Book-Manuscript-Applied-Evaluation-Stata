@@ -3,7 +3,7 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 360 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
+**Status:** complete manuscript draft (preprint). 364 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) (Word copy: [`StataBook_main.docx`](StataBook_main.docx))
 
