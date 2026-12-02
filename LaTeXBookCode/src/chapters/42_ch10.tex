@@ -158,7 +158,7 @@ sparkta2 uninsured, id(fips) name(cname)        ///
     type(choropleth) classes(jenks) scheme(blues) ///
     tooltipvars(childpov hhincome)                ///
     search download datatable                     ///
-    title("Uninsured rate by Texas county, 2024") ///
+    title("Uninsured rate by county, CHR 2024 release") ///
     width(960) height(620) offline noopen         ///
     export("`OUT'/01_county_uninsured.html")
 \end{verbatim}
@@ -216,7 +216,7 @@ googlechart uninsured, name(geo_code) type(geo)  ///
     georegion("US") georesolution("us-states")   ///
     scheme(blues)                     ///
     download datatable downloadpos(below)         ///
-    title("Uninsured rate by state, 2025")        ///
+    title("Uninsured rate by state, CHR 2025 release") ///
     width(960) height(560) noopen                 ///
     export("`OUT'/01_geo_uninsured.html")
 \end{verbatim}

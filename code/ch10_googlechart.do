@@ -66,7 +66,7 @@ googlechart uninsured, name(geo_code) type(geo)              ///
     georegion("US") georesolution("us-states")              ///
     scheme(blues)                               ///
     download datatable downloadpos(below)                   ///
-    title("Uninsured rate by state, 2025")                  ///
+    title("Uninsured rate by state, CHR 2025 release")           ///
     note("Source: County Health Rankings & Roadmaps 2025.") ///
     width(960) height(560) noopen                           ///
     export("`OUT'/01_geo_uninsured.html")
@@ -86,7 +86,7 @@ preserve
     googlechart uninsured, name(usps) type(bar)             ///
         directlabels                           ///
         download datatable downloadpos(below)              ///
-        title("Fifteen states with the highest uninsured rate (2025)") ///
+        title("Fifteen states with the highest uninsured rate (CHR 2025 release)") ///
         xlabel("Uninsured (%)")                            ///
         width(900) height(560) noopen                      ///
         export("`OUT'/02_bar_uninsured.html")
@@ -105,7 +105,7 @@ import delimited using "`DATA'/chr_states_2025.csv", varnames(1) clear
 googlechart median_income premature_death, name(state) type(scatter) ///
     tooltipvars(uninsured child_poverty)                   ///
     download datatable downloadpos(below) animate ///
-    title("Median income vs premature death (states, 2025)") ///
+    title("Median income vs years of life lost (states, CHR 2025 release)") ///
     xlabel("Median household income (USD)")                ///
     ylabel("Premature death (YPLL per 100,000)")           ///
     width(920) height(560) noopen                          ///

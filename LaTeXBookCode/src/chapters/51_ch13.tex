@@ -444,7 +444,7 @@ Agreement   agreement     Kappa   Std. err.         Z      Prob>Z
 }
 The simulated LLM matched the human coder on 86~percent of the 150 notes. Given the raters' category frequencies, the expected agreement under independent assignment is 20.40~percent of notes. This 20.40~percent is a share of all the notes, not of the matched ones. Substitution into the formula gives $(0.86-0.204)/(1-0.204)=0.8241$. Passing the test against zero agreement beyond chance is a low bar for practical use. Before scaling, inspect the confusion matrix, the number of gold-standard notes per category, and the consequences of the errors. The example uses 0.75 as a planned kappa threshold, and this value is not a universal standard for evaluation work.
 
-Set the fork before the kappa prints. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. Fix the forks in advance, and a near-miss of 0.73 cannot be rounded up by the wish to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
+Set the fork before the kappa prints. Look at the interval around kappa and not only at the point estimate. The standard error that \texttt{kap} prints is for testing zero agreement, so we bootstrap the statistic (\texttt{bootstrap r(kappa): kap truth model}), and the 95~percent percentile interval for these 150 notes runs from 0.75 to 0.89, with its lower end right at our threshold. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. Fix the forks in advance, and a near-miss of 0.73 cannot be rounded up by the wish to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{llmsieve}]
 \textbf{Integrated command:} \texttt{llmsieve}\index{llmsieve@\texttt{llmsieve}}. The command computes the convergence delta for every row, with one Mata Levenshtein pass per pair, flags the rows whose delta is above a threshold, and returns the routing variables named in the \texttt{gendelta()} and \texttt{genflag()} options. The human-review budget then goes to the rows on which the LLMs disagree. Deltas measure stability and say nothing about truth, and the gold-standard kappa of Section~\ref{sec:aiverify} stays in the design. The command is in the \texttt{code/} folder of the companion repository.
@@ -504,7 +504,7 @@ When several LLM runs agree, that agreement can help you decide which notes to r
 Consensus & Notes & Share & Action \\
 \hline
 3/3 unanimous  &  80 & 53.3\% & eligible after validation \\
-2/3 majority   &  58 & 38.7\% & accept, spot-check \\
+2/3 majority   &  58 & 38.7\% & eligible after validation; spot-check \\
 1/3 split      &  12 &  8.0\% & route to human \\
 \hline
 Total          & 150 & 100.0\% & \\
@@ -822,7 +822,7 @@ Before work begins, name the person who owns the procedure. Write down the date 
     \item \textbf{Gate.} Review hosted-processing eligibility under the data-use agreement, scan and mask recognized identifiers with \texttt{ai\_privacy\_gate}, and inspect indirect identifying detail. Use an approved local LLM for local-only records. The pattern scanner does not generally recognize personal names.
     \item \textbf{Gold standard.} Hand-code a random 150 notes as the validation baseline.
     \item \textbf{Sieve.} Run \texttt{llmsieve} across two LLMs, log the prompts and exact LLM version identifiers, and set the temperature to zero where the service allows.
-    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82, which is a pass.
+    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82 with a bootstrap interval from 0.75 to 0.89, which is a pass, though a narrow one.
     \item \textbf{Cache.} Freeze the verified classifications to a saved dataset so the API is never called again.
     \item \textbf{Correct.} For labels that feed an estimate, apply the prediction-powered correction of Section~\ref{sec:ppi} using the same random gold subset to estimate the correction, and for labels that enter a regression, use an estimand-specific correction.
     \item \textbf{Disclose.} Report the method, the validation kappa, the correction, and the residual error rate in the write-up.

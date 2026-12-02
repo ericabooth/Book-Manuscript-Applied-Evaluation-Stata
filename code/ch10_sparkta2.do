@@ -47,7 +47,7 @@ sparkta2 uninsured, id(fips) name(cname) type(choropleth)       ///
     classes(jenks) scheme(blues)                                ///
     tooltipvars(childpov hhincome)                              ///
     search download datatable                                   ///
-    title("Uninsured rate by Texas county, 2024")               ///
+    title("Uninsured rate by county, CHR 2024 release")              ///
     note("Source: County Health Rankings & Roadmaps 2024.")     ///
     width(960) height(620) offline noopen                       ///
     export("`OUT'/01_county_uninsured.html")
@@ -60,7 +60,7 @@ sparkta2 uninsured, id(fips) name(cname) type(choropleth)       ///
 *==============================================================================*
 sparkta2 childpov uninsured, id(fips) name(cname) type(bivariate) ///
     search download                                             ///
-    title("Child poverty and uninsured rate, Texas counties, 2024") ///
+    title("Child poverty and uninsured rate, Texas counties, CHR 2024 release") ///
     note("Source: County Health Rankings & Roadmaps 2024.")     ///
     width(960) height(620) offline noopen                       ///
     export("`OUT'/02_county_bivariate.html")

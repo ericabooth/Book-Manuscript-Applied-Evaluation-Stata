@@ -31,6 +31,13 @@ label values truth model bar
 
 di "---KAP: model vs human gold standard---"
 kap truth model
+* kap's standard error is for the test of zero agreement, so the interval
+* comes from a bootstrap. The random-number state is restored afterward so
+* the blocks below keep the draws printed in the chapter.
+local rngstate = c(rngstate)
+bootstrap kappa=r(kappa), reps(2000) seed(20260704) nodots: kap truth model
+estat bootstrap, percentile
+set rngstate `rngstate'
 
 *--- (b) Multi-model consensus: three models over the same 150 notes --------*
 * Model A is the 85% model above. Models B and C are independent draws

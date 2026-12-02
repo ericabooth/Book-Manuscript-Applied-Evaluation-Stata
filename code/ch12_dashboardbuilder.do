@@ -23,7 +23,8 @@
 * PREREQUISITE (once; SSC):
 *   ssc install dashboardbuilder
 *   Requires Stata 16+ and a Python 3 visible to Stata (standard library only).
-*   Verified 2026-11-26 with dashboardbuilder 1.3.4 on StataNow 19.5 and on
+*   Verified 2026-12-02 with dashboardbuilder 1.3.5 on StataNow 19.5 (1.3.4
+*   also works; it draws an empty box above the first panel) and 1.3.4 on
 *   Stata 16.1 (with -set python_exec- pointing at a Python 3.12).
 *
 * Adapted from the package's own example_dashboardbuilder.do (Eric A. Booth),

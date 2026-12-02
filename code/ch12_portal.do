@@ -158,7 +158,7 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
     googlechart uninsured, name(geo_code) type(geo) ///
         georegion("US") georesolution("us-states") ///
         scheme(blues) download datatable ///
-        title("Uninsured rate by state, 2025") ///
+        title("Uninsured rate by state, CHR 2025 release") ///
         width(960) height(560) noopen ///
         export("$charts/geo_uninsured.html")
 

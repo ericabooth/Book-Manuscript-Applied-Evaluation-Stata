@@ -392,8 +392,10 @@ Every step from the raw CSV to the final figure runs in code, where a reviewer c
 \item All community packages are named in the install file.
 \item The version line and the frozen \texttt{ado/} folder pin the behavior of Stata and of every package.
 \item No step happens outside a do-file.
+\item Every random step has a seed set in the code.
+\item The files in \texttt{raw/} are never edited.
 \end{enumerate}
-Break any one of these and the rerun can stop replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how each break appears and the order to check them in.
+Break any one of these and the rerun can stop replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how the first four breaks appear and the order to check them in.
 \end{restson}
 
 Once the spreadsheet is ruled out as the place where work happens, teams often meet the opposite suggestion in the first planning meeting: should all of this be stored in a database instead? If you are on a small or bootstrapping team, you can stay in Stata with a clear conscience. Frames already keep linked tables at different levels (Section~\ref{sec:ch06-frames} teaches them from scratch),\marginnote{Frames (\texttt{frame create}, \texttt{frlink}, \texttt{frget}) keep several tables in memory and pull attributes across the links on demand, which gives you the structure a database would sell you without the license, the server, or the administrator nobody budgeted for, and without asking a research team to hire for database programming. In Stata~18 and later, \texttt{fralias add} goes one step further: it makes a linked frame's variable available in the current frame without copying it, which saves memory on large files.} the do-file chain keeps every coding rule somewhere a colleague can read and argue with, and rerunning this chapter's pipeline refreshes the numbers the way a database's scheduled job would. That default has two working limits, data that stop fitting in memory and data generated and analyzed in real time, and neither describes an annual or quarterly evaluation cycle. Chapter~\ref{ch:panels} takes the question up properly once the panels grow, with a decision table (Table~\ref{tab:ch06-dbdecision}) for the day a real limit is hit.

@@ -595,7 +595,7 @@ For an embedded evaluator, a shared logic model does a job that a diagram drawn 
 \label{fig:ch01-viz-logic}
 \end{figure*}
 
-Evidence standards fit the same frame. The What Works Clearinghouse handbook \parencite{wwc2022handbook} rates study designs, not findings\marginnote{The WWC uses three ratings. A randomized trial with low attrition can meet the top standard, a matched comparison can meet the standard with reservations, and a raw comparison of before and after meets neither.}. As an embedded evaluator, know which rating your design can meet and claim no higher. That rule is the working definition of defensible comparison that this book builds toward in Chapter~\ref{ch:claims}. A replicable pipeline supports that standard directly, because a reviewer or a funder's methods consultant can trace any number back to the design that produced it and check the rating for themselves. Table~\ref{tab:principles} summarizes this subsection: the toolkits supply the standards, and the principles recast each standard as a pass\slash fail check on your own files.
+Evidence standards fit the same frame. The What Works Clearinghouse handbook \parencite{wwc2022handbook} rates each study on its design and execution before its findings count toward a judgment about whether a program works\marginnote{The WWC uses three ratings. A randomized trial with low attrition can meet the top standard, a matched comparison can meet the standard with reservations, and a raw comparison of before and after meets neither.}. As an embedded evaluator, know which rating your design can meet and claim no higher. That rule is the working definition of defensible comparison that this book builds toward in Chapter~\ref{ch:claims}. A replicable pipeline supports that standard directly, because a reviewer or a funder's methods consultant can trace any number back to the design that produced it and check the rating for themselves. Table~\ref{tab:principles} summarizes this subsection: the toolkits supply the standards, and the principles recast each standard as a pass\slash fail check on your own files.
 
 \section{The running examples, and how to get them}
 You will work with a handful of public datasets throughout this book, among them county wages, school test results, and health rankings. We reuse these datasets so that you learn the workflow once, on files that download in a minute, and then run the same code unchanged on your own data. Because we name every source and share the script that fetches the data, you can rerun any example in these pages and check our numbers yourself. Table~\ref{tab:data} lists the six datasets. All of them download in one or two steps, and all but one need no API key or login.
@@ -1058,8 +1058,10 @@ Every step from the raw CSV to the final figure runs in code, where a reviewer c
 \item All community packages are named in the install file.
 \item The version line and the frozen \texttt{ado/} folder pin the behavior of Stata and of every package.
 \item No step happens outside a do-file.
+\item Every random step has a seed set in the code.
+\item The files in \texttt{raw/} are never edited.
 \end{enumerate}
-Break any one of these and the rerun can stop replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how each break appears and the order to check them in.
+Break any one of these and the rerun can stop replicating your results, yet only the first two break loudly. Table~\ref{tab:ch02-worksonmine} shows how the first four breaks appear and the order to check them in.
 \end{restson}
 
 Once the spreadsheet is ruled out as the place where work happens, teams often meet the opposite suggestion in the first planning meeting: should all of this be stored in a database instead? If you are on a small or bootstrapping team, you can stay in Stata with a clear conscience. Frames already keep linked tables at different levels (Section~\ref{sec:ch06-frames} teaches them from scratch),\marginnote{Frames (\texttt{frame create}, \texttt{frlink}, \texttt{frget}) keep several tables in memory and pull attributes across the links on demand, which gives you the structure a database would sell you without the license, the server, or the administrator nobody budgeted for, and without asking a research team to hire for database programming. In Stata~18 and later, \texttt{fralias add} goes one step further: it makes a linked frame's variable available in the current frame without copying it, which saves memory on large files.} the do-file chain keeps every coding rule somewhere a colleague can read and argue with, and rerunning this chapter's pipeline refreshes the numbers the way a database's scheduled job would. That default has two working limits, data that stop fitting in memory and data generated and analyzed in real time, and neither describes an annual or quarterly evaluation cycle. Chapter~\ref{ch:panels} takes the question up properly once the panels grow, with a decision table (Table~\ref{tab:ch06-dbdecision}) for the day a real limit is hit.
@@ -1762,7 +1764,9 @@ Here $d_i$ is county $i$'s years of life lost and $p_i$ its child-poverty
 rate; $\bar d,\bar p$ are the sample means and $s_d,s_p$ the sample
 standard deviations among Texas counties with an observed value for each measure. After standardizing, each measure says how many standard deviations a county sits above or below the mean across counties, so the two measures carry equal weight in the index even though they started on different scales. A high value on either measure can raise the average. A county does not have to be high on both.
 
-For example, a county one standard deviation above the mean on premature death and at the mean on child poverty receives an index of $(1+0)/2=0.5$. The value describes relative position among these counties, not an estimated benefit from a grant. If either input is missing, the arithmetic mean in the code is missing too. Count and inspect those counties before ranking, and keep them in a separate unranked list. Before using the ranking to prioritize visits, compare the component measures and ask whether reasonable alternative weights change the counties you would visit. For comparisons over time, keep a fixed reference distribution or explain that recomputing the standardization each year measures a changing relative position.
+For example, a county one standard deviation above the mean on premature death and at the mean on child poverty receives an index of $(1+0)/2=0.5$. The value describes relative position among these counties, not an estimated benefit from a grant. If either input is missing, the arithmetic mean in the code is missing too. Count and inspect those counties before ranking, and keep them in a separate unranked list.
+
+In a small county, a handful of deaths can also move the measure a long way. The file has a confidence interval and a reliability flag next to each county's value, and 27~Texas counties are flagged as unreliable. Among the five counties in Table~\ref{tab:chr}, Cochran's value of 13{,}493 rests on 58 deaths, and its interval runs from 9{,}037 to 19{,}379, so its place in the list is far less certain than Red River's (14{,}375 to 20{,}308). Read these intervals before you rank, or pull small counties toward the mean first as in Chapter~\ref{ch:trust}. Before using the ranking to prioritize visits, compare the component measures and ask whether reasonable alternative weights change the counties you would visit. For comparisons over time, keep a fixed reference distribution or explain that recomputing the standardization each year measures a changing relative position.
 
 Table~\ref{tab:chr} lists the five highest-need Texas counties, which are the five labeled in Figure~\ref{fig:chr}. Anyone who has looked at a map of Texas poverty will recognize these places. They are small, rural, majority-Hispanic or historically underserved counties\marginnote{Brooks and Duval lie in the South Texas brush country, Zavala in the Winter Garden, Cochran on the High Plains, and Red River on the northeast border.} where child poverty runs from 27 to 47~percent, compared with 19~percent statewide, and premature death runs from 1.7 to 2.2 times the state rate. A foundation can take this list to local partners and ask how deep the need runs, which services are missing, and who could deliver more. The index is not an estimate of where a grant would have the largest effect.
 
@@ -3905,7 +3909,7 @@ The reliability column is this section's shrinkage weight under another name. In
 \end{equation}
 with $\alpha$ and $\beta$ the two parameters of the fitted Beta prior (their sum is the prior sample size $M$) and $w_i$ the shrinkage weight in Equation~\eqref{eq:ch07-viz-shrink}. If the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight. It is not a probability that the site rate is correct. The authors of the pre-print present the identity as a more coherent alternative to the Adams signal-to-noise reliability, the between-site proportion of total variance long used for healthcare quality measures. Readers who know the empirical-Bayes work of \textcite{efron1975data} and Stein's paradox will find the identity unsurprising. Pulling a small site toward the mean and discounting its unreliable rate are the same adjustment.\marginnote{The \texttt{rel()} option of \texttt{rateshrink} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy. If the sites vary too much to identify a prior at all, the command says so and falls back to a uniform prior. The \texttt{rateshrink} command does not support covariate-adjusted shrinkage, so if covariates matter, fit a multilevel model instead.}
 
-For site~26, a program officer needs one sentence: \enquote{seven cases cannot tell us whether this site differs from average, so we treat it as average until it has more data.} That sentence gives the officer more to act on than a bare \enquote{its rate is 0.160}, and it also points to the dashboard's next step. Publish the shrunken rates with reliability in the next column, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5. Negotiate that floor with the program team before the first dashboard goes out, not after a site protests its ranking. A site that stays near the bottom after shrinkage, with a caseload in the hundreds, is worth a phone call, because its position reflects real data and not a thin denominator.
+For site~26, a program officer needs one sentence: \enquote{seven cases cannot tell us whether this site differs from average, so we pull it toward the average until it has more data.} That sentence gives the officer more to act on than a bare \enquote{its rate is 0.160}, and it also points to the dashboard's next step. Publish the shrunken rates with reliability in the next column, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5. Negotiate that floor with the program team before the first dashboard goes out, not after a site protests its ranking. A site that stays near the bottom after shrinkage, with a caseload in the hundreds, is worth a phone call, because its position reflects real data and not a thin denominator.
 
 Shrinkage can damp chance swings at small sites, but it also pulls sites that really are unusual toward the common mean. For that reason we print the raw rate, the adjusted rate, and its uncertainty side by side, and we check whether some sites serve populations so different that a shared prior does not fit them.
 
@@ -3937,7 +3941,7 @@ H0: m2 = m1  versus  Ha: m2 != m1
   +-------------------------+
 \end{verbatim}
 }
-The first row is the expensive one. At $N=300$ the chance of detecting a two-point gain is only 41~percent, so the study would miss a real two-point effect more often than it would catch one, and a null result would tell us little about an effect that small. A three-point gain reaches 74~percent power, still short of the 0.80 convention, and only a four-point gain is comfortably detectable, at 93~percent. For the director, that means the study will probably catch a four-point gain and probably miss a two-point one, with a three-point gain somewhere in between. Figure~\ref{fig:power} repeats this calculation across sample sizes and marks the budget line, using this call:
+The first row is the expensive one. At $N=300$ the chance of detecting a two-point gain is only 41~percent, so the study would miss a real two-point effect more often than it would catch one, and a null result would tell us little about an effect that small. A three-point gain reaches 74~percent power, still short of the 0.80 convention, and only a four-point gain is comfortably detectable, at 93~percent. For the director, that means the study will probably catch a four-point gain and probably miss a two-point one, and the smallest gain it can detect with 80~percent power, the MDE, is about 3.2 points. Figure~\ref{fig:power} repeats this calculation across sample sizes and marks the budget line, using this call:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -3959,7 +3963,7 @@ A power curve makes budget conversations concrete, and the callout below describ
 Plot statistical power on the $y$-axis and sample size or number of clusters on the $x$-axis, with one line per candidate effect size and a reference line at 0.80. Mark the sample size the budget can afford. Stakeholders grasp \enquote{here is where our budget falls on this curve} far faster than a table of sample sizes.
 \end{vizcallout}
 
-With a design at 41~percent power, we cannot promise a funder anything about a two-point effect. A null result from such a design means \enquote{we could not see effects this small,} not \enquote{the program gained nothing,} and that sentence belongs in the proposal, not the final report. If a calculation comes back short, there are three levers. The first lever is $N$: rerun the \texttt{power} call with a target power and read off the required sample size. In clustered designs, the second lever is the number of clusters, because a new site adds information that another pupil in an old classroom does not. If neither the budget nor the site list can move, the last lever is how you describe the MDE. Rewrite the study question around the effect the design can see, and tell the funder that the design is likely to detect a true gain of four points or more, so the funder can decide whether that answer is worth buying. When the team chooses among the levers openly, a power shortfall stays a design decision and does not become next year's uninformative null.
+With a design at 41~percent power, we cannot promise a funder anything about a two-point effect. A null result from such a design means \enquote{we could not see effects this small,} not \enquote{the program gained nothing,} and that sentence belongs in the proposal, not the final report. If a calculation comes back short, there are three levers. The first lever is $N$: rerun the \texttt{power} call with a target power and read off the required sample size. In clustered designs, the second lever is the number of clusters, because a new site adds information that another pupil in an old classroom does not. If neither the budget nor the site list can move, the last lever is how you describe the MDE. Rewrite the study question around the effect the design can see, and tell the funder that the design has 80~percent power for a true gain of about 3.2 points, so the funder can decide whether that answer is worth buying. When the team chooses among the levers openly, a power shortfall stays a design decision and does not become next year's uninformative null.
 
 An underpowered design carries a second hazard, less familiar than the null result it might produce. If the study does reach significance, the estimate is probably too large, because only the draws that come out large enough cross the threshold, a kind of winner's curse. \textcite{gelman2014power} name two errors that follow. A Type~M (magnitude) error is the factor by which a significant estimate exaggerates the true effect on average, while a Type~S (sign) error is the probability that a significant estimate has the wrong sign. These errors worsen as power falls\marginnote{In badly underpowered designs the Type~M exaggeration can reach severalfold, while a wrong sign (Type~S) is a real risk only at very low power.}. The same logic applies at our design's 41~percent power, so if the true gain is two points, a significant estimate from it overstates that gain, because only estimates above about 2.3 points reach significance. You protect against both errors by sizing the design (their \enquote{design analysis}) before enrollment, the step this section already teaches.
 
@@ -4630,7 +4634,7 @@ The Monte Carlo returns ten thousand ROIs, and the summary is what you report:
 99%     4.211876       6.533798       Kurtosis       3.529848
 \end{verbatim}
 }
-Translate the median into dollars before you believe it: a median ROI of 1.47 means the program returns about \$1.47 in net discounted earnings per dollar spent. At the tenth percentile, 0.40, even a pessimistic draw of the inputs still returns forty cents on the dollar in net terms. Reporting \enquote{ROI of about 1.5, with a plausible range from roughly 0.4 to 2.9} tells a board how much of the bet is safe, which a bare ROI of 1.47 never could.\marginnote{The number a board actually wants is often the break-even probability: the share of the ten thousand draws with ROI above zero. Here the reported tenth-through-ninetieth percentiles all clear zero, so discounted benefits exceed costs across most simulated draws. Still, the full distribution contains a thin loss tail below the tenth percentile, and that tail belongs in the report.}
+Translate the median into dollars before you believe it: a median ROI of 1.47 means the program returns about \$1.47 in net discounted earnings per dollar spent. At the tenth percentile, 0.40, even a pessimistic draw of the inputs still returns forty cents on the dollar in net terms. Reporting \enquote{ROI of about 1.5, and eight in ten simulated draws fall between roughly 0.4 and 2.9} tells a board how much of the bet is safe, which a bare ROI of 1.47 never could.\marginnote{The number a board actually wants is often the break-even probability: the share of the ten thousand draws with ROI above zero. Here the reported tenth-through-ninetieth percentiles all clear zero, so discounted benefits exceed costs across most simulated draws. Still, the full distribution contains a thin loss tail below the tenth percentile, and that tail belongs in the report.}
 
 You draft the money claim as you drafted the causal one, and dress it for the same three rooms. Written before the simulation runs, the claim sentence reads: \enquote{each dollar spent returns about \$1.50 in net discounted earnings, and the return stays positive across nearly all plausible assumptions.} The board hears the break-even probability in words. The funder's paragraph adds the median, the tenth-to-ninetieth percentile range, and one line naming the two inputs the tornado chart of the next subsection says are worth arguing about. The technical appendix records the input distributions, the seed, the draw count, and the independence caveat, because a technical reader's first question is what was assumed, not what was found. Give each rerun with a changed assumption set its own row in the robustness ledger of Section~\ref{ch08-sc-ledger}\marginnote{A favorable ROI reached by unreported tuning of the persistence horizon is the money version of a fished subgroup.}.
 
@@ -5298,7 +5302,7 @@ sparkta2 uninsured, id(fips) name(cname)        ///
     type(choropleth) classes(jenks) scheme(blues) ///
     tooltipvars(childpov hhincome)                ///
     search download datatable                     ///
-    title("Uninsured rate by Texas county, 2024") ///
+    title("Uninsured rate by county, CHR 2024 release") ///
     width(960) height(620) offline noopen         ///
     export("`OUT'/01_county_uninsured.html")
 \end{verbatim}
@@ -5356,7 +5360,7 @@ googlechart uninsured, name(geo_code) type(geo)  ///
     georegion("US") georesolution("us-states")   ///
     scheme(blues)                     ///
     download datatable downloadpos(below)         ///
-    title("Uninsured rate by state, 2025")        ///
+    title("Uninsured rate by state, CHR 2025 release") ///
     width(960) height(560) noopen                 ///
     export("`OUT'/01_geo_uninsured.html")
 \end{verbatim}
@@ -5837,7 +5841,7 @@ googlesheets export using "$SS", ///
     sheet("CHR states 2025") firstrow(variables)
 \end{verbatim}
 }
-Columns arrive in dataset order. The header is row~1, and the 50 states and the District of Columbia fill rows 2 through 52. Median household income is in column~E, the premature-death rate in column~F, and the uninsured rate in column~H, which is all the layout information the formatting and charting steps below need.
+Columns arrive in dataset order. The header is row~1, and the 50 states and the District of Columbia fill rows 2 through 52. Median household income is in column~E, years of life lost per 100,000 in column~F, and the uninsured rate in column~H, which is all the layout information the formatting and charting steps below need.
 
 \subsection{Formatting cells from code}
 Delivering in the client's format includes making the sheet look finished. The \texttt{format} subcommand is the Sheets analog of \texttt{putexcel}'s cell formatting: give it a range and the styling you want. Here the header row gets a navy fill, white bold text, and Montserrat at 12 point, the kind of house look any shop can standardize on. Two data columns get number formats so income reads as dollars and the uninsured rate shows one decimal:\marginnote{The \texttt{numfmt()} strings are the ordinary spreadsheet format codes Excel users type in the \enquote{Custom} number-format box. \texttt{"\$"\#,\#\#0} is dollars with a thousands separator, and \texttt{0.0} is one decimal place.}
@@ -5945,7 +5949,7 @@ googlesheets addchart using "$SS", ///
     width(620) height(420)
 \end{verbatim}
 }
-The second chart, a scatter of the premature-death rate by state median income, reads columns~E and~F of the main tab directly and sits below the correlation block, which fills M6:P9:
+The second chart, a scatter of years of life lost per 100,000 by state median income, reads columns~E and~F of the main tab directly and sits below the correlation block, which fills M6:P9:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -5954,7 +5958,7 @@ googlesheets addchart using "$SS", ///
     domain(E2:E52) series(F2:F52) names("State") ///
     title("Higher income, fewer years of life lost") ///
     xlabel("Median household income (USD)") ///
-    ylabel("Premature death (YPLL per 100,000)") ///
+    ylabel("Years of life lost per 100,000") ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) ///
     width(620) height(400)
@@ -6613,7 +6617,7 @@ With data in memory, the two chart tools write their HTML into the portal's \tex
 googlechart uninsured, name(geo_code) type(geo) ///
     georegion("US") georesolution("us-states") ///
     scheme(blues) download datatable ///
-    title("Uninsured rate by state, 2025") ///
+    title("Uninsured rate by state, CHR 2025 release") ///
     noopen export("$charts/geo_uninsured.html")
 
 * 2b. CHART offline: sparkta2 county map
@@ -7145,7 +7149,7 @@ Agreement   agreement     Kappa   Std. err.         Z      Prob>Z
 }
 The simulated LLM matched the human coder on 86~percent of the 150 notes. Given the raters' category frequencies, the expected agreement under independent assignment is 20.40~percent of notes. This 20.40~percent is a share of all the notes, not of the matched ones. Substitution into the formula gives $(0.86-0.204)/(1-0.204)=0.8241$. Passing the test against zero agreement beyond chance is a low bar for practical use. Before scaling, inspect the confusion matrix, the number of gold-standard notes per category, and the consequences of the errors. The example uses 0.75 as a planned kappa threshold, and this value is not a universal standard for evaluation work.
 
-Set the fork before the kappa prints. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. Fix the forks in advance, and a near-miss of 0.73 cannot be rounded up by the wish to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
+Set the fork before the kappa prints. Look at the interval around kappa and not only at the point estimate. The standard error that \texttt{kap} prints is for testing zero agreement, so we bootstrap the statistic (\texttt{bootstrap r(kappa): kap truth model}), and the 95~percent percentile interval for these 150 notes runs from 0.75 to 0.89, with its lower end right at our threshold. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. Fix the forks in advance, and a near-miss of 0.73 cannot be rounded up by the wish to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{llmsieve}]
 \textbf{Integrated command:} \texttt{llmsieve}\index{llmsieve@\texttt{llmsieve}}. The command computes the convergence delta for every row, with one Mata Levenshtein pass per pair, flags the rows whose delta is above a threshold, and returns the routing variables named in the \texttt{gendelta()} and \texttt{genflag()} options. The human-review budget then goes to the rows on which the LLMs disagree. Deltas measure stability and say nothing about truth, and the gold-standard kappa of Section~\ref{sec:aiverify} stays in the design. The command is in the \texttt{code/} folder of the companion repository.
@@ -7205,7 +7209,7 @@ When several LLM runs agree, that agreement can help you decide which notes to r
 Consensus & Notes & Share & Action \\
 \hline
 3/3 unanimous  &  80 & 53.3\% & eligible after validation \\
-2/3 majority   &  58 & 38.7\% & accept, spot-check \\
+2/3 majority   &  58 & 38.7\% & eligible after validation; spot-check \\
 1/3 split      &  12 &  8.0\% & route to human \\
 \hline
 Total          & 150 & 100.0\% & \\
@@ -7523,7 +7527,7 @@ Before work begins, name the person who owns the procedure. Write down the date 
     \item \textbf{Gate.} Review hosted-processing eligibility under the data-use agreement, scan and mask recognized identifiers with \texttt{ai\_privacy\_gate}, and inspect indirect identifying detail. Use an approved local LLM for local-only records. The pattern scanner does not generally recognize personal names.
     \item \textbf{Gold standard.} Hand-code a random 150 notes as the validation baseline.
     \item \textbf{Sieve.} Run \texttt{llmsieve} across two LLMs, log the prompts and exact LLM version identifiers, and set the temperature to zero where the service allows.
-    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82, which is a pass.
+    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82 with a bootstrap interval from 0.75 to 0.89, which is a pass, though a narrow one.
     \item \textbf{Cache.} Freeze the verified classifications to a saved dataset so the API is never called again.
     \item \textbf{Correct.} For labels that feed an estimate, apply the prediction-powered correction of Section~\ref{sec:ppi} using the same random gold subset to estimate the correction, and for labels that enter a regression, use an estimand-specific correction.
     \item \textbf{Disclose.} Report the method, the validation kappa, the correction, and the residual error rate in the write-up.
@@ -8101,10 +8105,10 @@ Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the
 
   \node[annot, above=0.5mm of ado] {generalize};
   \node[annot, above=0.5mm of help] {document};
-  \node[annot, above=0.5mm of test] {prove};
+  \node[annot, above=0.5mm of test] {check};
   \node[annot, below=0.5mm of pkg] {distribute};
 \end{tikzpicture}
-\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, proven with a test battery, and pinned with a version line. The two manifest files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps.}
+\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, checked with a test battery, and pinned with a version line. The two manifest files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps.}
 \label{fig:ch15-viz-harden}
 \end{figure*}
 
@@ -8605,7 +8609,7 @@ A hand-written import is the counterpoint to \texttt{convertanything} (Chapter~\
 
 \paragraph{Concepts it illustrates.} The example shows how to import an irregular spreadsheet and build a crosswalk (Chapters~\ref{ch:noapi} and~\ref{ch:panels}), how to run an ecological regression and what it can and cannot tell you, how to draw a forest or caterpillar plot and a coefficient plot (Chapter~\ref{ch:graphs}), and how to report an inconclusive primary result in full (Chapter~\ref{ch:embedded}). The exported figures (bar, forest with 95~percent CIs, scatter-with-fit, scatter matrix, coefplot, fitted-versus-observed, and residuals) form a gallery of the evaluation graphics that we recommend in this book.
 
-\section*{Example \thechapter.2: Education policy, big administrative data and a careful counterfactual}
+\section*{Example \thechapter.2: Education policy, big administrative data and a careful comparison}
 For this example, we collect the files, the run command, and the outputs in one box.
 \begin{kaobox}[frametitle=Get the files: \texttt{code/appendix\_d/staar/}]
 \textbf{Data:} Texas school performance on STAAR, 2012 to 2025 (no test in 2020), school level, from the Education Data Center's State Assessment Data Repository, version~3.1, which republishes the Texas Education Agency's files in one layout. One public zip, about 470\,MB, no key or account. Unzipped, it holds 7.0\,GB, including the thirteen yearly files (about 5.3\,GB) that the do-file reads. The do-file downloads and unzips the zip on the first run.
@@ -8655,7 +8659,7 @@ The two examples in Appendix~\ref{app:walkthroughs} teach the workflow on data t
 \textbf{Data:} County Health Rankings \& Roadmaps 2024 analytic file, one CSV, US counties, public and key-free \parencite{chr2024}. \textbf{Run:} \texttt{do capstone\_chr.do}. \textbf{Outputs:} \texttt{chr\_2024\_clean.dta}, \texttt{cap\_ypll\_poverty.png}, and a log. \textbf{Unit:} one row per county ($\approx$3,100 usable). \emph{No key required:} the do-file's first act is a \texttt{copy} of a public URL.
 \end{kaobox}
 
-\paragraph{The question.} Do higher-poverty counties lose more years of life, and does health-insurance coverage explain part of the gap? The outcome is years of potential life lost before age~75 per 100,000 residents (YPLL), the standard measure of premature death. Section~\ref{sec:comparisons} argues that most evaluations should start with a descriptive, comparison-first question like this one, and that many stay there.
+\paragraph{The question.} Do higher-poverty counties lose more years of life, and does that link hold once health-insurance coverage is held fixed? The outcome is years of potential life lost before age~75 per 100,000 residents (YPLL), the standard measure of premature death. Section~\ref{sec:comparisons} argues that most evaluations should start with a descriptive, comparison-first question like this one, and that many stay there.
 
 \paragraph{How you would plan this.} You make the same three planning decisions here (the unit, the join map, and the good-enough bar). The unit is the county row, so we drop the state roll-up codes first. One file supplies everything, so no join map is needed and the planning effort shifts to identifiers. FIPS codes (such as \texttt{01001}) must be read as strings, or the leading zeros vanish. The good-enough bar is descriptive (a within-state gradient that survives state fixed effects, with no causal claim), which is why the guard stage gets more lines than the regression.
 
@@ -8706,7 +8710,7 @@ peerpick spec, k(5 10 15) distance(all) dropone
 peerpick stability
 \end{verbatim}
 }
-Webb loses 8,126 years of potential life per 100,000 residents, and Webb's ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018. Webb is about 1,900 below the counties nearest to it in poverty, coverage, and size, with an interval of $-3{,}341$ to $-442$. In the balance table, the peers match Webb on poverty and size and fall short on the uninsured rate (among Texas counties of similar size, only Cameron and Hidalgo have a higher rate). Across all 24 specifications the gap stays negative, from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it to between $-2{,}243$ and $-1{,}531$. In the stability table, dropping log population replaces almost every peer (an overlap score of 0.05), while the gap stays negative and of similar size ($-2{,}282$). We suggest you report that the peer list depends on log population but the sign and rough size of the gap do not. Stage~4's regression and this comparison answer different questions, and a reader with only the gradient would guess wrong about Webb.
+Webb loses 8,126 years of potential life per 100,000 residents, and Webb's ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018. Webb is about 1,900 below the counties nearest to it in poverty, coverage, and size, with a 95~percent interval of $-3{,}341$ to $-442$. In the balance table, the peers match Webb on poverty and size and fall short on the uninsured rate (among Texas counties of similar size, only Cameron and Hidalgo have a higher rate). Across all 24 specifications the gap stays negative, from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it to between $-2{,}243$ and $-1{,}531$. In the stability table, dropping log population replaces almost every peer (an overlap score of 0.05), while the gap stays negative and of similar size ($-2{,}282$). We suggest you report that the peer list depends on log population but the sign and rough size of the gap do not. Stage~4's regression and this comparison answer different questions, and a reader with only the gradient would guess wrong about Webb.
 
 \paragraph{The caveat.} The capstone finding is a correlation across counties, not a causal claim about people or about any one resident. A pattern across counties need not hold across individuals, which is the same ecological-fallacy warning we gave for the PRAMS example of Appendix~\ref{app:walkthroughs}. The result is narrower but still useful, a defensible, replicable description of how premature death tracks child poverty across US counties. We checked it with assertions at each stage, traced it to its source file, and handed it off in a form that anyone with the do-file can rerun.
 

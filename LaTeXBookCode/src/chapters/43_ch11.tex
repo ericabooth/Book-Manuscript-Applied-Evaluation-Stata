@@ -214,7 +214,7 @@ googlesheets export using "$SS", ///
     sheet("CHR states 2025") firstrow(variables)
 \end{verbatim}
 }
-Columns arrive in dataset order. The header is row~1, and the 50 states and the District of Columbia fill rows 2 through 52. Median household income is in column~E, the premature-death rate in column~F, and the uninsured rate in column~H, which is all the layout information the formatting and charting steps below need.
+Columns arrive in dataset order. The header is row~1, and the 50 states and the District of Columbia fill rows 2 through 52. Median household income is in column~E, years of life lost per 100,000 in column~F, and the uninsured rate in column~H, which is all the layout information the formatting and charting steps below need.
 
 \subsection{Formatting cells from code}
 Delivering in the client's format includes making the sheet look finished. The \texttt{format} subcommand is the Sheets analog of \texttt{putexcel}'s cell formatting: give it a range and the styling you want. Here the header row gets a navy fill, white bold text, and Montserrat at 12 point, the kind of house look any shop can standardize on. Two data columns get number formats so income reads as dollars and the uninsured rate shows one decimal:\marginnote{The \texttt{numfmt()} strings are the ordinary spreadsheet format codes Excel users type in the \enquote{Custom} number-format box. \texttt{"\$"\#,\#\#0} is dollars with a thousands separator, and \texttt{0.0} is one decimal place.}
@@ -322,7 +322,7 @@ googlesheets addchart using "$SS", ///
     width(620) height(420)
 \end{verbatim}
 }
-The second chart, a scatter of the premature-death rate by state median income, reads columns~E and~F of the main tab directly and sits below the correlation block, which fills M6:P9:
+The second chart, a scatter of years of life lost per 100,000 by state median income, reads columns~E and~F of the main tab directly and sits below the correlation block, which fills M6:P9:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -331,7 +331,7 @@ googlesheets addchart using "$SS", ///
     domain(E2:E52) series(F2:F52) names("State") ///
     title("Higher income, fewer years of life lost") ///
     xlabel("Median household income (USD)") ///
-    ylabel("Premature death (YPLL per 100,000)") ///
+    ylabel("Years of life lost per 100,000") ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) ///
     width(620) height(400)

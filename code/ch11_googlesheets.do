@@ -119,9 +119,9 @@ googlesheets addchart using "$SS", sheet("Top15 uninsured") type(bar) ///
 * Chart 2 -- scatter of median income (E) vs premature death (F).
 googlesheets addchart using "$SS", sheet("CHR states 2025") type(scatter) ///
     domain(E2:E52) series(F2:F52) names("State") ///
-    title("Higher income, fewer years of life lost (states, 2025)") ///
+    title("Higher income, fewer years of life lost (CHR 2025 release)") ///
     xlabel("Median household income (USD)") ///
-    ylabel("Premature death (YPLL per 100,000)") ///
+    ylabel("Years of life lost per 100,000") ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) width(620) height(400)
 

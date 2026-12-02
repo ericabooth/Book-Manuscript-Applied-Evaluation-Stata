@@ -111,7 +111,7 @@ scatter yrslost childpov, ///
     xlabel(0(10)50, format(%2.0f)) ///
     xtitle("Children in poverty (%)", size(small)) ///
     ytitle("Years of life lost before 75, per 100,000", size(small)) ///
-    title("Premature death vs child poverty, Texas counties, `yr'", ///
+    title("Premature death vs child poverty, Texas counties, CHR `yr' release", ///
         size(medium)) ///
     note("Source: County Health Rankings `yr' analytic file. Dashed lines mark the official statewide values.", ///
         size(vsmall)) ///
