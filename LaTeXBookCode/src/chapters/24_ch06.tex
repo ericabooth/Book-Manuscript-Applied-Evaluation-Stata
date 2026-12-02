@@ -398,7 +398,7 @@ Each tool in this book so far solved one problem in isolation: a folder layout i
 \subsection{Three files, three formats, one silent rename}
 The example is small enough to read in one sitting and shaped like the real thing. A workforce agency, TWC for short, sends a wage extract every year: 2019 arrives as a CSV, 2020 as an Excel workbook, and 2021 as a Stata file, because the person exporting it changed and so did their habits. Worse, the 2021 release renames \texttt{hours} to \texttt{hrs\_weekly} without telling anyone. That rename is the schema drift of Section~\ref{sec:ch06-schemadrift} in its most common form, and the workflow has to catch it, fix it, and record the fix. The three files sit together in one folder, \texttt{drop/}.
 
-The \texttt{projectbuilder} command organizes the project and ingests the folder (Chapter~\ref{ch:workshop} covers everything \texttt{projectbuilder} builds):
+The \texttt{projectbuilder} command organizes the project and ingests the folder (Chapter~\ref{ch:workshop} covers the rest):
 \par
 {\footnotesize
 \begin{verbatim}
@@ -475,18 +475,19 @@ srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * ... the reviewer corrects the vintage rows in lineage.dta ...
 \end{verbatim}
 }
-Then the \texttt{srctag apply} subcommand folds the file back in and accounts for every row (its receipt lines are long, so we widen the Results window first):
+Then the \texttt{srctag apply} subcommand folds the file back in and accounts for every row:
 \par
 {\footnotesize
 \begin{verbatim}
-. set linesize 120
 . srctag apply using "TWCwages/_documentation/lineage.dta", replace
 srctag apply: 2 tag(s) applied, 8 already current
-              2 src_vintage row(s) skipped: src_vintage follows the source_vintage row
-              the data are signed; rerun srctag sign to restamp the signing time over the edited tags
+              2 src_vintage row(s) skipped: src_vintage follows
+              the source_vintage row
+              the data are signed; rerun srctag sign to restamp
+              the signing time over the edited tags
 \end{verbatim}
 }
-This report separates changed tags from tags already current. Without the \texttt{replace} option, \texttt{srctag apply} would have held back and named the two changes. The second line accounts for the last two rows. The \texttt{srctag} command stores each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to the \texttt{src\_vintage} rows need no separate step. The hint after the counts asks for four more lines that re-sign, save, and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next round trip of the data:
+This report separates changed tags from tags already current. Without the \texttt{replace} option, \texttt{srctag apply} would have held back and named the two changes. The note about skipped rows accounts for the last two. The \texttt{srctag} command stores each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to the \texttt{src\_vintage} rows need no separate step. The hint after the counts asks for four more lines that re-sign, save, and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next round trip of the data:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -559,7 +560,7 @@ ttest ln_wage if first, by(leaver)
 }
 Leavers are a third of the panel (1{,}529 of 4{,}711 women), and at their first observation they earn more, not less, than stayers: a mean log wage of 1.55 versus 1.48, a gap of about 7 log points with a t-statistic near 4.7. Schooling shows the same pattern (13.0 grades versus 12.6). Attrition in this panel is therefore selective. Leavers are, on average, the better-paid and better-educated women, and a naive analysis of long-stayers would tilt toward a lower-wage sample without anyone choosing that sample.
 
-This test cannot certify the opposite, because units may differ on unobservables while matching on all measured characteristics. State the finding at its real strength. If you find a baseline difference, deal with it before going further. If you find none, you may go ahead, but the null result does not prove the panel is safe. \textcite{fitzgerald1998attrition} found substantial and selective attrition in the PSID, but only modest damage to its representativeness. Selective attrition is common, but how much harm it does has to be measured panel by panel, and the four-line check above is where you start. If attrition differs between treated and comparison groups, Appendix~\ref{app:causal} describes the repair: the \texttt{leebounds} command brackets the effect without assuming that dropout was random.
+This test cannot certify that attrition is harmless, because units may differ on unobservables while matching on all measured characteristics. State the finding at its real strength. If you find a baseline difference, deal with it before going further. If you find none, you may go ahead, but the null result does not prove the panel is safe. \textcite{fitzgerald1998attrition} found substantial and selective attrition in the PSID, but only modest damage to its representativeness. Selective attrition is common, but how much harm it does has to be measured panel by panel, and the four-line check above is where you start. If attrition differs between treated and comparison groups, Appendix~\ref{app:causal} describes the repair: the \texttt{leebounds} command brackets the effect without assuming that dropout was random.
 
 \pagelayout{margin}
 \section{Reshaping into analysis-ready panels}

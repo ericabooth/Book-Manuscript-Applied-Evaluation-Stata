@@ -14,3 +14,28 @@ code/appendix_d/staar/*.pdf
 # The compiled book lives at the top level as StataBook_main.pdf; the build output stays local
 LaTeXBookCode/main.pdf
 _receipts_book.md
+
+# LaTeX build output (main.bbl stays tracked: the build needs it when biber cannot run)
+LaTeXBookCode/main.aux
+LaTeXBookCode/main.bcf
+LaTeXBookCode/main.blg
+LaTeXBookCode/main.fdb_latexmk
+LaTeXBookCode/main.fls
+LaTeXBookCode/main.glo
+LaTeXBookCode/main.idx
+LaTeXBookCode/main.ilg
+LaTeXBookCode/main.ind
+LaTeXBookCode/main.lof
+LaTeXBookCode/main.log
+LaTeXBookCode/main.lot
+LaTeXBookCode/main.mw
+LaTeXBookCode/main.out
+LaTeXBookCode/main.run.xml
+LaTeXBookCode/main.toc
+LaTeXBookCode/main.xdy
+texput.log
+
+# Backups and old drafts are kept privately, not in the repository
+*.bak
+*.bak_*
+LaTeXBookCode/_archive/

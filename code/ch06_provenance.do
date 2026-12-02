@@ -95,10 +95,8 @@ quietly {
 }
 restore
 * ... and the edits fold back in: guarded, receipted, then re-signed
-set linesize 120                     // the receipt's lines run past 80
 srctag apply using "TWCwages/_documentation/lineage.dta", replace
 assert r(n_applied) == 2
-set linesize 80
 srctag sign
 quietly save "TWCwages/02_cleaned/TWCwages_analytic.dta", replace
 * regenerate what the corrections made stale
