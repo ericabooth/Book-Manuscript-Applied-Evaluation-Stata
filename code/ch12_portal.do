@@ -146,7 +146,7 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
 if 0 {   // DISPLAY-ONLY: full-suite orchestration
 
     * --- 1. INGEST: pull the data (Ch3 webapi, or Ch11 googlesheets) --------*
-    * public JSON in one line, no key:
+    * public JSON in one line (no API key needed):
     webapi get using ///
         "https://data.cdc.gov/resource/bi63-dtpu.json", ///
         params("year=2017|cause_name=All causes") clear

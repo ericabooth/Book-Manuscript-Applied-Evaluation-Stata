@@ -3,8 +3,9 @@
 * Builds a Texas metro county wage snapshot from the BLS QCEW open data.
 * No API key. Everything here downloads with -import delimited- from a URL.
 * The download loop, labeling, list, and graph match the code printed in
-* Section "A worked example: county wages from the BLS, no key"; the graph
-* here adds styling (axis title, source note, sizes) the book omits.
+* Section "A worked example: downloading BLS county wages (without an API
+* key)"; the graph here adds styling (axis title, source note, sizes) the book
+* omits.
 *==============================================================================*
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone from code/.
@@ -57,7 +58,7 @@ graph hbar (asis) avg_wkly_wage, ///
     bar(1, color(navy)) blabel(bar, format(%9.0fc) size(small)) ///
     ytitle("Average weekly wage, private sector ($)", size(small)) ///
     title("Private-sector weekly wage, Texas metros, 2023 Q1", size(medium)) ///
-    note("Source: BLS Quarterly Census of Employment and Wages (public, no key).", size(vsmall)) ///
+    note("Source: BLS Quarterly Census of Employment and Wages (public).", size(vsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
 graph export "$figures/ch03_qcew_wages.png", replace width(2400)
 di "FIGURE_SAVED"

@@ -8,7 +8,7 @@
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) (Word copy: [`StataBook_main.docx`](StataBook_main.docx))
 
 ---
-<img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v2.png" />
+<img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v3.png" />
 
 ## What the book covers
 
@@ -41,7 +41,7 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **III. Turning data into evidence** | 7. Making numbers trustworthy · 8. From differences to defensible claims |
 | **IV. Communicating results** | 9. Graphing for busy readers · 10. Building interactive charts and infographics · 11. Delivering through spreadsheets · 12. Publishing self-contained reports and portals |
 | **V. Sustaining the practice** | 13. Using AI in a reproducible evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
-| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Two hands-on worked examples · E. A reproducible capstone: one public dataset, ingest to deliverable |
+| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Two hands-on worked examples · E. A replicable capstone that takes one public dataset from ingest to deliverable |
 
 ## Every printed number comes from a do-file
 

@@ -117,7 +117,7 @@ The two estimates are not close. The unweighted mean is 0.4229 and the design-ba
 
 \begin{table*}[htbp]
 \centering
-\caption[Weighted versus unweighted means, NHANES~II]{Unweighted sample means versus design-based (weighted) means, NHANES~II, $N=10{,}337$. Because the survey oversampled older adults, the raw sample skews old and hypertensive. The weights restore the population age structure, and the hypertension rate falls with it.}
+\caption[Weighted versus unweighted means in NHANES~II]{Unweighted sample means versus design-based (weighted) means, NHANES~II, $N=10{,}337$. Because the survey oversampled older adults, the raw sample skews old and hypertensive. The weights restore the population age structure, and the hypertension rate falls with it.}
 \label{tab:weights}
 {\footnotesize
 \begin{tabular}{lccc}
@@ -322,7 +322,7 @@ A model-based prediction interval inherits every assumption of the model. A dire
 \begin{enumerate}
 \item Exchangeability: the next case could have been shuffled in with the calibration cases. \emph{Noticed by:} a policy change or an intake shift between calibration and use.
 \item The calibration set is drawn from the same flow that the predictions will serve. \emph{Noticed by:} calibrating on one program year and predicting another.
-\item The promise is average coverage, not per-site coverage. \emph{Noticed by:} a small site asking what the band means for that site alone.
+\item The method promises coverage on average but not for each site. \emph{Noticed by:} a small site asking what the band means for that site alone.
 \end{enumerate}
 \end{restson}
 
@@ -470,7 +470,7 @@ The conditions that make the correction work are design choices you control befo
 
 A random gold subset can serve both to validate the labels and to estimate the correction. If you used the gold labels to tune the labeling rule, reserve separate labels for the final correction or use a method that accounts for this reuse. Otherwise the measured gap can be optimistic.
 
-\section{How much of the variation is the site, and how much the person?}\label{sec:icc}
+\section{How much of the variation comes from the site and how much from the person?}\label{sec:icc}
 When clients are nested inside sites, the evaluator's first structural question is how much of the outcome's spread lies between sites and how much within them. The answer bears on how much signal site-level comparisons contain. If nearly all the variation lies between individuals and almost none between sites, ranking small sites is mostly ranking noise. The intraclass correlation\index{intraclass correlation} (ICC)\marginnote{The intraclass correlation is the between-cluster proportion of total variance, and at a given site size, a higher ICC means more signal in site-level comparisons.} measures this split directly. A multilevel model estimates the ICC, and the same model's marginal and conditional $R^2$ \parencite{nakagawa2013general} report how much of the variance the fixed predictors explain alone and how much they explain with the site random effects added. Both numbers come off one fitted model, and with them you and the program team can decide whether to publish a site ranking at all and, if so, what caveat to print with it.
 
 Fit a wage model on \texttt{nlsw88} with a random intercept for \texttt{industry}. In the syntax of \texttt{mixed}, everything to the left of \texttt{||} is an ordinary regression, and the \texttt{|| industry:} tail asks for a separate baseline level per industry. Then run \texttt{estat icc} for the between-site proportion:

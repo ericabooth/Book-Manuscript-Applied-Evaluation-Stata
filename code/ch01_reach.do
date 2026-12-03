@@ -2,7 +2,7 @@
 * ch01_reach.do  --  Chapter 1: the embedded evaluator
 * Builds the opening rural-reach exhibit from SIMULATED enrollment (seed
 * 20260704): for five host sites, a committed target rural share and an
-* observed share, drawn side by side. No external data, no key. This is the
+* observed share, drawn side by side. Needs no external data or API key. This is the
 * concrete Monday exhibit behind the foundation officer's Thursday email.
 *==============================================================================*
 

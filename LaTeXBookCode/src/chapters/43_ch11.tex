@@ -52,7 +52,7 @@ The choice among the three formats rests on two questions about the audience: wh
 \draw[flow] (xl) -- (mgr);
 \draw[flow] (gs) -- (team);
 \end{tikzpicture}
-\caption[One do-file, three audiences]{Stata estimates the model \emph{once}, and three writers read the stored results. The funder's \LaTeX{} appendix, the manager's Excel tab, and the team's live Google Sheet show the same numbers and can be checked against the same run. No number is typed between the estimate and any audience.}
+\caption[One do-file that serves three audiences]{Stata estimates the model \emph{once}, and three writers read the stored results. The funder's \LaTeX{} appendix, the manager's Excel tab, and the team's live Google Sheet show the same numbers and can be checked against the same run. No number is typed between the estimate and any audience.}
 \label{fig:ch11-viz-fanout}
 \end{figure*}
 
@@ -87,7 +87,7 @@ The \texttt{fragment} option writes only the rows. The companion \texttt{ch11\_t
 
 \begin{table*}[htbp]
 \centering
-\caption[Reproducible earnings table, ingested from a do-file]{Program earnings model for a simulated workforce cohort (seed \texttt{20260704}). OLS coefficients, with standard errors in parentheses. Earnings are dollars per quarter, and cohort coefficients are relative to the 2022 cohort. \textbf{This table is not typed.} The do-file estimated the two models, wrote the rows with \texttt{esttab}, and wrapped them in this \texttt{tabular}. The book ingests the result with \texttt{\textbackslash input\{ch11\_wage\_table.tex\}}. Rerun the do-file and the numbers here update on the next compile. Built by \texttt{ch11\_tables.do}.}
+\caption[Reproducible earnings table ingested from a do-file]{Program earnings model for a simulated workforce cohort (seed \texttt{20260704}). OLS coefficients, with standard errors in parentheses. Earnings are dollars per quarter, and cohort coefficients are relative to the 2022 cohort. \textbf{This table is not typed.} The do-file estimated the two models, wrote the rows with \texttt{esttab}, and wrapped them in this \texttt{tabular}. The book ingests the result with \texttt{\textbackslash input\{ch11\_wage\_table.tex\}}. Rerun the do-file and the numbers here update on the next compile. Built by \texttt{ch11\_tables.do}.}
 \label{tab:wage}
 \input{ch11_wage_table.tex}
 \end{table*}
@@ -186,7 +186,7 @@ A \emph{Sheet ID} is the string of about forty characters in a Google Sheets URL
 
 When you deliver through a live Sheet, you need the same spec as the workbook, plus one extra agreement, because team members may edit the Sheet while the do-file writes to it. Settle the tab boundary by name. Mark every tab the do-file rebuilds with a title suffix such as \texttt{(auto)}, which the team learns to treat as read-only, and keep the team's notes and flags on tabs the do-file never touches. Settle the cadence too, since a refresh that arrives mid-meeting on an unexpected day looks like a glitch to the team. A named schedule (\enquote{rebuilds Mondays at 7 a.m.}) written in a corner cell tells every reader when the numbers last moved.
 
-\subsection{The workflow, one command at a time}
+\subsection{Walking through the workflow one command at a time}
 In the worked example, we write a real dataset to a real Sheet: the County Health Rankings (CHR) 2025 state file, one row per state, the same data the \texttt{googlechart}\index{googlechart@\texttt{googlechart}} charts of Chapter~\ref{ch:interactive} draw as web pages. The steps that follow all write into this one workbook, so by the read-back at the end it contains a styled data tab, a summary block of computed cells, and two charts that redraw themselves when next quarter's numbers arrive. Because these commands touch a live Google account, we print them as a copy-and-paste recipe rather than running them at book-build time. Point the global \texttt{\$SS} at a Sheet you can open, complete the Appendix~\ref{app:setup} sign-in once, and the commands run as printed. We load the extract and confirm the connection first, because a \texttt{ping} that fails now saves a confusing error three commands later. If the \texttt{ping} itself fails, Section~\ref{sec:ch11-gs-failures} names the two setup causes and their fixes:
 \par
 {\footnotesize
@@ -232,7 +232,7 @@ googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("H2:H52") numfmt("0.0")
 \end{verbatim}
 }
-The do-file sets the formatting once, so the header stays navy and the dollars stay formatted every time the sheet rebuilds, with no one reapplying styles by hand after a refresh.\marginnote{On shared Sheets, browser-applied styles last only until the next \texttt{deletesheet}/\texttt{addsheet} cycle wipes the tab. When a teammate asks for a format change, make the change in the do-file and leave the browser cells as they are.}
+The do-file sets the formatting once, so the header stays navy and the dollars stay formatted every time the sheet rebuilds, and no one has to reapply styles by hand after a refresh.\marginnote{On shared Sheets, browser-applied styles last only until the next \texttt{deletesheet}/\texttt{addsheet} cycle wipes the tab. When a teammate asks for a format change, make the change in the do-file and leave the browser cells as they are.}
 
 \subsection{Writing single values, formulas, and a matrix}
 Next to the exported table you often want a few computed cells, such as a title, a build stamp, a summary statistic, a live formula the sheet recomputes, or even a whole matrix. The \texttt{put} subcommand is the \texttt{putexcel} analog, and each \texttt{put} call takes exactly one of \texttt{string()}, \texttt{value()}, \texttt{formula()}, or \texttt{matrix()}. A title and a dated build stamp go off to the side in column~M:
@@ -277,7 +277,7 @@ googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M6) matrix(C)
 \end{verbatim}
 }
-A correlation table that a client would otherwise ask you to retype arrives in the sheet as Stata computed it, every cell traceable to \texttt{r(C)} rather than to a keyboard. Table~\ref{tab:ch11-viz-put} sorts the three writing modes by the property that decides among them: whether you want a frozen snapshot or a cell that stays live through later team edits.
+A correlation table that a client would otherwise ask you to retype arrives in the sheet as Stata computed it, and every cell can be traced to \texttt{r(C)} rather than to a keyboard. Table~\ref{tab:ch11-viz-put} sorts the three writing modes by the property that decides among them: whether you want a frozen snapshot or a cell that stays live through later team edits.
 
 \begin{table*}[htbp]
 \centering
@@ -402,7 +402,7 @@ A shared Sheet suits a team that wants one place to find the latest approved sum
 \draw[flow, dashed] (wb) -- (wbA);
 \draw[flow, dashed] (sheet) -- (shA);
 \end{tikzpicture}
-\caption[Two delivery surfaces, one source]{Two delivery surfaces fed by one source. Both deliverables read the same stored results and should be checked against the same analysis run. They differ in how readers receive updates. A client files the workbook as a snapshot, and the team watches the Sheet as a channel. The choice between them turns on audience habits and not on the analysis.}
+\caption[Two delivery surfaces fed by one source]{Two delivery surfaces fed by one source. Both deliverables read the same stored results and should be checked against the same analysis run. They differ in how readers receive updates. A client files the workbook as a snapshot, and the team watches the Sheet as a channel. The choice between them turns on audience habits and not on the analysis.}
 \label{fig:ch11-viz-twopaths}
 \end{figure*}
 

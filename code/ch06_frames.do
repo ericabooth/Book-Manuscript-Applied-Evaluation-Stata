@@ -1,6 +1,6 @@
 *==============================================================================*
 * ch06_frames.do
-* Companion to Chapter 6, Section "Frames: a second dataset open at the same
+* Companion to Chapter 6, Section "Using frames to keep a second dataset open at the same
 * time". Reproduces every number printed in that subsection.
 *
 * The question: how does each woman's wage compare with the average in her own

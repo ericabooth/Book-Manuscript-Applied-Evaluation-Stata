@@ -20,7 +20,7 @@ capture mkdir "$figures"
 * Travis(Austin) Harris(Houston) Dallas Bexar(SanAntonio) Tarrant(FtWorth) ElPaso
 local counties 48453 48201 48113 48029 48439 48141
 
-*--- Loop county x year x quarter over the no-key QCEW area CSVs ---------------*
+*--- Loop county x year x quarter over the QCEW area CSVs ----------------------*
 * QCEW posts one CSV per county-year-quarter at a stable URL. -capture- swallows
 * a missing quarter (the newest quarters lag) so one 404 skips one quarter in one
 * panel, not the whole run. Keep the total private-sector row: own_code 5, industry_code 10.
@@ -76,7 +76,7 @@ di "PANEL_ROWS=" r(N)
 twoway line avg_wkly_wage tq, lcolor(navy) lwidth(medthin) ///
     by(county, ///
         title("Private-sector weekly wage, six Texas counties, 2019q1-2024q4", size(medium)) ///
-        note("Source: BLS QCEW quarterly area CSVs (public, no key). All panels share one y-scale.", size(vsmall)) ///
+        note("Source: BLS QCEW quarterly area CSVs (public). All panels share one y-scale.", size(vsmall)) ///
         legend(off) graphregion(margin(l=2 r=6)) rows(2)) ///
     ytitle("") xtitle("") ///
     ylabel(, nogrid labsize(vsmall) angle(0)) ///

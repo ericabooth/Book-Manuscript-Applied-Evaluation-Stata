@@ -71,11 +71,11 @@ Launch Stata in the project folder, then either:
 | `ch01_reach.do` | 1 | Simulated program enrollment vs. a rural-reach target; the one-page-answer bar figure. |
 | `ch02_benchmark.do` | 2 | Expands `nlsw88` to ~2M rows; times `collapse` vs `gcollapse`, `egen` vs `gegen`. |
 | `ch02_projectbuilder.do` | 2 | Scaffolds a project two ways with `projectbuilder`: data-on-disk (Method A) and scaffold-now/`rebuild`-on-refresh (Method B); chains `convertanything` -> `combineall` into the analytic file. Creates folders, so run it standalone. |
-| `20_ch03_apis.do` | 3 | Downloads BLS QCEW county wages (no key); builds the wage-comparison figure. |
-| `ch03_webapi.do` | 3 | JSON APIs in one line with `webapi` (jsonplaceholder, CDC); no key, stdlib Python. |
-| `ch03_educationdata.do` | 3 | Urban Institute CCD enrollment (no key); Texas state-year enrollment trend. |
+| `20_ch03_apis.do` | 3 | Downloads BLS QCEW county wages without an API key; builds the wage-comparison figure. |
+| `ch03_webapi.do` | 3 | JSON APIs in one line with `webapi` (jsonplaceholder, CDC). Needs standard-library Python and no API key. |
+| `ch03_educationdata.do` | 3 | Urban Institute CCD enrollment (no API key needed); Texas state-year enrollment trend. |
 | `ch03_getcensus.do` | 3 | Five-year ACS county income panel with `getcensus` (needs a free `censuskey`; skips with a message without one). |
-| `ch03_bls_unemployment.do` | 3 | Monthly state unemployment rates from the BLS LAUS API with `webapi`, no key; asserts the October 2025 gap. |
+| `ch03_bls_unemployment.do` | 3 | Monthly state unemployment rates from the BLS LAUS API with `webapi`, without an API key; asserts the October 2025 gap. |
 | `ch04_chr.do` | 4 | Downloads the County Health Rankings analytic CSV (one `local yr` sets the release); cleans the label row; county scatter. |
 | `ch05_monitoring.do` | 5 | Simulated survey response monitoring; control chart + alert list + Likert alpha. |
 | `ch05_datadictionary.do` | 5 | The label round-trip across languages: `datadictionary, dofile()` writes a relabel do-file; export `nolabel` → edit elsewhere → re-import → `do` it back with a re-ingestion receipt; also the `dictionary()` infile read. |
@@ -88,10 +88,10 @@ Launch Stata in the project folder, then either:
 | `ch07_trust.do` | 7 | Reliability alpha; NHANES II weighting; empirical-Bayes shrinkage; power curve; prediction-powered correction of a prevalence built on imperfect labels. |
 | `ch08_did.do` | 8 | Simulated staggered adoption; naive TWFE vs `csdid`; event study; ROI Monte Carlo. |
 | `ch08_subgroups.do` | 8 | Simulated program with six subgroups: subgroup estimates and their shrinkage toward the pool. |
-| `ch08_oaxaca.do` | 8 | Blinder-Oaxaca decomposition of the white-Black wage gap in `nlsw88` (no key); `oaxaca` + `coefplot`; explained vs unexplained with tripwires. |
+| `ch08_oaxaca.do` | 8 | Blinder-Oaxaca decomposition of the white-Black wage gap in `nlsw88`; `oaxaca` + `coefplot`; explained vs unexplained with tripwires. |
 | `ch09_graphs.do` | 9 | Before/after data-ink pair; three statplot summaries (needs statplot 1.3.3 or later); Likert chart; coefficient plot; annotated run chart. |
 | `ch10_smallmult.do` | 10 | QCEW quarterly wage small-multiples ("spark wall") for six Texas counties. |
-| `ch10_googlechart.do` | 10 | Six `googlechart` interactive HTML charts (geo, bar, scatter, animated bubble, searchable table, divbar) on CHR&R 2025 state data; no key, builds offline. |
+| `ch10_googlechart.do` | 10 | Six `googlechart` interactive HTML charts (geo, bar, scatter, animated bubble, searchable table, divbar) on CHR&R 2025 state data. Builds offline without an API key. |
 | `ch10_sparkta2.do` | 10 | Two `sparkta2` offline maps of the 254 Texas counties (uninsured-rate choropleth, child poverty by uninsured bivariate) from the CHR 2024 file that `ch04_chr.do` saves; needs `sparkta2` installed. |
 | `ch11_tables.do` | 11 | Builds a real LaTeX earnings table the manuscript ingests via `\input`; putexcel. |
 | `ch12_dashboardbuilder.do` | 12 | Two `dashboardbuilder` KPI dashboards (two-minute build; benchmark explorer with selector/refvalue) into `dashboards/`; self-contained HTML, no CDN; tripwires guard the (rawsum) reference row. |
@@ -115,4 +115,4 @@ chapter figure built from data is produced by one of these files.
 A few small data files are committed (in `raw/`, `clean/`, and `data/`) so
 that some examples and figures rebuild offline; everything else downloads at run
 time from public sources. Census ACS pulls via `getcensus` need a free API key; setup is in Appendix A of the book.
-The BLS unemployment pull needs no key (the keyless BLS API allows 25 requests a day).
+The BLS unemployment pull does not need an API key (without one, the BLS API allows 25 requests a day).

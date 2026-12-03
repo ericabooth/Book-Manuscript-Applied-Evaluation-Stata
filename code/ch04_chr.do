@@ -1,8 +1,8 @@
 *==============================================================================*
 * ch04_chr.do  --  Chapter 4: harvesting data when there is no API
 * Downloads the County Health Rankings analytic file for the vintage set in
-* -local yr- (2024 as printed; a plain CSV at a stable per-year URL: no API,
-* no key), cleans the label row and the munged variable names, keeps Texas
+* -local yr- (2024 as printed; a plain CSV at a stable per-year URL that needs no
+* API or key), cleans the label row and the munged variable names, keeps Texas
 * counties, and builds (a) a premature-death vs child-poverty scatter and
 * (b) a five-highest-need-counties table.
 *==============================================================================*

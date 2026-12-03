@@ -1,5 +1,5 @@
 *==============================================================================*
-* ch03_bls_unemployment.do  --  Chapter 3: state unemployment, no API key
+* ch03_bls_unemployment.do  --  Chapter 3: state unemployment without an API key
 * Pulls the monthly unemployment rate for Texas, California, and New York,
 * 2016-2025, from the BLS Local Area Unemployment Statistics (LAUS) API with
 * -webapi-, stacks the three replies into one long panel, and saves it.
@@ -15,7 +15,7 @@ capture mkdir "$clean"
 version 16
 set varabbrev off
 
-*--- The printed block (Section "Economic series from the BLS, no key") -------*
+*--- The printed block (Section "Downloading BLS economic series") ----------*
 * Monthly unemployment rate, 2016-2025: Texas, California, New York.
 * LAUS series ID: LASST + state FIPS + 0000000000003 (rate, seas. adjusted).
 local url "https://api.bls.gov/publicAPI/v1/timeseries/data/"

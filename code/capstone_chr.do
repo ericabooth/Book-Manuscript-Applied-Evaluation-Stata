@@ -1,5 +1,5 @@
 *! capstone_chr.do  -- Applied Program Evaluation Using Stata, Appendix E
-*! One public dataset, ingest to deliverable, no API key required.
+*! One public dataset from ingest to deliverable; needs no API key.
 *! County Health Rankings 2024 analytic file. Re-runs with `do capstone_chr.do`.
 version 18
 clear all

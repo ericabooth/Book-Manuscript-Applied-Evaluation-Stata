@@ -19,7 +19,7 @@ webapi get using ///
 describe, short
 list id name addresscity in 1/3, noobs
 
-*--- 2. Real health data, no key: CDC national mortality (Socrata JSON) --------*
+*--- 2. Real health data without an API key: CDC national mortality (Socrata JSON) --------*
 webapi get using ///
     "https://data.cdc.gov/resource/bi63-dtpu.json", ///
     params("year=2017|cause_name=All causes") clear
