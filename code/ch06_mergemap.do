@@ -2,8 +2,8 @@
 * A roster of 2,400 programme participants becomes a 1,293-row estimation
 * sample.  The earnings merge gets the blame; the earnings merge matched 97
 * percent.  -mergemap- reads the build and says which step actually did it.
-* Requires: mergemap 0.5.6 or later, from GitHub (not on SSC):
-*   net install mergemap, from("https://raw.githubusercontent.com/ericabooth/mergemap-stata-public/main/") replace force
+* Requires: mergemap 0.5.6 or later, from SSC:
+*   ssc install mergemap, replace
 * Globals normally live in code/00_control.do; they are defined here only if
 * missing, so this file also runs on its own from the code/ folder.
 if "$figures" == "" global figures "`c(pwd)'/figures"
