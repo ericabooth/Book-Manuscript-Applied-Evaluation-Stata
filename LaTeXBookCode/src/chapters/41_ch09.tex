@@ -2,7 +2,7 @@
 
 We have watched solid findings go unnoticed because of the graph that carried them, with gridlines in three colors, a legend the reader had to decode, and the message buried under decoration. Most readers skip the tables, look at the graph, and decide what they think. For them the graph \emph{is} the finding, so communication has to start with it.
 
-In this chapter, we revise category charts, draw regression estimates with their intervals, and annotate a trend at the date of a program change. We also write captions and plan related figures together. The examples in \texttt{ch09\_graphs.do} use the built-in \texttt{nlsw88} data and a simulated time series, so you can adapt the code while checking how each design choice affects what the reader can compare.
+In this chapter, we revise category charts, draw regression estimates with their intervals, and annotate a trend at the date of a program change. We also write captions and plan related figures together. The examples in \texttt{ch09\_graphs.do} use the built-in \texttt{nlsw88} data, a simulated time series, and a small table of illustrative survey shares, so you can adapt the code while checking how each design choice affects what the reader can compare.
 
 Design for the conditions in which people will read your charts, which seldom resemble an analyst's monitor. An embedded evaluator's chart is rarely studied. A program officer paging through a stack of grantee reports glances at it, often for less than half a minute, sometimes on a phone, sometimes on a grayscale printout from the office copier, and sometimes projected in a room with the lights up and the sun on the screen. \textcite{schwabish2014economist}\marginnote{\textcite{schwabish2014economist} is written for economists who want their research to reach readers beyond the seminar room.} reduces the job to three moves that work at a glance: show the data, reduce the clutter, and integrate the text with the graph. We carry out these moves in Stata in the sections that follow, with reasons drawn from research on visual perception.
 
@@ -17,6 +17,7 @@ The difference is easiest to see side by side, on data that come with Stata. Mea
 \par
 {\footnotesize
 \begin{verbatim}
+sysuse nlsw88, clear
 * cluttered (everything on): saved as g_bad
 graph hbar (mean) wage, over(occupation) ///
     ytitle("mean wage") legend(on) ///
@@ -40,11 +41,11 @@ Read the two panels as a subtraction. The right panel drops the gridlines\margin
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_ink.png}
-\caption[Data-ink before and after]{Mean hourly wage by occupation from \texttt{sysuse nlsw88}, drawn twice. Managers and professionals earn the most and farm laborers the least. The \emph{left} panel is cluttered, with a filled background, gridlines, a legend, and bars in code order. The \emph{right} panel shows the same data with the non-data ink erased and the bars sorted and labeled with their values. The two commands are printed above and joined with \texttt{graph combine}, and the do-file adds the panel titles and sizing. Built by \texttt{ch09\_graphs.do}.}
+\caption[Data-ink before and after]{Mean hourly wage by occupation from \texttt{sysuse nlsw88}, drawn twice. Managers and professionals earn the most and farm laborers the least. The \emph{left} panel is cluttered, with a filled background, gridlines, a legend, and bars in code order. The \emph{right} panel shows the same data with the non-data ink erased and the bars sorted and labeled with their values. The two \texttt{graph hbar} commands are printed above and joined with \texttt{graph combine}, and the do-file adds the panel titles and sizing. Built by \texttt{ch09\_graphs.do}.}
 \label{fig:ink}
 \end{figure*}
 
-\subsection{Know what each chart hides as well as what it shows}\label{ch09-sc-hides}
+\subsection{Know what each chart leaves out as well as what it shows}\label{ch09-sc-hides}
 Consider two diagnostic plots an evaluator draws constantly. A residual scatter\marginnote{A residual scatter plots the residuals, the part of the outcome the model missed, against the fitted values.} should look like a shapeless cloud. Any pattern in it warns that the model is wrong, so here no visible structure is good news. An observed-versus-fitted plot works the other way. It tends to look reassuring even when the model fits poorly, because a variable plotted against a version of itself always trends upward along the 45-degree line. The place to look is the \emph{spread} around this line. For an ordinary least-squares regression with an intercept, evaluated on its estimation sample, the observed and fitted values correlate at $R$. The cloud tightens around the line as the fit improves and fans out as the fit worsens, while the upward tilt persists either way. Written out, the correlation between the outcome and its fitted values is
 \[
 \operatorname{corr}\bigl(y,\hat{y}\bigr)=R,
@@ -79,7 +80,7 @@ Rank & Encoding & Where this chapter uses it \\
 \end{tabular}
 \end{table*}
 
-Put the ranking to work on the questions you face weekly. A sorted bar chart encodes each category as a length on a common baseline, while a pie asks the reader to compare angles and areas near the bottom of the accuracy list, so readers judge the bars in Figure~\ref{fig:ink} more accurately. For the same reason, the coefficient plot in Figure~\ref{fig:coefplot} draws each estimate as a position against a zero line instead of shading cells in a table. Color ranks last in the hierarchy, so in a good chart it labels categories and adds emphasis but never encodes a quantity the reader must read precisely.
+Put the ranking to work on the questions you face weekly. A sorted bar chart encodes each category as a length on a common baseline, while a pie requires the reader to compare angles and areas near the bottom of the accuracy list, so readers judge the bars in Figure~\ref{fig:ink} more accurately. For the same reason, the coefficient plot in Figure~\ref{fig:coefplot} draws each estimate as a position against a zero line instead of shading cells in a table. Color ranks last in the hierarchy, so in a good chart it labels categories and adds emphasis but never encodes a quantity the reader must read precisely.
 
 \textcite{heer2010crowdsourcing} replicated this ranking. They reran Cleveland and McGill's experiments with crowdsourced online participants and recovered the original order among the encodings they tested, evidence that the hierarchy is a stable property of how people read charts and holds outside the 1984 laboratory. In a review of this research for people communicating data to students, coworkers, and the public, \textcite{franconeri2021science} reached the same practical conclusion, that the visual encoding should match the comparison the reader needs to make. In their account, when the two match, the reader sees the comparison with little effort. When they do not, the reader has to work the comparison out consciously, which is slower and produces more errors.\sidenote{\textcite{franconeri2021science} also document the failure evaluators most need to avoid, a chart with accurate numbers that leaves a misleading impression. A truncated axis that inflates a difference and a stretched axis that steepens a slope are two examples.}
 
@@ -110,7 +111,7 @@ graph export "$figures/ch09_statplot2.png", ///
     replace width(2400)
 \end{verbatim}
 }
-Figure~\ref{fig:statplot-snapshot} works as a graphical \texttt{summarize} for the extract. Seven in ten of the women live in a metro area, 64~percent are married, 42~percent live in the South, and one in ten never married.\marginnote{Each bar uses its own nonmissing denominator. The union share is computed over the 1{,}878 women whose union status is recorded, not over all 2{,}246. Chapter~\ref{ch:trust}'s small-denominator caution applies to descriptive bars too.} Every label on the chart is a variable label already stored with the data, the kind a cleaning do-file writes, so the axis reads \enquote{Lives in a central city}, not \texttt{c\_city}. The \texttt{wrap(12)} option folds the longer labels onto two lines instead of shrinking the font. The ranking here came from the \texttt{sort} and \texttt{descending} options, and the command does not rank the bars unless you ask. When a funder's template expects demographics first and program indicators last, \texttt{order()}, \texttt{first()}, and \texttt{last()} pin the bars where the house style wants them. Rank while you are discovering; fix the order when you are reporting.
+Figure~\ref{fig:statplot-snapshot} works as a graphical \texttt{summarize} for the extract. Seven in ten of the women live in a metro area, 64~percent are married, 42~percent live in the South, and one in ten never married.\marginnote{Each bar uses its own nonmissing denominator. The union share is computed over the 1{,}878 women whose union status is recorded, not over all 2{,}246. Chapter~\ref{ch:trust}'s small-denominator caution applies to descriptive bars too.} Every label on the chart is a variable label already stored with the data, the kind a cleaning do-file writes, so the axis reads \enquote{Lives in a central city}, not \texttt{c\_city}. The copy of \texttt{nlsw88} that comes with Stata~16.1 is older, with lowercase labels and some different wording, so on that release the same bar reads \enquote{lives in central city}. The \texttt{wrap(12)} option folds the longer labels onto two lines instead of shrinking the font. The ranking here came from the \texttt{sort} and \texttt{descending} options, and the command does not rank the bars unless you ask. When a funder's template lists demographics first and program indicators last, \texttt{order()}, \texttt{first()}, and \texttt{last()} pin the bars where the house style wants them. Rank while you are discovering; fix the order when you are reporting.
 
 \begin{figure*}[htbp]
 \centering
@@ -158,7 +159,7 @@ Figure~\ref{fig:statplot-template} is the reporting version of Figure~\ref{fig:s
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_statplot3.png}
-\caption[The template version, with section headings]{The reporting version of Figure~\ref{fig:statplot-snapshot}, with the \texttt{nlsw88} percentages in fixed template order under \texttt{headings()} section rows. One call draws the funder-ready panel, and the \texttt{frame()} option hands back the seven-row results set behind the bars for reuse. Built by \texttt{ch09\_graphs.do}.}
+\caption[The template version, with section headings]{The reporting version of Figure~\ref{fig:statplot-snapshot}, with the \texttt{nlsw88} percentages in fixed template order under \texttt{headings()} section rows. One call draws the funder-ready panel, and the \texttt{frame()} option saves the seven-row results set behind the bars in a frame for reuse. Built by \texttt{ch09\_graphs.do}.}
 \label{fig:statplot-template}
 \end{figure*}
 
@@ -179,18 +180,19 @@ In Figure~\ref{fig:statplot}, the sorting puts the occupations in wage order, so
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_statplot.png}
-\caption[A ranked, interval-bearing category comparison]{Mean hourly wage across thirteen occupations in the \texttt{nlsw88} extract, drawn by one \texttt{statplot} call with \texttt{ci sort descending wrap(14)}, with a 95~percent interval wherever the data can support one. Managers/Admin tops the ranking at \$10.90, and farm laborers close the ranking at \$3.08. The household-workers interval ($N=2$) spans \$3.58 to \$9.20. The farmers category has a single observation and no estimable within-category sampling variance, so its bar has no whisker. A missing whisker means the interval is unavailable, not that the estimate is precise. Built by \texttt{ch09\_graphs.do}.}
+\caption[A ranked, interval-bearing category comparison]{Mean hourly wage across thirteen occupations in the \texttt{nlsw88} extract, drawn by one \texttt{statplot} call with \texttt{ci sort descending wrap(14)}, with a 95~percent interval wherever the data can support one. Managers/Admin tops the ranking at \$10.90, and farm laborers close the ranking at \$3.08. The household-workers interval ($N=2$) spans \$3.58 to \$9.20. The farmers category has a single observation and no estimable within-category sampling variance, so its bar has no whisker. A missing whisker means the interval is unavailable, not that the estimate is precise. The do-file adds a source note to the printed call. Built by \texttt{ch09\_graphs.do}.}
 \label{fig:statplot}
 \end{figure*}
 
 \subsection{A diverging bar for Likert items}\label{sec:likert-div}
 The last exhibit in this section is the diverging bar for a Likert item, the familiar strongly-disagree-to-strongly-agree scale. A program board can read the balance of opinion from a diverging bar in a few seconds but has trouble reading it from a stacked bar, and that difference often decides whether a survey result gets used. The reason is the perceptual ranking from Section~\ref{sec:perception}. A stacked bar forces the reader to compare the lengths of segments that start at different, floating baselines, the hard version of a length judgment. A diverging layout lines every bar up at the center of its neutral response, so the reader compares how far each bar reaches to either side, which is closer to the accurate kind of comparison. \textcite{franconeri2021science} name this case directly: when the segments of a stacked bar do not rest on the same baseline, the comparison relies on length alone.
 
-Stata has no built-in diverging bar, but you can draw one with the \texttt{twoway rbar} command, which draws a bar between any two values you supply. The work lies in computing these two values. We start from a small dataset with one row per item and response level, holding the percent of respondents in \texttt{share}, and we use illustrative numbers for three statements about state policy. Within an item, the first segment starts at minus the sum of the two disagree shares and half the neutral share, and each later segment starts where the previous one ended:
+Stata has no built-in diverging bar, but you can draw one with the \texttt{twoway rbar} command, which draws a bar between any two values you supply. The work lies in computing these two values. We start from a small dataset with one row per item and response level and the percent of respondents in \texttt{share}, and we use illustrative numbers for three statements about state policy. Within an item, the first segment starts at minus the sum of the two disagree shares and half the neutral share, and each later segment starts where the previous one ended. The do-file \texttt{ch09\_graphs.do} types the data in with \texttt{input} and saves them as \texttt{ch09\_likert\_input.dta} in the \texttt{clean} folder, so after you run it, the block below starts by loading that file:
 \par
-\needspace{14\baselineskip}
+\needspace{15\baselineskip}
 {\footnotesize
 \begin{verbatim}
+use "$clean/ch09_likert_input", clear
 bysort item (level): egen left = ///
     total(cond(level < 3, share,   ///
           cond(level == 3, share/2, 0)))
@@ -205,10 +207,11 @@ twoway ///
   (rbar lo hi item if level == 4, horizontal) ///
   (rbar lo hi item if level == 5, horizontal), ///
   xline(0) ylabel(1 2 3, valuelabel angle(0)) ///
+  yscale(reverse) ///
   xlabel(-80 "80" -40 "40" 0 "0" 40 "40" 80 "80")
 \end{verbatim}
 }
-The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops.\marginnote[-15mm]{The listing leaves out the colors, legend, and bar width to keep the logic visible. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.} The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}
+The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops.\marginnote[-15mm]{The listing leaves out the colors, the legend labels, the axis titles and range, and the bar width to keep the logic visible, so its legend shows five \texttt{lo/hi} keys. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.} With \texttt{yscale(reverse)}, item~1 appears at the top, in the order the items are numbered. The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}
 
 \begin{figure*}[htbp]
 \centering
@@ -217,15 +220,16 @@ The \texttt{assert} line checks the layout before anything is drawn: if the neut
 \label{fig:likert-div}
 \end{figure*}
 
-In Figure~\ref{fig:likert-div}, you can rank the three items by eye from where each bar sits against the center line. The K-12 item leans right, with 48~percent agreeing and 38~percent disagreeing, while the water item leans left and the affordability item leans furthest left, with 64~percent disagreeing. In a stacked bar running from 0 to 100, the reader would have to add two segments on each side for every item before making this comparison. For survey data, matching the chart to how the audience will read it usually means skipping the default stacked bar.\marginnote{A diverging bar that reads at a glance on paper has too many segments for a projected slide. For a deck, collapse the five response categories to three and let the slide title state the balance. Keep the full version in the report, where readers have time for detail.} Chapter~\ref{ch:interactive} redraws these three items as an interactive page, where a reader can hover over a segment to see its value (Section~\ref{sec:gc-divbar}).
+In Figure~\ref{fig:likert-div}, you can rank the three items by eye from each bar's position relative to the center line. The K-12 item leans right, with 48~percent agreeing and 38~percent disagreeing, while the water item leans left and the affordability item leans furthest left, with 64~percent disagreeing. In a stacked bar running from 0 to 100, the reader would have to add two segments on each side for every item before making this comparison. For survey data, matching the chart to how the audience will read it usually means skipping the default stacked bar.\marginnote{A diverging bar that reads at a glance on paper has too many segments for a projected slide. For a deck, collapse the five response categories to three and let the slide title state the balance. Keep the full version in the report, where readers have time for detail.} Chapter~\ref{ch:interactive} redraws these three items as an interactive page, where a reader can hover over a segment to see its value (Section~\ref{sec:gc-divbar}).
 
 \section{Coefficients as pictures}
-Readers rarely compare estimates across a regression table, but they compare them at once when the same estimates are drawn as a coefficient plot. This section replaces three regression tables with one figure a board can read in seconds, and we render that figure three ways from one do-file, for a slide, the report, and a technical appendix. We use the community command \texttt{coefplot}\index{coefplot@\texttt{coefplot}}\marginnote{Ben Jann's \texttt{coefplot} (a one-time install with \texttt{ssc install coefplot}) reads stored estimates out of \texttt{e()}, so you can plot several models side by side without retyping a number. The \texttt{keep()} and \texttt{rename()} options tame busy plots.} to show estimates and their confidence intervals as points and whiskers. For models across several outcomes or subgroups, small multiples\index{small multiples}, one panel per model on a shared scale when the units match, let readers see at once where an estimate is large, where it is near zero, and where its interval is wide.
+Readers rarely compare estimates across a regression table, but they compare them at once when the same estimates are drawn as a coefficient plot. This section replaces three regression tables with one figure a board can read in seconds, and we render that figure three ways from one do-file, for a slide, the report, and a technical appendix. We use the community-contributed command \texttt{coefplot}\index{coefplot@\texttt{coefplot}}\marginnote{Ben Jann's \texttt{coefplot} (a one-time install with \texttt{ssc install coefplot}) reads stored estimates out of \texttt{e()}, so you can plot several models side by side without retyping a number. The \texttt{keep()} and \texttt{rename()} options tame busy plots.} to show estimates and their confidence intervals as points and whiskers. For models across several outcomes or subgroups, small multiples\index{small multiples}, one panel per model on a shared scale when the units match, let readers see at once where an estimate is large, where it is near zero, and where its interval is wide.
 
 We build the small-multiple version because a stakeholder's real question is comparative: where is the effect, and where is it not? Figure~\ref{fig:coefplot} shows the adjusted associations for one predictor, union membership, across three outcomes from the NLSW extract, each from a separate regression on the same controls. We store each model under its own name with the \texttt{estimates store} command, which files the results Stata keeps in \texttt{e()} after a regression so a later command can reuse them. We then draw one \texttt{coefplot} panel per outcome, each on its own scale with its own zero line, and set the three side by side with \texttt{graph combine}:
 \par
 {\footnotesize
 \begin{verbatim}
+sysuse nlsw88, clear
 foreach y in wage hours ttl_exp {
     regress `y' union age collgrad south
     estimates store m_`y'
@@ -297,7 +301,7 @@ Read the shift in days, the unit the program manages to. For eighteen months the
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_runchart.png}
-\caption[Run chart with an intervention line]{A simulated monthly service metric, average days to placement, over three years, with a dashed reference line at the go-live of a new intake process. The metric runs near 22 days and settles near 18 after the change. A single before-after series cannot rule out other causes of the shift. The command is printed above, and the do-file runs \texttt{set seed 20260704} and adds a title and note. Built by \texttt{ch09\_graphs.do}.}
+\caption[Run chart with an intervention line]{A simulated monthly service metric, average days to placement, over three years, with a dashed reference line at the go-live of a new intake process. The metric runs near 22 days and settles near 18 after the change. A single before-after series cannot rule out other causes of the shift. The commands are printed above, and the do-file adds a title, a note, and sizing. Built by \texttt{ch09\_graphs.do}.}
 \label{fig:runchart}
 \end{figure*}
 

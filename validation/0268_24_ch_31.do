@@ -1,0 +1,56 @@
+* ----------------------------------------------------------------------------
+* Validation script 0268: 24_ch_31
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 844 (Chapter 6)
+* Runs the block as printed, then checks the text's claims about it.
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* ==================== Setup the block relies on ====================
+* -- chapter setup
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+* -- earlier block 24_ch_29 (24_ch06.tex:814)
+sysuse nlsw88, clear
+keep idcode industry wage union
+drop if missing(industry)          // 14 dropped, 2,232 women left
+
+frame put industry wage, into(indlevel)
+frame indlevel {
+    collapse (mean) ind_wage = wage (count) n_women = wage, by(industry)
+    format ind_wage %6.2f
+    list in 1/4, noobs abbrev(12)
+}
+
+* ==================== The block as printed =========================
+frlink m:1 industry, frame(indlevel)
+frget ind_wage n_women, from(indlevel)
+
+* ==================== Checks on what the text says =================
+assert _N == 2232
+assert !missing(ind_wage)
+frame indlevel: assert _N == 12
+assert n_women == 4 if industry == 2
+assert "`: label (industry) 2'" == "Mining"
+
+display as result "VALIDATION PASSED: 24_ch_31"

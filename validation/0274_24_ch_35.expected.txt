@@ -1,0 +1,18 @@
+   Missing-value patterns
+     (1 means complete)
+
+              |   Pattern
+    Frequency |  1  2  3  4
+  ------------+-------------
+           92 |  1  1  1  1
+              |
+           59 |  1  1  1  0
+           45 |  1  1  0  1
+            1 |  0  1  0  1
+            1 |  0  1  1  1
+            1 |  1  0  1  0
+            1 |  1  0  1  1
+  ------------+-------------
+          200 |
+
+  Variables are  (1) hours  (2) tenure  (3) wks_ue  (4) union

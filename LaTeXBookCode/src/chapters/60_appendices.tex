@@ -12,9 +12,9 @@
 \chapter{The setup guide}\label{app:setup}
 This appendix helps you install packages and configure the accounts used by the chapter examples. Begin with the setup for the example you intend to run, because an example using a dataset supplied with Stata does not require Google or an LLM account. After setup, run that example from its first line and keep a log, so that you can distinguish an installation problem from a problem in the analysis.
 
-\paragraph{Stata version.} We ran the companion code on Stata~19 (StataNow~19.5). Each do-file opens with a \texttt{version} command naming the release it was written for, from Stata~16 to Stata~19. Run it on that release or a newer one. The control file, \texttt{00\_control.do}, needs Stata~18 or later.
+\paragraph{Stata version.} We ran the companion code on Stata~19 (StataNow~19.5). Each companion do-file sets a \texttt{version} near its top, naming the release it was written for, from Stata~16 to Stata~18. Run it on that release or a newer one. The control file, \texttt{00\_control.do}, needs Stata~18 or later, and three of our packages, \texttt{googlechart}, \texttt{googlesheets}, and \texttt{sparkta2}, need Stata~17 or later. The example datasets that ship with Stata also change between releases. Stata~16.1's copy of \texttt{nlsw88}, for example, labels \texttt{union} in lowercase (nonunion and union), so output that prints those labels differs from ours in case. Older releases also lay out some output headers differently. Stata~16.1's \texttt{describe}, for example, prints its column titles as \texttt{variable name}, \texttt{storage type}, and so on, on two lines laid out differently from ours, while the rows below them match.
 
-\paragraph{Packages.} Our companion file \texttt{01\_install.do} installs our own packages and the community-contributed packages that the chapters use, including \texttt{googlesheets} and the dashboard tools. The \texttt{googlesheets} command works only after you complete the account setup described below. Each chapter's Package Integration box gives the installation commands for its tools, and Appendix~\ref{app:toolkit} is a guide to the packages. If Stata reports \enquote{command unrecognized}, type \texttt{which} followed by the command name to check whether Stata can find the command. If an installation failed, read the download error earlier in your log, and then try again.
+\paragraph{Packages.} Our companion file \texttt{01\_install.do} installs our own packages and the community-contributed packages that the chapters use, including \texttt{googlesheets} and the dashboard tools. The \texttt{googlesheets} command works only after you complete the account setup described below. Each chapter's Package Integration box gives the installation commands for its tools, and Appendix~\ref{app:toolkit} is a guide to the packages. If Stata reports that a command \enquote{is unrecognized} (error r(199)), type \texttt{which} followed by the command name to check whether Stata can find the command. If an installation failed, read the download error earlier in your log, and then try again.
 
 \paragraph{API keys and \texttt{profile.do} hygiene.} Some sources need a free key. Request each key once (Census at \path{api.census.gov/data/key_signup.html}, and FRED at \texttt{fred.stlouisfed.org} if you use \texttt{import fred}, which the book's examples do not require), and then store it where shared code will never see it:
 \begin{itemize}
@@ -31,10 +31,10 @@ This appendix helps you install packages and configure the accounts used by the 
     \item Inside that project, switch on both the Google Sheets API and the Google Drive API. Stata calls both, so enabling one and not the other is the most common reason a first run fails.
     \item On the consent screen, choose \emph{External}, add your own Google address as a test user, and grant the scopes that the package requests: \texttt{.../auth/spreadsheets}, \texttt{.../auth/drive.file}, and \texttt{.../auth/drive.metadata.readonly}. On this screen you say which account Stata may act as and what it may touch.
     \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google. Save it somewhere stable, such as \texttt{\textasciitilde/.config/stata-googlesheets/client.json}.
-    \item Point Stata to your credentials file with a global, \texttt{global GS\_CLIENT "\ldots"}. We suggest you put this line in your \texttt{profile.do} so that you set the path once and never paste it into a script you share.
+    \item Point Stata to your credentials file with a global that gives the file's full path, \texttt{global GS\_CLIENT "\ldots"}. In the path, write out the home folder that \texttt{\textasciitilde} stands for in the previous step, as in \path{/Users/yourname/.config/stata-googlesheets/client.json} on a Mac, because operating systems and Python expand \texttt{\textasciitilde} differently. We suggest you put this line in your \texttt{profile.do} so that you set the path once and never paste it into a script you share.
     \item Run any \texttt{googlesheets} command. A browser opens, and you pick your account and click \emph{Allow}. Stata then saves a reusable token next to your credentials file, and all later calls run without opening a browser.
 \end{enumerate}
-\emph{OAuth} is a protocol that lets you authorize a program to act inside your account without giving it your password. The program saves a \emph{refresh token} and uses it to get new access without asking you again, for as long as your authorization stands. For an External app in \enquote{Testing} status using the Sheets and Drive scopes above, Google issues refresh tokens that expire after seven days.\marginnote{Google lists the Testing limit, and other reasons that tokens expire, at \url{https://developers.google.com/identity/protocols/oauth2} (checked September 2026). Google's exception for basic identity scopes does not extend to Sheets and Drive access.} An unattended weekly report can therefore stop working even though its first run succeeded. We suggest you test the renewal before scheduling the report, and adopt an authentication method that your organization permits for unattended use. If the package supports a service account, that account needs permission for the particular files it will read or write. For a response sheet set up to be readable without signing in, Chapter~\ref{ch:surveys} shows a credential-free import.
+\emph{OAuth} is a protocol that lets you authorize a program to act inside your account without giving it your password. The program saves a \emph{refresh token} and uses it to get new access without asking you again, for as long as your authorization stands. For an External app in \enquote{Testing} status using the Sheets and Drive scopes above, Google issues refresh tokens that expire after seven days.\marginnote{Google lists the Testing limit, and other reasons that tokens expire, at \url{https://developers.google.com/identity/protocols/oauth2} (checked September 2026). Google's exception for basic identity scopes does not extend to Sheets and Drive access.} An unattended weekly report can therefore stop working even though its first run succeeded. We suggest you test the renewal before scheduling the report, and adopt an authentication method that your organization permits for unattended use. For a machine with no browser, \texttt{googlesheets} also accepts a service-account key in place of the client file (its help file gives the steps), and that account can open only the sheets you share with its email address. For a response sheet set up to be readable without signing in, Chapter~\ref{ch:surveys} shows a credential-free import.
 
 \paragraph{Setting up hosted and local LLMs.} To use a hosted LLM, install the vendor's Python SDK and keep your API key in an environment variable, never in your code. For protected data that must not leave the building, install Ollama locally, pull an LLM (\texttt{ollama pull llama3} or a Gemma model), and confirm that the local server is running before Stata calls it. Budget for the download, because a quantized 7B LLM is 4 to 5\,GB. A laptop with 16\,GB of RAM can run an LLM of this size, but the larger LLMs that rival hosted ones in quality need a GPU. Ollama serves on \texttt{localhost:11434} by default, so a \texttt{curl} to that port is the fastest check that the server is running. The LLM-agnostic wrapper of Chapter~\ref{ch:ai} lets you switch between hosted and local LLMs by changing one macro.
 
@@ -46,7 +46,7 @@ This appendix helps you install packages and configure the accounts used by the 
 Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did}). Here we introduce related designs, the circumstances in which you might consider them, and Stata commands for investigating them further. Begin by writing down how people or sites received the program, which outcomes you observe before and after the program began, and which untreated units could provide a comparison. A staggered rollout across districts may support difference-in-differences, and an eligibility threshold may support regression discontinuity. Neither one makes the design credible on its own. Use the entries below to identify the assumptions you would need to defend, then consult the specialist references before estimating a program effect.
 
 \begin{description}
-    \item[Staggered treatment timing.] If units adopt a policy at different times, consider \texttt{csdid} (Callaway and Sant'Anna) or \texttt{jwdid} (Wooldridge). Stata~18 and later add the official \texttt{hdidregress} and \texttt{xthdidregress} commands. Their regression-adjustment and (augmented) inverse-probability-weighting estimators follow Callaway and Sant'Anna, and their extended two-way fixed-effects estimator follows Wooldridge. These approaches address the problems that arise when plain two-way fixed effects uses already-treated units as comparisons and treatment effects change over time. Read an event-study plot together with your account of how the program was assigned. \emph{Caveat:} similar pre-trends in the observed years cannot establish the parallel trends assumption for untreated outcomes after adoption.\marginnote[-40mm]{In Goodman-Bacon's basic decomposition, the weights on the $2\times2$ comparisons are nonnegative. The problem is that some comparisons use already-treated units whose outcomes may still be changing because of treatment. Negative weights can arise in the separate representation in terms of the underlying treatment effects. Adding leads and lags to a conventional two-way fixed-effects regression does not generally fix this problem.}
+    \item[Staggered treatment timing.] If units adopt a policy at different times, consider \texttt{csdid} (Callaway and Sant'Anna) or \texttt{jwdid} (Wooldridge). Stata~18 and later add the official \texttt{hdidregress} and \texttt{xthdidregress} commands. Their regression-adjustment and (augmented) inverse-probability-weighting estimators follow Callaway and Sant'Anna, and their extended two-way fixed-effects estimator follows Wooldridge. These approaches address the problems that arise when plain two-way fixed effects uses already-treated units as comparisons and treatment effects change over time. Read an event-study plot together with your account of how the program was assigned. \emph{Caveat:} similar pre-trends in the observed years cannot establish the parallel trends assumption for untreated outcomes after adoption.\marginnote[-40mm]{In Goodman-Bacon's basic decomposition, the weights on the $2\times2$ comparisons are nonnegative. The problem is that some comparisons use already-treated units whose outcomes may still be changing because of treatment. Negative weights can arise in the separate representation in terms of the underlying treatment effects. Adding leads and lags to a conventional two-way fixed-effects regression does not generally fix this problem. In Stata~18 and later, \texttt{estat bdecomp} after \texttt{didregress} or \texttt{xtdidregress} reports the decomposition.}
     \item[Sharp eligibility cutoff.] If a rule assigns treatment at a threshold, regression discontinuity compares units just above the threshold with units just below. Estimate the effect with \texttt{rdrobust},\marginnote{The bandwidth sets how far from the cutoff an observation can be and still enter the local estimate. Report the selected bandwidth along with the number of observations on either side of the cutoff, and check the sensitivity of your estimate to reasonable alternatives. The robust bias-corrected interval accounts for estimating and correcting smoothing bias. It is not simply an interval widened because the bandwidth was chosen from the data.} inspect the density of the running variable with \texttt{rddensity}, and plot outcomes with \texttt{rdplot}. Check whether another policy also changes at the cutoff and whether applicants could precisely manipulate their position relative to it. \emph{Caveat:} a density test by itself cannot establish credible assignment, and the estimate applies only at the cutoff.
     \item[A single treated unit.] If one state or site is treated, synthetic control (\texttt{synth}) uses a weighted combination of untreated units to approximate its pre-treatment outcome path. Compare the post-treatment gap with placebo gaps obtained by assigning treatment to donors, taking their pre-treatment fit into account. \emph{Caveat:} the donors must offer a credible untreated comparison and be unaffected by the intervention.\marginnote{Inspect the donor weights, and rerun the analysis with the influential donors left out. A large weight on one donor is not by itself evidence of a failed match, but it is a reason to examine that donor's comparability. Even with a close pre-treatment fit, results may mislead if a donor is hit by a different shock in the post-treatment period.}
     \item[A few treated units.] Synthetic difference-in-differences (\texttt{sdid}) weights the untreated units as synthetic control does, weights the pre-treatment periods too, and runs a DiD on the weighted panel, so the raw comparison group need not share the treated units' trend, although the weighted one must. \emph{Caveat:} you will still have to explain the weights to readers (Chapter~\ref{ch:graphs}).
@@ -63,16 +63,17 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of the packages in this book are on SSC, where one \texttt{ssc install} line installs each package. The loop below, run from a do-file, installs all twenty:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages are on SSC, where one \texttt{ssc install} line installs each package. Install two of them from GitHub instead, with the lines in their boxes. The GitHub copy of \texttt{googlesheets} (Chapter~\ref{ch:sheets}) includes all of the package's helper files, and SSC still has \texttt{dashboardbuilder} 1.3.1, while Chapter~\ref{ch:portals} needs 1.3.5. The companion \texttt{01\_install.do} installs only the packages that the companion do-files call, so it leaves out \texttt{validemail}. To install the other eighteen SSC packages, run the loop below from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
 \par
 {\footnotesize
 \begin{verbatim}
-foreach p in webapi googlesheets googlechart statashiny ///
-    dashboardbuilder projectbuilder combineall          ///
-    convertanything datadictionary reshapehelper        ///
-    statplot srctag surveymap nearmrg validemail        ///
-    writeinput editanything usepackage importr mergemap {
-    ssc install `p'
+foreach pkg in webapi googlechart statashiny          ///
+    projectbuilder combineall convertanything           ///
+    datadictionary reshapehelper statplot srctag        ///
+    surveymap nearmrg validemail writeinput             ///
+    editanything usepackage importr mergemap {
+    capture which `pkg'
+    if _rc ssc install `pkg', replace
 }
 \end{verbatim}
 }
@@ -89,10 +90,23 @@ A few of these packages need a note beyond that line:
 \begin{itemize}
     \item \texttt{sparkta2-stata-public} (the first map call downloads the drawing code and boundary files, as described in Section~\ref{sec:sparkta2})
     \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc} and a follow-up \texttt{net get webdoc2} for its header template; the box in Chapter~\ref{ch:portals} shows all three lines)
-    \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also holds the R and Python packages, and Section~\ref{sec:deposit} gives the install line)
+    \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also contains the R and Python packages, and Section~\ref{sec:deposit} gives the install line)
     \item \texttt{peerpick-stata-public} (add \texttt{net get peerpick} from the same address to copy its example county data into your working folder, as Section~\ref{ch08-sec:peers} shows)
 \end{itemize}
 The companion \texttt{01\_install.do} installs all of the packages that our companion code calls.
+
+The ten commands in the companion repository's \texttt{code/} folder, listed below, are not packages, so neither line installs them. Each one sits in its own subfolder of \texttt{code/}, and Stata finds it once that subfolder is on the ado-path. Run the loop below from \texttt{code/}, the folder the companion do-files run from, to add all ten for the current session. The same loop is in \texttt{00\_control.do}. To add them every time Stata starts, put the loop in your \texttt{profile.do} and replace \texttt{c(pwd)} with the full path of \texttt{code/}:
+\par
+{\footnotesize
+\begin{verbatim}
+foreach t in reachcheck surveypull nonresponse loebias ///
+    surveytracker likertscale ai_privacy_gate llmsieve ///
+    faircheck rawsweep {
+    adopath ++ "`c(pwd)'/`t'"
+}
+\end{verbatim}
+}
+The companion do-files that call these commands add the folders themselves, so they run from \texttt{code/} without this step.
 
 \paragraph{Published packages.}
 \begin{itemize}
@@ -109,7 +123,7 @@ The companion \texttt{01\_install.do} installs all of the packages that our comp
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).
     \item \texttt{dashboardbuilder}: self-contained KPI dashboards with tiles, tabs, a benchmark selector, and per-panel CSV/PNG export, all without a CDN (Chapter~\ref{ch:portals}).
     \item \texttt{webdoc2}: Bootstrap-5 dynamic HTML reports over \texttt{webdoc} (Chapter~\ref{ch:portals}).
-    \item \texttt{sparkta2}: interactive maps (county, school district, and more) and a few charts, each one HTML file that opens offline (Chapter~\ref{ch:interactive}).
+    \item \texttt{sparkta2}: interactive maps (county, school district, and more) and a few charts, each one HTML file, which opens without a network connection when you add the \texttt{offline} option (Chapter~\ref{ch:interactive}).
     \item \texttt{statplot}: one-call summary-statistic charts of a cleaned dataset, ranked, ordered, and labeled from its variable labels, written with N. Cox (Chapter~\ref{ch:graphs}).
     \item \texttt{convertanything}: folder trees of mixed formats to clean datasets (Chapter~\ref{ch:noapi}).
     \item \texttt{nearmrg}: nearest-value merges on dates and amounts, optionally within exact-match groups and with a match direction and a distance limit (Chapter~\ref{ch:panels}).
@@ -140,7 +154,7 @@ If you want to set up this example before reading on, the box below lists the fi
 
 \paragraph{How you would plan this.} The unit of analysis is the reporting jurisdiction rather than the respondent. This example uses PRAMS's weighted jurisdiction estimates for 32 states, cities, and territories. The join map is a master file keyed on the jurisdiction name, with each indicator block reduced to the fields needed and merged into that file. Before fitting any regression, write down the comparison you intend and the variables you will adjust for. Thirty-two observations support a small descriptive analysis, but they do not support a wide search across outcomes, covariates, and interactions.
 
-\paragraph{Why it is a good teaching case.} Evaluation work is full of spreadsheets like the PRAMS workbook, laid out for a person to read and awkward for code to import. In the workbook, the data for each health indicator are in a separate stacked block (title row, label row, header row, a \enquote{sites aggregated} row, then 32 jurisdictions), with several blocks per sheet, and there is no clean rectangle to import. Our code makes a series of targeted \texttt{import excel} calls with an explicit \texttt{cellrange()} option and one call per block. We reduce each block to two fields, state name and weighted estimate, and merge the blocks on state name into one analytic file:
+\paragraph{Why it is a good teaching case.} Evaluation work is full of spreadsheets like the PRAMS workbook, laid out for a person to read and awkward for code to import. In the workbook, each health indicator is a stacked block of 35 rows (an indicator label row, a column-header row, a \enquote{sites aggregated} row, then 32 jurisdictions). Each sheet stacks several blocks under a one-row sheet title, so there is no clean rectangle to import. Our code makes a series of targeted \texttt{import excel} calls with an explicit \texttt{cellrange()} option and one call per block. We reduce each block to the state name and the weighted estimate (the first block also keeps the confidence limits, for the forest plot), and merge the blocks on state name into one analytic file. The do-file sets three globals at its top: \texttt{\$data} is the folder it runs in, \texttt{\$fname} is the workbook, and \texttt{\$out} is its \texttt{output\_2022} subfolder. Its first block, printed in Section~\ref{sec:ch04-irregular}, imports the pre-pregnancy depression rates and saves them as \texttt{prams22\_master.dta}. The second block, below, follows the pattern that every later block repeats:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -148,9 +162,10 @@ import excel using "$data/$fname", ///
     sheet("Depression") cellrange(A39:D71) clear
 rename (A D) (state dep_during)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring dep_during, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
+save "$out/prams22_master.dta", replace
 \end{verbatim}
 }
 A hand-written import is the counterpoint to \texttt{convertanything} (Chapter~\ref{ch:noapi}). If a layout is irregular, you write the import by hand and \emph{document the geometry} instead of forcing a tool onto the file. The header of our do-file, for example, maps the row blocks.\marginnote{Hard-coded \texttt{cellrange()} options are brittle. If the agency inserts one header row, every block shifts and the import silently reads the wrong cells. A cheap guard is to \texttt{assert} that a known label appears in the expected cell before you trust the numbers below it.} The do-file then builds two crosswalks (state abbreviation and Census region) so later merges can key on the abbreviation and summaries can group by region. Chapter~\ref{ch:panels} teaches this harmonization step in full.
@@ -162,20 +177,23 @@ A hand-written import is the counterpoint to \texttt{convertanything} (Chapter~\
 \section*{Example \thechapter.2: Education policy, from big administrative data to a careful comparison}
 For this example, we collect the files, the run command, and the outputs in one box.
 \begin{kaobox}[frametitle=Get the files: \texttt{code/appendix\_d/staar/}]
-\textbf{Data:} Texas school performance on STAAR, 2012 to 2025 (no test in 2020), school level, from the Education Data Center's State Assessment Data Repository, version~3.1, which republishes the Texas Education Agency's files in one layout. The data come in one public zip file of about 470\,MB, which you can download without an API key or an account. Unzipped, it holds 7.0\,GB, including the thirteen yearly files (about 5.3\,GB) that the do-file reads. The do-file downloads and unzips the zip on the first run.
-\textbf{Run:} \texttt{do staar\_redesign.do} from \texttt{code/appendix\_d/staar/}. \textbf{Outputs:} \texttt{staar\_panel.dta}, four trend figures, \texttt{staar\_estimates.csv}, and a log. A full run took under three minutes after the download on an Apple-silicon laptop.
-\textbf{Unit:} school-grade-subject-year panel (176,819 rows). Needs under 4\,GB of memory, because each year's file is read and filtered before the next one loads.
+\textbf{Data:} Texas school performance on STAAR, 2012 to 2025 (no test in 2020), school level, from the Education Data Center's State Assessment Data Repository, version~3.1, which republishes the Texas Education Agency's files in one layout (Education Data Center, 2026, retrieved from \url{https://www.zelma.ai}). The folder includes \texttt{staar\_slice.zip} (1.6\,MB), an extract with the 176,819 rows and six columns that the analysis uses. The full source is one public zip of about 470\,MB (7.0\,GB unzipped), which you can download without an API key or an account. \texttt{staar\_build\_slice.do} rebuilds the extract from it.
+\textbf{Run:} \texttt{do staar\_redesign.do} from \texttt{code/appendix\_d/staar/}. It unzips the extract to \texttt{staar\_slice.csv} and reads it. To download the full files and rebuild the extract first, set its local \texttt{rebuild} to 1. \textbf{Outputs:} \texttt{staar\_panel.dta}, four trend figures, the estimates in \texttt{staar\_contrasts.dta} and \texttt{staar\_estimates.csv}, and a log. A run from the extract took about five seconds on an Apple-silicon laptop, and a rebuild took under three minutes after the download.
+\textbf{Unit:} school-grade-subject-year panel (176,819 rows). The rebuild needs under 4\,GB of memory, because each year's file is read and filtered before the next one loads.
 \end{kaobox}
 
 \paragraph{The question.} How did Grade~4 and Grade~8 proficiency shift after the 2023 STAAR redesign (HB~3906), and did the shift differ for reading versus math? This is a real, contested Texas policy question, the kind an embedded evaluator gets asked.
 
 \paragraph{How you would plan this.} The unit is the school-grade-subject-year, chosen because the question turns on grade and subject instead of campus totals. The yearly files share a column layout, so you append their rows and build a panel identifier afterward. Define the pre-period before estimating the contrast, and state what the coefficient will measure: an average change from the spring 2021 and 2022 tests to the spring 2023 and 2024 tests among the observed school-grade-subject panels. Panel fixed effects remove persistent differences across those panels, but they do not provide an untreated group or isolate the redesign from other events at the same time.
 
-\paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale. Thirteen yearly CSVs of about 400\,MB each must be stacked without exhausting memory. The do-file reads one year at a time and only columns 4 through 34 (the \texttt{colrange()} option), which hold every field it uses. It keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math) and appends that slice before the next file loads. Afterward it collapses to one row per school-grade-subject-year and builds a panel ID. The reading loop looks like this:
+\paragraph{Why it is a good teaching case.} This is the large-administrative-data workflow from Chapters~\ref{ch:embedded} and~\ref{ch:workshop} at full scale. Thirteen yearly CSVs of about 400\,MB each must be stacked without exhausting memory. The rebuild file, \texttt{staar\_build\_slice.do}, reads one year at a time and only columns 4 through 34 (the \texttt{colrange()} option), which contain every field it uses. It keeps the slice the question needs (school level, Grades 4 and 8, \enquote{All Students}, the English-language test, reading and math) and appends that slice before the next file loads. The shipped extract is the output of that loop, so \texttt{staar\_redesign.do} starts from it, collapses to one row per school-grade-subject-year, and builds a panel ID. The reading loop, with the empty tempfile that it appends to, looks like this:
 \par
-\needspace{15\baselineskip}
+\needspace{18\baselineskip}
 {\footnotesize
 \begin{verbatim}
+tempfile master
+clear
+save `master', emptyok
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
     2021 2022 2023 2024 2025
 foreach y of local years {
@@ -206,24 +224,40 @@ The do-file also flags 2016, the first year a new vendor ran the test, as a year
 The two examples in Appendix~\ref{app:walkthroughs} teach the workflow on data that are either messy or large. The capstone is tamer, and in exchange you can run the whole thing yourself in a few minutes from start to finish, with a single download and no account or API key. We walk a single public file through every stage this book teaches (ingest, clean, guard, analyze, visualize, deliver, and compare) to show how the chapters connect when a real question runs end to end. The companion do-file is \texttt{capstone\_chr.do}, and every number below traces to its log.
 
 \begin{kaobox}[frametitle={Get the files: \texttt{capstone\_chr.do}}]
-\textbf{Data:} County Health Rankings \& Roadmaps 2024 analytic file \parencite{chr2024}, a public CSV of US counties that you can download without an API key. \textbf{Run:} \texttt{do capstone\_chr.do}. \textbf{Outputs:} \texttt{chr\_2024\_clean.dta}, \texttt{cap\_ypll\_poverty.png}, and a log. \textbf{Unit:} one row per county ($\approx$3,100 usable). \emph{You do not need an API key:} the do-file's first act is a \texttt{copy} of a public URL.
+\textbf{Data:} County Health Rankings \& Roadmaps 2024 analytic file \parencite{chr2024}, a public CSV of US counties that you can download without an API key. \textbf{Run:} \texttt{do capstone\_chr.do} from \texttt{code/}, in Stata~16 or later. \textbf{Outputs:} the downloaded \texttt{chr\_2024.csv}, \texttt{chr\_2024\_clean.dta}, \texttt{cap\_ypll\_poverty.png}, and a log. The do-file writes them to a \texttt{capstone\_chr} folder inside Stata's temporary folder (\texttt{display c(tmpdir)} shows where that is), prints that folder's path at the end, and leaves \texttt{code/} as it was. \textbf{Unit:} one row per county ($\approx$3,100 usable). \emph{You do not need an API key:} the do-file's first act is a \texttt{copy} of a public URL.
 \end{kaobox}
 
 \paragraph{The question.} Do higher-poverty counties lose more years of life, and does that link hold once health-insurance coverage is held fixed? The outcome is years of potential life lost before age~75 per 100,000 residents (YPLL), the standard measure of premature death. Section~\ref{sec:comparisons} argues that most evaluations should start with a descriptive, comparison-first question like this one, and that many stay there.
 
 \paragraph{How you would plan this.} You make the same three planning decisions here (the unit, the join map, and the good-enough bar). The unit is the county row, so we drop the state roll-up codes first. One file supplies everything, so no join map is needed and the planning effort shifts to identifiers. FIPS codes (such as \texttt{01001}) must be read as strings, or the leading zeros vanish. The good-enough bar is descriptive (a within-state gradient that survives state fixed effects, with no causal claim), which is why the guard stage gets more lines than the regression.
 
-\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. The \texttt{case(lower)} option lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
+\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. The first two lines put the site address and the file's folder in locals. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. The \texttt{case(lower)} option lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
 \par
 {\footnotesize
 \begin{verbatim}
+local site "https://www.countyhealthrankings.org"
+local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
     case(lower) stringcols(1 2 3)
 \end{verbatim}
 }
 
-\paragraph{Stage 2, clean (Chapters~\ref{ch:noapi} to~\ref{ch:panels}).} The CHR file includes a second header row of human-readable labels. We drop this row and keep only true county rows, because codes ending in \texttt{000} are state roll-ups that would be double-counted if left in. We rename four munged columns to working names and rescale the two rates from proportions to percentage points, which puts later coefficients in units people use for planning.
+\paragraph{Stage 2, clean (Chapters~\ref{ch:noapi} to~\ref{ch:panels}).} The CHR file has two header rows. Stata builds the variable names from the first, and the second, a machine-readable label row of codes such as \texttt{v001\_rawvalue}, arrives as the first observation. We drop this row and keep only true county rows, because codes ending in \texttt{000} are state roll-ups that would be double-counted if left in. We rename four munged columns to working names. The label row made every column a string, so we convert the three measures to numbers and rescale the two rates from proportions to percentage points, which puts later coefficients in units people use for planning. Last, we drop counties that are missing any of the three measures:
+\par
+{\footnotesize
+\begin{verbatim}
+drop in 1
+keep if countyfipscode != "000"
+rename (prematuredeathrawvalue childreninpovertyrawvalue ///
+    uninsuredrawvalue stateabbreviation) ///
+    (ypll childpov unins state)
+destring ypll childpov unins, replace force
+replace childpov = childpov*100
+replace unins = unins*100
+drop if missing(ypll, childpov, unins)
+\end{verbatim}
+}
 
 \paragraph{Stage 3, guard (Chapter~\ref{ch:panels}).} Before we use any number, we set tripwires, which stop the run with an error if the file drifts. We predict the county count and assert it, and we bound two variables to sensible ranges:
 \par
@@ -250,21 +284,23 @@ This block applies the predict-then-check discipline. In an early run, the do-fi
 
 \paragraph{Stage 6, deliver (Chapters~\ref{ch:sheets} to~\ref{ch:portals}).} For delivery, we hand off a small cleaned extract and not the raw file. We label the data with the name of the do-file that made the extract, run \texttt{compress}, and save \texttt{chr\_2024\_clean.dta}. A collaborator who opens the extract can see where the data came from and can rerun our code to rebuild the figure, which is what the replicable principle of Chapter~\ref{ch:embedded} asks.
 
-\paragraph{Stage 7, compare (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).} The regression describes the gradient across all 3,088 counties. A program director usually asks a narrower question about where \emph{this} county stands, and that question needs a comparison group. In the last stage of our code, which runs only if \texttt{peerpick} is installed, we pick a comparison group for Webb County, Texas, and we state the three decisions in the \texttt{peerpick} options: the pool is counties in Webb's state, the factors are child poverty, the uninsured rate, and log population, and the method is the ten nearest counties by Mahalanobis distance:
+\paragraph{Stage 7, compare (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).} The regression describes the gradient across all 3,088 counties. A program director usually asks a narrower question about where \emph{this} county stands, and that question needs a comparison group. In the last stage of our code, which runs only if \texttt{peerpick} is installed (Section~\ref{ch08-sec:peers} gives the install line), we pick a comparison group for Webb County, Texas, and we state the three decisions in the \texttt{peerpick} options: the pool is counties in Webb's state, the factors are child poverty, the uninsured rate, and log population, and the method is the ten nearest counties by Mahalanobis distance. The first two lines build log population from the population column:
 \par
 {\footnotesize
 \begin{verbatim}
+destring populationrawvalue, gen(popn) force
+gen double lpop = ln(popn)
 peerpick childpov unins lpop, id(digitfipscode) focal(48479) ///
     name(name) strata(state) k(10) outcome(ypll)
 peerpick spec, k(5 10 15) distance(all) dropone
 peerpick stability
 \end{verbatim}
 }
-Webb loses 8,126 years of potential life per 100,000 residents, and Webb's ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018. Webb is about 1,900 below the counties nearest to it in poverty, coverage, and size, with a 95~percent interval of $-3{,}341$ to $-442$. In the balance table, the peers match Webb on poverty and size and fall short on the uninsured rate (among Texas counties of similar size, only Cameron and Hidalgo have a higher rate). Across all 24 specifications the gap stays negative, from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it to between $-2{,}243$ and $-1{,}531$. In the stability table, dropping log population replaces almost every peer (an overlap score of 0.05), while the gap stays negative and of similar size ($-2{,}282$). We suggest you report that the peer list depends on log population but the sign and rough size of the gap do not. Stage~4's regression and this comparison answer different questions, and a reader with only the gradient would guess wrong about Webb.
+Webb loses 8,126 years of potential life per 100,000 residents, and Webb's ten peers (Cameron, Hidalgo, El Paso, Starr, Maverick, and five others) average 10,018. Webb is about 1,900 below the counties nearest to it in poverty, coverage, and size, with a 95~percent interval of $-3{,}341$ to $-442$. In the balance table, the peers match Webb on poverty and size and fall short on the uninsured rate (of the Texas counties with more than 100,000 residents, only Cameron and Hidalgo have a higher rate). Across all 24 specifications the gap stays negative, from $-3{,}485$ to $-1{,}335$, and dropping any one peer moves it to between $-2{,}243$ and $-1{,}531$. In the stability table, dropping log population replaces almost every peer (an overlap score of 0.05), while the gap stays negative and of similar size ($-2{,}282$). We suggest you report that the peer list depends on log population but the sign and rough size of the gap do not. Stage~4's regression and this comparison answer different questions, and a reader with only the gradient would guess wrong about Webb.
 
 \paragraph{The caveat.} The capstone finding is a correlation across counties, not a causal claim about people or about any one resident. A pattern across counties need not hold across individuals, which is the same ecological-fallacy warning we gave for the PRAMS example of Appendix~\ref{app:walkthroughs}. The result is narrower but still useful, a defensible, replicable description of how premature death tracks child poverty across US counties. We checked it with assertions at each stage, traced it to its source file, and handed it off in a form that anyone with the do-file can rerun.
 
-\paragraph{Make it yours.} Swap the outcome for a different CHR measure (say, the share of adults reporting poor or fair health, \texttt{poororfairhealthrawvalue} after \texttt{import delimited}), or add a third predictor, and rerun. If the county count changes, the count \texttt{assert} in Stage~3 stops the run before the regression. Whatever measure you choose, a new outcome or predictor needs only an edit and a rerun, and that is what we mean by an extensible workflow.
+\paragraph{Make it yours.} Swap the outcome for a different CHR measure (say, the share of adults reporting poor or fair health, \texttt{poororfairhealthrawvalue} after \texttt{import delimited}), or add a third predictor, and rerun. A new outcome needs the same \texttt{rename} and \texttt{destring} steps as YPLL, because the label row makes \texttt{import delimited} read every column as a string. If the county count falls outside the range you predicted, the count \texttt{assert} in Stage~3 stops the run before the regression. Whatever measure you choose, a new outcome or predictor needs only an edit and a rerun, and that is what we mean by an extensible workflow.
 
 \pagelayout{margin}
 \setchapterstyle{kao}
@@ -281,11 +317,11 @@ Every worked example in this book runs on data you can put your hands on, and th
 \hline
 Data & Where it comes from & One row per & Chapters \\
 \hline
-\texttt{auto} & Comes with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & \ref{ch:noapi}, \ref{ch:surveys}, \ref{ch:claims}, \ref{ch:portals}, \ref{ch:tools} \\
+\texttt{auto} & Comes with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & \ref{ch:noapi}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:claims}, \ref{ch:portals}, \ref{ch:tools} \\
 \texttt{nlsw88} & Comes with Stata (\texttt{sysuse nlsw88}); 1988 NLS extract of working women & woman, age 34--46 & \ref{ch:embedded}, \ref{ch:workshop}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:sharing}, \ref{ch:tools} \\
 \texttt{nlswork} & Stata's website (\texttt{webuse nlswork}); NLS young women panel, 1968--1988 & woman-year & \ref{ch:panels} \\
 \texttt{nhanes2f} & Stata's website (\texttt{webuse nhanes2f}); NHANES~II with survey design variables & respondent & \ref{ch:trust} \\
-\texttt{census}, \texttt{grunfeld} & Come with Stata (\texttt{sysuse census}) or are on Stata's website (\texttt{webuse grunfeld}) & state; firm-year & \ref{ch:panels}, \ref{ch:claims} \\
+\texttt{census}, \texttt{grunfeld} & Come with Stata (\texttt{sysuse census}) or are on Stata's website (\texttt{webuse grunfeld}) & state; firm-year & \ref{ch:panels}, \ref{ch:claims}, \ref{ch:portals} \\
 County Health Rankings & One national analytic CSV per year from \texttt{countyhealthrankings.org} & county, plus state and national summary rows & \ref{ch:embedded}, \ref{ch:apis}, \ref{ch:noapi}, \ref{ch:interactive}, \ref{ch:sheets}, \ref{ch:portals}, \ref{app:capstone} \\
 Texas Academic Performance Reports & Scraped from the state's download form (Chapter~\ref{ch:noapi}) & campus- or district-year & \ref{ch:noapi} \\
 BLS QCEW & Quarterly wage API at \texttt{data.bls.gov/cew} & county-quarter & \ref{ch:embedded}, \ref{ch:apis}, \ref{ch:interactive} \\
@@ -293,7 +329,7 @@ BLS LAUS & BLS public API (no key needed), read with \texttt{webapi} & state- or
 Common Core of Data & Urban Institute Education Data Portal (\texttt{educationdata}) & district-year & \ref{ch:apis} \\
 CDC PLACES & Socrata endpoint at \texttt{data.cdc.gov} & county, tract, or ZIP area & \ref{ch:apis}, \ref{ch:claims} \\
 CDC PRAMS & One public Excel workbook of 2022 indicators, included in \path{code/appendix_d/prams/} & jurisdiction & \ref{ch:noapi}, \ref{app:walkthroughs} \\
-Texas STAAR & Education Data Center repository, version~3.1, one public zip & school-grade-subject-year & \ref{ch:workshop}, \ref{ch:panels}, \ref{app:walkthroughs} \\
+Texas STAAR & Education Data Center repository, version~3.1. A 1.6\,MB extract is included in \path{code/appendix_d/staar/} & school-grade-subject-year & \ref{ch:workshop}, \ref{ch:panels}, \ref{app:walkthroughs} \\
 Census and ACS endpoints & The API patterns of Chapter~\ref{ch:apis} & varies by pull & \ref{ch:apis} \\
 Simulated data & Built in each chapter's do-file with a fixed seed (most use \texttt{set seed 20260704}) & varies by demonstration & \ref{ch:embedded}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:tools} \\
 \hline

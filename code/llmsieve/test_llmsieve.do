@@ -1,6 +1,11 @@
 * test_llmsieve.do -- behavioral contract for llmsieve
+* run it from this folder: stata-se -b do test_llmsieve.do
+* (swap stata-se for your executable), then look for ALL TESTS PASSED
 clear all
-adopath ++ "`c(pwd)'"
+* when run from code/, look for the command in the llmsieve subfolder
+capture confirm file "llmsieve.ado"
+if _rc adopath ++ "`c(pwd)'/llmsieve"
+else    adopath ++ "`c(pwd)'"
 set varabbrev off
 
 * --- (1) known distances ---------------------------------------------------
@@ -27,7 +32,37 @@ assert r(flagged) == 1
 llmsieve a b, threshold(.1) noreport
 assert r(flagged) == 3
 
-* --- (3) if restriction ------------------------------------------------------
+* --- (3) a delta equal to the threshold is not flagged -----------------------
+clear
+input str10 a str10 b
+"abcd" "abce"
+end
+llmsieve a b, threshold(.25) gendelta(d) genflag(f) noreport
+assert d[1] == .25 & f[1] == 0 & r(flagged) == 0
+
+* --- (4) Unicode: an accented letter is one character --------------------------
+clear
+input str20 a str20 b
+"niño" "nino"
+end
+llmsieve a b, gend(d) genf(f) noreport
+assert abs(d[1] - 1/4) < 1e-9
+
+* --- (5) gen() alone is ambiguous between gendelta() and genflag() -------------
+capture llmsieve a b, gen(x) noreport
+assert _rc == 198
+
+* --- restore the five-row data for the if test --------------------------------
+clear
+input str20 a str20 b
+"kitten"   "sitting"
+"transport" "transport"
+"abc"      "xyz"
+""         ""
+"health"   "wealth"
+end
+
+* --- (6) if restriction ------------------------------------------------------
 llmsieve a b if _n <= 2, noreport
 assert r(N) == 2
 

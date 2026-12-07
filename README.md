@@ -3,7 +3,7 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 364 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
+**Status:** complete manuscript draft (preprint). 382 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) (Word copy: [`StataBook_main.docx`](StataBook_main.docx))
 
@@ -41,7 +41,7 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **III. Turning data into evidence** | 7. Making numbers trustworthy · 8. From differences to defensible claims |
 | **IV. Communicating results** | 9. Graphing for busy readers · 10. Building interactive charts and infographics · 11. Delivering through spreadsheets · 12. Publishing self-contained reports and portals |
 | **V. Sustaining the practice** | 13. Using AI in a reproducible evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
-| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Two hands-on worked examples · E. A replicable capstone that takes one public dataset from ingest to deliverable |
+| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. A replicable capstone that takes one public dataset from ingest to deliverable · F. Data used in this book |
 
 ## Every printed number comes from a do-file
 
@@ -49,20 +49,23 @@ Each chapter's worked examples, and the capstone of Appendix E, are do-files in 
 
 To run the examples:
 
-1. Open `code/00_control.do` and set the one `global root` line to the folder that holds `code/`.
-2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 19), and `00_control.do` needs Stata 18 or later.
-3. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
+1. Open `code/00_control.do` and set the one `global root` line to the folder that contains `code/`.
+2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 18), and `00_control.do` needs Stata 18 or later.
+3. Start Stata in `code/` (or `cd` there first), because the do-files find their shipped data and helper commands from that folder. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
+
+Every code block printed in the book also has its own check in [`validation/`](validation/): one script per block, in book order, that runs the block in a new, empty Stata session and compares the result with what the book prints and says. Run them all with `do _runall.do` from that folder (or `run_all.sh`); [`validation/README.md`](validation/README.md) explains the settings. They pass on StataNow 19.5 and on Stata 16.1, where the blocks the book ties to a newer release report a skip.
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each; this loop, run from a do-file, installs them all:
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. Install two of them from GitHub instead, with the lines in their boxes in the book: the GitHub copy of `googlesheets` (Chapter 11) includes all of the package's helper files, and SSC still has `dashboardbuilder` 1.3.1, while Chapter 12 needs 1.3.5. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs only the packages the companion do-files call, so it leaves out `validemail`.)
 
 ```stata
-foreach p in webapi googlesheets googlechart statashiny dashboardbuilder ///
+foreach pkg in webapi googlechart statashiny ///
     projectbuilder combineall convertanything datadictionary reshapehelper ///
     statplot srctag surveymap nearmrg validemail writeinput ///
     editanything usepackage importr mergemap {
-    ssc install `p'
+    capture which `pkg'
+    if _rc ssc install `pkg', replace
 }
 ```
 
@@ -72,7 +75,7 @@ The fourteen packages built alongside the book live in the `*-stata-public/` fol
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 ```
 
-Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, and `datadeposit`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth). [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
+Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, `datadeposit`, `googlesheets`, and `dashboardbuilder`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth), with the exceptions Appendix C lists: the `datadeposit` repository has no `-stata-public` suffix, because it also contains the R and Python packages, and `webdoc2` needs `ssc install webdoc` first. [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
 
 ## Repository layout
 
@@ -82,6 +85,7 @@ Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, and `datadeposit`, in
 | `LaTeXBookCode/src/` | The manuscript source: one `.tex` file per chapter in `src/chapters/`, the preamble, and the assembly script |
 | `LaTeXBookCode/images/` | The book's figures, produced by the companion do-files, and its screenshots |
 | `code/` | The companion do-files and the commands that ship with them |
+| `validation/` | One check script per printed code block, and the files that run them |
 | `*-stata-public/` | Packages built for the book, each with tests and a help file |
 
 ## Building the PDF
@@ -109,4 +113,4 @@ Booth, Eric A., and Elizabeth Teas. 2026. *Applied Program Evaluation Using Stat
 
 ## License
 
-The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book in `LaTeXBookCode/` (including `main.tex`, `src/`, and the compiled `main.pdf`), is copyright © 2026 Eric A. Booth and Elizabeth Teas, all rights reserved, and is not covered by the MIT License. The packages in the `*-stata-public` folders carry their own MIT licenses.
+The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book (the source in `LaTeXBookCode/`, including `main.tex` and `src/`, and the compiled `StataBook_main.pdf` and `StataBook_main.docx`), is copyright © 2026 Eric A. Booth and Elizabeth Teas, all rights reserved, and is not covered by the MIT License. The packages in the `*-stata-public` folders carry their own MIT licenses.

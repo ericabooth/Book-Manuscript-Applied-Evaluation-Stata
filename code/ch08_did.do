@@ -5,26 +5,42 @@
 *     Naive TWFE (reghdfe) vs Callaway-Sant'Anna (csdid) against a KNOWN truth.
 * (b) Event-study figure from csdid (pre-trend read).
 * (c) ROI Monte Carlo -> tornado horizontal-bar chart.
-* All blocks are SIMULATED with seed 20260704 and labeled simulated in the text.
-* Packages assumed preinstalled: reghdfe, ftools (01_install.do) and csdid
-* 2.0 or later (ssc install csdid). csdid 2.0 (SSC, November 2026) moved five
-* defaults; the options below pin the comparison group (never treated), the
-* base period (varying), and analytical pointwise standard errors, so the
-* printed numbers do not depend on those defaults.
+* (d) Cut-score flip demo. (e) Median-split margin note.
+* (f) Every peerpick, peermatch, and roisim call the chapter prints or quotes,
+*     in a scratch folder in Stata's temporary directory.
+* Parts (a) to (d) are SIMULATED with seed 20260704 and labeled simulated in
+* the text. Parts (e) and (f) use real data (nlsw88, auto, grunfeld, and
+* peerpick's Texas county file).
+* Runs on Stata 16 or newer. Part (a) also checks the official commands the
+* chapter's notes cite, on the releases that have them: xtdidregress needs
+* Stata 17, estat bdecomp and xthdidregress need Stata 18, and xtreg, fe
+* absorb() needs StataNow 18.5 or Stata 19.
+* Packages assumed preinstalled (01_install.do): reghdfe, ftools, peerpick,
+* peermatch, roisim, and csdid 2.0 or later. csdid 2.0 (2.0.3 on SSC,
+* November 2026) moved five defaults; the options below pin the comparison group (never
+* treated), the base period (varying), and analytical pointwise standard
+* errors, so the printed numbers do not depend on those defaults.
 *==============================================================================*
-* Globals defined locally so this file runs standalone; in the full book
-* project they are set once by code/00_control.do instead.
-global root    "`c(pwd)'"
-global raw     "$root/raw"
-global clean   "$root/clean"
-global figures "$root/figures"
+* Paths: in the full book project, code/00_control.do sets these globals.
+* They are defined here (only if missing) so this file also runs standalone.
+if "$root"    == "" global root    "`c(pwd)'"
+if "$raw"     == "" global raw     "$root/raw"
+if "$clean"   == "" global clean   "$root/clean"
+if "$figures" == "" global figures "$root/figures"
 capture mkdir "$raw"
 capture mkdir "$clean"
 capture mkdir "$figures"
 
-version 19
+version 16
 clear all
 set more off
+
+* The freeze checks (assert) stop the file when a result differs from the
+* number the chapter prints. Those numbers hold only for the seeds and
+* inputs as written, so set freeze to 0 before you change a seed
+* (exercise 2) or the gain's standard deviation (exercise 5). If you run
+* one part of the file without this line, the checks still run.
+local freeze 1
 
 *--- (a) Simulate a staggered rollout with a KNOWN truth ----------------------*
 * 60 units, 12 periods. Cohort 1 (units 1-20) adopts at t=5; cohort 2
@@ -32,6 +48,7 @@ set more off
 * The treatment effect is dynamic: 2 in the first exposed period, +1 each
 * period after (exposure 0 -> effect 2; the t=5 cohort reaches exposure 7 ->
 * effect 9 by the final period, while the late t=9 cohort tops out at 5).
+clear
 set seed 20260704
 set obs 60
 gen unit   = _n
@@ -75,13 +92,61 @@ matrix T = r(table)
 scalar cs_b  = T[1,1]
 scalar cs_se = T[2,1]
 * freeze: the chapter prints 3.40 (0.24) and 4.62 (0.28)
-assert abs(twfe_b - 3.40) < 0.005 & abs(twfe_se - 0.24) < 0.005
-assert abs(cs_b - 4.62) < 0.005 & abs(cs_se - 0.28) < 0.005
+if "`freeze'" != "0" {
+    assert abs(twfe_b - 3.40) < 0.005 & abs(twfe_se - 0.24) < 0.005
+    assert abs(cs_b - 4.62) < 0.005 & abs(cs_se - 0.28) < 0.005
+}
 
 di "---THREE NUMBERS SIDE BY SIDE---"
 di "true ATT  = " %5.3f true_att
 di "TWFE      = " %5.3f twfe_b  "  (se " %4.3f twfe_se ")"
 di "csdid     = " %5.3f cs_b    "  (se " %4.3f cs_se ")"
+
+*--- (a) The same numbers from official Stata ---------------------------------*
+* The chapter's notes say official commands reproduce both estimates: xtreg
+* with period dummies, or with absorb(period) since StataNow 18.5, gives the naive
+* 3.40; in Stata 18 and later, estat bdecomp splits it into its 2x2
+* comparisons, and xthdidregress with estat aggregation gives the clean 4.62.
+* Releases without those commands skip them.
+xtset unit period
+xtreg y treated i.period, fe vce(cluster unit)
+assert reldif(_b[treated], twfe_b) < 1e-6 & reldif(_se[treated], twfe_se) < 1e-6
+if c(stata_version) >= 18.5 {
+    xtreg y treated, fe absorb(period) vce(cluster unit)
+    assert reldif(_b[treated], twfe_b) < 1e-6
+    assert reldif(_se[treated], twfe_se) < 1e-6
+}
+if c(stata_version) >= 18 {
+    xtdidregress (y) (treated), group(unit) time(period)
+    estat bdecomp
+    matrix BD = r(atet_comp_b)
+    matrix BW = r(atet_comp_w)
+    * the weights follow from the design: 2/3, 1/6, and 1/6
+    assert abs(BW[1,1] - 2/3) < 1e-4 & abs(BW[1,2] - 1/6) < 1e-4
+    assert abs(BW[1,3] - 1/6) < 1e-4
+    * the components add up to the naive estimate
+    matrix S = BW*BD'
+    assert reldif(S[1,1], twfe_b) < 1e-6
+    * freeze: the chapter prints 4.29, 3.52, and -0.24
+    if "`freeze'" != "0" {
+        assert abs(BD[1,1] - 4.29) < 0.005 & abs(BD[1,2] - 3.52) < 0.005
+        assert abs(BD[1,3] + 0.24) < 0.005
+    }
+    xthdidregress aipw (y) (treated), group(unit)
+    estat aggregation
+    matrix A = r(table)
+    * freeze: the same 4.62 (0.28) as csdid on this panel
+    if "`freeze'" != "0" {
+        assert abs(A[1,1] - cs_b) < 0.0005 & abs(A[2,1] - cs_se) < 0.0005
+    }
+    estat aggregation, dynamic graph
+    matrix D = r(table)
+    * freeze: exposure 0 and 7 match the event-study figure (1.8 and 8.6)
+    if "`freeze'" != "0" {
+        assert abs(D[1,8] - 1.81) < 0.005 & abs(D[1,15] - 8.60) < 0.005
+    }
+    drop _did_cohort
+}
 
 *--- (b) Event study: aggregate by time since treatment, plot -----------------*
 di "---CSDID EVENT AGGREGATION---"
@@ -90,6 +155,7 @@ csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
 estat event
 * csdid 2.0's csdid_plot draws a quick look and takes no styling options;
 * csdid_plot, saving() exports the numbers behind it, which we draw with twoway.
+csdid_plot
 csdid_plot, saving("$clean/ch08_event_plot") replace
 preserve
 use "$clean/ch08_event_plot", clear
@@ -128,21 +194,23 @@ local reps 10000
 set obs `reps'
 gen roi = .
 forvalues i = 1/`reps' {
-    local gain  = rnormal(3000, 900)
-    local cost  = rnormal(4200, 400)
-    if `cost' < 500 local cost = 500
-    local years = 3 + int(3*runiform())
+    local gain  = rnormal(3000, 900)    // annual $ gain
+    local cost  = rnormal(4200, 400)    // $ per seat
+    local years = 3 + int(3*runiform()) // 3-5 yr persistence
     local disc  = 0.02 + 0.05*runiform()
     local pv = 0
     forvalues t = 1/`years' {
         local pv = `pv' + `gain'/(1+`disc')^`t'
     }
-    quietly replace roi = (`pv' - `cost')/`cost' in `i'
+    quietly replace roi = (`pv'-`cost')/`cost' in `i'
 }
 di "---ROI DISTRIBUTION---"
 summarize roi, detail
 * freeze: the chapter prints median 1.47, p10 0.40, p90 2.86
-assert abs(r(p50) - 1.47) < 0.005 & abs(r(p10) - 0.40) < 0.005 & abs(r(p90) - 2.86) < 0.005
+if "`freeze'" != "0" {
+    assert abs(r(p50) - 1.47) < 0.005 & abs(r(p10) - 0.40) < 0.005
+    assert abs(r(p90) - 2.86) < 0.005
+}
 
 *--- (c) Tornado: one-at-a-time sensitivity, low/high swing per input ---------*
 * Center each input; move ONE input to its low/high plausible bound with the
@@ -194,7 +262,15 @@ replace swing = abs(disc_hi - disc_lo) in 4
 gsort -swing
 di "---TORNADO SWINGS (ROI range per input)---"
 list input swing, noobs
+* the chapter's two graph commands start from this file
+save "$clean/ch08_tornado_swings", replace
 
+use "$clean/ch08_tornado_swings", clear
+* the plain chart as printed in the chapter (not exported)
+graph hbar (asis) swing, over(input, sort(1) descending) ///
+    title("Tornado: what moves the ROI")
+* the version in the book, with the bar color, value labels, axis title,
+* note, and sizing, exported as the chapter's figure
 graph hbar (asis) swing, over(input, sort(1) descending               ///
         label(labsize(small)))                                        ///
     bar(1, color(navy)) blabel(bar, format(%4.2f))                    ///
@@ -215,7 +291,7 @@ di "FIGURE_TORNADO_SAVED"
 clear
 set seed 20260704
 set obs 5000
-gen true  = rnormal(0,1)
+gen true  = rnormal(0, 1)
 gen formA = true + rnormal(0, sqrt(1/.85 - 1))
 gen formB = true + rnormal(0, sqrt(1/.85 - 1))
 corr formA formB
@@ -224,7 +300,10 @@ scalar cut = r(r1)
 gen byte profA = formA >= cut
 gen byte profB = formB >= cut
 count if profA != profB
-assert r(N)==876
+* freeze: the chapter prints 876 of 5,000
+if "`freeze'" != "0" {
+    assert r(N) == 876
+}
 gen dist = abs(formA - cut)
 gen byte flip = profA != profB
 summarize flip if dist < .5
@@ -247,8 +326,271 @@ quietly regress lnwage grade
 local r2_log = e(r2)
 di "R2 raw = " %5.3f `r2_raw' "  split = " %5.3f `r2_split' ///
    "  log = " %5.3f `r2_log' "  split cost vs log = " %4.1f 100*(1 - `r2_split'/`r2_log') "%"
-assert abs(`r2_raw' - 0.106) < 0.0005 & abs(`r2_split' - 0.158) < 0.0005
-assert abs(100*(1 - `r2_split'/`r2_log') - 8.7) < 0.05
+* freeze: the margin note prints 0.106, 0.158, and 8.7 percent
+if "`freeze'" != "0" {
+    assert abs(`r2_raw' - 0.106) < 0.0005 & abs(`r2_split' - 0.158) < 0.0005
+    assert abs(100*(1 - `r2_split'/`r2_log') - 8.7) < 0.05
+}
 di "MEDIANSPLIT_OK"
+
+*==============================================================================*
+* (f) Comparison pools, policy twins, and roisim: every peerpick, peermatch,
+*     and roisim call that Chapter 8 prints or quotes, in the order of the
+*     text, with freeze checks on the numbers the text reports. 01_install.do
+*     installs the three commands. Real data.
+*     This part works in a scratch folder, ch08_peerpick, in Stata's
+*     temporary directory (type -display c(tmpdir)- to see where that is).
+*     net get copies peerpick's example files there (tx_counties.dta, two
+*     more datasets, an example do-file, three test do-files, and an HTML
+*     simulator), and the saving() call writes ledger/twins.csv there, so
+*     none of them lands in code/. The part returns to the starting folder
+*     at the end.
+*     The chapter's numbers come from peerpick 0.1.2 (9 November 2026) and
+*     its example file, peermatch 0.2.1, and roisim 0.1.1. The three
+*     repositories have no release tags, so the installs read the main
+*     branch; the first freeze check stops the file if a version changes.
+*==============================================================================*
+local home "`c(pwd)'"
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+capture mkdir "`tmp'/ch08_peerpick"
+cd "`tmp'/ch08_peerpick"
+
+* freeze: the versions the chapter's numbers come from
+if "`freeze'" != "0" {
+    foreach pv in "peerpick 0.1.2" "peermatch 0.2.1" "roisim 0.1.1" {
+        gettoken pkg ver : pv
+        local ver = strtrim("`ver'")
+        quietly findfile `pkg'.ado
+        mata: st_local("line1", cat(st_global("r(fn)"))[1])
+        assert strpos(`"`line1'"', "version `ver' ") > 0
+    }
+}
+
+local gh "https://raw.githubusercontent.com/ericabooth"
+net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
+
+* Webb County among ten metro peers (Mahalanobis distance)
+use tx_counties, clear
+* freeze: the example file as of 9 November 2026: all 254 Texas counties;
+* Webb's percent Hispanic is 95; the four metro counties nearest it on that
+* factor are the border counties Cameron, El Paso, Hidalgo, and Maverick
+if "`freeze'" != "0" {
+    assert _N == 254
+    datasignature
+    assert "`r(datasignature)'" == "254:16(82528):4294832764:2009678257"
+    quietly summarize hisp if fips5 == "48479"
+    assert abs(r(mean) - 95) < 0.5
+    preserve
+    keep if metro == 1 & fips5 != "48479"
+    gsort -hisp
+    forvalues i = 1/4 {
+        assert inlist(fips5[`i'], "48061", "48141", "48215", "48323")
+    }
+    assert border == 1 in 1/4
+    assert hisp[5] < hisp[4] - 10
+    restore
+}
+peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
+    name(county_name) strata(metro) k(10) outcome(unins)
+* freeze: Webb 36.2, peers average 29.4, gap 6.8 (2.6 to 10.9), percent
+* Hispanic -1.07
+if "`freeze'" != "0" {
+    matrix B = r(balance)
+    assert r(k) == 10 & abs(r(focal_y) - 36.2) < 0.05
+    assert abs(r(peer_y) - 29.4) < 0.05 & abs(r(gap) - 6.8) < 0.05
+    assert abs(r(lb) - 2.6) < 0.05 & abs(r(ub) - 10.9) < 0.05
+    assert abs(B[rownumb(B, "hisp"), colnumb(B, "stddiff")] + 1.07) < 0.005
+}
+
+* the same comparison with one thing varied at a time
+peerpick spec, k(5 10 15) distance(all) dropone
+* freeze: thirty specifications, gap from 0.3 to 14.9, and the 14.9 only in
+* the one specification that drops percent Hispanic
+if "`freeze'" != "0" {
+    assert r(n_spec) == 30
+    assert abs(r(gap_min) - 0.3) < 0.05 & abs(r(gap_max) - 14.9) < 0.05
+    matrix S = r(specs)
+    local g = colnumb(S, "gap")
+    local d = colnumb(S, "dropped")
+    local nmax 0
+    forvalues i = 1/`=rowsof(S)' {
+        if S[`i', `g'] > 14.85 {
+            assert S[`i', `d'] == 1
+            local ++nmax
+        }
+    }
+    assert `nmax' == 1
+}
+peerpick placebo
+* freeze: 4.7 percent of the other 253 counties show a gap at least as large
+if "`freeze'" != "0" {
+    assert r(n_placebo) == 253
+    assert abs(100*r(share_ge) - 4.7) < 0.05
+}
+peerpick stability
+* freeze: dropping percent Hispanic leaves an overlap of 0.11 (and the gap of
+* 14.9); dropping any other factor leaves most of the list in place
+if "`freeze'" != "0" {
+    matrix F = r(dropfactor)
+    local j = colnumb(F, "jaccard")
+    assert abs(F[rownumb(F, "hisp"), `j'] - 0.11) < 0.005
+    assert abs(F[rownumb(F, "hisp"), colnumb(F, "gap")] - 14.9) < 0.05
+    foreach f in pov lpop medage {
+        assert F[rownumb(F, "`f'"), `j'] > .5
+    }
+}
+
+* the pool: all counties instead of metro counties
+use tx_counties, clear
+peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
+    name(county_name) k(10) outcome(unins)
+* freeze: the gap falls to 3.5
+if "`freeze'" != "0" {
+    assert abs(r(gap) - 3.5) < 0.05
+}
+
+* the method: a dashboard's typology cell (same rural-urban code and border
+* status)
+use tx_counties, clear
+peerpick, id(fips5) focal(48479) method(typology) ///
+    strata(rucc border) outcome(unins)
+* freeze: four counties, gap 1.0 with an interval that spans zero
+if "`freeze'" != "0" {
+    assert r(k) == 4 & abs(r(gap) - 1.0) < 0.05
+    assert r(lb) < 0 & r(ub) > 0
+}
+
+* policy twins on the auto data
+sysuse auto, clear
+peermatch mpg price weight, id(make) ///
+    treated("Volvo 260") ntwins(3) gen(d260)
+* the colon runs an extended macro function: take word 1
+local nearest : word 1 of `r(twins)'
+display "nearest twin: `nearest'"
+* freeze: Peugeot 604 (0.57), Linc. Versailles (0.90), Audi 5000 (1.01)
+if "`freeze'" != "0" {
+    assert `"`nearest'"' == "Peugeot 604"
+    local t2 : word 2 of `r(twins)'
+    local t3 : word 3 of `r(twins)'
+    assert `"`t2'"' == "Linc. Versailles" & `"`t3'"' == "Audi 5000"
+    local d1 : word 1 of `r(dists)'
+    local d2 : word 2 of `r(dists)'
+    local d3 : word 3 of `r(dists)'
+    assert abs(`d1' - 0.57) < 0.005 & abs(`d2' - 0.90) < 0.005
+    assert abs(`d3' - 1.01) < 0.005
+}
+
+* the margin note: a collinear covariate is dropped after a printed note,
+* and the ranking and distances do not change
+sysuse auto, clear
+generate price2 = 2*price
+peermatch mpg price price2 weight, id(make) ///
+    treated("Volvo 260") ntwins(3)
+if "`freeze'" != "0" {
+    local t1 : word 1 of `r(twins)'
+    local t3 : word 3 of `r(twins)'
+    assert `"`t1'"' == "Peugeot 604" & `"`t3'"' == "Audi 5000"
+    local d1 : word 1 of `r(dists)'
+    local d3 : word 3 of `r(dists)'
+    assert abs(`d1' - 0.57) < 0.005 & abs(`d3' - 1.01) < 0.005
+}
+
+* the ledger file: peermatch does not create folders, so without a ledger
+* folder saving(ledger/twins.csv) stops with error 603 after printing the
+* twins; with one (capture mkdir ledger), it writes one row for the treated
+* unit and one for each twin
+capture erase "ledger/twins.csv"
+capture rmdir "ledger"
+sysuse auto, clear
+capture noisily peermatch mpg price weight, id(make) ///
+    treated("Volvo 260") ntwins(3) saving(ledger/twins.csv)
+local rc = _rc
+if "`freeze'" != "0" {
+    assert `rc' == 603
+}
+capture mkdir ledger
+peermatch mpg price weight, id(make) ///
+    treated("Volvo 260") ntwins(3) saving(ledger/twins.csv)
+import delimited using ledger/twins.csv, clear varnames(1)
+list, noobs
+* freeze: four rows with the metric and covariates beside them; tm_date
+* keeps only the first ten characters of c(current_date), so the last
+* digit of the year is lost
+if "`freeze'" != "0" {
+    assert _N == 4
+    confirm variable twin_rank tm_metric tm_covariates tm_strata tm_caliper tm_date
+    assert make == "Volvo 260" if twin_rank == 0
+    assert make == "Peugeot 604" if twin_rank == 1
+    assert make == "Linc. Versailles" if twin_rank == 2
+    assert make == "Audi 5000" if twin_rank == 3
+    assert tm_metric == "mahalanobis" & tm_covariates == "mpg price weight"
+    local cd "`c(current_date)'"
+    assert strtrim(tm_date) == strtrim(substr("`cd'", 1, 10))
+    assert strtrim(tm_date) != strtrim("`cd'")
+}
+
+* the balance and stability options: standardized differences on every
+* covariate, and the list re-picked with one covariate removed at a time
+sysuse auto, clear
+peermatch mpg price weight, id(make) ///
+    treated("Volvo 260") ntwins(3) balance stability
+if "`freeze'" != "0" {
+    confirm matrix r(balance)
+    confirm matrix r(stability)
+}
+
+* twins with the outcome's pre-policy path: firm 1 of the Grunfeld data
+webuse grunfeld, clear
+peermatch mvalue kstock, id(company) treated(1) time(year) ///
+    outcome(invest) window(1935 1944) balance
+* freeze: firms 2, 3, and 4; market value -2.2; every pre-period
+* investment year below -1.2
+if "`freeze'" != "0" {
+    local w1 : word 1 of `r(twins)'
+    local w2 : word 2 of `r(twins)'
+    local w3 : word 3 of `r(twins)'
+    local w4 : word 4 of `r(twins)'
+    assert "`w1' `w2' `w3'" == "2 3 4" & "`w4'" == ""
+    matrix B = r(balance)
+    local c = colnumb(B, "stddiff")
+    assert abs(B[rownumb(B, "mvalue"), `c'] + 2.2) < 0.05
+    forvalues i = 1/`=rowsof(B)' {
+        local rn : word `i' of `: rownames B'
+        if strpos("`rn'", "invest") assert B[`i', `c'] < -1.2
+    }
+}
+
+* roisim: the ROI Monte Carlo of part (c) as one command
+roisim, effect(3000) se(900)      ///
+    costlow(3800) costhigh(4600)  ///
+    discountrange(0.02 0.07)      ///
+    horizonrange(3 5)             ///
+    reps(10000) seed(20260706)
+display "median ROI = " r(p50)
+display "Pr(ROI>0)  = " r(prpos)
+* freeze: median 1.48, break-even probability 0.97; the tornado sweep ranks
+* effect first, then horizon, with cost and discount far behind
+if "`freeze'" != "0" {
+    assert abs(r(p50) - 1.48) < 0.005 & abs(r(prpos) - 0.97) < 0.005
+    matrix T = r(tornado)
+    assert "`: rownames T'" == "effect horizon cost discount"
+    local s = colnumb(T, "swing")
+    assert T[1, `s'] > T[2, `s'] & T[2, `s'] > T[3, `s']
+    assert T[3, `s'] > T[4, `s']
+    assert T[3, `s'] < .5*T[2, `s'] & T[4, `s'] < .5*T[2, `s']
+}
+
+* exercise 6: the same options without reps(), which defaults to 10,000
+roisim, effect(3000) se(900) costlow(3800) costhigh(4600) ///
+    discountrange(0.02 0.07) horizonrange(3 5) seed(20260706)
+* freeze: r(p50) near the hand-coded median of 1.47
+if "`freeze'" != "0" {
+    assert abs(r(p50) - 1.47) < 0.02 & r(reps) == 10000
+}
+
+* back to the folder the file started in
+cd "`home'"
+di "PEERS_ROISIM_OK"
 
 di "DONE"

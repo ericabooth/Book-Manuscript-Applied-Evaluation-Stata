@@ -8,17 +8,29 @@
 *       simulated rosters, with an honest note that Jaro-Winkler lives in SSC.
 *   (5) the attrition-on-observables check (leavers vs stayers at entry)
 *   (6) the nearest-date join with nearmrg (ssc install nearmrg)
+*   (7) Exercise 2: which panel commands need the time variable
 *
-* Globals note: in the full project $figures comes from code/00_control.do.
-* Defined here (only if missing) so this file also runs standalone.
+* Globals note: in the full project $root and $figures come from
+* code/00_control.do.  Each is defined here only if missing, so the control
+* file's values win under run_all and this file also runs standalone.
 *==============================================================================*
 
 version 16                     // written for Stata 16 or newer
-if "$figures" == "" {
-    global root "`c(pwd)'"
-    global figures "$root/figures"
-    capture mkdir "$figures"
-}
+if "$root" == "" global root "`c(pwd)'"
+if "$figures" == "" global figures "$root/figures"
+capture mkdir "$figures"
+* The rosters, the spells file, and the plain chart are saved in a scratch
+* folder, ch06_longitudinal, in Stata's temporary directory (type
+* -display c(tmpdir)- to see where that is), so nothing lands in code/.
+* The file returns to the starting folder at the end.  Parts 4 and 6 start
+* with their own setup lines, which change to the same scratch folder, so a
+* reader can run just those lines to follow the chapter.
+local home "`c(pwd)'"
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+local work "`tmp'/ch06_longitudinal"
+capture mkdir "`work'"
+cd "`work'"
 
 set seed 20260704
 set linesize 80                 // the width the chapter's output blocks use
@@ -47,58 +59,76 @@ bysort idcode (year): gen wq_next = wq[_n+1]
 label define Q 1 "Q1 (low)" 2 "Q2" 3 "Q3" 4 "Q4 (high)"
 label values wq wq_next Q
 tab wq wq_next, row nofreq
+local n_pairs = r(N)
+* The panel is xtset, so -xttrans- prints the same table in one line. It also
+* pairs each row with the worker's next recorded observation.
+xttrans wq
+assert r(n_trans) == `n_pairs'
 
 *=============================================================================*
-* (3) Missingness heatmap on ~200 sampled observations                         *
+* (3) Missingness on 200 sampled observations                                 *
 *=============================================================================*
 * misstable reports the pattern (which variables go missing together); a
 * sorted bar chart of percent missing per variable shows the magnitude at a
-* glance. Sample ~200 rows so the percentages are stable but cheap to draw.
-preserve
-    keep idcode year ln_wage hours ///
-         tenure union wks_ue msp
-    set seed 20260704           // reset here so the sample does not depend
-    sample 200, count           // on anything run above
-    misstable patterns ln_wage hours ///
-        tenure union wks_ue msp, frequency
+* glance. The two blocks below are the ones printed in the chapter; the graph
+* adds the title, subtitle, note, axis labels, font sizes, and figure size.
+webuse nlswork, clear
+set seed 20260704
+keep idcode year ln_wage hours tenure union wks_ue msp
+sample 200, count
+misstable patterns ln_wage hours ///
+    tenure union wks_ue msp, frequency
+count if missing(ln_wage, hours, tenure, union, wks_ue, msp)
+assert r(N) == 108              // casewise deletion: 108 of the 200 rows
 
-    * The pattern table above shows which variables go missing TOGETHER; this
-    * bar chart shows how MUCH each is missing, the magnitude the pattern table
-    * leaves off a common scale. Percent missing per variable -> a tiny dataset
-    * -> a sorted horizontal bar.
-    local vars ln_wage hours tenure union wks_ue msp
-    tempname M
-    tempfile mm
-    postfile `M' str12 varname double pctmiss using `mm', replace
-    foreach v of local vars {
-        quietly count if missing(`v')
-        post `M' ("`v'") (100*r(N)/_N)
-    }
-    postclose `M'
-    use `mm', clear
-    list varname pctmiss, clean noobs        // canonical numbers for the caption
-    graph hbar (mean) pctmiss, ///
-        over(varname, sort(1) descending) ///
-        bar(1, color(maroon)) ///
-        blabel(bar, format(%3.0f) size(small)) ///
-        ytitle("percent of 200 sampled rows missing", ///
-            size(small)) ///
-        ylabel(0(10)30, labsize(small)) ///
-        title("Where the gaps are: percent missing" ///
-            "by variable", size(medium)) ///
-        subtitle("nlswork panel, 200 sampled rows", ///
-            size(small)) ///
-        note("A 200-row sample (seed 20260704). The gaps" ///
-            "concentrate in union and wks_ue; the other" ///
-            "variables are complete or nearly so, so" ///
-            "casewise deletion would drop rows mostly" ///
-            "because of those two.", size(vsmall)) ///
-        graphregion(margin(l=2 r=4)) ///
-        ysize(4.2) xsize(7.2)
-    graph export "$figures/ch06_missmap.png", ///
-        replace width(2400)
-    di "MISSMAP_SAVED"
-restore
+* The pattern table above shows which variables go missing TOGETHER; this
+* bar chart shows how MUCH each is missing, the magnitude the pattern table
+* leaves off a common scale. Percent missing per variable -> a tiny dataset
+* -> a sorted horizontal bar.
+local vars ln_wage hours tenure union wks_ue msp
+tempname M
+tempfile mm
+postfile `M' str12 varname double pctmiss using `mm', replace
+foreach v of local vars {
+    quietly count if missing(`v')
+    post `M' ("`v'") (100*r(N)/_N)
+}
+postclose `M'
+use `mm', clear
+list varname pctmiss, clean noobs        // canonical numbers for the caption
+assert pctmiss == 30 if varname == "union"
+assert pctmiss == 23 if varname == "wks_ue"
+* the chart as printed in the chapter, exported to the current folder
+* (the scratch folder); the dressed version below goes to $figures
+graph hbar (mean) pctmiss, ///
+    over(varname, sort(1) descending) ///
+    bar(1, color(maroon)) ///
+    blabel(bar, format(%3.0f)) ///
+    ytitle("percent of 200 sampled rows missing")
+graph export "ch06_missmap.png", replace width(2400)
+* the version in the book, with title, subtitle, note, axis labels, font
+* sizes, and figure size
+graph hbar (mean) pctmiss, ///
+    over(varname, sort(1) descending) ///
+    bar(1, color(maroon)) ///
+    blabel(bar, format(%3.0f) size(small)) ///
+    ytitle("percent of 200 sampled rows missing", ///
+        size(small)) ///
+    ylabel(0(10)30, labsize(small)) ///
+    title("Where the gaps are: percent missing" ///
+        "by variable", size(medium)) ///
+    subtitle("nlswork panel, 200 sampled rows", ///
+        size(small)) ///
+    note("A 200-row sample (seed 20260704). The gaps" ///
+        "concentrate in union and wks_ue; the other" ///
+        "variables are complete or nearly so, so" ///
+        "casewise deletion would drop rows mostly" ///
+        "because of those two.", size(vsmall)) ///
+    graphregion(margin(l=2 r=4)) ///
+    ysize(4.2) xsize(7.2)
+graph export "$figures/ch06_missmap.png", ///
+    replace width(2400)
+di "MISSMAP_SAVED"
 
 *=============================================================================*
 * (4) Fuzzy merge: soundex + birth-year blocking on two tiny rosters           *
@@ -107,6 +137,15 @@ restore
 * are entered inconsistently and one birth year is a typo. We block on birth
 * year and compare soundex codes within block. Soundex is built into Stata;
 * it collapses a surname to a phonetic code so "Smith" meets "Smyth".
+*
+* ---- 4a. setup: run from here through "save rosterB, replace" -------------
+* To follow the chapter, run these lines and then type its first block.  They
+* change to the scratch folder ch06_longitudinal in Stata's temporary
+* directory and save the two rosters there as rosterA and rosterB.
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+capture mkdir "`tmp'/ch06_longitudinal"
+cd "`tmp'/ch06_longitudinal"
 clear
 input str12 lname_a int byear
 "SMITH" 1975
@@ -116,10 +155,7 @@ input str12 lname_a int byear
 "GARCIA" 1990
 "NGUYEN" 1980
 end
-gen sdx_a = soundex(lname_a)
-gen id_a = _n
-tempfile rosterA
-save `rosterA'
+save rosterA, replace
 
 clear
 input str12 lname_b int byear
@@ -130,18 +166,22 @@ input str12 lname_b int byear
 "GARSIA" 1990
 "WINGUYEN" 1981
 end
-* strip punctuation, uppercase, then soundex
-gen clean_b = upper(subinstr(lname_b, "'", "", .))
-gen sdx_b = soundex(clean_b)
-gen id_b = _n
-tempfile rosterB
-save `rosterB'
+save rosterB, replace
 
-* Block on birth year: -joinby- forms candidate pairs only among
-* rows that agree on byear, so we never compare people born in
+* ---- 4b. the chapter's first block -----------------------------------------
+* Code roster A, then clean and code roster B (strip punctuation, uppercase,
+* then soundex). Block on birth year: -joinby- forms candidate pairs only
+* among rows that agree on byear, so we never compare people born in
 * different years. Then flag pairs whose soundex codes agree.
-use `rosterA', clear
-joinby byear using `rosterB'
+use rosterA, clear
+gen id_a  = _n
+gen sdx_a = soundex(lname_a)
+save rosterA_sdx, replace
+use rosterB, clear
+gen id_b    = _n
+gen clean_b = upper(subinstr(lname_b, "'", "", .))
+gen sdx_b   = soundex(clean_b)
+joinby byear using rosterA_sdx        // block on birth year
 gen soundex_hit = (sdx_a == sdx_b)
 sort id_a id_b
 di "Candidate pairs after birth-year blocking: " _N
@@ -190,6 +230,16 @@ assert r(N) == 553
 *=============================================================================*
 * Requires nearmrg (ssc install nearmrg). Two toy files: program spells (two
 * per person, one starting after the payment) and one payment per person.
+*
+* ---- 6a. setup: run from here through "drop p" -----------------------------
+* To follow the chapter, run these lines and then type the nearmrg block.
+* They change to the scratch folder ch06_longitudinal in Stata's temporary
+* directory, save the spells file there as spells, and leave the payment
+* file in memory.
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+capture mkdir "`tmp'/ch06_longitudinal"
+cd "`tmp'/ch06_longitudinal"
 clear
 input id str9 s
 1 "05jan2026"
@@ -202,8 +252,7 @@ end
 gen startdate = date(s, "DMY")
 format startdate %td
 drop s
-tempfile spells
-save `spells'
+save spells, replace
 
 clear
 input id str9 p
@@ -215,13 +264,37 @@ gen paydate = date(p, "DMY")
 format paydate %td
 drop p
 
-* the chapter's block (it names the using file spells; here a tempfile)
-nearmrg id using `spells', nearvar(paydate=startdate) ///
+* ---- 6b. the chapter's block, as printed ------------------------------------
+nearmrg id using spells, nearvar(paydate=startdate) ///
     lower genmatch(spellstart) keep(match)
 format spellstart %td
 gen days = paydate - spellstart
-list id paydate spellstart days, noobs
+list id paydate spellstart days, noobs abbreviate(10)
 assert days == 4 in 1
 assert days == 19 in 3
+
+*=============================================================================*
+* (7) Exercise 2: which panel commands need the time variable                  *
+*=============================================================================*
+* With the unit alone declared, -xtreg, fe- runs, because it only needs to
+* know which rows belong to the same woman. -xtdescribe-, -xttrans-, and the
+* lag operator need the time order and stop. A constant "time" variable is
+* refused at the -xtset- line.
+webuse nlswork, clear
+xtset idcode
+xtreg ln_wage tenure, fe
+capture noisily xtdescribe     // "must specify timevar; use xtset"
+assert _rc == 459
+xtile wq = ln_wage, nq(4)
+capture noisily xttrans wq     // "t() required"
+assert _rc == 198
+capture noisily generate dw = D.ln_wage   // "time variable not set"
+assert _rc == 111
+generate t = 1
+capture noisily xtset idcode t // "repeated time values within panel"
+assert _rc == 451
+
+* back to the folder the file started in
+cd "`home'"
 
 di "DONE"

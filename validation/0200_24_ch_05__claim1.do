@@ -1,0 +1,55 @@
+* ----------------------------------------------------------------------------
+* Validation script 0200: 24_ch_05__claim1
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 191 (Chapter 6)
+* Claim: box: 'ssc install srctag installs both commands' (the SSC package
+* lists both ado-files)
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* Packages this block uses, installed into the empty folder above
+ssc install srctag, replace
+
+* ==================== Setup the block relies on ====================
+* -- chapter setup
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+
+* -- setup for this block
+capture log close srcssc
+log using "srcssc.log", text replace name(srcssc)
+
+* ==================== The block as printed =========================
+ssc describe srctag
+
+* ==================== Checks on what the text says =================
+capture log close srcssc
+mata: _ll = cat("srcssc.log"); _lt = ""
+mata: for (_i = 1; _i <= rows(_ll); _i++) _lt = _lt + (substr(_ll[_i], 1, 2) == "> " ? substr(_ll[_i], 3, .) : " " + _ll[_i])
+mata: _lt = stritrim(_lt)
+mata: st_local("_ok0", strofreal(strpos(_lt, `"srctag.ado"') > 0))
+assert `_ok0'
+mata: st_local("_ok1", strofreal(strpos(_lt, `"srcfind.ado"') > 0))
+assert `_ok1'
+
+display as result "VALIDATION PASSED: 24_ch_05__claim1"

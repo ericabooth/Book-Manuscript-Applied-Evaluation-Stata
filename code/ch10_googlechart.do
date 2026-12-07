@@ -37,10 +37,10 @@ set more off
 
 *--- Paths --------------------------------------------------------------------*
 * DATA points at the ./data folder shipped with this do-file. OUT is where the
-* HTML files land. Edit these two lines if you move the file.
-local HERE "`c(pwd)'"
-local DATA "`HERE'/data"
-local OUT  "`HERE'/googlechart_charts"
+* HTML files land. Edit these two lines if you move the file. (The chapter
+* prints them at the top of its first listing.)
+local DATA "`c(pwd)'/data"
+local OUT  "`c(pwd)'/googlechart_charts"
 capture mkdir "`OUT'"
 
 * Reproducible alternative to the shipped extract: CHR posts the analytic file
@@ -60,15 +60,15 @@ capture mkdir "`OUT'"
 * NOTE: geo caps at US-state / country level. For TX county or school-district
 * choropleths use the offline sibling sparkta2 instead. FIGURE: ch10_gc_geo.png
 *==============================================================================*
-import delimited using "`DATA'/chr_states_2025.csv", varnames(1) clear
-
-googlechart uninsured, name(geo_code) type(geo)              ///
-    georegion("US") georesolution("us-states")              ///
-    scheme(blues)                               ///
-    download datatable downloadpos(below)                   ///
-    title("Uninsured rate by state, CHR 2025 release")           ///
+import delimited using ///
+    "`DATA'/chr_states_2025.csv", varnames(1) clear
+googlechart uninsured, name(geo_code) type(geo)  ///
+    georegion("US") georesolution("us-states")   ///
+    scheme(blues)                                 ///
+    download datatable downloadpos(below)         ///
+    title("Uninsured rate by state, CHR 2025 release") ///
     note("Source: County Health Rankings & Roadmaps 2025.") ///
-    width(960) height(560) noopen                           ///
+    width(960) height(560) noopen                 ///
     export("`OUT'/01_geo_uninsured.html")
 
 
@@ -119,23 +119,26 @@ googlechart median_income premature_death, name(state) type(scatter) ///
 * per entity (usps) per time value (year), or nothing animates. over() colors
 * the bubbles by a group; sizevar() sizes them. FIGURE: ch10_gc_bubble.png
 *==============================================================================*
-import delimited using "`DATA'/chr_states_panel.csv", varnames(1) clear
-
+* googlechart reads variable labels only for filters(), so the axis titles
+* come from xlabel() and ylabel(); a title given as two strings prints as one
+* line with a space between them.
+import delimited using ///
+    "`DATA'/chr_states_panel.csv", varnames(1) clear
 gen byte highunins = uninsured >= 10
 label define hu 0 "Uninsured < 10%" 1 "Uninsured >= 10%"
 label values highunins hu
-label variable child_poverty   "Children in poverty (%)"
-label variable premature_death "Premature death (YPLL/100k)"
-
-googlechart child_poverty premature_death, name(usps) over(highunins) ///
-    sizevar(pct_rural) time(year) type(bubble)             ///
-    tooltipvars(uninsured)                                 ///
-    download datatable downloadpos(below)      ///
-    title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
-    note("2024-2025 actual CHR releases; 2016-2023 simulated to demo Play.") ///
-    xlabel("Children in poverty (%)")                      ///
-    ylabel("Premature death (YPLL per 100,000)")           ///
-    width(920) height(560) noopen                          ///
+googlechart child_poverty premature_death,       ///
+    name(usps) over(highunins)                    ///
+    sizevar(pct_rural) time(year) type(bubble)    ///
+    tooltipvars(uninsured)                         ///
+    download datatable downloadpos(below) ///
+    title("Child poverty vs premature death"      ///
+          "(press Play: 2016 to 2025)")            ///
+    note("2024-2025 actual CHR releases;"         ///
+         "2016-2023 simulated to demo Play.")     ///
+    xlabel("Children in poverty (%)")             ///
+    ylabel("Premature death (YPLL per 100,000)")  ///
+    width(920) height(560) noopen                 ///
     export("`OUT'/04_bubble.html")
 
 
@@ -147,16 +150,18 @@ googlechart child_poverty premature_death, name(usps) over(highunins) ///
 * (tableheadersticky is accepted but no longer needed: headers always stick). The reader types their state and finds their own row. FIGURE:
 * ch10_gc_table.png
 *==============================================================================*
-import delimited using "`DATA'/chr_states_2025.csv", varnames(1) clear
-
-googlechart, type(table)                                   ///
-    tooltipvars(state uninsured median_income              ///
-                premature_death obesity child_poverty      ///
-                unemployment pct_rural)                    ///
-    tablesearch tableheadersticky                          ///
-    download datatable downloadpos(below)      ///
-    title("2025 County Health Rankings: state measures (searchable)") ///
-    width(980) height(460) noopen                          ///
+import delimited using ///
+    "`DATA'/chr_states_2025.csv", varnames(1) clear
+googlechart, type(table)                          ///
+    tooltipvars(state uninsured median_income     ///
+                premature_death obesity           ///
+                child_poverty unemployment        ///
+                pct_rural)                         ///
+    tablesearch tableheadersticky                 ///
+    download datatable downloadpos(below) ///
+    title("2025 County Health Rankings:"          ///
+          "state measures (searchable)")           ///
+    width(980) height(460) noopen                 ///
     export("`OUT'/05_table.html")
 
 
@@ -190,13 +195,18 @@ input str90 q str18 response byte share
 "Texas is prepared for its 20-year water-supply needs"    "Strongly agree"     6
 end
 
-googlechart share, name(q) level(response) type(divbar)    ///
-    levelorder("Strongly disagree|Disagree|Neutral|Agree|Strongly agree") ///
-    centerlevel(Neutral)                                   ///
-    download datatable downloadpos(below)      ///
-    title("Texans on state policy (illustrative survey data)") ///
-    subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
-    width(1040) height(420) noopen                         ///
+local lv "Strongly disagree|Disagree|Neutral"
+local lv "`lv'|Agree|Strongly agree"
+googlechart share, name(q) level(response)        ///
+    type(divbar)                                  ///
+    levelorder("`lv'")                            ///
+    centerlevel(Neutral)                           ///
+    download datatable downloadpos(below) ///
+    title("Texans on state policy"                ///
+          "(illustrative survey data)")            ///
+    subtitle("Diverging stacked bar;"             ///
+             "disagree left of zero, agree right") ///
+    width(1040) height(420) noopen                ///
     export("`OUT'/06_divbar.html")
 restore
 

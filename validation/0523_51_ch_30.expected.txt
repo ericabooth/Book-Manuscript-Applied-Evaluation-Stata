@@ -1,0 +1,12 @@
+
+faircheck: select against need, by groupB (N = 2000)
+----------------------------------------------------------------
+group              N    base  select     TPR     FPR    prec
+----------------------------------------------------------------
+Group A          978   0.522   0.483   0.650   0.300   0.703
+Group B        1,022   0.377   0.265   0.444   0.157   0.631
+----------------------------------------------------------------
+selection-rate parity ratio 0.549 below the 0.80 line
+largest gaps across groups: TPR 0.206, FPR 0.143
+unequal base rates: an imperfect score cannot equalize TPR, FPR,
+and precision at once; decide which error matters and defend it.

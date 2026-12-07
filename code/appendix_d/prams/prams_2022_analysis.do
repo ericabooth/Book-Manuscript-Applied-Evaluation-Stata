@@ -21,11 +21,11 @@ version 16                     // written for Stata 16 or newer
   File:  PRAMS-MCH-Indicators-2022-508.xlsx
 
   Excel layout per indicator block:
-    Row 1  = Topic title
+    Row 1  = Sheet title (above the first block only)
     Row 2  = Indicator label
     Row 3  = Column headers
     Rows 4-36 = Data (row 4 = sites aggregated; rows 5-36 = 32 jurisdictions)
-    Next block starts +35 rows later (rows 37-71, 72-106, …)
+    Next block starts +35 rows later (rows 37-71, 72-106, ...)
     Columns: A=State  B=N(denom)  C=n(num)  D=Weighted%  E=Lower95  F=Upper95
 ====================================================================*/
 
@@ -33,123 +33,126 @@ clear all
 
 * ── 0. Paths & log ───────────────────────────────────────────────────────────
 
-global data  "`c(pwd)'"
+global data  "."            // the folder you run it from, kept relative
 global out   "$data/output_2022"
 global fname "PRAMS-MCH-Indicators-2022-508.xlsx"
 
 cap mkdir "$out"
+capture log close prams
+* Relative paths and nomsg keep local folder names out of the log
+log using "prams_2022_analysis.log", name(prams) replace text nomsg
 
 
 /*====================================================================
-  SECTION 1 — IMPORT & STACK INTO MASTER DATASET
+  SECTION 1: IMPORT & STACK INTO MASTER DATASET
   Strategy: import each indicator block separately, keep only
   state (col A) and Weighted % (col D), then merge on state name.
   We import cols A:F for dep_before to capture 95% CIs for the
   caterpillar plot; all other variables use cols A:D only.
 ====================================================================*/
 
-* ── 1a. Pre-pregnancy depression (Depression sheet, rows 4–36) ────────────
+* ── 1a. Pre-pregnancy depression (Depression sheet, rows 4-36) ────────────
 import excel using "$data/$fname", ///
     sheet("Depression") cellrange(A4:F36) clear
 
 rename (A B C D E F) (state N_unwt n_unwt dep_before dep_before_lo dep_before_hi)
 drop N_unwt n_unwt
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 foreach v of varlist dep_before dep_before_lo dep_before_hi {
     destring `v', replace force
 }
 save "$out/prams22_master.dta", replace
 
-* ── 1b. Depression during pregnancy (Depression sheet, rows 39–71) ─────────
+* ── 1b. Depression during pregnancy (Depression sheet, rows 39-71) ─────────
 import excel using "$data/$fname", ///
     sheet("Depression") cellrange(A39:D71) clear
 
 rename (A D) (state dep_during)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring dep_during, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1c. Postpartum depressive symptoms (Depression sheet, rows 74–106) ─────
+* ── 1c. Postpartum depressive symptoms (Depression sheet, rows 74-106) ─────
 import excel using "$data/$fname", ///
     sheet("Depression") cellrange(A74:D106) clear
 
 rename (A D) (state dep_postpartum)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring dep_postpartum, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1d. Cigarette smoking before pregnancy (Substance Use, rows 4–36) ───────
+* ── 1d. Cigarette smoking before pregnancy (Substance Use, rows 4-36) ───────
 import excel using "$data/$fname", ///
     sheet("Substance Use") cellrange(A4:D36) clear
 
 rename (A D) (state smoke_before)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring smoke_before, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1e. Prenatal care in 1st trimester (Health Care Services, rows 39–71) ───
+* ── 1e. Prenatal care in 1st trimester (Health Care Services, rows 39-71) ───
 import excel using "$data/$fname", ///
     sheet("Health Care Services") cellrange(A39:D71) clear
 
 rename (A D) (state prenatal_1strim)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring prenatal_1strim, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1f. Private insurance before pregnancy (Health Ins. Before, rows 4–36) ──
+* ── 1f. Private insurance before pregnancy (Health Ins. Before, rows 4-36) ──
 import excel using "$data/$fname", ///
     sheet("Health Ins. Status Before Preg.") cellrange(A4:D36) clear
 
 rename (A D) (state ins_private_before)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring ins_private_before, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1g. Medicaid/CHIP before pregnancy (Health Ins. Before, rows 39–71) ─────
+* ── 1g. Medicaid/CHIP before pregnancy (Health Ins. Before, rows 39-71) ─────
 import excel using "$data/$fname", ///
     sheet("Health Ins. Status Before Preg.") cellrange(A39:D71) clear
 
 rename (A D) (state ins_medicaid_before)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring ins_medicaid_before, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1h. No insurance before pregnancy (Health Ins. Before, rows 74–106) ─────
+* ── 1h. No insurance before pregnancy (Health Ins. Before, rows 74-106) ─────
 import excel using "$data/$fname", ///
     sheet("Health Ins. Status Before Preg.") cellrange(A74:D106) clear
 
 rename (A D) (state ins_none_before)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring ins_none_before, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
-* ── 1i. Ever breastfed (Breastfeeding Practices, rows 4–36) ─────────────────
+* ── 1i. Ever breastfed (Breastfeeding Practices, rows 4-36) ─────────────────
 import excel using "$data/$fname", ///
     sheet("Breastfeeding Practices") cellrange(A4:D36) clear
 
 rename (A D) (state bf_ever)
 drop B C
-drop if state == "Sites aggregated*"
+drop if state == "Sites aggregated*"   // a literal *, not a wildcard
 destring bf_ever, replace force
 merge 1:1 state using "$out/prams22_master.dta", nogen
 save "$out/prams22_master.dta", replace
 
 /*====================================================================
-  SECTION 2 — CLEAN, LABEL & ENRICH MASTER DATASET
+  SECTION 2: CLEAN, LABEL & ENRICH MASTER DATASET
 ====================================================================*/
 
 use "$out/prams22_master.dta", clear
@@ -189,7 +192,7 @@ replace state_abbr = "WA"  if state == "Washington"
 replace state_abbr = "WI"  if state == "Wisconsin"
 replace state_abbr = "WY"  if state == "Wyoming"
 
-* ── 2b. Region grouping (Census Bureau divisions) ───────────────────────────
+* ── 2b. Region grouping (Census Bureau regions) ─────────────────────────────
 gen region = .
 label define regionlbl 1 "Northeast" 2 "Midwest" 3 "South" 4 "West" 5 "Territory"
 label values region regionlbl
@@ -217,7 +220,7 @@ label var bf_ever            "Ever breastfed, % (weighted)"
 
 * ── 2d. Quick data check ─────────────────────────────────────────────────────
 assert _N == 32
-list state state_abbr if missing(state_abbr)   // should return empty
+assert !missing(state_abbr)   // every jurisdiction has an abbreviation
 
 sort state
 gen state_id = _n
@@ -225,7 +228,7 @@ gen state_id = _n
 save "$out/prams22_master.dta", replace
 
 /*====================================================================
-  SECTION 3 — DESCRIPTIVE STATISTICS
+  SECTION 3: DESCRIPTIVE STATISTICS
 
   Research Question:
     Do state-level rates of being uninsured before pregnancy predict
@@ -236,7 +239,7 @@ save "$out/prams22_master.dta", replace
 use "$out/prams22_master.dta", clear
 
 di as text _n "══════════════════════════════════════════════════════"
-di as text    " Table 1. Summary Statistics — PRAMS 2022 (N=32)"
+di as text    " Table 1. Summary Statistics: PRAMS 2022 (N=32)"
 di as text    "══════════════════════════════════════════════════════"
 
 tabstat dep_before dep_during dep_postpartum          ///
@@ -265,18 +268,23 @@ di as text _n "── Correlations among key variables ────────�
 pwcorr dep_before ins_none_before ins_medicaid_before ///
        smoke_before prenatal_1strim, sig star(0.10)
 
-**Descriptives.** Pre-pregnancy depression rates vary substantially across the 32 PRAMS jurisdictions — from 6.0% (New York City) to 26.4% (Wyoming), with a mean of 17.5%. Uninsurance before pregnancy averages 10.0% (range: 3.1% to 22.7%). The highest-depression states (WY, MO, UT, KY, VT) tend to be rural/Midwest states with high smoking rates; the lowest-depression states (NYC, PR, NJ, HI) are urban or have low smoking rates, which foreshadows the regression findings.
-
-**Correlations.** The strongest predictor of state depression rates is cigarette smoking before pregnancy (r = 0.72, p<0.001). Medicaid coverage is negatively correlated with depression (r = −0.52, p<0.01) — states with higher public coverage have lower depression rates. The raw correlation between uninsurance and depression (r = 0.27) is positive but not statistically significant (p=0.136).
+* Reading the descriptives (Table 1 and the lists above): pre-pregnancy
+* depression ranges from 6.0 percent (New York City) to 26.4 percent (Wyoming)
+* across the 32 jurisdictions, with a mean of 17.5. Uninsurance before
+* pregnancy averages 10.0 percent (3.1 to 22.7). The five highest are WY, MO,
+* UT, KY, and VT; the five lowest are NYC, PR, NJ, NMI, and HI.
+* Correlations with pre-pregnancy depression: smoking before pregnancy
+* r = 0.72 (p < 0.001), Medicaid share r = -0.52 (p = 0.002), and uninsurance
+* r = 0.27 (p = 0.136, not distinguishable from zero).
 
 /*====================================================================
-  SECTION 4 — VISUALIZATION
+  SECTION 4: VISUALIZATION
 ====================================================================*/
 
 * shared graph scheme
 set scheme s1color
 
-* ── 4a. Sorted horizontal bar chart — dep_before by state ────────────────────
+* ── 4a. Sorted horizontal bar chart: dep_before by state ────────────────────
 graph hbar (asis) dep_before,                                             ///
     over(state_abbr, sort(dep_before) descending                          ///
         label(labsize(vsmall) angle(0)))                                  ///
@@ -291,7 +299,7 @@ graph hbar (asis) dep_before,                                             ///
 
 graph export "$out/fig1_dep_bar.png", replace width(1400)
 
-* ── 4b. Caterpillar / forest plot — dep_before with 95% CIs ─────────────────
+* ── 4b. Caterpillar / forest plot: dep_before with 95% CIs ─────────────────
 gsort -dep_before
 gen rank = _n
 gen rank_lbl = state_abbr    // for labeling the y-axis
@@ -328,7 +336,7 @@ twoway                                                                    ///
     xtitle("% Uninsured One Month Before Pregnancy (weighted)")           ///
     ytitle("% Pre-Pregnancy Depression (weighted)")                       ///
     title("Pre-Pregnancy Depression vs. Pre-Pregnancy Uninsurance"        ///
-          "PRAMS 2022 — State/Jurisdiction Level", size(medsmall))        ///
+          "PRAMS 2022: State/Jurisdiction Level", size(medsmall))        ///
     legend(order(1 "State estimate" 2 "OLS fit line")                     ///
            position(5) ring(0) size(small) cols(1))                       ///
     note("Source: CDC PRAMS MCH Indicators 2022. N=32.", span)            ///
@@ -336,7 +344,7 @@ twoway                                                                    ///
 
 graph export "$out/fig3_scatter_dep_ins.png", replace width(1200)
 
-* ── 4d. Scatter matrix — overview of main analytic variables ─────────────────
+* ── 4d. Scatter matrix: overview of main analytic variables ─────────────────
 graph matrix dep_before ins_none_before smoke_before ins_medicaid_before, ///
     half                                                                  ///
     msymbol(circle) msize(vsmall) mcolor(navy%50)                        ///
@@ -348,15 +356,15 @@ graph matrix dep_before ins_none_before smoke_before ins_medicaid_before, ///
 graph export "$out/fig4_matrix.png", replace width(1200)
 
 /*====================================================================
-  SECTION 5 — REGRESSION ANALYSIS
+  SECTION 5: REGRESSION ANALYSIS
 
-  Outcome:  dep_before — % pre-pregnancy depression (weighted)
+  Outcome:  dep_before: % pre-pregnancy depression (weighted)
   Unit:     State/jurisdiction (N = 32; ecological regression)
 
   Model progression:
-    M1  Bivariate — dep_before ~ ins_none_before
-    M2  Adjusted  — + smoke_before (SES/behavioral proxy)
-    M3  Full      — + ins_medicaid_before (public insurance share)
+    M1  Bivariate: dep_before ~ ins_none_before
+    M2  Adjusted:  + smoke_before (SES/behavioral proxy)
+    M3  Full:      + ins_medicaid_before (public insurance share)
 
   Note: With N=32 we keep the model parsimonious. Each β₁ is
   interpreted as: "A 1 pp increase in the uninsured share before
@@ -388,12 +396,12 @@ esttab m1 m2 m3,                                                          ///
             "All variables are weighted prevalence estimates (%)."         ///
             "Standard errors in parentheses. * p<.10  ** p<.05  *** p<.01")
 
-* ── 5e. Coefficient plot — all three models ──────────────────────────────────
+* ── 5e. Coefficient plot: all three models ──────────────────────────────────
 coefplot m1 m2 m3,                                                        ///
     drop(_cons)                                                           ///
     xline(0, lpattern(dash) lcolor(gs10))                                 ///
     title("Coefficient Estimates: Pre-Pregnancy Depression"               ///
-          "PRAMS 2022 — State-Level OLS", size(medsmall))                 ///
+          "PRAMS 2022: State-Level OLS", size(medsmall))                 ///
     legend(order(2 "Model 1: Bivariate"                                   ///
                  4 "Model 2: Adjusted"                                    ///
                  6 "Model 3: Full")                                       ///
@@ -402,7 +410,7 @@ coefplot m1 m2 m3,                                                        ///
 
 graph export "$out/fig5_coefplot.png", replace width(1200)
 
-* ── 5f. Fitted vs. observed — Model 2 ────────────────────────────────────────
+* ── 5f. Fitted vs. observed: Model 2 ────────────────────────────────────────
 quietly regress dep_before ins_none_before smoke_before
 predict dep_hat, xb
 predict dep_resid, residuals
@@ -441,7 +449,7 @@ graph export "$out/fig7_residuals.png", replace width(1200)
 drop dep_hat dep_resid
 
 /*====================================================================
-  SECTION 6 — SAVE FINAL ANALYTIC DATASET
+  SECTION 6: SAVE FINAL ANALYTIC DATASET
 ====================================================================*/
 
 order state state_abbr region                                             ///
@@ -472,7 +480,9 @@ di as text    "═════════════════════�
 * The association between pre-pregnancy uninsurance and pre-pregnancy depression is
 * imprecise in every model: 0.344 (bivariate), 0.048 (with smoking), and -0.243
 * (with Medicaid share), none distinguishable from zero at the 10 percent level.
-* Smoking before pregnancy has a positive adjusted coefficient (about 0.93) and the
+* Smoking before pregnancy has a positive adjusted coefficient (about 0.94) and the
 * Medicaid share a negative one (about -0.26). These are associations across 32
 * jurisdictions, not effects on individual women: they do not show that smoking
 * causes depression or that Medicaid coverage protects any woman (ecological fallacy).
+
+quietly log close prams

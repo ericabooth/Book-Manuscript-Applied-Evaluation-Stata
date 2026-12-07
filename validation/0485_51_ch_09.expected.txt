@@ -1,0 +1,7 @@
+. rcof "noisily optdemo, plot2style" == 0
+option plot2style not allowed
+
+rcof:  _rc  == 0 *NOT TRUE* from
+       noisily optdemo, plot2style
+       _rc == 198
+r(9);

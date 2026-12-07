@@ -1,0 +1,43 @@
+* ----------------------------------------------------------------------------
+* Validation script 0415: 43_ch_04__claim2
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 157 (Chapter 11)
+* Claim: Exercise 5: summarize uninsured on the 51-row CHR file, then display
+* r(mean)
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* ==================== Setup the block relies on ====================
+* -- chapter setup
+global output "$VALDIR/output"
+capture mkdir "$output"
+
+* ==================== The block as printed =========================
+import delimited using "$BOOKROOT/code/data/chr_states_2025.csv", varnames(1) clear
+quietly summarize uninsured
+display r(mean)
+
+* ==================== Checks on what the text says =================
+assert r(N) == 51
+
+display as result "VALIDATION PASSED: 43_ch_04__claim2"

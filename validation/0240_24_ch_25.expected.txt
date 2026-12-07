@@ -1,0 +1,31 @@
+
+----------------------------------------------------------------------
+reshapehelper 1.0.0 | 3 obs, 4 vars
+----------------------------------------------------------------------
+
+  NOW (wide): 3 sample obs
+  +--------------------------------------+
+  | site     ser~2021 ser~2022 ser~2023  |
+  | 101      120      145      168       |
+  | 102      90       110      132       |
+  | 103      210      205      240       |
+  +--------------------------------------+
+        |
+        |  reshape long served, i(site) j(year)
+        v
+  AFTER (long): 9 obs, 3 vars  [dry run: OK]
+  +-----------------------------+
+  | site     year     served    |
+  | 101      2021     120       |
+  | 101      2022     145       |
+  | 101      2023     168       |
+  | ...                         |
+  +-----------------------------+
+
+suggested command (dry-run PASSED on 3 sample obs):
+  reshape long served, i(site) j(year)
+
+  >> click to RUN this on the full data
+  >> click to VIEW/copy the unwrapped syntax
+  stored: r(cmd)  and  $reshapehelper_cmd
+----------------------------------------------------------------------

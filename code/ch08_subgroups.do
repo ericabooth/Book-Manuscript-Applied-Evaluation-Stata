@@ -20,15 +20,17 @@ gen byte treat = runiform() < .5
 gen true_fx = 2.0 + 0.9*grp
 gen y = 50 + true_fx*treat + 2*(grp==1) - 1*(grp==4) + rnormal(0, 10)
 
+* the six estimates go to a temporary file, so nothing lands in code/
 tempname h
-postfile `h' grp n b se using subfx, replace
+tempfile subfx
+postfile `h' grp n b se using `subfx', replace
 forvalues g = 1/6 {
     quietly regress y treat if grp==`g'
     quietly count if grp==`g'
     post `h' (`g') (r(N)) (_b[treat]) (_se[treat])
 }
 postclose `h'
-use subfx, clear
+use `subfx', clear
 
 * precision-weighted pooled effect, then empirical-Bayes shrinkage
 gen double w  = 1/se^2

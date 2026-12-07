@@ -1,0 +1,60 @@
+* ----------------------------------------------------------------------------
+* Validation script 0519: 51_ch_28
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 722 (Chapter 13)
+* Runs the block as printed, then checks the text's claims about it.
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* ==================== Setup the block relies on ====================
+* -- chapter setup
+foreach t in ai_privacy_gate llmsieve faircheck {
+    adopath ++ "$BOOKROOT/code/`t'"
+}
+
+* ==================== The block as printed =========================
+clear
+set seed 20260704
+set obs 2000
+gen byte groupB = runiform() < 0.5
+gen risk = invlogit(rnormal(0,1) - 0.55*groupB)
+gen byte select = risk > 0.5
+label define grp 0 "Group A" 1 "Group B"
+label values groupB grp
+tabstat select, by(groupB) stat(mean n) nototal
+quietly summarize select if groupB==0
+local rA = r(mean)
+quietly summarize select if groupB==1
+local rB = r(mean)
+local ratio = min(`rA',`rB')/max(`rA',`rB')
+di "4/5 ratio = " %5.3f `ratio' ///
+    cond(`ratio' < 0.80, "  <-- ADVERSE IMPACT", "  ok")
+
+* ==================== Checks on what the text says =================
+assert _N == 2000
+summarize select if groupB == 0
+assert abs(r(mean) - .48) < .005
+summarize select if groupB == 1
+assert abs(r(mean) - .27) < .005
+
+display as result "VALIDATION PASSED: 51_ch_28"

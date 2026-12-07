@@ -8,9 +8,7 @@
 * Install once (on SSC):
 *   ssc install webapi
 *==============================================================================*
-* Standalone globals; in the full project these come from 00_control.do.
 version 16                     // written for Stata 16 or newer
-global root "`c(pwd)'"
 
 *--- 1. A public JSON array: nesting flattens automatically --------------------*
 * address.city in the JSON arrives as the column addresscity.

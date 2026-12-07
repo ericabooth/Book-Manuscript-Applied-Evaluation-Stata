@@ -12,6 +12,7 @@
 version 16                     // written for Stata 16 or newer
 clear all
 set more off
+local ncpu = c(processors)     // give the cores back at the end
 capture set processors 1
 set seed 20260704
 
@@ -45,4 +46,5 @@ assert reldif(y1, y3) < 1e-12
 
 *--- Report the timings -------------------------------------------------------*
 timer list
+capture set processors `ncpu'
 di "DONE"

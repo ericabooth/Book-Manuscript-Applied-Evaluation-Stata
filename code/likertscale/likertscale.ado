@@ -1,11 +1,17 @@
-*! version 1.0.0  Eric A. Booth  28jul2026
+*! version 1.0.1  Eric A. Booth  05dec2026
+*! 1.0.1: a respondent who skipped an item stays in; the index averages the
+*!   items answered, and only respondents who answered none are left out.
 *! likertscale: scale construction in one auditable step: index, alpha, percent-agree
 program define likertscale, rclass
     version 16.0
     syntax varlist(min=2 numeric) [if] [in], ///
         [AGree(numlist integer >=1) GENStub(name) INDex(name) noALpha noREPort]
 
-    marksample touse
+    marksample touse, novarlist
+    * keep anyone who answered at least one item
+    tempvar nans
+    quietly egen `nans' = rownonmiss(`varlist') if `touse'
+    quietly replace `touse' = 0 if `nans' == 0
     quietly count if `touse'
     if r(N) == 0 error 2000
     local N = r(N)
@@ -27,7 +33,6 @@ program define likertscale, rclass
     * row-wise index
     if "`index'" == "" local index scaleindex
     confirm new variable `index'
-    tempvar miss
     quietly egen `index' = rowmean(`varlist') if `touse'
     label variable `index' "Row-mean index of `K' items"
 

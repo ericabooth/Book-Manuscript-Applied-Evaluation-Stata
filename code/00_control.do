@@ -44,6 +44,17 @@ foreach f in raw clean output figures {
 
 *--- 3. Project-wide preferences ----------------------------------------------*
 set scheme stcolor                 // one graphics style project-wide (Stata's default since 18)
+* Frozen package copies (Chapter 2, "Keeping package versions fixed"): Stata
+* searches $root/ado before the machine's own installs. The folder may stay
+* empty until you freeze the toolchain at a milestone.
+adopath ++ "$root/ado"   // project ados win first
+* The ten commands kept in subfolders of code/ (Appendix C). Run this file
+* from code/, as code/README.md says, so c(pwd) is code/.
+foreach t in reachcheck surveypull nonresponse loebias ///
+    surveytracker likertscale ai_privacy_gate llmsieve ///
+    faircheck rawsweep {
+    adopath ++ "`c(pwd)'/`t'"
+}
 
 *--- 4. Optional: run the whole pipeline, in order ----------------------------*
 * Leave at 0 to just load these globals. Flip to 1 to rebuild everything.
@@ -52,7 +63,7 @@ if `run_all' {
     do "$code/01_install.do"
     do "$code/ch01_reach.do"
     do "$code/ch02_benchmark.do"
-    * ch02_projectbuilder.do scaffolds real folders; run it on its own:
+    * ch02_projectbuilder.do builds demo projects; run it on its own:
     * do "$code/ch02_projectbuilder.do"
     do "$code/20_ch03_apis.do"
     do "$code/ch03_webapi.do"
@@ -82,9 +93,15 @@ if `run_all' {
     do "$code/ch15_bench.do"
     do "$code/ch15_deposit.do"
 }
-* Run these on their own: ch02_projectbuilder.do (scaffolds folders),
-* ch05_datadictionary.do (changes the working folder), ch05_surveymap.do,
-* ch06_mergemap.do and ch06_provenance.do (each works in a temporary folder),
-* ch06_frames.do,
-* ch06_reshapehelper.do, ch08_subgroups.do, ch13_claims.do and ch13_injection_gate.do, and
-* capstone_chr.do (Appendix E; downloads its own file).
+* Run these on their own, each from code/:
+* - ch02_projectbuilder.do, ch04_combineall.do, ch05_datadictionary.do,
+*   ch05_surveymap.do, ch06_mergemap.do, and ch06_provenance.do build demo
+*   projects and files in a temporary folder, then return to code/.
+* - ch04_convert.do writes a practice partner drop and an R file into $raw,
+*   which a real project's raw/ should not hold, and needs R for its last step.
+* - ch05_demo_inputs.do writes its demo files to the current folder.
+* - ch15_examples.do points PLUS at a throwaway folder while it installs the
+*   dsload package, and it starts with clear all.
+* - ch06_frames.do, ch06_reshapehelper.do, ch08_subgroups.do,
+*   ch13_claims.do, and ch13_injection_gate.do are stand-alone examples.
+* - capstone_chr.do (Appendix E) downloads its own file.

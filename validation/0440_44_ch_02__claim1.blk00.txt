@@ -1,0 +1,19 @@
+webdoc init report, replace ///
+    header(bstheme)
+
+webdoc put <h1>Q3 Site Outcomes</h1>
+webdoc put <p>Enrollment and completion by site,
+webdoc put rebuilt from the analytic file.</p>
+
+webdoc stlog
+    use "$clean/sites.dta", clear
+    tabstat completed, by(site) stat(mean n)
+webdoc stlog close
+
+graph bar completed, over(site)
+webdoc graph
+
+webdoc put <p>Completion is highest at the two
+webdoc put urban sites; see the bar above.</p>
+
+webdoc close

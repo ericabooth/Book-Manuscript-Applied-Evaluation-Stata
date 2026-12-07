@@ -1,24 +1,33 @@
 *==============================================================================*
 * ch11_googlesheets.do  --  Chapter 11: Google Sheets as a live channel
 *------------------------------------------------------------------------------*
-* DISPLAY-ONLY. Every -googlesheets- line below needs a one-time Google
-* OAuth sign-in (Appendix A) and a live Sheet you can open, so this file is
-* NOT run at book-build time. 00_control.do's run_all calls it, but it exits
-* at once (and cleanly) unless you set the global SS to your own Sheet.
-* It is the copy-pasteable workflow: point $SS at your own Sheet, complete
-* the Appendix-A sign-in once, and every command here runs as written
-* (run end to end against a scratch Sheet on 2026-11-26, googlesheets 0.1.7).
+* Every -googlesheets- line below needs a one-time Google OAuth sign-in
+* (Appendix A) and a live Sheet you can edit, so this file is NOT run at
+* book-build time. 00_control.do's run_all calls it, but it exits at once
+* (and cleanly) unless you set the global SS to your own Sheet.
+* The file runs once SS is set and you have signed in: point $SS at your
+* own Sheet, complete the Appendix-A sign-in once, and every command here
+* runs as written. Sections 1-7 ran end to end against a scratch Sheet on
+* 2026-11-26 (googlesheets 0.1.7). The Forms guard in section 8 (the
+* -googlesheets list- check of r(sheets)) was added after that live run and
+* has been tested only against a stand-in for the Sheet, not a live one.
+* Without the sign-in, the ping line stops with "OAuth client JSON not
+* found". Section 8 (Google Forms) runs only when a Google Form is linked to
+* the Sheet; otherwise it prints a note.
 *
-* Install once (SSC):
-*   ssc install googlesheets
+* Install once (from GitHub, as the Chapter 11 box shows):
+*   local gh "https://raw.githubusercontent.com/ericabooth"
+*   net install googlesheets, ///
+*       from("`gh'/googlesheets-stata-public/main/") replace force
 *
 * Data: County Health Rankings & Roadmaps (CHR&R) 2025 state extract,
 *   51 rows (50 states + DC). Columns A-K:
 *   A fips  B state  C usps  D geo_code  E median_income  F premature_death
 *   G obesity  H uninsured  I child_poverty  J unemployment  K pct_rural
 * Sibling chapter: googlechart (Ch10) charts the SAME CHR data as web pages.
+* Run it from code/: the CSV is read from data/ under the working folder.
 *==============================================================================*
-version 18
+version 17                     // googlesheets needs Stata 17 or newer
 clear all
 set more off
 
@@ -26,8 +35,8 @@ set more off
 * Set your own here, or -googlesheets create- a fresh one and capture r(id).
 if `"$SS"' == "" global SS "YOUR_SHEET_ID_OR_URL"
 if `"$SS"' == "YOUR_SHEET_ID_OR_URL" {
-    display as text "ch11_googlesheets.do: display-only; set global SS to"
-    display as text "  a Sheet you can edit (and sign in once) to run it."
+    display as text "ch11_googlesheets.do: set global SS to a Sheet you"
+    display as text "  can edit (and sign in once) to run this file."
     exit
 }
 
@@ -49,9 +58,9 @@ googlesheets addsheet,    spreadsheet("$SS") title("CHR states 2025")
 googlesheets export using "$SS", sheet("CHR states 2025") firstrow(variables)
 
 *--- 4. Format cells (the -putexcel ..., overwritefmt- analog) ----------------*
-* Header row: navy fill, white text, bold, Montserrat 12pt (a house look).
+* Header row: navy fill, white text, bold, Arial 12pt (a house look).
 googlesheets format using "$SS", sheet("CHR states 2025") range("A1:K1") ///
-    bgcolor("#1B2D55") fgcolor("#FFFFFF") bold font("Montserrat") ///
+    bgcolor("#1F3864") fgcolor("#FFFFFF") bold font("Arial") ///
     fontsize(12)
 * Column E (median_income): show as US dollars with thousands separators.
 googlesheets format using "$SS", sheet("CHR states 2025") ///
@@ -66,7 +75,7 @@ googlesheets format using "$SS", sheet("CHR states 2025") ///
 
 * A title and a build stamp off to the right of the data (column M).
 googlesheets put using "$SS", sheet("CHR states 2025") cell(M1) ///
-    string("2025 County Health Rankings -- state summary")
+    string("2025 County Health Rankings")
 googlesheets put using "$SS", sheet("CHR states 2025") cell(M2) ///
     string("Built in Stata on `=c(current_date)'")
 
@@ -111,7 +120,7 @@ restore
 
 googlesheets addchart using "$SS", sheet("Top15 uninsured") type(bar) ///
     domain(A2:A16) series(B2:B16) names("Uninsured (%)") ///
-    title("States with the highest uninsured rate (2025)") ///
+    title("States with the highest uninsured rate") ///
     xlabel("Uninsured (%)") ///
     legendpos(NONE) ///
     targetsheet("Top15 uninsured") anchor(D2) width(620) height(420)
@@ -119,7 +128,7 @@ googlesheets addchart using "$SS", sheet("Top15 uninsured") type(bar) ///
 * Chart 2 -- scatter of median income (E) vs premature death (F).
 googlesheets addchart using "$SS", sheet("CHR states 2025") type(scatter) ///
     domain(E2:E52) series(F2:F52) names("State") ///
-    title("Higher income, fewer years of life lost (CHR 2025 release)") ///
+    title("Higher income, fewer years of life lost") ///
     xlabel("Median household income (USD)") ///
     ylabel("Years of life lost per 100,000") ///
     legendpos(NONE) ///
@@ -143,13 +152,25 @@ assert _N == 51
 *   tail(N)          -- keep only the last N rows
 *   since(col=value) -- keep rows where header column >= value (dates & numbers
 *                       parsed as such, robust to unpadded Google hours)
+* Google adds the "Form Responses 1" tab only when a Form is linked to the
+* Sheet (in the Form: Responses tab, Link to Sheets, select the Sheet in
+* $SS). The list line below reads the Sheet's tab names into r(sheets),
+* separated by |, and the two imports run only when that tab is there.
 *------------------------------------------------------------------------------*
-* Last 50 responses only (a cron-friendly, quota-cheap monitoring pull):
-googlesheets import using "$SS", sheet("Form Responses 1") ///
-    firstrow clear tail(50)
+googlesheets list, spreadsheet("$SS")
+if strpos("|" + `"`r(sheets)'"' + "|", "|Form Responses 1|") == 0 {
+    display as text "No Form Responses 1 tab in this Sheet: link a"
+    display as text "  Google Form to it to run the two imports."
+}
+else {
+    * Last 50 responses only (a cron-friendly, quota-cheap pull):
+    googlesheets import using "$SS", ///
+        sheet("Form Responses 1") firstrow clear tail(50)
 
-* Everything submitted on or after a cutoff timestamp:
-googlesheets import using "$SS", sheet("Form Responses 1") ///
-    firstrow clear since(Timestamp=2026-07-04 12:00:00)
+    * Everything submitted on or after a cutoff timestamp:
+    googlesheets import using "$SS", ///
+        sheet("Form Responses 1") firstrow clear ///
+        since(Timestamp=2026-07-04 12:00:00)
+}
 
-di "DONE (display-only: run against your own Sheet after Appendix-A sign-in)"
+di "DONE"

@@ -5,20 +5,26 @@
 * API or key), cleans the label row and the munged variable names, keeps Texas
 * counties, and builds (a) a premature-death vs child-poverty scatter and
 * (b) a five-highest-need-counties table.
+* The repository ships the 2024 file it downloaded (code/raw/chr2024.csv).
+* When $raw has no chr`yr'.csv, the file copies that shipped copy into $raw
+* if it exists, and downloads from the URL only when neither copy exists (for
+* example, after you set yr to 2025). Run from code/, $raw is code/raw itself.
 *==============================================================================*
 
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone.
+* Each global is set only if it is empty, so 00_control.do's values win.
 version 16                     // written for Stata 16 or newer
-if "$raw" == "" {
-    global root "`c(pwd)'"
-    global raw     "$root/raw"
-    global clean   "$root/clean"
-    global figures "$root/figures"
-    foreach f in raw clean figures {
-        capture mkdir "${`f'}"
-    }
+if "$root"    == "" global root    "`c(pwd)'"
+if "$raw"     == "" global raw     "$root/raw"
+if "$clean"   == "" global clean   "$root/clean"
+if "$figures" == "" global figures "$root/figures"
+foreach f in raw clean figures {
+    capture mkdir "${`f'}"
 }
+* where the shipped copy of the CHR file sits: code/raw
+local shipped "`c(pwd)'/raw"
+if "$code" != "" local shipped "$code/raw"
 
 *--- 1. Download: one stable per-year URL, one -copy- -------------------------*
 * The vintage lives in one macro: change 2024 to 2025 here and everything
@@ -28,7 +34,9 @@ local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 capture confirm file "$raw/chr`yr'.csv"
 if _rc {
-    copy "`site'/`path'/analytic_data`yr'.csv" ///
+    capture confirm file "`shipped'/chr`yr'.csv"
+    if !_rc copy "`shipped'/chr`yr'.csv" "$raw/chr`yr'.csv"
+    else copy "`site'/`path'/analytic_data`yr'.csv" ///
          "$raw/chr`yr'.csv", replace
 }
 di "DOWNLOAD_OK"
@@ -42,25 +50,22 @@ di "IMPORT_OK  vars = " c(k) "  obs = " _N
 list statefipscode countyfipscode name in 1/3, clean noobs
 
 * BEFORE: the names Stata munged from the long header phrases
-describe prematuredeathrawvalue childreninpovertyrawvalue ///
-    uninsuredrawvalue medianhouseholdincomerawvalue
+describe prematuredeathrawvalue childreninpovertyrawvalue
 
 drop in 1            // the label row
 di "LABELROW_DROPPED  obs = " _N
 
 *--- 3. Rename the munged names, keep what we need -----------------------------*
-rename prematuredeathrawvalue        yrslost
-rename childreninpovertyrawvalue     childpov
-rename uninsuredrawvalue             uninsured
-rename medianhouseholdincomerawvalue hhincome
-rename digitfipscode                 fips
-rename stateabbreviation             state
-
-keep fips state name yrslost childpov uninsured hhincome
-destring yrslost childpov uninsured hhincome, replace
+rename prematuredeathrawvalue    yrslost
+rename childreninpovertyrawvalue childpov
+rename uninsuredrawvalue         uninsured
+rename digitfipscode             fips
+rename stateabbreviation         state
+keep fips state name yrslost childpov uninsured
+destring yrslost childpov uninsured, replace
 
 * AFTER: short names, numeric storage, original labels intact
-describe yrslost childpov uninsured hhincome
+describe yrslost childpov uninsured
 
 *--- 4. Keep Texas: grab the state row's official values, then counties only ---*
 * CHR ships national and state rows too (county FIPS "000"); use the Texas
@@ -102,7 +107,7 @@ list cname yrslost childpov uninsured in 1/5, clean noobs
 save "$clean/chr`yr'_tx.dta", replace
 
 *--- 6. Summary figure: premature death vs child poverty --------------------*
-gen mlab = cname if _n<=5      // label only the five highest-need counties
+gen mlab = cname if _n <= 5   // five highest-need
 scatter yrslost childpov, ///
     msymbol(Oh) mcolor(navy%60) ///
     mlabel(mlab) mlabsize(vsmall) mlabcolor(maroon) mlabpos(9) ///

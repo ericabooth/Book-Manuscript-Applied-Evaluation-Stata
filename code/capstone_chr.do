@@ -1,30 +1,35 @@
 *! capstone_chr.do  -- Applied Program Evaluation Using Stata, Appendix E
 *! One public dataset from ingest to deliverable; needs no API key.
 *! County Health Rankings 2024 analytic file. Re-runs with `do capstone_chr.do`.
-version 18
+* Run it from code/ (or any folder). It works in the capstone_chr folder of
+* Stata's temporary folder, so it leaves nothing in code/: the download, the
+* cleaned extract, the figure, and the log are all there, and the last lines
+* print the folder's path before returning to the folder you started in.
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
-
-*--- 0. Control block (Chapter 2): paths and one switch you can flip ----------
-local site  "https://www.countyhealthrankings.org"
-local path  "sites/default/files/media/document"
-local csv   "chr_2024.csv"
-local redownload 1          // set to 0 to reuse a cached copy
+local here "`c(pwd)'"
+* c(tmpdir) ends with a separator on macOS, so trim it before joining a name.
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+local work "`tmp'/capstone_chr"
+capture mkdir "`work'"
+cd "`work'"
+capture log close capstone
+log using "capstone_chr.log", name(capstone) replace text
 
 *--- 1. Ingest (Chapter 4: harvest when the "API" is just a file) -------------
-if `redownload' | !fileexists("`csv'") {
-    capture copy "`site'/`path'/analytic_data2024.csv" "`csv'", replace
-    if _rc {
-        display as error "Download failed (rc=`_rc'). Check the URL or your network."
-        exit `_rc'
-    }
-}
+* The two locals name the public file; the copy downloads it on every run.
 * FIPS codes are identifiers, not magnitudes: read them as strings so leading
-* zeros survive (Chapter 6). case(lower) makes the munged names predictable.
-import delimited "`csv'", clear varnames(1) case(lower) stringcols(1 2 3)
+* zeros survive (Chapter 3). case(lower) makes the munged names predictable.
+local site "https://www.countyhealthrankings.org"
+local path "sites/default/files/media/document"
+copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
+import delimited "chr_2024.csv", clear varnames(1) ///
+    case(lower) stringcols(1 2 3)
 
 *--- 2. Clean (Chapters 4-6): drop the label row, keep real counties ----------
-drop in 1                                   // row 1 is a second header of labels
+drop in 1                                   // row 1 is the label row of codes
 keep if countyfipscode != "000"             // "000" rows are state roll-ups
 rename (prematuredeathrawvalue childreninpovertyrawvalue ///
         uninsuredrawvalue stateabbreviation) ///
@@ -34,7 +39,7 @@ replace childpov = childpov*100             // proportion -> percentage points
 replace unins    = unins*100
 drop if missing(ypll, childpov, unins)
 
-*--- 3. Tripwires (Chapter 7): fail loudly if the file drifted ----------------
+*--- 3. Tripwires (Chapter 6): fail loudly if the file drifted ----------------
 * Predict, then check: the CHR file covers ~3,000-3,150 usable counties.
 count
 assert r(N) > 2900 & r(N) < 3200
@@ -96,3 +101,6 @@ if !_rc {
     drop popn lpop pp_*
 }
 else display as text "peerpick not installed; skipping the peer benchmark (stage 7)"
+display as result "Capstone files are in `work'"
+log close capstone
+cd "`here'"

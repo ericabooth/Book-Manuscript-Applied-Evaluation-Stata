@@ -1,0 +1,13 @@
+global portal "`c(pwd)'/site-portal"
+capture mkdir "$portal"
+capture mkdir "$portal/charts"
+copy "$figures/ch10_sparkwall.png" ///
+    "$portal/charts/sparkwall.png", replace
+wdinit "$portal/report", replace
+wputh1 Q3 Site Outcomes
+wput   Enrollment and completion from the analytic file.
+wdimg  "charts/sparkwall.png", ///
+    caption("Weekly wage by county")
+wdiframe "charts/dashboard.html", ///
+    height(640)
+webdoc close

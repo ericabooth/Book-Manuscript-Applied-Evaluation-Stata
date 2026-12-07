@@ -9,8 +9,13 @@
 *   METHOD A  the data already exists (a folder of files, or a source URL)
 *   METHOD B  scaffold now, data later; rerun with -rebuild- on every refresh
 *
-* Everything below runs offline on synthetic files made from sysuse auto.
-* Nothing here needs a key or a network.
+* Everything below runs offline on small synthetic files (typed in, or made
+* from sysuse auto). Nothing here needs a key. Method B gives a placeholder
+* URL on the reserved .example domain, which never resolves: the download
+* attempt fails, and the fetch is written into 100_data_download.do instead.
+*
+* It also runs the chapter's -rebuild- call, the dated-log lines, and the
+* tracking-spine fragment inside the CountyBudgets demo project.
 *
 * Install once (projectbuilder is on SSC as of 2026-07):
 *   ssc install projectbuilder
@@ -19,16 +24,18 @@
 *   ssc install convertanything
 *   ssc install descsave                       // Excel codebook in 300_labels.do
 *==============================================================================*
-version 18
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
-set seed 20260707
 
 *--- A sandbox to build in; everything below stays inside it -----------------*
 * Built in Stata's own temporary directory so this file never leaves anything
 * in your project folder, and cleared first so the file is rerunnable:
 * -projectbuilder- refuses to overwrite an existing project (error 602), which
 * is the guard Chapter 2 describes, so a leftover demo would stop a second run.
+* The file starts from the folder you run it in and returns there at the end,
+* so the next do-file in the same session still runs from code/.
+local home "`c(pwd)'"
 local demo "`c(tmpdir)'/projectbuilder_demo"
 * direxists() works on every OS; confirm file "dir/." fails on Windows.
 mata: st_local("isdir", strofreal(direxists(st_local("demo"))))
@@ -70,6 +77,40 @@ projectbuilder CountyBudgets,                 ///
     publicfacing(unsure)
 return list
 
+* The refresh call of Section "Refreshing the project later with one call".
+* It reconverts 01_raw/, reappends the analytic file, and sets r(rebuilt) to
+* 1 because the project already exists.
+projectbuilder CountyBudgets, rebuild
+display as result "CountyBudgets: rebuilt = " r(rebuilt)
+
+*==============================================================================*
+* LOGGING AND THE TRACKING SPINE (Sections "Logging every run to leave a
+* paper trail" and "Keeping a tracking spine to record your decisions")
+*------------------------------------------------------------------------------*
+* The lines a stage do-file opens and closes with, run here as the 200_clean
+* stage of the new project: $output points at its 03_output/ folder for this
+* section only. The spine gets its header row once, then one row per run.
+*==============================================================================*
+local output_was "$output"
+global output "`demo'/CountyBudgets/03_output"
+local today : display %tdCY-N-D date("$S_DATE", "DMY")
+capture log close mylog
+log using "$output/clean_`today'.log", name(mylog) replace text
+
+capture confirm file "$output/spine.csv"
+local new = _rc                // nonzero: no spine yet
+file open spine using "$output/spine.csv", write append
+if `new' file write spine ///
+    "date,stage,item,decision,evidence,status" _n
+file write spine ///
+    "`today',200_clean,duplicate ids," ///
+    "kept latest per id,dedup_check.log,open" _n
+file close spine
+
+capture log close mylog
+type "$output/spine.csv"
+global output "`output_was'"
+
 *==============================================================================*
 * METHOD A -- the data already exists on disk
 *------------------------------------------------------------------------------*
@@ -106,7 +147,7 @@ display as result "Method A: raw files = " r(nraw) ///
 *==============================================================================*
 projectbuilder VendorFeed,                                       ///
     description("Monthly vendor extract; agency emails the file") ///
-    url("https://example.gov/vendor/monthly.csv")                ///
+    url("https://data.agency.example/monthly.csv")               ///
     topic("procurement") publicfacing(no) timeline("monthly")
 
 display as result "Method B: scaffolded empty, raw files = " r(nraw)
@@ -142,5 +183,6 @@ display as result "Method B after 2nd drop: raw = " r(nraw)
 * the raw file it came from, so a year from now you can answer "where did this
 * number come from?" without opening a single spreadsheet.
 
+cd "`home'"
 display as result "Done. Open " ///
     "`demo'/VendorFeed/_documentation/website/index.html"

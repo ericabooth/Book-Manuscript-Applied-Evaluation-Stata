@@ -1,7 +1,11 @@
 * test_ai_privacy_gate.do -- behavioral contract for ai_privacy_gate
-* run: stata-mp -b do test_ai_privacy_gate.do ; grep for ALL TESTS PASSED
+* run it from this folder: stata-se -b do test_ai_privacy_gate.do
+* (swap stata-se for your executable), then look for ALL TESTS PASSED
 clear all
-adopath ++ "`c(pwd)'"
+* when run from code/, look for the command in the ai_privacy_gate subfolder
+capture confirm file "ai_privacy_gate.ado"
+if _rc adopath ++ "`c(pwd)'/ai_privacy_gate"
+else    adopath ++ "`c(pwd)'"
 set varabbrev off
 
 * --- build a 12-note test file with planted PII ---------------------------
@@ -54,7 +58,20 @@ keep in 1
 capture noisily ai_privacy_gate notes comments, action(stop) noreport
 assert _rc == 0
 
-* --- (5) bad action errors cleanly ---------------------------------------
+* --- (5) a row that matches one class in two variables counts once -------
+clear
+input str60 notes str60 comments
+"write to ann@example.org"  "or to ann@work.example.org"
+"nothing here"              "ann@example.org"
+"nothing here"              "nothing here"
+end
+ai_privacy_gate notes comments, genflag(pii2) noreport
+assert r(email) == 2
+assert r(rows)  == 2
+assert r(total) == 2
+assert pii2 == (_n <= 2)
+
+* --- (6) bad action errors cleanly ---------------------------------------
 capture noisily ai_privacy_gate notes, action(delete)
 assert _rc == 198
 

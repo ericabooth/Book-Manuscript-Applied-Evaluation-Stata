@@ -1,0 +1,22 @@
+surveymap: 8 items, 900 respondents, journal followup_journal.tsv
+
+-------------------------------------------------------------------------------
+surveymap receipt: followup_journal.tsv   (8 items, 900 respondents, 1 gate)
+-------------------------------------------------------------------------------
+   #  item         answered      declined    not shown   routed around by
+-------------------------------------------------------------------------------
+   1  resp_id             900 (100.0%)       0       0    
+   2  consent             900 (100.0%)       0       0    
+   3  employed            869 (96.6%)       0      31    consent==0
+   4  hours               496 (55.1%)      18     386    consent==0; empl~
+   5  wage                457 (50.8%)      57     386    consent==0; empl~
+   6  searching           355 (39.4%)       0     545    employed==1
+   7  useful              849 (94.3%)      20      31    consent==0
+   8  hh_income           579 (64.3%)     290      31    consent==0
+-------------------------------------------------------------------------------
+answered = a real answer.  declined = don't know, refused, or a nonresponse cod
+not shown = system missing, which is where skip logic lands.
+balance: answered + declined + not shown = the sample, at every item.
+Routing is read from the responses, not from a questionnaire spec: an item that
+everyone in a category happened to skip looks the same in the data.
+1 gate drawn with 3 categories.  Draw the map to see the lanes.

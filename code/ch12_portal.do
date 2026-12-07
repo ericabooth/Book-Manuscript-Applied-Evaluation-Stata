@@ -7,34 +7,66 @@
 *   toolkit end to end -- data in (webapi / googlesheets) -> charts
 *   (googlechart online, sparkta2 offline) -> an interactive dashboard
 *   (statashiny) -> a Bootstrap-5 report shell (webdoc2) that wraps them all
-*   into a single index.html the client can open offline.
+*   into a single index.html. The googlechart page and the statashiny
+*   dashboard load external libraries when opened, so those panels need an
+*   internet connection at view time.
 *
-*   Most of this file is DISPLAY-ONLY. The suite tools are not assumed
-*   installed here, so those blocks are wrapped in `if 0 { ... }' and clearly
-*   commented. All six install with one command each (webapi, googlechart, googlesheets,
-*   statashiny, webdoc2, sparkta2; see 01_install.do and Appendix C). What
-*   DOES run with no packages and no network
-*   is the folder-scaffolding section at the bottom: it builds the portal
-*   skeleton and a stamped README so you can see the shape of the deliverable
-*   before the tools fill it in.
+*   Part A runs the chapter's first listing, the webdoc skeleton. That
+*   listing reads an analytic file, $clean/sites.dta, with one row per
+*   participant: site (four labeled sites) and completed (0/1). In a real
+*   report your own file takes its place; so that the listing runs as
+*   printed, Part A first writes a small simulated file of that shape.
+*   Part A needs webdoc (see 01_install.do and Chapter 12's box). Under
+*   -do- the webdoc lines write nothing; save the listing as its own
+*   do-file and build it with -webdoc do- to get report.html.
+*
+*   Parts B to D hold the chapter's other listings, line for line, inside
+*   `if 0 { ... }' blocks, so this file never opens a browser tab (the
+*   statashiny -open- option does) and never needs the analytic files the
+*   capstone sketch names. The listings of Parts B and C run as printed once
+*   the packages are installed (statashiny, webdoc, webdoc2; see
+*   01_install.do and Appendix C); a webdoc2 document is built with
+*   -webdoc2 file.do-, not -do-. Part D is a sketch, not one continuous
+*   example: before each panel, load an analytic file that holds the
+*   variables that panel names. The scaffolding section at the bottom, Part
+*   E, needs no packages and no network: it builds the portal skeleton and a
+*   stamped README so you can see the shape of the deliverable before the
+*   tools fill it in.
+*
+*   WHERE THE FILES GO: the file works in a scratch folder under Stata's
+*   temporary folder, ch12_portal, and returns to the starting folder at the
+*   end, so nothing is written into code/. The last lines print the path.
+*   $clean/sites.dta goes to $clean when 00_control.do has set it, and to
+*   the scratch folder's clean/ otherwise.
 *
 * HOW TO USE
 *   Read top to bottom for the pipeline. To scaffold a real portal folder,
-*   run only the SCAFFOLD section (it is guarded so nothing else fires).
+*   copy the Paths section and the SCAFFOLD section (Part E) into your own
+*   build do-file.
 *==============================================================================*
 
 clear all
-version 18
+version 16
 set more off
 set linesize 90
 
-*--- Paths (globals normally live in code/00_control.do; set here to run alone)*
-global root    "`c(pwd)'"
-global portal  "$root/site-portal"           // the one folder the client owns
-global charts  "$portal/charts"              // statashiny/googlechart HTML
-global data    "$portal/data"                // inlined json the charts read
+*--- Paths --------------------------------------------------------------------*
+* Work in a scratch folder and come back at the end. c(tmpdir) ends with a
+* separator on macOS, so trim it before joining a name.
+local home "`c(pwd)'"
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+local work "`tmp'/ch12_portal"
+capture mkdir "`work'"
+quietly cd "`work'"
+* $clean normally comes from code/00_control.do; set here only if missing.
+if "$clean" == "" global clean "`c(pwd)'/clean"
+capture mkdir "$clean"
+global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
+global charts "$portal/charts"               // statashiny/googlechart HTML
 capture mkdir "$charts"
+global data    "$portal/data"                // inlined json the charts read
 capture mkdir "$data"
 
 *--- Version stamp: set ONCE per delivery, reused by every artifact below -----*
@@ -42,11 +74,63 @@ global version "v1.3"                         // bump per delivery (see Sec. ver
 
 
 ********************************************************************************
-* PART A -- statashiny: an interactive dashboard with no server (DISPLAY-ONLY)
+* PART A -- the webdoc skeleton (RUNS: needs -webdoc-)
+*   A small simulated sites.dta (400 participants in four sites, seed 12),
+*   then the chapter's skeleton line for line. Completion is higher at the
+*   two urban sites, as the skeleton's closing sentence says.
+********************************************************************************
+clear
+set seed 12
+set obs 400
+gen byte site = 1 + mod(_n - 1, 4)
+label define site 1 "Urban North" 2 "Urban South" 3 "Rural East" 4 "Rural West"
+label values site site
+gen byte completed = runiform() < cond(site <= 2, .7, .5)
+label var completed "Completed the program (0/1)"
+save "$clean/sites.dta", replace
+display as text "demonstration site file: $clean/sites.dta"
+
+webdoc init report, replace ///
+    header(bstheme)
+
+webdoc put <h1>Q3 Site Outcomes</h1>
+webdoc put <p>Enrollment and completion by site,
+webdoc put rebuilt from the analytic file.</p>
+
+webdoc stlog
+    use "$clean/sites.dta", clear
+    tabstat completed, by(site) stat(mean n)
+webdoc stlog close
+
+graph bar completed, over(site)
+webdoc graph
+
+webdoc put <p>Completion is highest at the two
+webdoc put urban sites; see the bar above.</p>
+
+webdoc close
+
+* the closing sentence is fixed text: check it against this run's numbers
+* (each urban site above each rural site)
+forvalues u = 1/2 {
+    forvalues r = 3/4 {
+        quietly summarize completed if site == `u'
+        local mu = r(mean)
+        quietly summarize completed if site == `r'
+        assert `mu' > r(mean)
+    }
+}
+capture confirm file "report.html"
+assert _rc != 0                 // under -do-, webdoc wrote nothing
+
+
+********************************************************************************
+* PART B -- statashiny: an interactive dashboard with no server (DISPLAY-ONLY)
 *   Workflow is always three moves: init -> add elements -> build.
 *   Each element is keyed by an ID; `output()' places a widget, `input()'
 *   places a control. `build export()' writes one self-contained .html.
-*   Needs the statashiny package (Ch12); shown display-only.
+*   Needs the statashiny package (Ch12); kept in -if 0- because -open-
+*   opens a browser tab.
 *   Live example: https://ericabooth.github.io/StataShiny_Example_Site/
 ********************************************************************************
 if 0 {   // DISPLAY-ONLY: requires -statashiny-
@@ -87,19 +171,20 @@ if 0 {   // DISPLAY-ONLY: requires -statashiny-
     statashiny, calc( ///
         "document.getElementById('meanmpg').innerHTML = `m';")
     statashiny, build ///                                 // build one .html
-        export("$charts/dashboard.html") open
+        export("dashboard.html") open
 
 }   // end DISPLAY-ONLY statashiny
 
 
 ********************************************************************************
-* PART B -- webdoc2: a Bootstrap-5 report shell (DISPLAY-ONLY)
+* PART C -- webdoc2: a Bootstrap-5 report shell (DISPLAY-ONLY)
 *   webdoc2 wraps Ben Jann's -webdoc-. wdinit opens (and injects the BS5
 *   header), wputh1/wput write narrative, wd...wdclose logs a code block,
 *   button...buttonclose makes a collapsible one, and `webdoc close' writes
 *   the html. Build a webdoc2 file with -webdoc2 file.do-, not -do-. wdimg / wdiframe are the core embed commands: they
 *   pull the charts and dashboards above into ONE page.
-*   Needs the webdoc2 package (Ch12); shown display-only.
+*   Needs the webdoc2 package (Ch12). Save a listing as its own do-file
+*   and build it with -webdoc2 name.do-; under -do- it writes nothing.
 *   Live example: https://ericabooth.github.io/Webdoc2_Example_Site/
 ********************************************************************************
 if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
@@ -125,19 +210,36 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
     * wdiframe embeds a whole interactive html (the statashiny
     * dashboard, a googlechart page, or a sparkta2 map) inside
     * a framed panel.
+    global portal "`c(pwd)'/site-portal"
+    capture mkdir "$portal"
+    capture mkdir "$portal/charts"
+    copy "$figures/ch10_sparkwall.png" ///
+        "$portal/charts/sparkwall.png", replace
     wdinit "$portal/report", replace
     wputh1 Q3 Site Outcomes
     wput   Enrollment and completion from the analytic file.
     wdimg  "charts/sparkwall.png", ///
         caption("Weekly wage by county")
-    wdiframe "charts/dashboard.html", height(640)
+    wdiframe "charts/dashboard.html", ///
+        height(640)
+
+    * --- the footer stamp (versioning section) ---
+    * These lines go inside a webdoc document, before -webdoc close-.
+    * set once per delivery, at the top of the build:
+    global version "v1.3"
+
+    * stamp the report footer at build time:
+    webdoc put <hr>
+    webdoc put Version $version, built $S_DATE.
+    webdoc put Rebuild: git checkout $version, then
+    webdoc put run 600_report.do.
     webdoc close
 
 }   // end DISPLAY-ONLY webdoc2
 
 
 ********************************************************************************
-* PART C -- THE CAPSTONE: one evaluation, one folder (DISPLAY-ONLY sketch)
+* PART D -- THE CAPSTONE: one evaluation, one folder (DISPLAY-ONLY sketch)
 *   The whole suite in sequence. Each step names the chapter that teaches it.
 *   Guarded because it needs the whole suite installed and (for the live
 *   ones) network + OAuth. webapi/googlesheets/googlechart/statashiny/webdoc2
@@ -145,59 +247,52 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
 ********************************************************************************
 if 0 {   // DISPLAY-ONLY: full-suite orchestration
 
-    * --- 1. INGEST: pull the data (Ch3 webapi, or Ch11 googlesheets) --------*
-    * public JSON in one line (no API key needed):
+    * The four listings of the chapter's capstone, line for line. Before each
+    * chart, load the analytic file that holds its variables (the chapter says
+    * so): the CDC extract pulled in stage 1 has no uninsured or completion rates.
+    * A live team sheet (Ch11, needs OAuth, Appendix A) can replace stage 1:
+    *   googlesheets import using "$SS", sheet("CHR states 2025") firstrow clear
+
+    * 1. INGEST: public JSON in one line (no API key needed)
     webapi get using ///
         "https://data.cdc.gov/resource/bi63-dtpu.json", ///
         params("year=2017|cause_name=All causes") clear
-    * ...or a live team sheet (Ch11), needs OAuth (Appendix A):
-    * googlesheets import using "$SS", ///
-    *     sheet("CHR states 2025") firstrow clear
 
-    * --- 2a. CHART, ONLINE: googlechart interactive page (Ch10) -------------*
+    * 2a. CHART online: googlechart interactive page
     googlechart uninsured, name(geo_code) type(geo) ///
         georegion("US") georesolution("us-states") ///
         scheme(blues) download datatable ///
         title("Uninsured rate by state, CHR 2025 release") ///
-        width(960) height(560) noopen ///
-        export("$charts/geo_uninsured.html")
+        noopen export("$charts/geo_uninsured.html")
 
-    * --- 2b. CHART, OFFLINE: sparkta2 sub-state map (Ch10) ------------------*
-    * sparkta2 draws county / school-district choropleths that GeoChart
-    * cannot; with -offline- the D3 code is written into the file
-    * (worked example: ch10_sparkta2.do).
-    sparkta2 completed, id(fips) name(county) type(choropleth) ///
-        scheme(blues) offline noopen ///
+    * 2b. CHART offline: sparkta2 county map
+    sparkta2 completed, id(fips) name(county) ///
+        type(choropleth) scheme(blues) ///
+        offline noopen ///
         export("$charts/county_map.html")
 
-    * --- 3. INTERACTIVE: statashiny drill-down dashboard (Ch12) -------------*
+    * 3. INTERACTIVE: statashiny drill-down dashboard
     statashiny, title("Site Outcomes") replace
-    statashiny cards, output(val) label("Completion") suffix("%")
-    statashiny tbl,   output(table) label("By site") vars(site completed)
-    statashiny cut,   input(num) label("Cutoff (%)") ///
+    statashiny cards, output(val) ///
+        label("Completion") suffix("%")
+    statashiny tbl, output(table) label("By site") ///
+        vars(site completed)
+    statashiny cut, input(num) label("Cutoff (%)") ///
         val(50) min(0) max(100) step(5)
     statashiny, build export("$charts/dashboard.html")
 
-    * --- 4. WRAP: webdoc2 assembles narrative + embeds into index.html ------*
+    * 4. WRAP: webdoc2 assembles the one page
     wdinit "$portal/index", replace
-    wdnavbar "Site Evaluation Portal"
-    wdnavitem "Report", href("#report")
-    wdnavitem "Dashboard", href("#dash")
-    wdnavbarclose
-    wdtoc "Contents", depth(2)
     wputh1 Q3 Site Outcomes
-    wput   Rebuilt from the analysis file on $S_DATE.
+    wput   Rebuilt from the analysis on $S_DATE.
     wputh2 Interactive dashboard
     wdiframe "charts/dashboard.html", height(640)
     wputh2 Uninsured by state
     wdiframe "charts/geo_uninsured.html", height(600)
     wputh2 Completion by county (offline map)
     wdiframe "charts/county_map.html", height(680)
-    * stamp the footer at BUILD time so it cannot drift (Sec. versioning):
     webdoc put <hr>
     wput Version $version, built $S_DATE.
-    wput Rebuild: git checkout $version, then run ///
-         ch12_portal.do.
     webdoc close
 
     * --- 5. (optional) PUBLISH to GitHub Pages ------------------------------*
@@ -214,14 +309,14 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
 
 
 ********************************************************************************
-* PART D -- SCAFFOLD (TESTABLE: no packages, no network)
+* PART E -- SCAFFOLD (TESTABLE: no packages, no network)
 *   Builds the empty portal skeleton and a stamped README + landing page, so
 *   the folder's shape exists before the tools above fill it. This is the only
 *   part that actually runs.
 ********************************************************************************
 
 * stamp the folder name with the delivery version (Sec. versioning):
-local stamped "$root/site-portal-$version"
+local stamped "`c(pwd)'/site-portal-$version"
 capture mkdir "`stamped'"
 capture mkdir "`stamped'/charts"
 capture mkdir "`stamped'/data"
@@ -253,5 +348,8 @@ file close `rd'
 
 display as text "Scaffolded portal at: `stamped'"
 display as text "Open index.html in any browser -- no server needed."
+
+* back to the folder the file started in
+quietly cd "`home'"
 
 * end of ch12_portal.do

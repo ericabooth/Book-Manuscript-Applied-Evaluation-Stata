@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  28jul2026}{...}
+{* *! version 1.0.1  05dec2026}{...}
 {title:Title}
 
 {p2colset 5 20 22 2}{...}
@@ -22,12 +22,22 @@ alpha for the battery, and one labeled 0/100 percent-agree companion per item
 variables a program audience actually reads.  The report warns when alpha
 falls below the 0.70 research floor or above the 0.95 redundancy ceiling.
 
+{pstd}
+The items must be numeric and coded in one direction; {cmd:likertscale} does
+not encode text answers or reverse-code items.  A respondent who skipped some
+items stays in: the index averages the items that respondent answered, and
+each percent-agree variable is missing where its item is missing.  Only
+respondents who answered none of the items are left out of {cmd:r(N)}.
+Alpha comes from {help alpha} without the {cmd:asis} option, so {cmd:alpha}
+reverses a negatively correlated item while the index averages it as coded.
+
 {title:Options}
 
 {phang}{opt agree(numlist)} names the response values that count as agreement; default is the top two points of the observed range.{p_end}
 {phang}{opt genstub(stub)} prefixes the percent-agree variables; default {cmd:agree}.{p_end}
 {phang}{opt index(newvar)} names the row-mean index; default {cmd:scaleindex}.{p_end}
 {phang}{opt noalpha} skips the reliability step.{p_end}
+{phang}{opt noreport} suppresses the printed summary; the stored results are still left behind.{p_end}
 
 {title:Example}
 
@@ -37,7 +47,7 @@ falls below the 0.70 research floor or above the 0.95 redundancy ceiling.
 
 {synoptset 18 tabbed}{...}
 {p2col 5 18 22 2: Scalars}{p_end}
-{synopt:{cmd:r(N)}, {cmd:r(items)}, {cmd:r(alpha)}}sample, item count, reliability{p_end}
+{synopt:{cmd:r(N)}, {cmd:r(items)}, {cmd:r(alpha)}}respondents who answered at least one item, item count, reliability{p_end}
 {p2col 5 18 22 2: Macros}{p_end}
 {synopt:{cmd:r(agree)}, {cmd:r(index)}, {cmd:r(agreevars)}}settings and variables built{p_end}
 

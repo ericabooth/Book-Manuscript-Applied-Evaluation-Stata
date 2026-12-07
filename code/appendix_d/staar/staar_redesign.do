@@ -5,16 +5,18 @@
 *
 * Data: Texas STAAR results, 2012-2025 (no 2020 administration), school level,
 *   from the Education Data Center's State Assessment Data Repository,
-*   version 3.1 (zelma.ai/data), which republishes the Texas Education Agency's
-*   files in one layout. One public zip (about 470 MB; about 7 GB unzipped, of which the 13 yearly files used here are 5.3 GB):
-*   https://storage.googleapis.com/edc-education-exports/3.1/edc-3.1-texas.zip
-*   No key or account. The do-file downloads and unzips it on the first run.
+*   version 3.1, which republishes the Texas Education Agency's files in one
+*   layout. Education Data Center (2026). State Assessment Data Repository
+*   (Version 3.1). Retrieved December 5, 2026, from https://www.zelma.ai.
+*   The do-file reads staar_slice.zip (1.6 MB), which ships beside it: the
+*   176,819 rows and six columns that staar_build_slice.do keeps from the 13
+*   yearly files in the full 470 MB download. Set the local rebuild below to
+*   1 to download the full files and rebuild the extract instead.
 *
 * Run from this folder:  do staar_redesign.do
-* Outputs: staar_panel.dta (the analysis checkpoint), four trend figures,
-*   staar_estimates.csv, and a log.
-* Memory: each yearly CSV is read one at a time, only the needed columns,
-*   and filtered before the next one loads; under 4 GB of RAM is enough.
+* Outputs: staar_slice.csv (unzipped from the extract), staar_panel.dta (the
+*   analysis checkpoint), four trend figures, the estimates in
+*   staar_contrasts.dta and staar_estimates.csv, and a log.
 *==============================================================================*
 version 16
 clear all
@@ -23,45 +25,22 @@ set varabbrev off
 capture log close staar
 log using "staar_redesign.log", name(staar) replace text
 
-*--- 1. Get the files (first run only) ----------------------------------------*
-local zip "edc-3.1-texas.zip"
-local url "https://storage.googleapis.com/edc-education-exports/3.1/`zip'"
-capture confirm file "edc-3.1-texas-2025.csv"
-if _rc {
-    capture confirm file "`zip'"
-    if _rc copy "`url'" "`zip'"
-    unzipfile "`zip'", replace
-}
+*--- 1. Read the extract -------------------------------------------------------*
+* rebuild 0 reads the shipped extract; rebuild 1 downloads the full EDC files
+* (about 470 MB) and runs the reading loop in staar_build_slice.do first.
+local rebuild 0
+if `rebuild' do "staar_build_slice.do"
+else unzipfile "staar_slice.zip", replace
+import delimited using "staar_slice.csv", varnames(1) stringcols(_all) clear
+assert _N == 176819
 
-*--- 2. Read each year, keep only the slice the question needs ----------------*
-* One file per spring; 2020 has none (no STAAR administration that year).
-* Columns 4-34 hold the year, level, school, test, subject, grade, group,
-* and proficiency fields; reading only those keeps each import small.
-tempfile master
-clear
-save `master', emptyok
-local years 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025
-foreach y of local years {
-    import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
-        colrange(4:34) stringcols(_all) case(lower) clear
-    keep if datalevel == "School"
-    keep if inlist(gradelevel, "G04", "G08")
-    keep if studentsubgroup == "All Students"
-    keep if assmtname == "STAAR - English"
-    keep if inlist(subject, "ela", "math")
-    keep schyear stateassignedschid schname subject gradelevel ///
-        proficientorabove_percent
-    append using `master'
-    save `master', replace
-}
-
-*--- 3. Clean and build the panel ----------------------------------------------*
+*--- 2. Clean and build the panel ----------------------------------------------*
 generate year = 2000 + real(substr(schyear, -2, 2))      // "2018-19" -> 2019
 destring proficientorabove_percent, generate(prof) force  // "--" = suppressed
 replace prof = 100*prof                                   // share -> percent
 label variable prof "Percent proficient or above"
 * 2016 was the first year a new vendor (ETS) ran STAAR, and its online system
-* lost answers on about 14,000 tests, mostly STAAR A and STAAR L. Flag the year
+* lost answers on about 14,220 tests, mostly STAAR A and STAAR L. Flag the year
 * so no average mixes it in silently; the estimates below start in 2018 or later.
 generate byte flag2016 = year == 2016
 label variable flag2016 "2016: online testing failures (new vendor)"
@@ -83,7 +62,7 @@ display as txt "Rows with a suppressed proficiency rate: " as res r(N)
 tab year subject
 save "staar_panel.dta", replace
 
-*--- 4. Trend figures -----------------------------------------------------------*
+*--- 3. Trend figures -----------------------------------------------------------*
 foreach sub in ela math {
     local S = cond("`sub'" == "ela", "ELA", "Math")
     preserve
@@ -112,7 +91,7 @@ foreach sub in ela math {
     restore
 }
 
-*--- 5. Pre/post contrasts with panel fixed effects ---------------------------*
+*--- 4. Pre/post contrasts with panel fixed effects ---------------------------*
 * Post = springs 2023-2024; two baselines: 2021-2022, then 2018-2022.
 xtset panel_id year
 tempname post

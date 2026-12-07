@@ -14,7 +14,7 @@
 *     ssc install coefplot, replace
 *     ssc install estout, replace
 *==============================================================================*
-version 18
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 * Globals normally live in code/00_control.do; defined here only if missing,
@@ -24,8 +24,8 @@ capture mkdir "$figures"
 
 *--- 1. Build two clean groups and the outcome -------------------------------*
 sysuse nlsw88, clear
-keep if inlist(race, 1, 2)          // 1 = white, 2 = black; drop "other"
-gen byte white = race == 1
+keep if inlist(race, 1, 2)          // 1 = White, 2 = Black; drop "other"
+gen white = race == 1
 label define wl 0 "Black" 1 "White"
 label values white wl
 gen lnwage = ln(wage)               // decompose the log wage, not the level
@@ -56,7 +56,7 @@ coefplot, keep(explained:grade explained:ttl_exp explained:tenure ///
         explained:hours explained:union) ///
     xline(0, lcolor(gs8) lpattern(dash)) ///
     msymbol(D) mcolor(navy) ciopts(lcolor(navy)) ///
-    title("What explains the white-Black wage gap?", size(medsmall)) ///
+    title("What explains the White-Black wage gap?", size(medsmall)) ///
     subtitle("Endowment (explained) contribution of each characteristic", size(small)) ///
     xtitle("Log-wage points (negative = widens the gap)", size(small)) ///
     note("nlsw88; twofold Blinder-Oaxaca, pooled reference (oaxaca, Jann 2008).", size(vsmall)) ///

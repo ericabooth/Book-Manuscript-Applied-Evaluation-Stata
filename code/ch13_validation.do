@@ -3,18 +3,25 @@
 * (a) gold-standard validation: 150 hand labels vs ~85% model, Cohen's kappa
 * (b) multi-model consensus: 3 models, agreement share, routing action
 * (c) fairness audit: simulated risk scores + group offset, cutoff,
-*     selection rates and the four-fifths ratio (faircheck's logic in 12 lines)
-* (d) optional ch13_agreement.png: per-category agreement bar
-* ALL blocks are SIMULATED with seed 20260704 and labeled simulated in text.
+*     selection rates and the four-fifths ratio
+* (d) figure ch13_agreement.png: agreement by barrier category
+* (e) ai_privacy_gate on 12 simulated case notes, and five known misses
+* (f) llmsieve on four answers coded in two passes
+* (g) faircheck: the error-rate view of the simulation in (c)
+* (h) the convergence delta written in Mata
+* Every dataset here is simulated or typed in; the random draws in (a) to (d)
+* and (g) use seed 20260704, as the chapter says.
+* Run it from the code/ folder: parts (e) to (g) load the chapter's commands
+* from the ai_privacy_gate, llmsieve, and faircheck folders there.
 *==============================================================================*
-* Globals defined locally so this file runs standalone; in the full book
-* project they are set once by code/00_control.do instead.
-global root    "`c(pwd)'"
-global figures "$root/figures"
-capture mkdir "$figures"
-
-version 19
+version 16                     // written for Stata 16 or newer
 clear all
+
+* In the full book project the globals come from code/00_control.do; they
+* are set here only if missing, so this file also runs standalone.
+if "$root" == ""    global root    "`c(pwd)'"
+if "$figures" == "" global figures "$root/figures"
+capture mkdir "$figures"
 
 *--- (a) Gold standard: 150 hand labels, model agrees ~85% of the time -------*
 * Five barrier categories. Truth is the human gold standard; the model
@@ -35,8 +42,10 @@ kap truth model
 * comes from a bootstrap. The random-number state is restored afterward so
 * the blocks below keep the draws printed in the chapter.
 local rngstate = c(rngstate)
-bootstrap kappa=r(kappa), reps(2000) seed(20260704) nodots: kap truth model
+bootstrap r(kappa), reps(2000) seed(20260704): kap truth model
 estat bootstrap, percentile
+matrix P = e(ci_percentile)       // the chapter: 0.75 to 0.89
+assert abs(P[1,1] - .748) < .0005 & abs(P[2,1] - .8907) < .0005
 set rngstate `rngstate'
 
 *--- (b) Multi-model consensus: three models over the same 150 notes --------*
@@ -61,6 +70,13 @@ label define agr 3 "3/3 unanimous" 2 "2/3 majority" 1 "1/3 split"
 label values n_agree agr
 di "---CONSENSUS: how many of 3 models back the modal label---"
 tab n_agree
+* the chapter's triage table: 80 unanimous, 58 majority, 12 split
+count if n_agree == 3
+assert r(N) == 80
+count if n_agree == 2
+assert r(N) == 58
+count if n_agree == 1
+assert r(N) == 12
 
 *--- (c) Fairness audit: risk scores with a group offset, cutoff, 4/5 rule --*
 * faircheck's logic in 12 lines. Two groups A and B; group B's latent
@@ -81,11 +97,8 @@ quietly summarize select if groupB==0
 local rA = r(mean)
 quietly summarize select if groupB==1
 local rB = r(mean)
-local ratio = min(`rA',`rB') / max(`rA',`rB')
-di "---FOUR-FIFTHS RATIO (flag if < 0.80)---"
-di "Group A rate = " %5.3f `rA'
-di "Group B rate = " %5.3f `rB'
-di "4/5 ratio     = " %5.3f `ratio' ///
+local ratio = min(`rA',`rB')/max(`rA',`rB')
+di "4/5 ratio = " %5.3f `ratio' ///
     cond(`ratio' < 0.80, "  <-- ADVERSE IMPACT", "  ok")
 
 *--- (d) Optional figure: per-category agreement of model vs gold standard --*
@@ -111,10 +124,8 @@ graph bar (mean) agree, over(truth, label(labsize(small))) ///
     graphregion(margin(l=2 r=6))
 graph export "$figures/ch13_agreement.png", replace width(2400)
 
-di "DONE"
-
 *==============================================================================*
-* (f) ai_privacy_gate demo: 12 simulated case notes, 3+ seeded with PII
+* (e) ai_privacy_gate demo: 12 simulated case notes, 9 seeded with PII
 *     Printed in ch13 "A gate the pipeline cannot skip".
 *==============================================================================*
 adopath ++ "`c(pwd)'/ai_privacy_gate"
@@ -138,10 +149,12 @@ replace comments = "reach me at bob@test.io" in 10
 ai_privacy_gate notes comments, genflag(pii)
 assert r(rows) == 9
 preserve
-ai_privacy_gate notes comments, action(mask) noreport
-capture noisily ai_privacy_gate notes comments, action(stop) noreport
-assert _rc == 0
+ai_privacy_gate notes comments, action(mask)
+* the re-run passes only if the mask held:
+ai_privacy_gate notes comments, action(stop)
+assert r(rows) == 0
 restore
+assert pii == 1 if strpos(notes, "123-45-6789")   // the originals are back
 di "AIGATE_DEMO_OK"
 
 * Known false negatives: the gate is a pattern screen, not de-identification.
@@ -159,7 +172,7 @@ assert pattern_hit == 0
 di "AIGATE_LIMIT_TESTS_PASSED: contextual review is still required"
 
 *==============================================================================*
-* (g) llmsieve demo: convergence delta on four two-pass answers
+* (f) llmsieve demo: convergence delta on four two-pass answers
 *==============================================================================*
 adopath ++ "`c(pwd)'/llmsieve"
 clear
@@ -176,7 +189,7 @@ list pass1 delta review, noobs clean
 di "LLMSIEVE_DEMO_OK"
 
 *==============================================================================*
-* (h) faircheck: equalized-odds view of the four-fifths sim (needs realized)
+* (g) faircheck: the error-rate view of the four-fifths simulation in (c)
 *==============================================================================*
 adopath ++ "`c(pwd)'/faircheck"
 clear
@@ -184,8 +197,65 @@ set seed 20260704
 set obs 2000
 gen byte groupB = runiform() < 0.5
 gen risk = invlogit(rnormal(0,1) - 0.55*groupB)
-gen select = risk > 0.5
+gen byte select = risk > 0.5
+label define grp 0 "Group A" 1 "Group B"
+label values groupB grp
 gen byte need = runiform() < risk
 faircheck need select, by(groupB)
-assert abs(r(tpr_gap) - .206) < .01
+assert abs(r(tpr_gap) - .206) < .0005 & abs(r(fpr_gap) - .143) < .0005
+assert abs(r(parity_ratio) - .549) < .0005
 di "FAIRCHECK_DEMO_OK"
+
+*==============================================================================*
+* (h) The convergence delta in Mata: the two blocks of "Using edits between
+*     LLM passes to flag answers for review"
+*==============================================================================*
+mata:
+real scalar lev(string scalar a,
+                string scalar b) {
+    real scalar na, nb, i, j, c
+    real matrix d
+    na = ustrlen(a) ; nb = ustrlen(b)
+    if (na==0) return(nb)
+    if (nb==0) return(na)
+    d = J(na+1, nb+1, 0)
+    for (i=1; i<=na+1; i++) d[i,1] = i-1
+    for (j=1; j<=nb+1; j++) d[1,j] = j-1
+    for (i=2; i<=na+1; i++) {
+      for (j=2; j<=nb+1; j++) {
+        c = (usubstr(a,i-1,1)==
+             usubstr(b,j-1,1) ? 0 : 1)
+        d[i,j] = min((d[i-1,j]+1, d[i,j-1]+1,
+                      d[i-1,j-1]+c))
+      }
+    }
+    return(d[na+1,nb+1])
+}
+real scalar delta(string scalar a,
+                  string scalar b) {
+    real scalar m
+    m = max((ustrlen(a), ustrlen(b)))
+    if (m==0) return(0)
+    return(lev(a,b)/m)
+}
+end
+
+mata:
+s1 = "Barrier: transportation, no bus route"
+s2 = "Barrier: transportation; no bus route."
+d1 = "Barrier: childcare, no daytime coverage"
+d2 = "Barrier: scheduling conflict with shifts"
+thr = 0.10
+printf("stable   delta=%6.4f route=%s\n",
+   delta(s1,s2),
+   (delta(s1,s2)<=thr ? "ACCEPT" : "HUMAN"))
+printf("divergent delta=%6.4f route=%s\n",
+   delta(d1,d2),
+   (delta(d1,d2)<=thr ? "ACCEPT" : "HUMAN"))
+end
+* the stable pair differs by 2 characters out of 38
+mata: st_numscalar("L", lev(s1, s2))
+assert scalar(L) == 2
+di "MATA_DELTA_DEMO_OK"
+
+di "DONE"

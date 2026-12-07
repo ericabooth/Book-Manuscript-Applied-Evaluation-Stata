@@ -1,0 +1,12 @@
+
+Level-of-effort check: cumulative estimate of engaged by attempts
+----------------------------------------------
+ attempts <= k       N      estimate
+----------------------------------------------
+             1     316        0.5854
+             2     606        0.5941
+             3     900        0.5578
+----------------------------------------------
+last-step change:  -3.63 pp (still moving at threshold .5)
+the estimate is still drifting as reluctant respondents arrive: treat the final
+assumes late responders resemble nonresponders, which holds better for reluctan

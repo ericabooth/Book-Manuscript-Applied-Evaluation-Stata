@@ -6,6 +6,17 @@
 * primary + complementary small-cell suppression in a two-way table.
 * Also builds the cell-size histogram (ch14_kdist.png).
 *
+* Run it from the code/ folder. Parts 5, 7, and 8 put the repository's
+* copies of suppress, rawsweep, and synthgen first on the ado-path; without
+* those folders, the installed copies run.
+*
+* Prerequisites (once), from the authors' GitHub as 01_install.do does:
+*   local gh "https://raw.githubusercontent.com/ericabooth"
+*   foreach p in riskscan suppress synthgen {
+*       net install `p', from("`gh'/`p'-stata-public/main/") replace force
+*   }
+*   rawsweep is in code/rawsweep (part 7 puts that folder on the ado-path).
+*
 * Globals: in the full project $figures comes from code/00_control.do. Defined
 * here only if missing so this file also runs standalone.
 *==============================================================================*
@@ -14,17 +25,15 @@ clear all
 set more off
 set seed 20260704   // no simulation here; fixed for reproducibility
 
-if "$figures" == "" {
-    global root "`c(pwd)'"
-    global figures "$root/figures"
-    capture mkdir "$figures"
-}
+if "$root" == ""    global root "`c(pwd)'"
+if "$figures" == "" global figures "$root/figures"
+capture mkdir "$figures"
 
 *--- 1. Load the stand-in and count people per quasi-identifier cell -----------*
 sysuse nlsw88, clear
 di "N_TOTAL = " _N
 
-* Four quasi-identifiers any partner file would plausibly carry.
+* Four quasi-identifiers any partner file would plausibly include.
 egen cell = group(race married collgrad industry), missing
 bysort cell: gen k = _N
 label var k "people sharing this quasi-id cell"
@@ -50,6 +59,16 @@ preserve
     di "--- CELLS PER BIN ---"
     tabulate kbin
 restore
+
+*--- 3b. The packaged command reproduces the hand computation ----------------*
+* riskscan installs from the authors' GitHub (01_install.do). It runs on the
+* person-level file, so it comes after the restore above.
+* These counts are for industry. For Exercise 2, change industry to
+* occupation here and in the egen line of part 1, and delete the assert.
+riskscan race married collgrad industry
+assert r(cells) == 103 & r(k1) == 24 & r(below) == 87
+* The release gate of Exercise 6:
+if r(below) > 0 display "release held: " r(below) " records in thin cells"
 
 *--- 4. Coarsen industry to 3 groups, recount k=1 -----------------------------*
 * Goods = Ag/Mining/Construction/Manufacturing; Services = trade through
@@ -131,6 +150,15 @@ restore
 *--- 6. Figure: distribution of cell sizes (one dot per cell) ------------------*
 * Plot how many CELLS have each size k. Truncate the long right tail at 30 so
 * the dangerous small-k region is readable; the note states the truncation.
+* First the command as the chapter prints it:
+preserve
+    bysort cell: keep if _n==1
+    gen kplot = min(k, 30)  // pool cells of 30+ at the right
+    histogram kplot, discrete frequency ///
+        xtitle("Cell size k")
+restore
+* Then the styled figure: the same histogram with a title, a note, colors,
+* fuller axis titles, and an x-axis label that marks the pooled bin as 30+.
 preserve
     bysort cell: keep if _n==1        // one row per distinct cell
     gen kplot = min(k, 30)

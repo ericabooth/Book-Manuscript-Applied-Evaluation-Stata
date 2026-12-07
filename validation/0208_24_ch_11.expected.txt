@@ -1,0 +1,21 @@
+...
+mergemap: merge 1:1 pid using build/annual_earnings.dta   (20_link.do line 3)
+    key: pid   pid: long vs long
+    master 2,400 | using 2,327 | matched 2,327 | result 2,400
+    coverage: 97.0% of master matched, 100.0% of using used
+    top unmatched keys: 702252 (1), 701975 (1), 702347 (1)
+    73 master-only kept
+...
+mergemap: merge m:1 county using raw/county_key.dta   (20_link.do line 4)
+    key: county   county: str5 vs str5
+    master 2,400 | using 210 | matched 1,967 | result 1,967
+    coverage: 82.0% of master matched, 100.0% of using used
+    top unmatched keys: 48439 (18), 48431 (16), 48461 (15)
+    433 master-only dropped by keep(match)
+...
+mergemap: drop if missing(earnings)   (30_analyze.do line 3)
+    removed 62 rows (3.2%), 1,905 remaining
+...
+mergemap: keep if cohort >= 2023   (30_analyze.do line 4)
+    removed 612 rows (32.1%), 1,293 remaining
+...

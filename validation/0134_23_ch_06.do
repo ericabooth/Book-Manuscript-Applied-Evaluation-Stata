@@ -1,0 +1,176 @@
+* ----------------------------------------------------------------------------
+* Validation script 0134: 23_ch_06
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 112 (Chapter 5)
+* Runs the block as printed, compares its printed output with the log, then
+* checks the text's claims about it.
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* ==================== Setup the block relies on ====================
+* -- chapter setup
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+
+* -- earlier block 23_ch_04 (23_ch05.tex:75)
+clear
+set seed 20260704
+set obs 48
+egen site = seq(), block(6)      // 8 sites
+bysort site: gen week = _n       // 6 weeks each
+gen rate = 70 + rnormal(0, 6)    // target 70%
+replace rate = rate - 14 if inlist(site,3,6) & week>=4
+replace rate = min(max(rate,0),100)
+* -- earlier block 23_ch_05 (23_ch05.tex:91)
+summarize rate
+local cl = 70
+local sd = r(sd)
+local lcl = `cl' - 2*`sd'
+local ucl = `cl' + 2*`sd'
+gen byte alarm = rate < `lcl'
+
+* ==================== The block as printed =========================
+log using "$VALDIR/block_output.log", text replace name(vblock)
+display "LCL = " %4.1f `lcl'
+format rate %5.2f
+list site week rate if alarm, clean noobs
+* keep the block's r() results for the checks below
+_return hold _vblock
+log close vblock
+
+* Compare the printed output with this run's log: every printed line, with
+* runs of spaces collapsed, must appear in the log. A printed ".../" stands
+* for the start of a path the book shortens. Rule lines (---, +--+) are not
+* compared, nor is the book's "(output omitted)" marker. A printed r(#);
+* line is checked against the return code.
+* A date and time such as 26 Nov 2026 08:15:28 matches any date and time,
+* because it records when the book's run happened.
+* On releases before Stata 19, a printed line with no digits that is not in
+* the log is reported as a header laid out differently, not as a failure
+* (the book says older releases lay out some table headers differently).
+* On those releases case is ignored, and Coef. matches Coefficient and Ho:
+* matches H0:, the older spellings of the same column titles.
+capture program drop _vcompare
+program define _vcompare
+    args logf expf rc ci
+    if "`ci'" == "" local ci 0
+    mata: _vcompare(`"`logf'"', `"`expf'"', `rc', `ci')
+end
+mata:
+string scalar _vnorm(string scalar s)
+{
+    string scalar t
+    t = ustrregexra(s, "\s*\b[0-9]{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4},? [0-9]{2}:[0-9]{2}(:[0-9]{2})?", "<time>")
+    return(strtrim(ustrregexra(t, "\s+", " ")))
+}
+string scalar _vold(string scalar s)
+{
+    string scalar t
+    t = ustrregexra(strlower(s), "\bcoefficient\b", "coef.")
+    return(ustrregexra(t, "\bho:", "h0:"))
+}
+void _vcompare(string scalar logf, string scalar expf, real scalar rc, real scalar ci)
+{
+    string colvector L, E, N, miss, hdr
+    string scalar all, n, m
+    string rowvector pc
+    real scalar i, j, k, p, ok, nchk, older
+    L = cat(logf)
+    E = cat(expf)
+    if (ci) {
+        L = strlower(L)
+        E = strlower(E)
+    }
+    N = J(0, 1, "")
+    all = ""
+    for (i = 1; i <= rows(L); i++) {
+        if (substr(L[i], 1, 2) == "> " & rows(N)) {
+            N[rows(N)] = N[rows(N)] + substr(L[i], 3, .)
+            all = all + substr(L[i], 3, .)
+        }
+        else {
+            N = N \ L[i]
+            all = all + " " + L[i]
+        }
+    }
+    N = N \ L
+    for (i = 1; i <= rows(N); i++) N[i] = _vnorm(N[i])
+    all = _vnorm(all)
+    miss = J(0, 1, "")
+    hdr = J(0, 1, "")
+    older = (st_numscalar("c(stata_version)") < 19)
+    if (older) {
+        for (i = 1; i <= rows(N); i++) N[i] = _vold(N[i])
+        all = _vold(all)
+    }
+    nchk = 0
+    for (i = 1; i <= rows(E); i++) {
+        n = _vnorm(E[i])
+        if (n == "" | ustrregexm(n, "^[-+|=\s.]*$")) continue
+        if (n == "(output omitted)") continue
+        if (ustrregexm(n, "^r\(([0-9]+)\);$")) {
+            if (strtoreal(ustrregexs(1)) != rc) miss = miss \ (n + "   (return code was " + strofreal(rc) + ")")
+            continue
+        }
+        nchk++
+        if (older) n = _vold(n)
+        ok = anyof(N, n) | strpos(all, n) > 0
+        if (!ok & strpos(n, ".../")) {
+            pc = tokens(subinstr(n, ".../", char(1)), char(1))
+            pc = select(pc, pc :!= char(1))
+            for (j = 1; j <= rows(N) & !ok; j++) {
+                p = 1
+                ok = 1
+                for (k = 1; k <= cols(pc); k++) {
+                    m = substr(N[j], p, .)
+                    if (strpos(m, pc[k]) == 0) {
+                        ok = 0
+                        break
+                    }
+                    p = p + strpos(m, pc[k]) + strlen(pc[k]) - 1
+                }
+            }
+        }
+        if (!ok & older & !ustrregexm(n, "[0-9]")) {
+            hdr = hdr \ n
+            continue
+        }
+        if (!ok) miss = miss \ n
+    }
+    for (i = 1; i <= rows(hdr); i++) printf("{txt}  header line laid out differently on this older release: %s\n", hdr[i])
+    printf("{txt}printed output: %f lines compared, %f not found in the log\n", nchk, rows(miss))
+    for (i = 1; i <= rows(miss); i++) printf("{err}  not in log: %s\n", miss[i])
+    if (rows(miss)) exit(error(9))
+}
+end
+* The printed output is in 0134_23_ch_06.expected.txt
+_vcompare "$VALDIR/block_output.log" "$VALDIR/0134_23_ch_06.expected.txt" $VAL_BLKRC
+_return restore _vblock
+
+* ==================== Checks on what the text says =================
+count if alarm
+assert r(N) == 4
+assert inlist(site, 3, 6) & inlist(week, 4, 6) if alarm
+assert !alarm if inlist(site, 3, 6) & week == 5
+
+display as result "VALIDATION PASSED: 23_ch_06"

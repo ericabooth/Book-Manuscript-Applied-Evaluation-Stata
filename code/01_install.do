@@ -40,7 +40,7 @@ if _rc ssc install libjson, replace            // educationdata dependency
 *   googlechart   ch10_googlechart.do, ch12_portal.do
 *   statplot      ch09_graphs.do (with N. J. Cox)
 *   nearmrg       ch06_longitudinal.do
-*   srctag        ch05_datadictionary.do (installs srcfind too)
+*   srctag        ch06_provenance.do (installs srcfind too)
 *   projectbuilder, combineall, datadictionary, reshapehelper (built for the book)
 foreach pkg in webapi googlechart statplot nearmrg srctag ///
     projectbuilder combineall datadictionary reshapehelper {
@@ -48,14 +48,29 @@ foreach pkg in webapi googlechart statplot nearmrg srctag ///
     if _rc ssc install `pkg', replace
 }
 * The rest of the authors' SSC packages the chapters teach:
-*   googlesheets (Ch 11; also needs the OAuth setup in Appendix A),
-*   statashiny and dashboardbuilder (Ch 12), convertanything and importr (Ch 4;
-*   importr needs R with haven or Python with pyreadr to run), surveymap (Ch 5),
-*   editanything and writeinput (Ch 15).
-foreach pkg in googlesheets statashiny dashboardbuilder convertanything ///
+*   statashiny (Ch 12), convertanything and importr (Ch 4; importr needs R
+*   with haven or Python with pyreadr to run), surveymap (Ch 5), and
+*   editanything and writeinput (Ch 15). dashboardbuilder (Ch 12) installs
+*   from GitHub below.
+foreach pkg in statashiny convertanything ///
     importr surveymap editanything writeinput {
     capture which `pkg'
     if _rc ssc install `pkg', replace
+}
+
+* Appendix C prints one loop for all eighteen of the authors' SSC packages
+* that install with ssc install, validemail included, which no companion
+* do-file calls. Set all_ssc to 1 to run that loop as printed.
+local all_ssc 0
+if `all_ssc' {
+foreach pkg in webapi googlechart statashiny          ///
+    projectbuilder combineall convertanything           ///
+    datadictionary reshapehelper statplot srctag        ///
+    surveymap nearmrg validemail writeinput             ///
+    editanything usepackage importr mergemap {
+    capture which `pkg'
+    if _rc ssc install `pkg', replace
+}
 }
 
 *--- The book's own packages on GitHub ----------------------------------------*
@@ -68,17 +83,47 @@ foreach pkg in cxchangelog rateshrink conformalpred hlmr2 peermatch roisim ///
     capture which `pkg'
     if _rc net install `pkg', from("`gh'/`pkg'-stata-public/main/") replace force
 }
-* datadeposit's repository also holds its R and Python packages, so its name
-* has no -stata-public suffix. R is optional (it writes the .rds copy).
+* googlesheets (Chapter 11) also installs from GitHub, as its box shows. It
+* needs Stata 17 or later and the one-time sign-in of Appendix A. The check
+* looks for one of its helper files, so an incomplete earlier copy is replaced.
+if c(stata_version) >= 17 {
+    capture which _gs_expandtilde
+    if _rc net install googlesheets, ///
+        from("`gh'/googlesheets-stata-public/main/") replace force
+}
+* dashboardbuilder (Chapter 12) also installs from GitHub, because SSC still
+* serves version 1.3.1 and Chapter 12 needs 1.3.5 or later. The check reads
+* the version line of any installed copy, so an older SSC copy is replaced.
+local dbver 0
+capture findfile dashboardbuilder.ado
+if !_rc {
+    tempname fh
+    file open `fh' using "`r(fn)'", read text
+    file read `fh' line
+    file close `fh'
+    if regexm(`"`line'"', "version ([0-9]+)\.([0-9]+)\.([0-9]+)") {
+        local dbver = 10000*real(regexs(1)) + 100*real(regexs(2)) ///
+            + real(regexs(3))
+    }
+}
+if `dbver' < 10305 net install dashboardbuilder, ///
+    from("`gh'/dashboardbuilder-stata-public/main/") replace force
+* The R and Python versions of datadeposit are in the same repository, so its
+* name has no -stata-public suffix. R is optional (it writes the .rds copy).
 capture which datadeposit
 if _rc net install datadeposit, from("`gh'/datadeposit/main/") replace force
 
-* webdoc2 (Chapter 12) needs Ben Jann's webdoc first; net get copies its
-* editable Bootstrap header.html into the current folder (optional to edit).
-capture which webdoc
-if _rc ssc install webdoc, replace
+* webdoc2 (Chapter 12) needs Ben Jann's webdoc first. These are the lines of
+* the projectbuilder box in Chapter 2. The net get line is optional: it copies
+* the editable header.html into the current folder, and without it webdoc2
+* uses an identical built-in header.
 capture which webdoc2
-if _rc net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace force
+if _rc {
+    capture which webdoc
+    if _rc ssc install webdoc
+    net install webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
+    net get     webdoc2, from("`gh'/webdoc2-stata-public/main/") replace
+}
 * mergemap (Chapter 6):
 capture which mergemap
 if _rc ssc install mergemap, replace
@@ -87,6 +132,16 @@ if _rc ssc install mergemap, replace
 if c(stata_version) >= 17 {
     capture which sparkta2
     if _rc net install sparkta2, from("`gh'/sparkta2-stata-public/main/") replace force
+}
+
+*--- Record what the GitHub installs gave you ---------------------------------*
+* The GitHub packages install from each repository's main branch, which has
+* no release tag, so a later install can bring a newer version. -which- prints
+* the version line of each; note them, and freeze the files in $root/ado at a
+* milestone (Chapter 2, "Keeping package versions fixed").
+foreach pkg in cxchangelog rateshrink conformalpred hlmr2 peermatch roisim ///
+    suppress riskscan undummy synthgen peerpick dashboardbuilder datadeposit {
+    capture noisily which `pkg'
 }
 
 di as result "Package setup complete."

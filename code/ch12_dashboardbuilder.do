@@ -20,11 +20,18 @@
 *   or googlesheets (Ch.11); webdoc2 (Ch.12) can embed the finished page in a
 *   portal with one wdiframe line.
 *
-* PREREQUISITE (once; SSC):
-*   ssc install dashboardbuilder
+* PREREQUISITE (once): dashboardbuilder 1.3.5 or later, from GitHub as the
+* box in Chapter 12 shows:
+*   local gh "https://raw.githubusercontent.com/ericabooth"
+*   net install dashboardbuilder, ///
+*       from("`gh'/dashboardbuilder-stata-public/main/") replace force
+*   In December 2026 SSC serves 1.3.1, so install from GitHub. Releases
+*   before 1.3.5 draw an empty box above the first panel, and releases
+*   before 1.3.3 store r(bytes) as text, which makes the asserts below stop
+*   with a type mismatch. The version check at the top of the file stops
+*   with the install lines above if an older release is installed.
 *   Requires Stata 16+ and a Python 3 visible to Stata (standard library only).
-*   Verified 2026-12-02 with dashboardbuilder 1.3.5 on StataNow 19.5 (1.3.4
-*   also works; it draws an empty box above the first panel) and 1.3.4 on
+*   Verified 2026-12-06 with dashboardbuilder 1.3.5 on StataNow 19.5 and on
 *   Stata 16.1 (with -set python_exec- pointing at a Python 3.12).
 *
 * Adapted from the package's own example_dashboardbuilder.do (Eric A. Booth),
@@ -35,9 +42,34 @@ version 16
 clear all
 set more off
 
-* All outputs land here, next to this do-file
-local OUT "dashboards"
-capture mkdir "`OUT'"
+* Version check: read the "*! version" line of the installed ado-file and
+* stop with the install lines if it is older than 1.3.5.
+capture findfile dashboardbuilder.ado
+if _rc {
+    display as error "dashboardbuilder is not installed"
+    local dbv 0
+}
+else {
+    tempname fh
+    file open `fh' using "`r(fn)'", read text
+    file read `fh' line
+    file close `fh'
+    local dbv 0
+    if regexm(`"`macval(line)'"', "version +([0-9]+)\.([0-9]+)\.([0-9]+)") {
+        local dbv = 10000*real(regexs(1)) + 100*real(regexs(2)) + real(regexs(3))
+    }
+}
+if `dbv' < 10305 {
+    display as error "ch12_dashboardbuilder.do needs dashboardbuilder 1.3.5 or later."
+    display as error "The SSC copy is older; install it from GitHub:"
+    display as error `"  local gh "https://raw.githubusercontent.com/ericabooth""'
+    display as error `"  net install dashboardbuilder, from("\`gh'/dashboardbuilder-stata-public/main/") replace force"'
+    exit 499
+}
+
+* Both builds write into dashboards/, next to this do-file. -build- does not
+* create the folder, so the first block makes it. -noopen- keeps -build- from
+* opening each page in the browser (it does so by default).
 
 * ============================================================================
 * DASHBOARD 1 -- the two-minute build: init -> panel -> panel -> build
@@ -50,15 +82,69 @@ dashboardbuilder init , title("Auto quick look") ///
 dashboardbuilder panel bar , x(foreign) y(price) ///
     title("Domestic cars cost less on average") ///
     ytitle("mean price (USD)")
-dashboardbuilder panel table , title("The numbers behind the chart")
-dashboardbuilder build using "`OUT'/auto_quick.html", replace
+dashboardbuilder panel table , ///
+    title("The numbers behind the chart")
+capture mkdir "dashboards"
+dashboardbuilder build using ///
+    "dashboards/auto_quick.html", replace noopen
+di "built: " r(file) " (" r(bytes) " bytes)"
 
-* r() is the build receipt: file, bytes, panel count
-di as txt "built: " as res r(file) as txt " (" as res r(bytes) as txt " bytes)"
-local bytes1 = r(bytes)
-capture confirm file "`OUT'/auto_quick.html"
+* r() is the build receipt: file, bytes, panel count. The size and the panel
+* count are numbers, so the size can be tested directly.
+assert r(bytes) > 20000
+capture confirm file "dashboards/auto_quick.html"
 assert _rc == 0
-assert `bytes1' > 20000
+
+* ============================================================================
+* DASHBOARD 2a -- the chapter's excerpt, line for line, with the steps the
+* text tells you to add: the rate lines after sysuse census, the same three
+* rate lines for the United States row after its collapse, and the keep,
+* rename, reshape, and label lines before the compare panel. It writes the
+* same file that the full build below then rebuilds with its extra panels,
+* subtitle, notes, callout, and source line.
+* ============================================================================
+sysuse census, clear
+gen double death_rt = 1000 * death    / pop
+gen double marr_rt  = 1000 * marriage / pop
+gen double div_rt   = 1000 * divorce  / pop
+label var pop      "Population"
+label var medage   "Median age (years)"
+label var death_rt "Deaths per 1,000"
+label var marr_rt  "Marriages per 1,000"
+label var div_rt   "Divorces per 1,000"
+
+* the reference row, then the dashboard registration
+preserve
+    collapse (rawsum) pop death marriage divorce ///
+        (mean) medage [aw=pop]
+    gen double death_rt = 1000 * death    / pop
+    gen double marr_rt  = 1000 * marriage / pop
+    gen double div_rt   = 1000 * divorce  / pop
+    gen str28 state = "United States"
+    tempfile us
+    save `us'
+restore
+append using `us'
+
+dashboardbuilder init , title("State explorer") ///
+    selector(state) sellabel("Choose a state") ///
+    refvalue("United States")
+dashboardbuilder tab , name(today) label("Where states stand")
+dashboardbuilder tab , name(rank)  label("Rankings")
+dashboardbuilder panel kpi , tab(today) ///
+    values(pop medage death_rt) title("Headline numbers")
+keep state death_rt marr_rt div_rt
+rename (death_rt marr_rt div_rt) (v1 v2 v3)
+reshape long v, i(state) j(metric)
+label define metric 1 "Deaths per 1,000" 2 "Marriages per 1,000" 3 "Divorces per 1,000"
+label values metric metric
+dashboardbuilder panel compare , tab(today) x(metric) y(v) ///
+    title("Vital rates vs. the United States")
+dashboardbuilder build using ///
+    "dashboards/state_explorer.html", replace pdf noopen
+di "built: " r(file) " (" r(bytes) " bytes)"
+assert r(npanels) == 2
+assert abs(v - 8.7) < .05 if state == "United States" & metric == 1
 
 * ============================================================================
 * DASHBOARD 2 -- the benchmark explorer: selector + reference unit + tabs
@@ -143,14 +229,14 @@ dashboardbuilder describe        // show the registered plan before building
 
 * -pdf- adds the offline Save-as-PDF button; we skip -truepdf- (CDN at view
 * time) so the page stays fully self-contained.
-dashboardbuilder build using "`OUT'/state_explorer.html", replace pdf ///
+dashboardbuilder build using ///
+    "dashboards/state_explorer.html", replace pdf noopen ///
     callout("A teaching example on 1980 census extracts; the point is the layout, not the vintage.") ///
     sourcenote("Source: sysuse census (1980 US census extract shipped with Stata).")
 
-di as txt "built: " as res r(file) as txt " (" as res r(bytes) as txt " bytes)"
-local bytes2 = r(bytes)
-capture confirm file "`OUT'/state_explorer.html"
+di "built: " r(file) " (" r(bytes) " bytes)"
+assert r(bytes) > 30000
+capture confirm file "dashboards/state_explorer.html"
 assert _rc == 0
-assert `bytes2' > 30000
 
-di as txt _n "ch12_dashboardbuilder.do complete: 2 dashboards in ./`OUT'/"
+di as txt _n "ch12_dashboardbuilder.do complete: 2 dashboards in ./dashboards/"

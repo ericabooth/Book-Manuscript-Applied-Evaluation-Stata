@@ -1,26 +1,25 @@
 *==============================================================================*
 * ch11_tables.do  --  Chapter 11: delivering through spreadsheets
-* The reproducible-reporting thesis made physical:
+* One run of the models feeds two deliverables:
 *   (a) simulate a workforce program's participant earnings dataset,
-*   (b) estimate a simple earnings model by cohort,
-*   (c) write a booktabs-FREE LaTeX table fragment with -esttab-,
-*       which the book -\input-s directly (no hand editing), and
-*   (d) show the -putexcel- path that ships the same table to Excel.
+*   (b) estimate a dose-only model and a model with controls,
+*   (c) write the LaTeX table body with -esttab- (plain \hline rules, no
+*       booktabs) and wrap it in the tabular the book reads with \input, and
+*   (d) write the same estimates to an Excel tab with -putexcel-.
 * The earnings data are SIMULATED with seed 20260704 (labeled so in text).
+* Needs: estout (esttab and eststo), which 01_install.do installs.
+* Run it from code/, or after 00_control.do. Writes clean/ch11_earnings.dta,
+* and output/ch11_wage_body.tex, ch11_wage_table.tex, and summary.xlsx.
 *==============================================================================*
-* Globals defined locally so this file runs standalone; in the full book
-* project they are set once by code/00_control.do instead.
-global root    "`c(pwd)'"
-global raw     "$root/raw"
-global clean   "$root/clean"
-global output  "$root/output"
-global figures "$root/figures"
-capture mkdir "$raw"
+* Paths: in the full project these come from code/00_control.do. They are
+* defined here (only if missing) so this file also runs standalone.
+if "$root" == "" global root "`c(pwd)'"
+if "$clean" == "" global clean "$root/clean"
+if "$output" == "" global output "$root/output"
 capture mkdir "$clean"
 capture mkdir "$output"
-capture mkdir "$figures"
 
-version 18
+version 16                     // written for Stata 16 or newer
 clear all
 set more off
 set linesize 90
@@ -59,21 +58,22 @@ di "---MODEL 2 KEY COEFFICIENTS---"
 esttab m2, se b(%9.1f) se(%9.1f) nostar noobs ///
     keep(hours exper female)
 
-*--- (c) Write a booktabs-FREE LaTeX fragment the book -\input-s --------------*
-* -esttab- writes the .tex; the book ingests exactly what this line produced.
-* No -booktabs- option -> plain \hline rules, matching the book's table style.
+*--- (c) The LaTeX table the book reads with \input -------------------------*
+* No -booktabs- option, so the rules are plain \hline, the book's table style.
 local frag "ch11_wage_table.tex"
-* Step 1: -esttab- writes the table body (rows only) with -fragment-.
-* Force a .tex target so esttab emits LaTeX, not fixed-format text.
-local body "$output/ch11_wage_body.tex"
-esttab m1 m2 using "`body'", replace fragment ///
-    label collabels(none) nonotes nostar ///
-    nobaselevels b(%9.1f) se(%9.1f) ///
-    stats(N r2, fmt(%9.0fc %9.3f) ///
-        labels("Participants" "R-squared")) ///
-    order(hours exper female) ///
-    varlabels(_cons Constant) ///
+* Step 1: -esttab- writes the table body (rows only) with -fragment-. These
+* are the lines printed in the chapter. The .tex extension makes esttab
+* write LaTeX rather than fixed-format text.
+esttab m1 m2 using "$output/ch11_wage_body.tex", ///
+    replace fragment label collabels(none)      ///
+    nonotes nostar nobaselevels                 ///
+    b(%9.1f) se(%9.1f)                          ///
+    stats(N r2, fmt(%9.0fc %9.3f)                ///
+        labels("Participants" "R-squared"))      ///
+    order(hours exper female)                    ///
+    varlabels(_cons Constant)                    ///
     mtitle("Dose only" "Dose + controls")
+local body "$output/ch11_wage_body.tex"
 
 * Step 2: wrap that body in a complete, self-contained -tabular- with
 * plain \hline rules, so the book -\input-s one ready-to-typeset file.
@@ -97,7 +97,7 @@ file close `fh'
 di "---FRAGMENT WRITTEN---"
 type "$output/`frag'"
 
-*--- (d) The same numbers, shipped to Excel with -putexcel- ------------------*
+*--- (d) The same numbers, written to Excel with -putexcel- ------------------*
 * Exactly the block printed in Chapter 11: restore the controlled model first,
 * so _b[] and e() come from m2 and not from whatever ran last. Every value cell
 * reads a stored result; no number is typed.

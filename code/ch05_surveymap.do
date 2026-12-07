@@ -4,7 +4,8 @@
 * refuse. -misstable- cannot tell them apart; -surveymap- can.
 * Requires: surveymap (ssc install surveymap; see 01_install.do).
 * Globals normally live in code/00_control.do; they are defined here only if
-* missing, so this file also runs on its own from the code/ folder.
+* missing, so this file also runs on its own from the code/ folder. It works
+* in a temporary folder and returns to the starting folder at the end.
 if "$figures" == "" global figures "`c(pwd)'/figures"
 capture mkdir "$figures"
 clear all
@@ -15,63 +16,19 @@ version 16.0
 * doubled slash that some path handling downstream does not survive.  Trim it.
 local tmp "`c(tmpdir)'"
 if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+local code "`c(pwd)'"
 local work "`tmp'/ch05_surveymap"
 capture mkdir "`work'"
 cd "`work'"
 
-* ---- a 6-month follow-up survey with two skip patterns ---------------------
-set seed 20260829
-quietly {
-    set obs 900
-    generate int resp_id = 1000 + _n
-    label variable resp_id "Respondent id"
-
-    label define yn 0 "No" 1 "Yes"
-
-    * a few break off at the door; everything below is asked of consenters
-    generate byte consent = runiform() < 0.96
-    label values consent yn
-    label variable consent "Consented"
-
-    generate byte employed = .
-    replace employed = runiform() < 0.62 if consent == 1
-    label values employed yn
-    label variable employed "Working for pay"
-
-    * asked ONLY of the employed: blanks here are routing
-    generate int hours = .
-    replace hours = round(rnormal(36, 8))     if employed == 1
-    replace hours = .a if employed == 1 & runiform() < 0.04
-    label variable hours "Weekly hours"
-
-    generate float wage = .
-    replace wage = round(17 + 6*runiform(), .25) if employed == 1
-    replace wage = .a if employed == 1 & runiform() < 0.11
-    label variable wage "Hourly wage"
-
-    * asked ONLY of the not-employed
-    generate byte searching = .
-    replace searching = runiform() < 0.71 if employed == 0
-    label values searching yn
-    label variable searching "Looked for work"
-
-    * asked of every consenter
-    generate byte useful = .
-    replace useful = 1 + int(5*runiform()) if consent == 1
-    replace useful = .a if consent == 1 & runiform() < 0.03
-    label variable useful "Training useful"
-
-    * asked of every consenter, and heavily refused: blanks here are refusal
-    generate long hh_income = .
-    replace hh_income = round(exp(rnormal(10.6, .5))) if consent == 1
-    replace hh_income = .a if consent == 1 & runiform() < 0.34
-    label variable hh_income "Household income"
-
-    compress
-    save followup.dta, replace
-}
+* ---- the follow-up survey: ch05_demo_inputs.do simulates it -----------------
+* (a 6-month follow-up with two skip patterns; it also writes the crosswalks,
+* staff waves, and staff extract of the next sections, which this file does
+* not use)
+do "`code'/ch05_demo_inputs.do"
 
 * ---- 1. the naive read: two items, both look broken ------------------------
+use followup.dta, clear
 misstable summarize wage hh_income
 
 * ---- 2. the decomposition -------------------------------------------------
@@ -84,6 +41,29 @@ assert r(N)       == 900
 assert r(N_gates) == 1
 * every respondent lands in exactly one of answered/declined/not shown
 assert r(N_unbalanced) == 0
+
+* ---- the box's sequence, as printed: scan, draw, band, export --------------
+use followup.dta, clear
+surveymap, branch(employed) out("followup_journal.tsv") replace
+surveymap draw                       // the flow map, in your browser
+surveymap band, saving("bands.png")  // one column per item, any length
+surveymap export, saving("tracker.xlsx") replace
+
+* ---- two denominators: the receipt's and a flow-map lane's -----------------
+* the inputs: wage answers, the sample, the employed lane
+quietly count if !missing(wage)
+local n_answered = r(N)
+local N = _N
+quietly count if employed == 1
+local nlane = r(N)
+* what the receipt reports, for item v of N respondents in scope
+local pct = 100 * `n_answered' / `N'          //  wage: 100 * 457 / 900 = 50.8%
+
+* what a lane of the flow map reports, for a lane of size nlane
+local rt  = 100 * `n_answered' / `nlane'      //  wage: 100 * 457 / 514 = 88.9%
+display "wage: " %4.1f `pct' "% of the sample, " %4.1f `rt' "% of the employed"
+assert abs(`pct' - 50.8) < .05 & abs(`rt' - 88.9) < .05
+
 
 * ---- 3. the two figures ----------------------------------------------------
 * the band chart: one column per item, any instrument length, one page
@@ -104,4 +84,18 @@ restore
 copy "ch05_surveymap_band.png" "$figures/ch05_surveymap_band.png", replace
 copy "ch05_surveymap_flow.png" "$figures/ch05_surveymap_flow.png", replace
 
+* ---- a delivered file with id, sampling, admin, and verbatim columns -------
+* (after the figures, because this scan writes its own journal). The follow-up
+* file has none of these columns, so the printed block adds a stand-in for each.
+preserve
+    generate byte sample_stratum = mod(resp_id, 3)
+    generate byte interviewer = mod(resp_id, 7)
+    generate str30 why_text = "open-ended answer" if consent == 1
+    surveymap, branch(employed) nostrings ///
+        exclude(resp_id sample_stratum interviewer) replace
+    assert r(K_items) == 7 & r(N_unbalanced) == 0
+restore
+
+* back to the folder the file started in (code/)
+cd "`code'"
 di as res "ch05_surveymap.do: ALL CHECKS PASSED"

@@ -10,10 +10,7 @@
 * preserve/restore before handing it back in r(cmd) and $reshapehelper_cmd.
 *
 * PREREQUISITE (once):  ssc install reshapehelper
-*   The chapter figure is from version 1.0.2. If SSC still serves an older
-*   version, the public repo has the current one:
-*   net install reshapehelper, ///
-*     from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/") replace force
+*   The chapter figure is from the SSC release, version 1.0.0.
 *==============================================================================*
 version 16
 clear all
@@ -53,7 +50,7 @@ input int site int year served
 102 2021  90
 102 2022 110
 end
-reshapehelper, to(wide)
+reshapehelper, to(wide) i(site) j(year)
 di as txt "status = " as res "`r(status)'"
 di as txt "diagnosis: " as res `"`r(diagnosis)'"'
 * here the repeat is an exact duplicate row, so:

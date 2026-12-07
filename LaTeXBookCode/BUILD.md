@@ -15,6 +15,12 @@ pdflatex -interaction=nonstopmode main.tex
 
 Edit the chapter files in `src/chapters/`, never `main.tex`: the assemble step overwrites it.
 
+Chapter 11 reads its regression table from `LaTeXBookCode/ch11_wage_table.tex`, a copy of the file `code/ch11_tables.do` writes. After rerunning that do-file, copy the new table in before compiling:
+
+```bash
+cp ../code/output/ch11_wage_table.tex .
+```
+
 ## When biber will not run
 
 The book uses biblatex 3.17, which needs biber 2.17. On some Macs neither available biber works:

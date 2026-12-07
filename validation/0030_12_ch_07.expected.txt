@@ -1,0 +1,22 @@
+projectbuilder: scaffolding .../CountyBudgets
+projectbuilder: copied 2 file(s) from drop into 01_raw/
+projectbuilder: converting 01_raw/ -> 01_raw/_converted/ ...
+projectbuilder: appending converted files -> 02_cleaned/CountyBudgets_analytic.
+> dta ...
+------------------------------------------------------------------
+projectbuilder OK  (v2.0.1)
+  Project       : CountyBudgets
+  Location      : .../CountyBudgets
+  Description   : County budget CSVs, one per FY
+  Source URL    : (none recorded)
+  Raw files     : 2
+  Converted     : 2
+  Outcomes      : total_spend
+  Over          : dept
+  Descsave      : no
+  Topic         : (not recorded)
+  Public-facing : unsure
+  Timeline      : (not recorded)
+  Other notes   : (not recorded)
+  Mode          : fresh scaffold
+------------------------------------------------------------------

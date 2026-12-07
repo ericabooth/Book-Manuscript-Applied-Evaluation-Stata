@@ -1,19 +1,31 @@
 *==============================================================================*
 * ch05_monitoring.do  --  Chapter 5: watching response rates while a survey is
 * alive, and reporting a Likert battery as percent agree.
-* SIMULATED data (set seed 20260704). Two parts:
+* SIMULATED data (set seed 20260704). Parts, in the order they run:
 *   (1) 8 sites x 6 weeks of response rates -> small-multiples control chart
 *       (ch05_monitor.png) + an alert list of flagged site-weeks.
-*   (2) a 5-item coaching-satisfaction battery -> Cronbach's alpha + a
-*       percent-agree (top-two-box) table by site.
+*   (2) a 5-item coaching-satisfaction battery -> Cronbach's alpha,
+*       likertscale, and a percent-agree (top-two-box) table by site.
+*   (z) the careless-response screens (400 simulated responses).
+*   (y) reachcheck on the nlsw88 data.
+*   (x) surveypull dry runs for REDCap and Qualtrics.
+*   (n) nonresponse on a simulated frame of 2,000.
+*   (l) loebias on 900 simulated responses.
+*   (t) surveytracker: two waves logged, a repeated wave refused.
+*   (g) the Google Form template: skipped until you replace KEY.
+*   (u) undummy on the auto data (needs undummy; see 01_install.do;
+*       skipped with a message when it is not installed).
+* The commands in the code/ subfolders (likertscale, reachcheck, surveypull,
+* nonresponse, loebias, surveytracker) go on the ado-path from code/, so run
+* this file from the code/ folder.
 * No API key or platform access required; everything is generated locally.
 *==============================================================================*
-* Globals normally live in code/00_control.do; they are defined here so this
-* file runs standalone. Point them at your own project folders.
-global figures "`c(pwd)'/figures"
+* Globals normally live in code/00_control.do; they are defined here only if
+* missing, so this file also runs standalone from the code/ folder.
+if "$figures" == "" global figures "`c(pwd)'/figures"
 capture mkdir "$figures"
 
-version 17
+version 16
 set more off
 
 *==============================================================================*
@@ -29,7 +41,7 @@ replace rate = rate - 14 if inlist(site,3,6) & week>=4   // two laggards
 replace rate = min(max(rate,0),100)
 
 *--- Control limits from the process (2 SD around the 70% target) -------------*
-quietly summarize rate
+summarize rate
 local cl  = 70
 local sd  = r(sd)
 local lcl = `cl' - 2*`sd'
@@ -83,8 +95,6 @@ gen respq = siteq + rnormal(0,0.7)   // person-level latent satisfaction
 
 * 5 correlated items on a 1..5 Likert scale; item difficulty varies so the
 * rank order (Q3 easiest, Q4 hardest) is stable across sites.
-local diff3 =  0.35
-local diff4 = -0.35
 forvalues i = 1/5 {
     local d = 0
     if `i'==3 local d =  0.35
@@ -116,7 +126,7 @@ forvalues i = 1/5 {
     replace agree`i' = 100*agree`i'
 }
 di as txt _n "==== PERCENT AGREE BY SITE (top-two-box) ===="
-table site, statistic(mean agree1 agree2 agree3 agree4 agree5)
+tabstat agree1 agree2 agree3 agree4 agree5, by(site) statistics(mean) format(%5.1f)
 
 di as txt _n "==== SCALE MEAN (1-5) BY SITE ===="
 tabstat scalemean, by(site) statistics(mean) format(%4.2f)
@@ -225,6 +235,46 @@ capture noisily surveytracker using "`trk'", wave(2026w1)
 assert _rc == 110
 di "SURVEYTRACKER_DEMO_OK"
 restore
+
+*==============================================================================*
+* (g) The Google Form template of "Pulling responses automatically".
+*     A TEMPLATE: replace KEY with your sheet's ID (the long string between
+*     /d/ and /edit in its address) and the two printed lines run. Left as it
+*     is, the address has no sheet ID, so the import is skipped with a message.
+*==============================================================================*
+local sheet "https://docs.google.com/spreadsheets/d/KEY"
+* a sheet ID runs to about 44 characters; the 3-letter placeholder does not
+if strlen("`sheet'") < 60 {
+    display as txt "(g) skipped: replace KEY with your sheet's ID to read it"
+}
+else {
+    import delimited "`sheet'/export?format=csv&gid=0", ///
+        varnames(1) encoding("utf-8") clear
+    describe, short
+}
+
+*==============================================================================*
+* (u) undummy: the round trip printed in "Recombining mutually exclusive
+*     indicator columns" (one split, one recombine). undummy installs from
+*     the authors' GitHub (01_install.do). Without it, the part is skipped
+*     with a message, so a scheduled run of this file still reaches DONE.
+*==============================================================================*
+capture which undummy
+if _rc {
+    display as txt "(u) skipped: install undummy (see 01_install.do)"
+}
+else {
+    sysuse auto, clear
+    tab foreign, gen(fd)
+    undummy fd1 fd2, generate(origin) varnames
+    tabulate origin
+    * the two dummies are dropped; origin is labeled with their names
+    capture confirm variable fd1
+    assert _rc
+    local lab : value label origin
+    assert "`: label `lab' 1'" == "fd1" & "`: label `lab' 2'" == "fd2"
+    di "UNDUMMY_DEMO_OK"
+}
 
 
 di "DONE"

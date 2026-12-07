@@ -1,5 +1,6 @@
 * test_reachcheck.do -- behavioral contract for reachcheck
-* run: stata-mp -b do test_reachcheck.do ; grep for ALL TESTS PASSED
+* run it from this folder: stata-se -b do test_reachcheck.do
+* (swap stata-se for your executable), then look for ALL TESTS PASSED
 clear all
 adopath ++ "`c(pwd)'"
 set varabbrev off

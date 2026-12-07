@@ -12,19 +12,21 @@
 * Also reports the before/after means behind the run-chart table.
 * Needs statplot 1.3.3 or later (ssc install statplot) and coefplot.
 *
-* Paths: in the full project these come from code/00_control.do. They are
-* defined here (only if missing) so this file also runs standalone.
+* Paths: in the full project $root, $clean, and $figures come from
+* code/00_control.do. Each is defined here only if missing, so the control
+* file's values win under run_all and this file also runs standalone.
+* Part (7) saves its input data as ch09_likert_input.dta in $clean.
 *==============================================================================*
 
 version 16                     // written for Stata 16 or newer
 clear all
 set more off
 
-if "$figures" == "" {
-    global root "`c(pwd)'"
-    global figures "$root/figures"
-    capture mkdir "$figures"
-}
+if "$root" == "" global root "`c(pwd)'"
+if "$clean" == "" global clean "$root/clean"
+if "$figures" == "" global figures "$root/figures"
+capture mkdir "$clean"
+capture mkdir "$figures"
 
 *--- (a) Data-ink, before and after -------------------------------------------*
 * The same finding -- mean hourly wage by occupation -- drawn badly then well.
@@ -59,7 +61,7 @@ di "INK_OK"
 * The union coefficient across three outcomes, one panel each, each with its own zero line.
 sysuse nlsw88, clear
 foreach y in wage hours ttl_exp {
-    quietly regress `y' union age collgrad south
+    regress `y' union age collgrad south
     estimates store m_`y'
 }
 local t1 "Wage (dollars per hour)"
@@ -125,7 +127,6 @@ di "DIFF        = " %4.1f `post' - `pre'
 sysuse nlsw88, clear
 statplot wage, over(occupation) ci sort descending wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)") ///
-    name(statplot_occ, replace) ///
     note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(vsmall))
 graph export "$figures/ch09_statplot.png", replace width(2400)
 * plotted numbers for the caption (top, bottom, and the widest-CI category)
@@ -142,8 +143,7 @@ sysuse nlsw88, clear
 statplot union married never_married collgrad ///
     south smsa c_city, ///
     percent sort descending wrap(12) ///
-    ytitle("percent of respondents") ///
-    name(statplot_snap, replace)
+    ytitle("percent of respondents")
 graph export "$figures/ch09_statplot2.png", replace width(2400)
 * freeze the plotted numbers: each bar = mean x 100 on its own nonmissing N
 quietly summarize smsa
@@ -171,8 +171,7 @@ statplot married never_married south smsa c_city ///
     headings(married = "{bf:Family}" ///
              south = "{bf:Location}" ///
              union = "{bf:Work and education}") ///
-    xtitle("percent of respondents") frame(snapshot) ///
-    name(statplot_tmpl, replace)
+    xtitle("percent of respondents") frame(snapshot)
 graph export "$figures/ch09_statplot3.png", replace width(2400)
 * the resultsset is a dataset: format it, list it, reuse it
 frame snapshot: format mean %9.1f
@@ -186,8 +185,6 @@ frame snapshot {
     assert _N == 7
 }
 di "STATPLOT_TEMPLATE_OK"
-
-di "DONE"
 
 *==============================================================================*
 * (7) Diverging Likert bar in native Stata (ILLUSTRATIVE data). Three survey
@@ -223,13 +220,19 @@ label values item item
 * every item's shares must sum to 100 before any edge is computed
 bysort item: egen total = total(share)
 assert total == 100
+drop total
+* the chapter's block starts from this file
+save "$clean/ch09_likert_input", replace
 
-* left edge of the first segment: minus (both disagree levels + half neutral)
-bysort item (level): egen left = total(cond(level < 3, share, ///
-                                       cond(level == 3, share/2, 0)))
+* the chapter's block, as printed: the left edge of the first segment is
+* minus (both disagree levels + half neutral), and the neutral segment must
+* straddle zero
+use "$clean/ch09_likert_input", clear
+bysort item (level): egen left = ///
+    total(cond(level < 3, share,   ///
+          cond(level == 3, share/2, 0)))
 bysort item (level): gen hi = sum(share) - left
 gen lo = hi - share
-* the neutral segment must straddle zero
 assert abs(lo + hi) < 1e-6 if level == 3
 
 twoway (rbar lo hi item if level == 1, horizontal barwidth(.6) ///
@@ -263,3 +266,5 @@ assert net == 10  if item == 1
 assert net == -44 if item == 2
 assert net == -16 if item == 3
 di "LIKERT_DIVERGING_OK"
+
+di "DONE"

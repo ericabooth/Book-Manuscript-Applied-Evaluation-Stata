@@ -1,0 +1,17 @@
+oldname,newname,firstyear,lastyear
+hrs_weekly,hours,2021,2021
+
+      cmethod(append) directory("TWCwages/01_raw/_converted") ///
+      filetype(dta) map("renames.csv") replace
+Converted Files in Directory: TWCwages/01_raw/_converted
+Combined File: TWCwages/02_cleaned/TWCwages_analytic.dta
+
+Harmonization table (X = data present in that year):
+
+variable                  2019  2020  2021
+------------------------------------------
+id                           X     X     X
+wage                         X     X     X
+hours                        X     X     X
+
+combineall: 3 file(s), 120 observations, 4 variables, years 2019 2020 2021

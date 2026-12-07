@@ -42,4 +42,25 @@ assert top3 == m3
 capture noisily likertscale q1 q2, index(idx3)
 assert _rc != 0
 
+* --- (5) 1.0.1: a partial respondent stays in; one who answered nothing does not
+drop idx3 top1-top3
+replace q1 = . in 1/2
+replace q2 = . in 1
+foreach v of varlist q3 q4 q5 {
+    replace `v' = . in 2
+}
+replace q1 = . in 3
+replace q2 = . in 3
+replace q3 = . in 3
+replace q4 = . in 3
+replace q5 = . in 3
+likertscale q1 q2 q3 q4 q5, genstub(pm) index(pmidx) noreport
+assert r(N) == 199
+assert !missing(pmidx) in 1/2
+assert missing(pmidx) in 3
+egen chk = rowmean(q1 q2 q3 q4 q5)
+assert abs(pmidx - chk) < 1e-9 if !missing(pmidx)
+assert missing(pm1) in 1/2
+assert !missing(pm3) in 1
+
 di as res "ALL TESTS PASSED"

@@ -1,0 +1,38 @@
+* ----------------------------------------------------------------------------
+* Validation script 0595: 60_ap_01__claim3
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Claim: prose claim (audit 2026-12-05): text (Appendix C): "srctag (with
+* srcfind)"; "One SSC package installs both commands". Validated 19.5 (clean
+* room).
+* Run with run_all.sh, which starts this file in a new empty folder and
+* sets BOOKROOT to the book repository. The script passes only if it
+* reaches its last line.
+* ----------------------------------------------------------------------------
+clear all
+set more off
+set varabbrev off
+local bookroot : env BOOKROOT
+if `"`bookroot'"' == "" {
+    display as error "set the environment variable BOOKROOT to the book repository folder"
+    exit 198
+}
+global BOOKROOT `"`bookroot'"'
+global VALDIR `"`c(pwd)'"'
+global VAL_BLKRC 0
+* A new, empty package folder for this run only
+capture mkdir "$VALDIR/ado"
+capture mkdir "$VALDIR/ado/plus"
+capture mkdir "$VALDIR/ado/personal"
+sysdir set PLUS "$VALDIR/ado/plus/"
+sysdir set PERSONAL "$VALDIR/ado/personal/"
+local py : env VALIDATION_PYTHON
+if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
+
+* Packages this block uses, installed into the empty folder above
+ssc install srctag, replace
+
+* ==================== The block as printed =========================
+which srctag
+which srcfind
+
+display as result "VALIDATION PASSED: 60_ap_01__claim3"

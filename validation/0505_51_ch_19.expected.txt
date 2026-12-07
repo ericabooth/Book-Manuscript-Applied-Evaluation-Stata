@@ -1,0 +1,14 @@
+
+llmsieve: convergence delta between pass1 and pass2 (N = 4)
+  mean delta  0.206, max  0.786
+  rows above threshold(0.15), routed to human review: 1 of 4
+  a low delta measures stability, not correctness;
+  keep the gold-standard kappa.
+
+
+
+                          pass1   delta   review  
+         transportation barrier   0.000        0  
+      childcare gap on Tuesdays   0.040        0  
+            no barrier reported   0.000        0  
+    schedule conflict with work   0.786        1  

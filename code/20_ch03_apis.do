@@ -4,13 +4,12 @@
 * No API key. Everything here downloads with -import delimited- from a URL.
 * The download loop, labeling, list, and graph match the code printed in
 * Section "A worked example: downloading BLS county wages (without an API
-* key)"; the graph here adds styling (axis title, source note, sizes) the book
-* omits.
+* key)", line for line.
 *==============================================================================*
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone from code/.
 version 16                     // written for Stata 16 or newer
-if "$figures" == "" {
+if "$clean" == "" | "$figures" == "" {
     global root    "`c(pwd)'"
     global clean   "$root/clean"
     global figures "$root/figures"
@@ -53,12 +52,18 @@ list county month3_emplvl avg_wkly_wage, clean noobs abbreviate(13)
 save "$clean/qcew_tx_metro_2023q1.dta", replace
 
 *--- Summary figure: average weekly wage by county -------------------------*
+local src "Source: BLS Quarterly Census of Employment and Wages"
+local src "`src' (public)."
 graph hbar (asis) avg_wkly_wage, ///
     over(county, sort(1) descending label(labsize(small))) ///
-    bar(1, color(navy)) blabel(bar, format(%9.0fc) size(small)) ///
-    ytitle("Average weekly wage, private sector ($)", size(small)) ///
-    title("Private-sector weekly wage, Texas metros, 2023 Q1", size(medium)) ///
-    note("Source: BLS Quarterly Census of Employment and Wages (public).", size(vsmall)) ///
+    bar(1, color(navy)) ///
+    blabel(bar, format(%9.0fc) size(small)) ///
+    ytitle("Average weekly wage, private sector ($)", ///
+        size(small)) ///
+    title("Private-sector weekly wage, Texas metros, 2023 Q1", ///
+        size(medium)) ///
+    note("`src'", size(vsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
-graph export "$figures/ch03_qcew_wages.png", replace width(2400)
+graph export "$figures/ch03_qcew_wages.png", ///
+    replace width(2400)
 di "FIGURE_SAVED"

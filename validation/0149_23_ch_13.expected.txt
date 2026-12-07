@@ -1,0 +1,13 @@
+
+Nonresponse check: 995 responders in a frame of 2000 (49.8%)
+----------------------------------------------------------
+category                  resp %   frame %   gap pp
+----------------------------------------------------------
+region=North                44.4      51.1     -6.7
+region=South                55.6      48.9      6.7
+young=0                     75.3      61.7     13.6
+young=1                     24.7      38.4    -13.6
+----------------------------------------------------------
+largest gap: -13.6 pp on young=1
+raking converged in 6 iteration(s); weights in w, range  0.72 to  1.77
+rerun the headline weighted and unweighted, and report both.

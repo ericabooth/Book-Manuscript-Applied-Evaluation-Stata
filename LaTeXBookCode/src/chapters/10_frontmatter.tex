@@ -14,6 +14,9 @@
 
 %\publishers{} % set when the press is confirmed
 
+% Title pages are numbered A, B so their PDF anchors differ from main-matter
+% pages 1 and 2 (\frontmatter and \mainmatter restart the numbering).
+\pagenumbering{Alph}
 \maketitle
 
 %----------------------------------------------------------------------------------------
@@ -55,7 +58,7 @@ Real evaluation work rarely looks like a textbook exercise. The data are messy, 
 
 \paragraph{A word on AI.} Large language models (LLMs) appear throughout this book, always in a supporting role. An LLM can draft code, debug an error log, or summarize messy text faster than a team could by hand, but it can just as easily leak confidential data or invent a classification. Nor can you count on getting the same answer twice: most hosted LLMs return different output for the same prompt, and a vendor can change the weights under a fixed name without notice, so a conclusion that leans on LLM output may not survive tomorrow's rerun. We treat an LLM the way a shop treats a power tool, as something useful in the right jig and dangerous when waved around freely. Wherever we hand work to an LLM in these pages, we pair it with a verification step, a privacy check, and a logged, replicable trail, and we have Stata, not the LLM, produce the results (Chapter~\ref{ch:ai}).
 
-\paragraph{Everything here runs.} None of the printed code is pseudocode. Every worked example that prints code has a complete do-file in the companion \texttt{code/} folder, and the two tools we propose but have not yet built are listed as proposals in Appendix~\ref{app:toolkit}. The examples use public downloads, datasets supplied with Stata, or data the do-file generates itself. The file \texttt{code/README.md} lists every file and the setup it needs, because a few files require an API key, an account, or a community-contributed package. Run the entire do-file before adapting an excerpt, since earlier lines define the paths, load the data, and store results that later lines rely on. Those same do-files produced the charts in these pages. Rerun one with a different county or year and the output updates, so you can check the sample and labels against the figure as you go.
+\paragraph{Everything here runs.} None of the printed code is pseudocode. Every worked example that prints code has a complete do-file in the companion \texttt{code/} folder, and the two tools we propose but have not yet built are listed as proposals in Appendix~\ref{app:toolkit}. The examples use public downloads, datasets supplied with Stata, or data the do-file generates itself. The file \texttt{code/README.md} lists every file and the setup it needs, because a few files require an API key, an account, or a community-contributed package. Run the entire do-file before adapting an excerpt, since earlier lines define the paths, load the data, and store results that later lines rely on. Those same do-files produced the charts in these pages. Rerun one with a different county or year and the output updates, so you can check the sample and labels against the figure as you go. The printed output comes from StataNow~19.5. Older releases lay out some tables differently (the column titles of \texttt{describe}, for example) and ship older copies of some example datasets, so on those releases compare the names and numbers rather than the header rows; Appendix~\ref{app:setup} gives the details.
 
 \paragraph{Who this book is for.} We wrote this book for evaluators, applied researchers, and analysts who already know some Stata and want a practical workflow for embedded, real-world evaluation, especially in the nonprofits, agencies, and foundations where the data are messy, the stakes are real, and the team is small.
 

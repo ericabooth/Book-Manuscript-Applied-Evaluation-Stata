@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  28jul2026}{...}
+{* *! version 1.0.2  06dec2026}{...}
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -22,8 +22,10 @@ measures uncertainty from behavior instead: given two passes over the same
 input (one LLM refining another, or two models answering independently), it
 computes the {it:convergence delta} for each row, the Levenshtein edit
 distance between the two answers divided by the length of the longer one, so
-0 means identical and 1 means nothing survived.  Rows whose delta exceeds
-{opt threshold()} are the unstable cases, the ones to spend human review on.
+0 means identical and 1 means nothing survived.  Distances and lengths count
+Unicode characters, so an accented letter is one character.  Rows whose delta
+exceeds {opt threshold()} are the unstable cases, the ones to spend human
+review on; a delta equal to the threshold is not flagged.
 
 {pstd}
 A low delta measures {it:stability}, not correctness: two LLMs that share

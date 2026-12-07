@@ -24,27 +24,25 @@ local counties 48453 48201 48113 48029 48439 48141
 * QCEW posts one CSV per county-year-quarter at a stable URL. -capture- swallows
 * a missing quarter (the newest quarters lag) so one 404 skips one quarter in one
 * panel, not the whole run. Keep the total private-sector row: own_code 5, industry_code 10.
+* The loop below is the one printed in the chapter, line for line.
 tempfile master
 local first 1
 foreach fips of local counties {
-    forvalues yr = 2019/2024 {
-        forvalues q = 1/4 {
-            capture import delimited ///
-                "https://data.bls.gov/cew/data/api/`yr'/`q'/area/`fips'.csv", ///
-                clear varnames(1) stringcols(1 3)
-            if _rc continue
-            keep if own_code == 5 & industry_code == "10"
-            keep area_fips year qtr avg_wkly_wage
-            if `first' {
-                save `master', replace
-                local first 0
-            }
-            else {
-                append using `master'
-                save `master', replace
-            }
-        }
+  forvalues yr = 2019/2024 {
+    forvalues q = 1/4 {
+      local url ///
+        "https://data.bls.gov/cew/data/api/`yr'/`q'/area/`fips'.csv"
+      capture import delimited "`url'", ///
+        clear varnames(1) stringcols(1 3)
+      if _rc continue
+      keep if own_code == 5 & industry_code == "10"
+      keep area_fips year qtr avg_wkly_wage
+      if `first' save `master', replace
+      else       append using `master'
+      save `master', replace
+      local first 0
     }
+  }
 }
 use `master', clear
 
@@ -52,6 +50,18 @@ use `master', clear
 gen tq = yq(year, qtr)
 format tq %tq
 destring avg_wkly_wage, replace force
+
+*--- The wall as printed in the chapter: one panel per FIPS code -------------*
+twoway line avg_wkly_wage tq, ///
+    lcolor(navy) lwidth(medthin) ///
+    by(area_fips, legend(off) rows(2) ///
+       note("Source: BLS QCEW")) ///
+    ytitle("") xtitle("") ///
+    ylabel(, nogrid labsize(vsmall)) ///
+    xlabel(, nogrid labsize(vsmall))
+graph export "$figures/ch10_sparkwall.png", ///
+    replace width(2400)
+* The styled figure below replaces this file with county names as headers.
 
 *--- Label counties for the panel headers -------------------------------------*
 gen county = ""

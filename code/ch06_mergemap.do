@@ -1,5 +1,5 @@
 * ch06_mergemap.do -- where did the rows go?
-* A roster of 2,400 programme participants becomes a 1,293-row estimation
+* A roster of 2,400 program participants becomes a 1,293-row estimation
 * sample.  The earnings merge gets the blame; the earnings merge matched 97
 * percent.  -mergemap- reads the build and says which step actually did it.
 * Requires: mergemap 0.5.6 or later, from SSC:
@@ -7,11 +7,17 @@
 * Globals normally live in code/00_control.do; they are defined here only if
 * missing, so this file also runs on its own from the code/ folder.
 if "$figures" == "" global figures "`c(pwd)'/figures"
+* the file works in a scratch folder and returns here at the end
+local home "`c(pwd)'"
 capture mkdir "$figures"
 clear all
 set varabbrev off
 version 16.0
 
+* ---- 0. setup: a scratch folder, the raw files, and the build -------------
+* Run this part to follow the chapter.  It changes to a scratch folder in
+* Stata's temporary directory, simulates the three raw files in raw/, and
+* writes the three build do-files into build/.
 * c(tmpdir) ends with a separator on macOS, so trim it before joining a name.
 local tmp "`c(tmpdir)'"
 if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
@@ -28,7 +34,7 @@ foreach f in annual_earnings analysis estimation {
     capture erase "build/`f'.dta"
 }
 
-* ---- the three raw files a workforce programme hands you -------------------
+* ---- 0a. the three raw files a workforce program hands you -----------------
 set seed 20260829
 quietly {
     * enrollment roster: one row per participant
@@ -55,7 +61,7 @@ quietly {
     save raw/county_key.dta, replace
 }
 
-* ---- the build, as three numbered do-files ---------------------------------
+* ---- 0b. the build, as three numbered do-files -----------------------------
 tempname fh
 file open `fh' using "build/10_stack.do", write text replace
 file write `fh' "* 10_stack.do -- one row per participant" _n ///
@@ -84,13 +90,18 @@ file close `fh'
 * ---- 1. scan: read the build without running it ----------------------------
 * Nothing is executed.  This works on a project you have just inherited,
 * on code that will not currently run, and on data you do not have.
-mergemap build/
+mergemap build/                    // scan: executes nothing
+assert r(N_events) == 12
+* the same scan, with the files named in the order the build runs them
+mergemap build/10_stack.do build/20_link.do build/30_analyze.do
 assert r(N_events) == 12
 
 * ---- 2. run: the same build, instrumented ----------------------------------
 * The wrappers call the real commands and pass your options through, so the
 * saved datasets come out identical.  What you gain is the counts.
-mergemap run build/
+mergemap run build/                // run: the same build, instrumented
+mergemap draw, export(png) saving("pipeline") replace
+mergemap detail 7                  // one join, in full
 
 * the arithmetic the run establishes, as assertions
 use build/estimation.dta, clear
@@ -98,7 +109,18 @@ assert _N == 1293
 use build/analysis.dta, clear
 assert _N == 1967          // 2,400 roster rows, less 433 the county merge cut
 
+* the tolerance the chapter writes into the call: thresholds grade filters
+* as well as joins, and the cohort filter removes 32.1 percent on purpose,
+* so the stop threshold is above it
+mergemap run build/, warn(.05) stop(.35)
+assert r(N_stop) == 0 & r(N_warn) == 3
+
 * ---- 3. the map ------------------------------------------------------------
+* Each option of -draw- leaves out one kind of event; the line it prints
+* names what it hid.
+mergemap draw, joinsonly        // no filters, no transforms
+mergemap draw, filesonly        // joins between named files only
+mergemap draw if class == "join" & n_out < n_in   // only joins that lost rows
 * horizontal wraps into rows of boxes and fits a page across; the default
 * vertical layout runs down one, which suits a screen better than a page.
 * The if is evaluated on the journal's own columns.  Drawing one do-file
@@ -113,5 +135,8 @@ mergemap detail 7 journal.tsv, draw
 
 * copy the book figure next to the others
 copy "ch06_mergemap_flow.png" "$figures/ch06_mergemap_flow.png", replace
+
+* back to the folder the file started in
+cd "`home'"
 
 di as res "ch06_mergemap.do: ALL CHECKS PASSED"

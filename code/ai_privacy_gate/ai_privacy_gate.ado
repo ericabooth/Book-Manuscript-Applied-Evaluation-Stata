@@ -1,4 +1,7 @@
-*! version 1.0.0  Eric A. Booth  27jul2026
+*! version 1.0.2  Eric A. Booth  06dec2026
+*! 1.0.2: a class counts a row once even when several variables match
+*! 1.0.1: the mask note says the command changes the data in memory, so the
+*!        user masks a copy (preserve first)
 *! ai_privacy_gate: scan string variables for likely PII before text leaves for a hosted LLM
 program define ai_privacy_gate, rclass
     version 16.0
@@ -30,22 +33,18 @@ program define ai_privacy_gate, rclass
     tempvar anyhit
     quietly gen byte `anyhit' = 0
 
-    * per class, count rows with at least one hit across the varlist
+    * per class, mark rows with at least one hit in any variable of the
+    * varlist, so a row with an email in two variables counts once
     foreach cl of local classes {
-        local n_`cl' = 0
+        tempvar row_`cl'
+        quietly gen byte `row_`cl'' = 0
     }
     local nvars : word count `varlist'
 
     foreach v of local varlist {
         foreach cl of local classes {
-            tempvar hit_`cl'
-            quietly gen byte `hit_`cl'' = ///
-                ustrregexm(`v', "`c_`cl''") == 1 if `touse'
-            quietly count if `hit_`cl'' == 1
-            local vh_`v'_`cl' = r(N)
-            local n_`cl' = `n_`cl'' + r(N)
-            quietly replace `anyhit' = 1 if `hit_`cl'' == 1
-            drop `hit_`cl''
+            quietly replace `row_`cl'' = 1 ///
+                if `touse' & ustrregexm(`v', "`c_`cl''") == 1
         }
         if "`action'" == "mask" {
             foreach cl of local classes {
@@ -56,12 +55,15 @@ program define ai_privacy_gate, rclass
         }
     }
 
-    quietly count if `anyhit' == 1
-    local nrows = r(N)
     local total = 0
     foreach cl of local classes {
-        local total = `total' + `n_`cl''
+        quietly count if `row_`cl'' == 1
+        local n_`cl' = r(N)
+        local total = `total' + r(N)
+        quietly replace `anyhit' = 1 if `row_`cl'' == 1
     }
+    quietly count if `anyhit' == 1
+    local nrows = r(N)
     if "`genflag'" != "" {
         quietly replace `genflag' = 1 if `anyhit' == 1
     }
@@ -79,8 +81,8 @@ program define ai_privacy_gate, rclass
         di as txt %-14s "any class" as res %12.0fc `nrows'
         if "`action'" == "mask" {
             di as txt _n "Matches replaced in place with [REDACTED-CLASS] tags."
-            di as txt "Masking runs on a copy of the data by design; " ///
-                "re-run the gate to confirm zero."
+            di as txt "The data in memory changed: mask a copy (preserve " ///
+                "first) and re-run the gate."
         }
     }
 

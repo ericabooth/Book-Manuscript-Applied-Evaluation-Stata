@@ -1,27 +1,33 @@
 *==============================================================================*
 * ch07_trust.do  --  Chapter 7: making numbers trustworthy
-* (a) reliability of a simulated 6-item staff-rated engagement scale
+* The parts follow the chapter's order:
+* (a) reliability of a simulated 6-item engagement scale
 * (b) design weights: NHANES II high blood pressure, weighted vs unweighted
-* (c) empirical-Bayes shrinkage of 50 simulated site completion rates
-* (d) power curves for a two-arm design, read at the budget line
-* (e) prediction-powered inference: correct a prevalence built on imperfect labels
-* Simulated blocks use seed 20260704 and are labeled simulated in the text.
+* (c) empirical-Bayes shrinkage of 50 simulated site rates, by hand and with
+*     rateshrink (figure ch07_shrink.png)
+* (d) power for a two-arm design, read at the budget line (ch07_power.png)
+* (e) split-conformal prediction intervals on nlsw88, by hand and with
+*     conformalpred (ch07_conformal.png)
+* (f) prediction-powered inference: correct a prevalence built on imperfect
+*     labels
+* (g) variance split: the ICC from -mixed- and Nakagawa R2 from -hlmr2-
+* Simulated blocks set their own seeds and are labeled simulated in the text.
+* Requires rateshrink, conformalpred, and hlmr2 (see 01_install.do).
 *==============================================================================*
-* Globals defined locally so this file runs standalone; in the full book
-* project they are set once by code/00_control.do instead.
-global root    "`c(pwd)'"
-global raw     "$root/raw"
-global clean   "$root/clean"
-global figures "$root/figures"
-capture mkdir "$raw"
+* Globals normally come from code/00_control.do; they are defined here only
+* if missing, so this file also runs on its own.
+if "$root" == "" global root "`c(pwd)'"
+if "$clean" == "" global clean "$root/clean"
+if "$figures" == "" global figures "$root/figures"
 capture mkdir "$clean"
 capture mkdir "$figures"
 
-version 19
+version 16
 clear all
 
 *--- (a) Reliability: simulate a 6-item scale, one weak item ------------------*
 * 400 caregivers, latent engagement, five real items, one dud (item6).
+* simulated: 400 caregivers, one weak item (item6)
 set seed 20260704
 set obs 400
 gen latent = rnormal()
@@ -33,27 +39,23 @@ forvalues j = 1/5 {
 gen item6 = round(3 + 0.15*latent + rnormal(0, 1))
 replace item6 = 1 if item6 < 1
 replace item6 = 5 if item6 > 5
-
-di "---ALPHA ALL SIX---"
-alpha item1-item6
-di "---ALPHA ITEM DIAGNOSTICS---"
 alpha item1-item6, item
-di "---ALPHA WITHOUT ITEM6---"
+assert abs(r(alpha) - .7576) < .00005
 alpha item1-item5
+assert abs(r(alpha) - .7939) < .00005
 
 *--- (b) Weights that restore the population: NHANES II -----------------------*
 webuse nhanes2f, clear
-di "---UNWEIGHTED MEAN---"
 mean highbp
 svyset psuid [pweight=finalwgt], strata(stratid)
-di "---WEIGHTED (DESIGN-BASED) MEAN---"
 svy: mean highbp
+assert abs(_b[highbp] - .3687) < .00005
 * why: oversampled groups (older adults) have more hypertension
-di "---MEAN AGE, UNWEIGHTED VS WEIGHTED---"
 mean age
 svy: mean age
 
 *--- (c) Shrinkage: 50 simulated sites, beta-binomial moment estimator --------*
+* simulated: 50 sites, caseloads 5-500, rates ~ 0.20
 clear
 set seed 20260704
 set obs 50
@@ -62,7 +64,6 @@ gen n     = 5 + int(495*runiform()^2)        // caseloads 5-500, most small
 gen ptrue = rbeta(8, 32)                     // mean .20, sd .062
 gen y     = rbinomial(n, ptrue)
 gen praw  = y/n
-
 * Empirical-Bayes (beta-binomial) shrinkage, moment estimator:
 quietly summarize praw
 scalar pbar = r(mean)
@@ -72,22 +73,30 @@ quietly summarize sampv
 scalar tau2 = max(s2 - r(mean), 1e-6)        // between-site variance
 scalar M    = pbar*(1 - pbar)/tau2 - 1       // prior sample size
 gen pshrunk = (y + M*pbar)/(n + M)
-gen move    = pshrunk - praw
-di "---SHRINKAGE CONSTANTS---"
 di "grand mean = " %5.3f pbar " ; prior sample size M = " %5.1f M
+assert abs(pbar - .195) < .0005 & abs(M - 32.4) < .05
 
+* the three most-moved sites
+gen move    = pshrunk - praw
 gen absmove = abs(move)
 gsort -absmove
 format praw pshrunk move %6.3f
-di "---THREE MOST-MOVED SITES---"
 list site n praw pshrunk move in 1/3, noobs
+assert site[1] == 26 & n[1] == 7 & y[1] == 0
 
 save "$clean/ch07_sites_shrunk.dta", replace
 
-*--- (c) figure: raw vs shrunken, sized by caseload, 45-degree line -----------*
+* figure: raw vs shrunken, sized by caseload, 45-degree line.  First the
+* plot as printed in the chapter, then the version exported for the book,
+* which adds the titles, legend, note, and marker line widths.
 quietly summarize praw
 local pmax = ceil(r(max)*20)/20
 local pb   = pbar
+twoway (function y = x, range(0 `pmax')                   ///
+            lcolor(gs10) lpattern(dash))                  ///
+       (scatter pshrunk praw [aweight=n],                 ///
+            msymbol(Oh) mcolor(navy)),                    ///
+    yline(`pb', lcolor(cranberry) lpattern(shortdash))
 twoway (function y = x, range(0 `pmax') lcolor(gs10) lpattern(dash)) ///
        (scatter pshrunk praw [aweight=n], msymbol(Oh) mcolor(navy)   ///
            mlwidth(medthick)),                                       ///
@@ -105,13 +114,36 @@ twoway (function y = x, range(0 `pmax') lcolor(gs10) lpattern(dash)) ///
         size(vsmall))                                                ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
 graph export "$figures/ch07_shrink.png", replace width(2400)
-di "FIGURE_SHRINK_SAVED"
+
+* the same fit in one command, on a fresh draw of 50 sites
+* simulated: 50 sites
+clear
+set seed 20260706
+set obs 50
+gen n = 5 + int(495*runiform()^2)
+gen y = rbinomial(n, rbeta(8, 32))
+rateshrink, success(y) denominator(n) ///
+    generate(pshrunk) ci(95) rel(reliab)
+* the chapter prints alpha 24.4, beta 89.1, prior N 113.5, mean rel 0.48
+assert abs(r(alpha) - 24.4) < 0.05
+assert abs(r(beta) - 89.1) < 0.05
+assert abs(r(meanrel) - 0.48) < 0.005
+* Exercise 6: each site's reliability is n/(n + alpha + beta)
+assert abs(reliab - n/(n + r(alpha) + r(beta))) < 1e-6
 
 *--- (d) Power: two-arm design, read the curve at the budget line -------------*
 * Job-readiness score, control mean 50, sd 10; candidate gains 2, 3, 4 pts.
-di "---POWER AT THE BUDGETED N=300---"
-power twomeans 50 (52 53 54), sd(10) n(300) table(N delta power)
+power twomeans 50 (52 53 54), sd(10) n(300) ///
+    table(N delta power)
+* the minimum detectable effect at 80 percent power (about 3.2 points)
+power twomeans 50, sd(10) n(300) power(0.8)
 
+* figure: first the call as printed in the chapter, then the version
+* exported for the book, which adds the titles, legend, note, and line styling
+power twomeans 50 (52 53 54), sd(10) n(100(20)500) ///
+    graph(ydimension(power) xdimension(N)          ///
+        yline(0.8, lpattern(dash))                 ///
+        xline(300, lcolor(cranberry) lpattern(shortdash)))
 power twomeans 50 (52 53 54), sd(10) n(100(20)500)                   ///
     graph(ydimension(power) xdimension(N)                            ///
         plotopts(lwidth(medthick))                                   ///
@@ -129,36 +161,35 @@ power twomeans 50 (52 53 54), sd(10) n(100(20)500)                   ///
             " Vertical line: budgeted N = 300.", size(vsmall))       ///
         graphregion(margin(l=2 r=6)) ysize(4.6) xsize(6.4))
 graph export "$figures/ch07_power.png", replace width(2400)
-di "FIGURE_POWER_SAVED"
 
-*==============================================================================*
-* (f) ch07_conformal.png -- the 90% band drawn: observed vs predicted wage,
-*     parallel bounds at +/-Q, the promised 10% marked. Printed in sec:conformal.
-*==============================================================================*
-* The recipe by hand, as printed in sec:conformal, before the one-command call.
-preserve
+*--- (e) Split-conformal prediction intervals on nlsw88 ------------------------*
+* The recipe by hand, as printed in the chapter, before the one-command call.
 sysuse nlsw88, clear
 set seed 20260706
 quietly regress wage grade tenure
 generate byte train = runiform() < 0.5 if e(sample)
+* fit on the training half, score the calibration half
 regress wage grade tenure if train == 1
 predict double yhat
 generate double absres = abs(wage - yhat) if train == 0
+* the half-width is the k-th smallest calibration residual
 count if !missing(absres)
 local k = ceil(0.9 * (r(N) + 1))
-assert `k' == 978
 sort absres
 display "Q = " %5.2f absres[`k']
+assert `k' == 978
 assert abs(absres[`k'] - 5.77) < 0.005
-restore
 
-adopath ++ "`c(pwd)'/../conformalpred-stata-public"
+* the same band in one call
 sysuse nlsw88, clear
-conformalpred, command(regress wage grade tenure) alpha(0.1) seed(20260706)
-assert abs(r(Q) - 5.77) < 0.05
+conformalpred, command(regress wage grade tenure) ///
+    alpha(0.1) seed(20260706)
+assert abs(r(Q) - 5.77) < 0.005
+
+* figure: observed against predicted wage, with the band.  Only the 2,229
+* respondents with bounds count; a missing bound would otherwise compare as
+* +infinity and be scored "outside".
 gen double fit = (cp_lower + cp_upper)/2
-* Only the 2,229 respondents with bounds count; a missing bound would
-* otherwise compare as +infinity and be scored "outside".
 gen byte outside = wage < cp_lower | wage > cp_upper if !missing(cp_lower)
 quietly summarize outside
 assert r(N) == 2229
@@ -174,54 +205,12 @@ twoway (scatter wage fit if outside==0, msymbol(oh) mcolor(navy%40) msize(small)
 graph export "$figures/ch07_conformal.png", replace width(2400)
 di "PCT_OUTSIDE " %4.1f `pctout'
 assert abs(`pctout' - 8.2) < 0.05
-di "FIGURE_CONFORMAL_SAVED"
 
-*==============================================================================*
-* (h) Variance split: ICC from -mixed- and Nakagawa R2 from -hlmr2-.
-*     Printed in sec:icc and drawn in Figure ch07-viz-varsplit.
-*==============================================================================*
-adopath ++ "`c(pwd)'/../hlmr2-stata-public"
-sysuse nlsw88, clear
-mixed wage grade age || industry:
-estat icc
-assert abs(r(icc2) - 0.089) < 0.0005
-hlmr2
-* freeze: the chapter prints marginal 0.107 and conditional 0.186
-assert abs(r(r2_m) - 0.107) < 0.0005
-assert abs(r(r2_c) - 0.186) < 0.0005
-di "ICC_HLMR2_OK"
-
-
-di "DONE"
-
-*==============================================================================*
-* (g) rateshrink one-line demo: the fresh 50-site draw the chapter prints.
-*     Seed pinned so the fitted prior and reliability column reproduce.
-*==============================================================================*
-adopath ++ "`c(pwd)'/../rateshrink-stata-public"
-clear
-set seed 20260706
-set obs 50
-gen n = 5 + int(495*runiform()^2)
-gen y = rbinomial(n, rbeta(8, 32))
-rateshrink, success(y) denominator(n) ///
-    generate(pshrunk) ci(95) rel(reliab)
-local rs_a = r(alpha)
-local rs_b = r(beta)
-local rs_mr = r(meanrel)
-di "RATESHRINK alpha = " %5.1f `rs_a' "  beta = " %5.1f `rs_b' ///
-   "  priorN = " %6.1f `rs_a'+`rs_b' "  meanrel = " %4.2f `rs_mr'
-* freeze: the chapter prints alpha 24.4, beta 89.1, prior N 113.5, mean rel 0.48
-assert abs(`rs_a' - 24.4) < 0.05
-assert abs(`rs_b' - 89.1) < 0.05
-assert abs(`rs_mr' - 0.48) < 0.005
-di "RATESHRINK_DEMO_OK"
-
-*--- (e) Prediction-powered inference: correct an estimate built on labels ----*
+*--- (f) Prediction-powered inference: correct an estimate built on labels ----*
 * Validating the labels (Chapter 13) certifies the LABELS; this block corrects
-* the ESTIMATE built from them. 5,000 notes, true transport prevalence 0.30; the LLM under-detects
-* transport (sensitivity 0.70) and rarely invents it (specificity 0.95), so the
-* naive machine-label prevalence is biased low even though agreement looks high.
+* the ESTIMATE built from them. 5,000 notes, true transport prevalence 0.30;
+* the labeling process under-detects transport (sensitivity 0.70) and rarely
+* invents it (specificity 0.95), so the machine-label prevalence is biased low.
 * The fix (Angelopoulos et al. 2023, Science): estimate on ALL machine labels,
 * then add back the human-minus-machine gap measured on a RANDOM gold subset.
 clear
@@ -238,21 +227,25 @@ quietly summarize ml
 local p_naive = r(mean)
 local se_naive = sqrt(`p_naive'*(1-`p_naive')/_N)
 
-* Nested gold sample: covariance matters because gold is included in all N.
-* Population-sampling variance under iid notes; no finite-population target.
-quietly summarize ml
+* The block printed in the chapter.  The gold notes are part of all N, so
+* the covariance term enters; the variance is for iid notes, with no
+* finite-population target.
+quietly summarize ml                   // all machine labels
 local p_ml_all = r(mean)
 local N = r(N)
 local v_ml = r(Var)
-gen diff = transport - ml if gold
+gen diff = transport - ml if gold      // human minus machine
 quietly summarize diff
 local p_corr = `p_ml_all' + r(mean)
 local v_gap = r(Var)/r(N)
 quietly correlate ml diff if gold, covariance
 local cov_md = r(cov_12)
-local var_corr = `v_ml'/`N' + `v_gap' + 2*`cov_md'/`N'
-assert `var_corr' > 0
-local se_corr = sqrt(`var_corr')
+local se_corr = sqrt(`v_ml'/`N' + `v_gap' ///
+                     + 2*`cov_md'/`N')
+display %5.3f `p_ml_all' "  " %5.3f `p_corr' "  [" ///
+    %5.3f `p_corr'-1.96*`se_corr' ", " ///
+    %5.3f `p_corr'+1.96*`se_corr' "]"
+assert !missing(`se_corr')             // a negative variance would be missing
 di "Nested-sample covariance = " %9.6f `cov_md'
 
 quietly summarize transport
@@ -264,8 +257,21 @@ di as txt "PPI corrected:      " as res %5.3f `p_corr' ///
     as txt "  95% CI [" as res %5.3f `p_corr'-1.96*`se_corr' ///
     as txt ", " as res %5.3f `p_corr'+1.96*`se_corr' as txt "]"
 
+* the chapter prints 0.234, 0.288, and the interval [0.232, 0.343]
+assert abs(`p_ml_all' - .234) < .0005
+assert abs(`p_corr' - .288) < .0005
 * tripwires: the naive CI misses the truth; the corrected CI covers it
 assert `p_naive' + 1.96*`se_naive' < 0.30
 assert (`p_corr'-1.96*`se_corr') < 0.30 & 0.30 < (`p_corr'+1.96*`se_corr')
-assert abs(`p_corr' - 0.30) < 0.06
-di "PPI_DEMO_OK"
+
+*--- (g) Variance split: the ICC and the Nakagawa R2 ---------------------------*
+sysuse nlsw88, clear
+mixed wage grade age || industry:
+estat icc
+assert abs(r(icc2) - 0.089) < 0.0005
+hlmr2
+* the chapter prints marginal 0.107 and conditional 0.186
+assert abs(r(r2_m) - 0.107) < 0.0005
+assert abs(r(r2_c) - 0.186) < 0.0005
+
+di "DONE"

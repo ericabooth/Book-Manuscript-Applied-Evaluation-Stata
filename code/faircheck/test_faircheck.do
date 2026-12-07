@@ -1,6 +1,11 @@
 * test_faircheck.do -- behavioral contract for faircheck
+* run it from this folder: stata-se -b do test_faircheck.do
+* (swap stata-se for your executable), then look for ALL TESTS PASSED
 clear all
-adopath ++ "`c(pwd)'"
+* when run from code/, look for the command in the faircheck subfolder
+capture confirm file "faircheck.ado"
+if _rc adopath ++ "`c(pwd)'/faircheck"
+else    adopath ++ "`c(pwd)'"
 set varabbrev off
 
 * --- deterministic confusion counts by group --------------------------------
@@ -37,6 +42,15 @@ assert abs(r(parity_ratio) - 35/45) < 1e-9
 assert r(parity_flag) == 1
 * precision A: 40/45
 assert abs(T[1,6] - 40/45) < 1e-9
+
+* --- ratio() moves the parity line; noreport still returns results ----------
+faircheck truth pred, by(group) ratio(.7) noreport
+assert abs(r(parity_ratio) - 35/45) < 1e-9
+assert r(parity_flag) == 0
+
+* --- if restricts the sample ---------------------------------------------------
+faircheck truth pred if group == 1, by(group) noreport
+assert r(N) == 100 & r(groups) == 1
 
 * --- non-binary input errors cleanly -----------------------------------------
 gen bad = 2

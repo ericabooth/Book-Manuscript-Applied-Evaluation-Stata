@@ -1,0 +1,122 @@
+"""Helpers for the validation scripts written in Python.
+
+block(id)     the text of a printed block, read from the book source. The id is
+              the first five characters of the chapter file name and the
+              block's place in that file: "51_ch_04" is the fourth verbatim
+              block of 51_ch13.tex.
+stata(code)   runs Stata code in batch mode in the current folder, with HOME
+              set to that folder, and returns (exit status, log text).
+errors(log)   the r(#) codes in a log, in order.
+check(ok, msg) prints msg and stops with VALIDATION FAILED when ok is false.
+sh(cmd)       runs a shell command line as printed, with a stata-se on PATH
+              that starts $STATA, and returns (exit status, stdout, stderr).
+run_script(id) runs another validation do-file (the one for block id) in a
+              folder of its own and returns its log, for checks that need the
+              output of an earlier block.
+"""
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+BOOKROOT = pathlib.Path(os.environ.get("BOOKROOT", ""))
+if not (BOOKROOT / "LaTeXBookCode").is_dir():
+    print("VALIDATION FAILED: set BOOKROOT to the book repository folder")
+    sys.exit(1)
+CHAPTERS = BOOKROOT / "LaTeXBookCode" / "src" / "chapters"
+STATA = os.environ.get("STATA", "stata-mp")
+
+
+def _blocks(stem):
+    lines = (CHAPTERS / f"{stem}.tex").read_text().split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        if lines[i].strip().startswith("\\begin{verbatim}"):
+            j = i + 1
+            while not lines[j].strip().startswith("\\end{verbatim}"):
+                j += 1
+            out.append("\n".join(lines[i + 1:j]))
+            i = j
+        i += 1
+    return out
+
+
+def block(bid):
+    prefix, k = bid[:5], int(bid.split("_")[-1])
+    stems = [p.stem for p in CHAPTERS.glob(prefix + "*.tex")]
+    if len(stems) != 1:
+        check(False, f"no single chapter file for {bid}: {stems}")
+    return _blocks(stems[0])[k - 1]
+
+
+def stata(code, name="t", cwd="."):
+    cwd = pathlib.Path(cwd).resolve()
+    cwd.mkdir(parents=True, exist_ok=True)
+    (cwd / f"{name}.do").write_text(code + "\n")
+    (cwd / "profile.do").touch()
+    env = dict(os.environ, HOME=str(cwd))
+    r = subprocess.run([STATA, "-b", "do", f"{name}.do"], cwd=cwd, env=env,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log = cwd / f"{name}.log"
+    return r.returncode, (log.read_text(errors="replace") if log.exists() else "")
+
+
+def errors(log):
+    return [int(x) for x in re.findall(r"^r\((\d+)\);", log, re.M)]
+
+
+def check(ok, msg):
+    print(("ok:   " if ok else "FAIL: ") + msg)
+    if not ok:
+        print("VALIDATION FAILED")
+        sys.exit(1)
+
+
+def stata_version():
+    rc, log = stata('display "VER=" c(stata_version)', "ver")
+    m = re.search(r"^VER=([\d.]+)", log, re.M)
+    return float(m.group(1)) if m else 0.0
+
+
+def shim_path():
+    """A folder holding a stata-se that starts $STATA, put first on PATH.
+    The book's shell blocks call stata-se, the edition it assumes."""
+    d = pathlib.Path("shim").resolve()
+    d.mkdir(exist_ok=True)
+    f = d / "stata-se"
+    f.write_text('#!/bin/bash\nexec "%s" "$@"\n' % STATA)
+    f.chmod(0o755)
+    return f"{d}:{os.environ.get('PATH', '')}"
+
+
+def sh(cmd, cwd=".", env=None, timeout=3600):
+    e = dict(os.environ, PATH=shim_path())
+    e.update(env or {})
+    p = subprocess.run(["bash", "-c", cmd], cwd=cwd, env=e, capture_output=True,
+                       text=True, timeout=timeout)
+    return p.returncode, p.stdout, p.stderr
+
+
+def bash_syntax(text):
+    p = subprocess.run(["bash", "-n"], input=text + "\n", capture_output=True, text=True)
+    return p.returncode == 0, p.stderr.strip()
+
+
+def run_script(bid):
+    here = pathlib.Path(__file__).resolve().parent
+    f = [x for x in here.glob(f"[0-9][0-9][0-9][0-9]_{bid}.do")]
+    if len(f) != 1:
+        check(False, f"no validation script for {bid}")
+    d = pathlib.Path(f"dep_{bid}").resolve()
+    d.mkdir(exist_ok=True)
+    (d / f[0].name).write_text(f[0].read_text())
+    for c in here.glob(f[0].stem + ".*.txt"):  # expected output, earlier blocks
+        (d / c.name).write_text(c.read_text())
+    (d / "profile.do").touch()
+    subprocess.run([STATA, "-b", "do", f[0].name], cwd=d, env=dict(os.environ, HOME=str(d)),
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log = d / (f[0].stem + ".log")
+    txt = log.read_text(errors="replace") if log.exists() else ""
+    check(re.search(r"^VALIDATION PASSED", txt, re.M) is not None, f"the validation script for {bid} passes")
+    return txt

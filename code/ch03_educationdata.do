@@ -5,21 +5,29 @@
 * series, and charts it with the COVID-19 school year marked.
 * No API key required. One-time install: ssc install educationdata
 *==============================================================================*
-* Globals normally live in code/00_control.do; they are defined here so this
-* file runs standalone. Point them at your own project folders.
+* Paths: in the full project these come from code/00_control.do. They are
+* defined here (only if missing) so this file also runs standalone from code/.
 version 16                     // written for Stata 16 or newer
-global raw     "`c(pwd)'/raw"
-global clean   "`c(pwd)'/clean"
-global figures "`c(pwd)'/figures"
-capture mkdir "$raw"
+if "$clean" == "" | "$figures" == "" {
+    global root    "`c(pwd)'"
+    global clean   "$root/clean"
+    global figures "$root/figures"
+}
 capture mkdir "$clean"
 capture mkdir "$figures"
 
 *--- One-time installs (no key needed; libjson is a dependency) ---------------*
 capture which educationdata
 if _rc ssc install educationdata
-capture which libjson
+capture findfile libjson.mlib          // a Mata library, not an ado
 if _rc ssc install libjson
+
+*--- The two calls that introduce the package ---------------------------------*
+* One year of school-level totals for Texas, filtered on the server, and the
+* codebook of the school directory (meta replaces the data, so it needs clear).
+educationdata using "school ccd enrollment", ///
+    sub(year=2022 grade=99 fips=48) clear
+educationdata using "school ccd directory", meta clear
 
 *--- Download district-level CCD enrollment for Texas, 2015-2022 --------------*
 * grade=99 is the district total across grades; fips=48 is Texas. The sub()
@@ -44,17 +52,23 @@ list year enrollment n_dist, clean noobs abbreviate(10)
 save "$clean/ccd_tx_state_enrollment.dta", replace
 
 *--- Summary figure: state enrollment with the COVID year marked -----------*
+local src "Source: Urban Institute Education Data Portal (CCD)."
+local src "`src' Year is the fall of the school year."
 twoway connected enroll_m year, ///
     lcolor(navy) mcolor(navy) msize(medsmall) ///
     xline(2020, lpattern(dash) lcolor(gs9)) ///
-    text(5.54 2019.93 "COVID-19", place(w) size(small) color(gs6)) ///
+    text(5.54 2019.93 "COVID-19", place(w) ///
+        size(small) color(gs6)) ///
     xlabel(2015(1)2022, labsize(small)) ///
-    ylabel(5.3(0.05)5.55, angle(0) labsize(small) format(%4.2f)) ///
+    ylabel(5.3(0.05)5.55, angle(0) labsize(small) ///
+        format(%4.2f)) ///
     xtitle("School year (fall)", size(small)) ///
     ytitle("Students enrolled (millions)", size(small)) ///
-    title("Texas public school enrollment, 2015-2022", size(medium)) ///
-    note("Source: Urban Institute Education Data Portal (CCD). Year is the fall of the school year.", size(vsmall)) ///
+    title("Texas public school enrollment, 2015-2022", ///
+        size(medium)) ///
+    note("`src'", size(vsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(5.4)
-graph export "$figures/ch03_ccd_enrollment.png", replace width(2400)
+graph export "$figures/ch03_ccd_enrollment.png", ///
+    replace width(2400)
 di "FIGURE_SAVED"
 di "DONE"
