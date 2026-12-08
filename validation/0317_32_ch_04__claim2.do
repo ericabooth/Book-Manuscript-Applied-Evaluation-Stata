@@ -27,8 +27,8 @@ sysdir set PERSONAL "$VALDIR/ado/personal/"
 sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
-if c(stata_version) < 18.5 {
-    display "VALIDATION SKIPPED on Stata " c(stata_version) ": margin: xtreg, fe absorb() is in StataNow 18.5 and Stata 19"
+if c(stata_version) < 19 {
+    display "VALIDATION SKIPPED on Stata " c(stata_version) ": margin: xtreg, fe absorb() is in Stata 19"
     exit
 }
 

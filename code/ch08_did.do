@@ -14,7 +14,7 @@
 * Runs on Stata 16 or newer. Part (a) also checks the official commands the
 * chapter's notes cite, on the releases that have them: xtdidregress needs
 * Stata 17, estat bdecomp and xthdidregress need Stata 18, and xtreg, fe
-* absorb() needs StataNow 18.5 or Stata 19.
+* absorb() needs Stata 19.
 * Packages assumed preinstalled (01_install.do): reghdfe, ftools, peerpick,
 * peermatch, roisim, and csdid 2.0 or later. csdid 2.0 (2.0.3 on SSC,
 * November 2026) moved five defaults; the options below pin the comparison group (never
@@ -104,14 +104,14 @@ di "csdid     = " %5.3f cs_b    "  (se " %4.3f cs_se ")"
 
 *--- (a) The same numbers from official Stata ---------------------------------*
 * The chapter's notes say official commands reproduce both estimates: xtreg
-* with period dummies, or with absorb(period) since StataNow 18.5, gives the naive
+* with period dummies, or with absorb(period) since Stata 19, gives the naive
 * 3.40; in Stata 18 and later, estat bdecomp splits it into its 2x2
 * comparisons, and xthdidregress with estat aggregation gives the clean 4.62.
 * Releases without those commands skip them.
 xtset unit period
 xtreg y treated i.period, fe vce(cluster unit)
 assert reldif(_b[treated], twfe_b) < 1e-6 & reldif(_se[treated], twfe_se) < 1e-6
-if c(stata_version) >= 18.5 {
+if c(stata_version) >= 19 {
     xtreg y treated, fe absorb(period) vce(cluster unit)
     assert reldif(_b[treated], twfe_b) < 1e-6
     assert reldif(_se[treated], twfe_se) < 1e-6

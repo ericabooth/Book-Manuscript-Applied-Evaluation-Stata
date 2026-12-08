@@ -355,8 +355,11 @@ One shared-drive problem remains that no format converter solves: two files desc
     \texttt{auto} data again, rename \texttt{price} to \texttt{price\_usd}
     and \texttt{mpg} to \texttt{mpg\_city}, and export the result as
     \texttt{cars/cars\_2021.csv}. Add the row \texttt{mpg\_city,mpg,2021,}
-    to \texttt{map.csv} (the blank last year means the rename applies to
-    every later vintage, so the \texttt{price\_usd} row already covers 2021).
+    to the end of \texttt{map.csv}: open it with
+    \texttt{file open map using map.csv, write append}, then write and close
+    it as the first block does (\texttt{write replace} would erase the header
+    row). The blank last year means the rename applies to every later
+    vintage, so the \texttt{price\_usd} row already covers 2021.
     Rerun the second block and confirm from the harmonization table that
     \texttt{price} and \texttt{mpg} each appear in all three years, and from
     \texttt{char list mpg[source]} that \texttt{mpg} records its 2021 origin.

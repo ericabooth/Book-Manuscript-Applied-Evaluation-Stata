@@ -2,7 +2,8 @@
 * Validation script 0090: 22_ch_03__claim2
 * Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 87 (Chapter 4)
 * Claim: Exercise 6 as printed: price and mpg in all three years; mpg[source]
-* names the 2021 file
+* names the 2021 file; write replace drops the header and combineall stops
+* with r(198)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -64,7 +65,7 @@ sysuse auto, clear
 rename price price_usd
 rename mpg mpg_city
 export delimited using "cars/cars_2021.csv", replace
-file open map using "map.csv", write append
+file open map using map.csv, write append
 file write map "mpg_city,mpg,2021," _n
 file close map
 combineall using "built/cars_panel",        ///
@@ -88,5 +89,17 @@ capture confirm variable mpg_city
 assert _rc
 capture confirm variable price_usd
 assert _rc
+* the text: write replace would erase the header row (and combineall then stops, r(198))
+file open map using map.csv, write replace
+file write map "mpg_city,mpg,2021," _n
+file close map
+file open map using map.csv, read
+file read map line
+file close map
+assert `"`line'"' == "mpg_city,mpg,2021,"
+capture noisily combineall using "built/cars_panel",        ///
+    cmethod(append) directory("cars/")      ///
+    map("map.csv") replace
+assert _rc == 198
 
 display as result "VALIDATION PASSED: 22_ch_03__claim2"
