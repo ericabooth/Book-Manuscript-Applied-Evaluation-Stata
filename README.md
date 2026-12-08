@@ -5,7 +5,7 @@
 
 **Status:** complete manuscript draft (preprint). 382 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
-**Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) (Word copy: [`StataBook_main.docx`](StataBook_main.docx))
+**Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) 
 
 ---
 <img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v3.png" />
