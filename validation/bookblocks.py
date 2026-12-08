@@ -10,6 +10,9 @@ errors(log)   the r(#) codes in a log, in order.
 check(ok, msg) prints msg and stops with VALIDATION FAILED when ok is false.
 sh(cmd)       runs a shell command line as printed, with a stata-se on PATH
               that starts $STATA, and returns (exit status, stdout, stderr).
+              On Windows, sh() and bash_syntax() end the script with
+              VALIDATION SKIPPED, since the book's shell blocks are for macOS
+              and Linux.
 run_script(id) runs another validation do-file (the one for block id) in a
               folder of its own and returns its log, for checks that need the
               output of an earlier block.
@@ -26,6 +29,20 @@ if not (BOOKROOT / "LaTeXBookCode").is_dir():
     sys.exit(1)
 CHAPTERS = BOOKROOT / "LaTeXBookCode" / "src" / "chapters"
 STATA = os.environ.get("STATA", "stata-mp")
+# batch mode: -b on macOS and Linux, /e on Windows ([GSW] B.5)
+BATCH = "/e" if os.name == "nt" else "-b"
+# Stata's package folders, moved into the folder the code runs in. On macOS and
+# Linux, HOME already moves them; Stata for Windows does not take them from HOME.
+SYSDIR = ('sysdir set PLUS "`c(pwd)\'/ado/plus/"\n'
+          'sysdir set PERSONAL "`c(pwd)\'/ado/personal/"\n'
+          'sysdir set OLDPLACE "`c(pwd)\'/ado/"\n')
+
+
+def _empty_profiles(d):
+    # an empty profile.do and sysprofile.do, so that no personal one runs there
+    for n in ("profile.do", "sysprofile.do"):
+        if not (d / n).exists():
+            (d / n).touch()
 
 
 def _blocks(stem):
@@ -52,11 +69,12 @@ def block(bid):
 
 def stata(code, name="t", cwd="."):
     cwd = pathlib.Path(cwd).resolve()
-    cwd.mkdir(parents=True, exist_ok=True)
-    (cwd / f"{name}.do").write_text(code + "\n")
-    (cwd / "profile.do").touch()
+    for sub in ("ado/plus", "ado/personal"):
+        (cwd / sub).mkdir(parents=True, exist_ok=True)
+    (cwd / f"{name}.do").write_text(SYSDIR + code + "\n")
+    _empty_profiles(cwd)
     env = dict(os.environ, HOME=str(cwd))
-    r = subprocess.run([STATA, "-b", "do", f"{name}.do"], cwd=cwd, env=env,
+    r = subprocess.run([STATA, BATCH, "do", f"{name}.do"], cwd=cwd, env=env,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log = cwd / f"{name}.log"
     return r.returncode, (log.read_text(errors="replace") if log.exists() else "")
@@ -87,18 +105,29 @@ def shim_path():
     f = d / "stata-se"
     f.write_text('#!/bin/bash\nexec "%s" "$@"\n' % STATA)
     f.chmod(0o755)
-    return f"{d}:{os.environ.get('PATH', '')}"
+    return f"{d}{os.pathsep}{os.environ.get('PATH', '')}"
+
+
+def _unix_only():
+    if os.name == "nt":
+        print("VALIDATION SKIPPED: the block is a shell command line for macOS and Linux")
+        sys.exit(0)
 
 
 def sh(cmd, cwd=".", env=None, timeout=3600):
+    _unix_only()
     e = dict(os.environ, PATH=shim_path())
     e.update(env or {})
+    # the folder a block may start Stata in gets an empty profile.do
+    if pathlib.Path(cwd).is_dir():
+        _empty_profiles(pathlib.Path(cwd))
     p = subprocess.run(["bash", "-c", cmd], cwd=cwd, env=e, capture_output=True,
                        text=True, timeout=timeout)
     return p.returncode, p.stdout, p.stderr
 
 
 def bash_syntax(text):
+    _unix_only()
     p = subprocess.run(["bash", "-n"], input=text + "\n", capture_output=True, text=True)
     return p.returncode == 0, p.stderr.strip()
 
@@ -113,8 +142,8 @@ def run_script(bid):
     (d / f[0].name).write_text(f[0].read_text())
     for c in here.glob(f[0].stem + ".*.txt"):  # expected output, earlier blocks
         (d / c.name).write_text(c.read_text())
-    (d / "profile.do").touch()
-    subprocess.run([STATA, "-b", "do", f[0].name], cwd=d, env=dict(os.environ, HOME=str(d)),
+    _empty_profiles(d)
+    subprocess.run([STATA, BATCH, "do", f[0].name], cwd=d, env=dict(os.environ, HOME=str(d)),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log = d / (f[0].stem + ".log")
     txt = log.read_text(errors="replace") if log.exists() else ""

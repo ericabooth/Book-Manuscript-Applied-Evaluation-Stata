@@ -8,8 +8,8 @@
 # lowercase on releases before Stata 18, whose nlsw88 has lowercase labels).
 # Needs a Python 3 with pandas: PANDAS_PYTHON if set, else the first of
 # VALIDATION_PYTHON and python3 that can import pandas.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import subprocess
@@ -27,7 +27,10 @@ def has_pandas(exe):
         return False
 
 
-tries = [x for x in (os.environ.get("PANDAS_PYTHON"), os.environ.get("VALIDATION_PYTHON"), "python3") if x]
+# sys.executable is the Python running this script ("python" on Windows, where
+# a python3 command may be missing or only the Microsoft Store stub)
+tries = [x for x in (os.environ.get("PANDAS_PYTHON"), os.environ.get("VALIDATION_PYTHON"),
+                     sys.executable, "python3") if x]
 if os.environ.get("PANDAS_PYTHON"):
     tries = tries[:1]
 py = next((x for x in tries if has_pandas(x)), None)

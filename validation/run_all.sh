@@ -46,6 +46,7 @@ for f in "$HERE"/[0-9][0-9][0-9][0-9]_*; do
     d="$(mktemp -d "$TMPROOT/bookval.XXXXXX")"
     cp "$f" "$d/"
     : > "$d/profile.do"     # an empty profile, so no personal settings load
+    : > "$d/sysprofile.do"
     # its expected output and any earlier blocks it reads (NNNN_<id>.*.txt)
     for c in "$HERE/$stem".*.txt; do [ -f "$c" ] && cp "$c" "$d/"; done
     grep -q "127.0.0.1:8765" "$f" && start_mock

@@ -2,9 +2,9 @@
 * Validation script 0405: 43_ch_02
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 75 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -89,7 +90,7 @@ scalar b = fileread("$output/ch11_wage_body.tex")
 assert strpos(b, "Prior experience (yrs)") > 0
 assert strpos(b, "2023 cohort") > 0
 assert strpos(b, "2022 cohort") == 0
-assert b == fileread("$BOOKROOT/code/output/ch11_wage_body.tex")
-assert fileread("$BOOKROOT/LaTeXBookCode/ch11_wage_table.tex") == fileread("$BOOKROOT/code/output/ch11_wage_table.tex")
+assert subinstr(b, char(13), "", .) == subinstr(fileread("$BOOKROOT/code/output/ch11_wage_body.tex"), char(13), "", .)
+assert subinstr(fileread("$BOOKROOT/LaTeXBookCode/ch11_wage_table.tex"), char(13), "", .) == subinstr(fileread("$BOOKROOT/code/output/ch11_wage_table.tex"), char(13), "", .)
 
 display as result "VALIDATION PASSED: 43_ch_02"

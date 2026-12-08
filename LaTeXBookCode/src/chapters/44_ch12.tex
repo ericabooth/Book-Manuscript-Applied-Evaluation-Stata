@@ -257,9 +257,9 @@ preserve
         (mean) medage [aw=pop]
     gen str28 state = "United States"
     tempfile us
-    save `us'
+    save "`us'"
 restore
-append using `us'
+append using "`us'"
 
 dashboardbuilder init , title("State explorer") ///
     selector(state) sellabel("Choose a state") ///

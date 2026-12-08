@@ -13,7 +13,8 @@
 * The chapter's R and Python lines are in ch15_deposit.R and ch15_deposit.py.
 * Each runs from inside nlsw88_deposit; this file runs them there after the
 * deposit, the R file when R is installed and the Python file with python3
-* (the Python setup script needs pandas, and says so if it is missing).
+* (python on Windows; the Python setup script needs pandas, and says so if it
+* is missing).
 *==============================================================================*
 version 16                     // written for Stata 16 or newer
 clear all
@@ -66,7 +67,9 @@ else {
     shell Rscript ../ch15_deposit.R > ../r_out.txt 2>&1
     type ../r_out.txt
 }
-shell python3 ../ch15_deposit.py > ../py_out.txt 2>&1
+* python3 on macOS and Linux; python on Windows
+local py = cond(c(os) == "Windows", "python", "python3")
+shell `py' ../ch15_deposit.py > ../py_out.txt 2>&1
 type ../py_out.txt
 cd ..
 

@@ -1,7 +1,7 @@
 # Local stand-in for the book's schematic api.example.org endpoints.
 # It answers only when the request carries what the printed call claims to
 # send (the bearer token, the query parameters), and logs every request.
-import json, sys, urllib.parse
+import json, sys, threading, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = "test_token_123"
@@ -20,6 +20,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         q = dict(urllib.parse.parse_qsl(u.query))
+        if u.path == "/quit":  # how _runall.do stops it on Windows, which has no pkill
+            self._send(200, {"quit": True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
         auth = self.headers.get("Authorization", "")
         ok = False
         if u.path == "/v1/series":

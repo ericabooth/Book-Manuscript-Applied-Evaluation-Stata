@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
 * Variant: margin: truepdf needs a library 'which the page requests from a CDN
 * when it opens'
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -77,9 +78,9 @@ preserve
     gen double div_rt   = 1000 * divorce  / pop
     gen str28 state = "United States"
     tempfile us
-    save `us'
+    save "`us'"
 restore
-append using `us'
+append using "`us'"
 
 dashboardbuilder init , title("State explorer") ///
     selector(state) sellabel("Choose a state") ///

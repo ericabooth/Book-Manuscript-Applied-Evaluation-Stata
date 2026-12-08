@@ -5,6 +5,7 @@ D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTFILE="$D/main_assembled.tex"
 : > "$OUTFILE"
 while IFS= read -r name; do
+  name="${name%$'\r'}"   # in case the list was checked out with Windows line ends
   if [ "$name" = "00_preamble" ]; then
     cat "$D/00_preamble.tex" >> "$OUTFILE"
   else

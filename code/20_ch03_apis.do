@@ -32,10 +32,10 @@ foreach fips of local counties {
     keep if own_code == 5 & industry_code == "10"
     keep area_fips avg_wkly_wage month3_emplvl
     if `first' local first 0
-    else       append using `master'
-    save `master', replace
+    else       append using "`master'"
+    save "`master'", replace
 }
-use `master', clear
+use "`master'", clear
 
 *--- Label the counties for a client-readable chart ---------------------------*
 gen county = ""

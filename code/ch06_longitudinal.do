@@ -88,13 +88,13 @@ assert r(N) == 108              // casewise deletion: 108 of the 200 rows
 local vars ln_wage hours tenure union wks_ue msp
 tempname M
 tempfile mm
-postfile `M' str12 varname double pctmiss using `mm', replace
+postfile `M' str12 varname double pctmiss using "`mm'", replace
 foreach v of local vars {
     quietly count if missing(`v')
     post `M' ("`v'") (100*r(N)/_N)
 }
 postclose `M'
-use `mm', clear
+use "`mm'", clear
 list varname pctmiss, clean noobs        // canonical numbers for the caption
 assert pctmiss == 30 if varname == "union"
 assert pctmiss == 23 if varname == "wks_ue"

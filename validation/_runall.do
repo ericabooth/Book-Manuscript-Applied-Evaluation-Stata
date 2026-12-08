@@ -9,16 +9,20 @@
 *
 * It does what run_all.sh does, from inside Stata: each script is copied with
 * its companion files (NNNN_<block>.*.txt) into a new folder that holds an
-* empty profile.do, and that folder is HOME for the session, so no packages,
-* data, or personal settings carry over. Unlike run_all.sh, it goes on after a
+* empty profile.do and sysprofile.do. On macOS and Linux that folder is also
+* HOME for the session, and on every system the scripts point Stata's package
+* folders into it, so no packages or data carry over and a profile.do in your
+* home folder does not run (one in Stata's own folder still would). Unlike
+* run_all.sh, it goes on after a
 * failure, keeps the failing script's folder, and lists every failure at the
 * end, with the path to its log. The results are also written to
 * bookval_runall_<release>.txt in Stata's temporary folder.
 *
 * The Stata it starts is the one running this file. If it cannot find that
 * executable, set the environment variable STATA to its full path before
-* starting Stata. The Python, shell, and R scripts need python3, bash, and
-* Rscript on the PATH (on Windows, the shell scripts are listed as not run).
+* starting Stata. The Python, shell, and R scripts need python3 (python on
+* Windows), bash, and Rscript on the PATH. On Windows the shell scripts are
+* listed as not run, and the Python scripts that run a shell block skip it.
 * The optional settings in README.md (CENSUSKEY, BLSKEY, GS_CLIENT, ...) are
 * read from the environment Stata was started in.
 * Tested on StataNow 19.5 (MP) and Stata 16.1 (MP), macOS.
@@ -127,27 +131,37 @@ foreach f of local todo {
     local d "`tmp'bookval_`stem'"
     if `win' capture shell rmdir /s /q "`d'"
     else     capture shell rm -rf "`d'"
-    mkdir "`d'"
-    copy "`here'/`f'" "`d'/`f'"
-    tempname pf
-    file open `pf' using "`d'/profile.do", write text replace
-    file close `pf'
-    local comp : dir "`here'" files "`stem'.*.txt", respectcase
-    foreach c of local comp {
-        copy "`here'/`c'" "`d'/`c'"
+    * a folder from an earlier run that could not be removed (a file in it is
+    * still open in another program) is reported as a failure, not reused
+    capture mkdir "`d'"
+    local fresh = _rc == 0
+    if `fresh' {
+        copy "`here'/`f'" "`d'/`f'"
+        foreach p in profile sysprofile {
+            tempname pf
+            file open `pf' using "`d'/`p'.do", write text replace
+            file close `pf'
+        }
+        local comp : dir "`here'" files "`stem'.*.txt", respectcase
+        foreach c of local comp {
+            copy "`here'/`c'" "`d'/`c'"
+        }
     }
     * the Chapter 3 authentication examples call a local stand-in API
-    if !`mock' & !`win' {
+    if !`mock' & `fresh' {
         if strpos(fileread("`here'/`f'"), "127.0.0.1:8765") {
-            shell python3 "`here'/mock_api.py" 8765 "`tmp'bookval_mock.log" > /dev/null 2>&1 &
+            if `win' winexec python "`here'/mock_api.py" 8765 "`tmp'bookval_mock.log"
+            else     shell python3 "`here'/mock_api.py" 8765 "`tmp'bookval_mock.log" > /dev/null 2>&1 &
             sleep 1000
             local mock 1
         }
     }
     local ran 1
-    if `win' {
-        if "`ext'" == "do"      shell cd /d "`d'" && set BOOKROOT=`bookroot'&& "`stata'" /e do "`f'"
-        else if "`ext'" == "py" shell cd /d "`d'" && set BOOKROOT=`bookroot'&& set STATA=`stata'&& python -I -B "`f'" > "`stem'.log" 2>&1
+    if !`fresh' local ran 0
+    else if `win' {
+        * set "NAME=value" keeps characters such as & in a path as text
+        if "`ext'" == "do"      shell cd /d "`d'" && set "BOOKROOT=`bookroot'" && "`stata'" /e do "`f'"
+        else if "`ext'" == "py" shell cd /d "`d'" && set "BOOKROOT=`bookroot'" && set "STATA=`stata'" && python -I -B "`f'" > "`stem'.log" 2>&1
         else if "`ext'" == "R"  shell cd /d "`d'" && Rscript "`f'" > "`stem'.log" 2>&1
         else local ran 0
     }
@@ -159,7 +173,12 @@ foreach f of local todo {
     }
     local log "`d'/`stem'.log"
     mata: st_local("got", _rv_result(st_local("log")))
-    if !`ran' {
+    if !`fresh' {
+        local res "FAIL  could not make a new empty folder `d' (close any program using it, then rerun)"
+        local ++nfail
+        local fails `fails' `stem'
+    }
+    else if !`ran' {
         local res "not run (needs bash)"
         local ++nnot
     }
@@ -183,7 +202,10 @@ foreach f of local todo {
         else     capture shell rm -rf "`d'"
     }
 }
-if `mock' capture shell pkill -f "mock_api.py 8765"
+if `mock' {
+    if `win' capture shell python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/quit', timeout=5)"
+    else     capture shell pkill -f "mock_api.py 8765"
+}
 
 display _n as result "`npass' passed, `nskip' skipped, `nfail' failed" ///
     cond(`nnot', ", `nnot' not run", "")
@@ -194,4 +216,5 @@ if `nfail' {
     display as text "Each failing script's folder and log are kept under `tmp'"
 }
 display as text "Results: `resf'"
-display as result "RUNALL DONE: `npass' passed, `nskip' skipped, `nfail' failed"
+display as result "RUNALL DONE: `npass' passed, `nskip' skipped, `nfail' failed" ///
+    cond(`nnot', ", `nnot' not run", "")

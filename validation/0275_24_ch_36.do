@@ -2,9 +2,9 @@
 * Validation script 0275: 24_ch_36
 * Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 952 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -42,13 +43,13 @@ misstable patterns ln_wage hours ///
 local vars ln_wage hours tenure union wks_ue msp
 tempname M
 tempfile mm
-postfile `M' str12 varname double pctmiss using `mm', replace
+postfile `M' str12 varname double pctmiss using "`mm'", replace
 foreach v of local vars {
     quietly count if missing(`v')
     post `M' ("`v'") (100*r(N)/_N)
 }
 postclose `M'
-use `mm', clear
+use "`mm'", clear
 graph hbar (mean) pctmiss, ///
     over(varname, sort(1) descending) ///
     bar(1, color(maroon)) ///

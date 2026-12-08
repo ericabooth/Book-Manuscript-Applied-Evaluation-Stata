@@ -2,9 +2,9 @@
 * Validation script 0597: 60_ap_02
 * Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 84 (Appendices)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -39,6 +40,18 @@ net install sparkta2, ///
     from("`gh'/sparkta2-stata-public/main/") replace force
 
 * ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* the block installs sparkta2, help file included, into this run's own new package folder
+foreach f in sparkta2.ado sparkta2.sthlp {
+    findfile `f'
+    assert strpos(`"`r(fn)'"', `"$VALDIR"') == 1
+}
+* check (R2-E5, 2026-12-08): the install the text prints puts sparkta2 on the ado-path
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 which sparkta2
 
 display as result "VALIDATION PASSED: 60_ap_02"

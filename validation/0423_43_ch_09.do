@@ -2,9 +2,9 @@
 * Validation script 0423: 43_ch_09
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 244 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -87,5 +88,22 @@ googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M1) string("2025 County Health Rankings")
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M2) string("Built in Stata on `=c(current_date)'")
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* put stores nothing itself, r(value) is the range Google reported for the last put (internal _gs_field call)
+local upd9 `"`r(value)'"'
+* the build stamp, the last put of the block, landed in M2 of the main tab
+assert strpos(`"`upd9'"', "CHR states 2025") > 0
+assert substr(`"`upd9'"', -3, .) == "!M2"
+* the data fill columns A to K, so column M is off to the side of the table
+assert c(k) == 11
+* prose claim (R2-E5, 2026-12-08): Text: A title and a dated build stamp go off to the side in column M
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_09"

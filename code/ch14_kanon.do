@@ -193,12 +193,18 @@ local dir "raw/intake"
 foreach f in referrals.csv notes.csv failed.csv {
     capture erase "`dir'/`f'"
 }
-file open h using "`dir'/referrals.csv", write replace
+file open h using "`dir'/referrals.tmp", write replace
 file write h "id,site,score" _n "1,3,12" _n "2,5,9" _n
 file close h
-file open h using "`dir'/notes.csv", write replace
+file open h using "`dir'/notes.tmp", write replace
 file write h "id,note" _n `"1,"call 512-555-0173 re: schedule""' _n
 file close h
+* file write ends lines with CR LF on Windows; Unix line ends keep the byte
+* counts the same as in the book on every system
+foreach f in referrals notes {
+    filefilter "`dir'/`f'.tmp" "`dir'/`f'.csv", from(\W) to(\U) replace
+    erase "`dir'/`f'.tmp"
+}
 file open h using "`dir'/failed.csv", write replace
 file close h
 rawsweep, directory("raw/intake") pii clear

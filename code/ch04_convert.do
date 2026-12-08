@@ -82,7 +82,8 @@ cd "`start'"
 capture confirm file "$raw/partner_model_frame.Rdata"
 if _rc {
     display as txt "Rscript did not run, so there is no R file to read;" ///
-        " install R to try the importr call."
+        " install R (on Windows, also add its bin folder to the PATH)" ///
+        " to try the importr call."
 }
 else {
     * the printed call

@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 218 (Chapter 3)
 * Claim: prose claim (audit 2026-12-05): Text: string vs numeric FIPS clash on
 * append
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,13 +24,16 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
-capture mkdir "~/.local"
-capture mkdir "~/.local/share"
+if c(os) != "Windows" {
+    capture mkdir "~/.local"
+    capture mkdir "~/.local/share"
+}
 global figures "$VALDIR/figures"
 capture mkdir "$figures"
 local _ck : env CENSUSKEY
@@ -43,7 +46,7 @@ input str5 fips
 "06037"
 end
 tempfile a
-save `a'
+save "`a'"
 clear
 input fips
 6037
@@ -52,7 +55,7 @@ end
 * ==================== The block as printed =========================
 * The text says this block stops with r(106).
 capture noisily {
-append using `a'
+append using "`a'"
 }
 assert _rc == 106
 global VAL_BLKRC = _rc

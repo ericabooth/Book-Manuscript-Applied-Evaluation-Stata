@@ -6,8 +6,8 @@
 # net install copies the ado-file and its help into an empty PLUS folder.
 # Without stata.toc, the same install stops with r(601) ("is not a Stata
 # download directory"), as the text says Stata first looks for it.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re

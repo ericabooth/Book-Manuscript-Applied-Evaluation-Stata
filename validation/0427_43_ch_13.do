@@ -2,9 +2,9 @@
 * Validation script 0427: 43_ch_13
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 305 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -125,5 +126,32 @@ googlesheets addchart using "$SS", ///
     xlabel("Uninsured (%)") legendpos(NONE) ///
     targetsheet("Top15 uninsured") anchor(D2) ///
     width(620) height(420)
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* addchart stores nothing itself, r(value) is the chartId Google assigned (internal _gs_field call)
+local cid13 `"`r(value)'"'
+assert `"`cid13'"' != ""
+confirm integer number `cid13'
+* the restore in the block brought back the full extract
+assert _N == 51 & c(k) == 11
+* rebuild the top-fifteen block the way the block does
+gsort -uninsured
+* the 15th-highest rate is above the 16th, so the fifteen highest states are one fixed set
+assert uninsured[15] > uninsured[16]
+keep in 1/15
+keep state uninsured
+* column A holds the state names (domain A2:A16) and column B the rates (series B2:B16)
+unab t15vars : *
+assert "`t15vars'" == "state uninsured"
+confirm string variable state
+confirm numeric variable uninsured
+* prose claim (R2-E5, 2026-12-08): Text: The first chart ranks the fifteen states with the highest uninsured rates
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_13"

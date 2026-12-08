@@ -2,9 +2,9 @@
 * Validation script 0424: 43_ch_10
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 254 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -93,5 +94,27 @@ googlesheets put using "$SS", sheet("CHR states 2025") ///
 quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N3) value(`=round(r(mean),.1)')
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* read r() first: the put leaves only r(value), the range Google reported (internal _gs_field call)
+local upd10 `"`r(value)'"'
+local mean10 = r(mean)
+* the googlesheets call cleared the r(mean) that summarize had stored
+assert missing(`mean10')
+* the rounded mean went to N3 of the main tab
+assert strpos(`"`upd10'"', "CHR states 2025") > 0
+assert substr(`"`upd10'"', -3, .) == "!N3"
+* value() got a real number, the mean over all 51 state rates in percent, not a missing value that would blank the cell
+quietly summarize uninsured
+assert r(N) == 51
+assert round(r(mean), .1) > 1 & round(r(mean), .1) < 100
+* prose claim (R2-E5, 2026-12-08): Text: Every googlesheets call clears r()
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_10"

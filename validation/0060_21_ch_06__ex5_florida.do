@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 170 (Chapter 3)
 * Variant: Exercise 5: Florida as a fourth state gives 480 rows and four
 * missing October 2025 values
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -32,8 +33,10 @@ ssc install webapi, replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
-capture mkdir "~/.local"
-capture mkdir "~/.local/share"
+if c(os) != "Windows" {
+    capture mkdir "~/.local"
+    capture mkdir "~/.local/share"
+}
 global figures "$VALDIR/figures"
 capture mkdir "$figures"
 local _ck : env CENSUSKEY
@@ -51,14 +54,14 @@ local url "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 local yrs `""startyear":"2016","endyear":"2025""'
 tempfile panel
 clear
-save `panel', emptyok
+save "`panel'", emptyok
 foreach s in 48 06 36 12 {
     local id "LASST`s'0000000000003"
     webapi post using "`url'", records("Results.series.0.data") ///
         body(`"{"seriesid":["`id'"],`yrs'}"') clear
     generate str2 statefips = "`s'"
-    append using `panel'
-    save `panel', replace
+    append using "`panel'"
+    save "`panel'", replace
 }
 generate mdate = ym(year, real(substr(period, 2, 2)))
 format mdate %tm
@@ -75,14 +78,14 @@ local url "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 local yrs `""startyear":"2016","endyear":"2025""'
 tempfile panel
 clear
-save `panel', emptyok
+save "`panel'", emptyok
 foreach s in 48 06 36 12 {
     local id "LASST`s'0000000000003"
     webapi post using "`url'", records("Results.series.0.data") ///
         body(`"{"registrationkey":"`blskey'","seriesid":["`id'"],`yrs'}"') clear
     generate str2 statefips = "`s'"
-    append using `panel'
-    save `panel', replace
+    append using "`panel'"
+    save "`panel'", replace
 }
 generate mdate = ym(year, real(substr(period, 2, 2)))
 format mdate %tm

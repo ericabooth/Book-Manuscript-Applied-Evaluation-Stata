@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 342 (Chapter 14)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -46,12 +47,18 @@ local dir "raw/intake"
 foreach f in referrals.csv notes.csv failed.csv {
     capture erase "`dir'/`f'"
 }
-file open h using "`dir'/referrals.csv", write replace
+file open h using "`dir'/referrals.tmp", write replace
 file write h "id,site,score" _n "1,3,12" _n "2,5,9" _n
 file close h
-file open h using "`dir'/notes.csv", write replace
+file open h using "`dir'/notes.tmp", write replace
 file write h "id,note" _n `"1,"call 512-555-0173 re: schedule""' _n
 file close h
+* file write ends lines with CR LF on Windows; Unix line ends keep the byte
+* counts the same as in the book on every system
+foreach f in referrals notes {
+    filefilter "`dir'/`f'.tmp" "`dir'/`f'.csv", from(\W) to(\U) replace
+    erase "`dir'/`f'.tmp"
+}
 file open h using "`dir'/failed.csv", write replace
 file close h
 

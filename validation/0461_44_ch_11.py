@@ -9,8 +9,8 @@
 #      dashboardbuilder installed from the authors' GitHub as the book says,
 #      is one self-contained file (no external scripts or style sheets) with
 #      no code that stops it from showing inside a frame.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re

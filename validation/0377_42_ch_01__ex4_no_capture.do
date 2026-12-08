@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 77 (Chapter 10)
 * Variant: exercise 4: 'confirm the loop now aborts on the first missing file
 * instead of skipping it'; Stata reports r(603) could not open url at 2026q3
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -53,9 +54,9 @@ foreach fips of local counties {
         clear varnames(1) stringcols(1 3)
       keep if own_code == 5 & industry_code == "10"
       keep area_fips year qtr avg_wkly_wage
-      if `first' save `master', replace
-      else       append using `master'
-      save `master', replace
+      if `first' save "`master'", replace
+      else       append using "`master'"
+      save "`master'", replace
       local first 0
     }
   }

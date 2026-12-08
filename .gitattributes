@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts, and the list assemble.sh reads line by line, keep Unix line
+# ends on every checkout, Windows included, so that bash can run them
+*.sh text eol=lf
+LaTeXBookCode/src/chapters/ASSEMBLY_ORDER.txt text eol=lf

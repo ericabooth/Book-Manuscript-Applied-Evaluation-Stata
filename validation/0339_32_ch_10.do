@@ -2,9 +2,9 @@
 * Validation script 0339: 32_ch_10
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 299 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -47,7 +48,7 @@ net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
 foreach f in tx_counties.dta tx_county_panel.dta us_states.dta peerpick_examples.do test01_methods.do test02_panel_subcommands.do test03_regressions.do peer_simulator.html {
-    confirm file `f'
+    confirm file "`f'"
 }
 quietly findfile peerpick.ado
 mata: st_local("_l1", cat(st_global("r(fn)"))[1])

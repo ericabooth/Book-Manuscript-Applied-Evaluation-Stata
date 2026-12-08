@@ -1134,7 +1134,7 @@ graph export "$figures/ch02_benchmark.png", ///
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch02_benchmark.png}
-\caption[Native versus gtools timings]{Seconds per run for four operations on a two-million-row file built by expanding \texttt{nlsw88}, native Stata versus \texttt{gtools}, mean of five runs in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. \texttt{gtools} is about ten times faster on \texttt{egen}, where the native command is slow, and only slightly faster on \texttt{collapse}, where the native command is already fast. The bars report the same numbers as the first four rows of Table~\ref{tab:bench}. Built by \texttt{ch02\_benchmark.do}.}
+\caption[Native versus gtools timings]{Seconds per run for four operations on a two-million-row file built by expanding \texttt{nlsw88}, native Stata versus \texttt{gtools}, mean of five runs in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. \texttt{gtools} is about 13 to 17 times faster on \texttt{egen}, where the native command is slow, and only slightly faster on \texttt{collapse}, where the native command is already fast. The bars report the same numbers as the first four rows of Table~\ref{tab:bench}. Built by \texttt{ch02\_benchmark.do}.}
 \label{fig:bench}
 \end{figure*}
 
@@ -1240,7 +1240,7 @@ getcensus B19013, years(2019/2023) sample(5) ///
     geography(county) statefips(48) clear
 \end{verbatim}
 }
-You will rarely know a table code such as \texttt{B19013} by heart. The command \texttt{getcensus catalog, year(2023) sample(5) search(poverty)} searches that release's data dictionary, so you can find the table code without leaving Stata. Every \texttt{getcensus} call needs the \texttt{years()} option, the catalog call included. The catalog searches one release at a time, and \texttt{year()} is an accepted short form of the option. Our companion \texttt{ch03\_getcensus.do} runs these two calls and, if the \texttt{censuskey} global is not defined, prints a message and stops cleanly. Console Stata on a Mac or Linux machine (\texttt{stata-mp -b}, for example) keeps the \texttt{getcensus} download cache in \path{~/.local/share/getcensus} and creates only the last folder of that path. If your first call stops with error r(603), run \texttt{mkdir -p \textasciitilde/.local/share} in a terminal and try again; the Stata window on a Mac uses \path{~/Library/Application Support} and does not need this step.\marginnote{Watch the margins of error. Every ACS estimate comes with one, and the five-year file exists because a single year's sample is too thin for small geographies. Below the county level, always report the estimate together with its interval.} Before you put an ACS estimate in a board exhibit, give the Census Bureau's own handbook for data users an afternoon \parencite{census2020acs}. It walks through period estimates, margins of error, and the geographies the survey supports, in language written for practitioners rather than statisticians. The handbook will help you tell a board which kinds of uncertainty matter for the comparison they asked about, such as sampling error and the period the estimate covers.
+You will rarely know a table code such as \texttt{B19013} by heart. The command \texttt{getcensus catalog, year(2023) sample(5) search(poverty) clear} searches that release's data dictionary, so you can find the table code without leaving Stata. Every \texttt{getcensus} call needs the \texttt{years()} option, the catalog call included. The catalog searches one release at a time, and \texttt{year()} is an accepted short form of the option. Our companion \texttt{ch03\_getcensus.do} runs these two calls and, if the \texttt{censuskey} global is not defined, prints a message and stops cleanly. Console Stata on a Mac or Linux machine (\texttt{stata-se -b}, for example) keeps the \texttt{getcensus} download cache in \path{~/.local/share/getcensus} and creates only the last folder of that path. If your first call stops with error r(603), run \texttt{mkdir -p \textasciitilde/.local/share} in a terminal and try again; the Stata window on a Mac uses \texttt{\textasciitilde/Library/Application Support} and does not need this step.\marginnote{Watch the margins of error. Every ACS estimate comes with one, and the five-year file exists because a single year's sample is too thin for small geographies. Below the county level, always report the estimate together with its interval.} Before you put an ACS estimate in a board exhibit, give the Census Bureau's own handbook for data users an afternoon \parencite{census2020acs}. It walks through period estimates, margins of error, and the geographies the survey supports, in language written for practitioners rather than statisticians. The handbook will help you tell a board which kinds of uncertainty matter for the comparison they asked about, such as sampling error and the period the estimate covers.
 
 Loading the dataset is not the last step. You are done when two checks pass, and this \emph{two-benchmark habit} recurs in the rest of the chapter. First, check one number against a published table: here, compare median income in one county with the matching cell on \texttt{data.census.gov}, which reveals a wrong table code. Second, compare the full pull with your cached file of the prior vintage (\$raw/), which reveals a changed geography or a revised series. Both checks take about two minutes, and they are what let you defend the number when someone asks. Before you plan around \texttt{getcensus}, know its scope. It covers the ACS, not the decennial census or Current Population Survey (CPS) microdata. For those endpoints, use the \texttt{webapi} route of Section~\ref{sec:threeroutes}. Match the table to your evaluation question as well. The \texttt{B19013} example supplies median household income, while the rural-reach question in Chapter~\ref{ch:embedded} needs counts of the eligible population matched to the program's rural definition. No income table can supply that denominator.
 
@@ -1290,14 +1290,14 @@ The \texttt{collapse} sums the district counts into one state total per year and
     2022    5,519,599     1214
 \end{verbatim}
 }
-Read the series as student counts, because funding follows the number of students, not the share. Texas gained roughly 48{,}000 students a year from 2015 to 2019, then lost about 122{,}000 between fall 2019 and fall 2020\marginnote{The 122{,}000-student loss is a drop of 2.2~percent in a single year, enough to erase more than two years of prior growth.}. By 2022, the count exceeded the earlier peak, reaching 5.52 million. The \texttt{n\_dist} column stays between 1{,}203 and 1{,}214 reporting districts across the eight years, which is a useful completeness check. Still, a steady district count cannot rule out changes in which districts or students were counted, so compare district identifiers and coverage before you interpret the statewide change. If coverage holds, the series shows the drop that district finance offices across the state had been bracing for. It appears in the fall 2020 count and unwinds over the next two years.
+Read the series as student counts, because funding follows the number of students, not the share. Texas gained roughly 48{,}000 students a year from 2015 to 2019, then lost about 123{,}000 between fall 2019 and fall 2020\marginnote{The 123{,}000-student loss is a drop of 2.2~percent in a single year, enough to erase more than two years of prior growth.}. By 2022, the count exceeded the earlier peak, reaching 5.52 million. The \texttt{n\_dist} column stays between 1{,}203 and 1{,}214 reporting districts across the eight years, which is a useful completeness check. Still, a steady district count cannot rule out changes in which districts or students were counted, so compare district identifiers and coverage before you interpret the statewide change. If coverage holds, the series shows the drop that district finance offices across the state had been bracing for. It appears in the fall 2020 count and unwinds over the next two years.
 
 Before the series goes to a finance office, apply the two-benchmark habit from the ACS section. First, the Texas Education Agency publishes its own fall headcounts. Compare one year's state total with the agency's published table, and treat a gap of more than a percent as a question to answer, because CCD and state files count slightly different populations. Second, if you pulled this panel last vintage, confirm that the overlapping years match row for row. If either check fails, chase the discrepancy before the trend.
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch03_ccd_enrollment.png}
-\caption[Texas public school enrollment, 2015 to 2022]{Texas public school enrollment, 2015 to 2022, from the Common Core of Data through the \texttt{educationdata} package, which does not need an API key. Enrollment falls about 122{,}000 students from the 2019 peak to the fall of 2020 (the dashed line), then recovers past the peak by 2022. Adding a year to \texttt{sub()} extends the series. Built by \texttt{ch03\_educationdata.do}.}
+\caption[Texas public school enrollment, 2015 to 2022]{Texas public school enrollment, 2015 to 2022, from the Common Core of Data through the \texttt{educationdata} package, which does not need an API key. Enrollment falls about 123{,}000 students from the 2019 peak to the fall of 2020 (the dashed line), then recovers past the peak by 2022. Adding a year to \texttt{sub()} extends the series. Built by \texttt{ch03\_educationdata.do}.}
 \label{fig:ccd}
 \end{figure*}
 
@@ -1339,14 +1339,14 @@ local url "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 local yrs `""startyear":"2016","endyear":"2025""'
 tempfile panel
 clear
-save `panel', emptyok
+save "`panel'", emptyok
 foreach s in 48 06 36 {
     local id "LASST`s'0000000000003"
     webapi post using "`url'", records("Results.series.0.data") ///
         body(`"{"seriesid":["`id'"],`yrs'}"') clear
     generate str2 statefips = "`s'"
-    append using `panel'
-    save `panel', replace
+    append using "`panel'"
+    save "`panel'", replace
 }
 generate mdate = ym(year, real(substr(period, 2, 2)))
 format mdate %tm
@@ -1394,10 +1394,10 @@ foreach fips of local counties {
     keep if own_code == 5 & industry_code == "10"
     keep area_fips avg_wkly_wage month3_emplvl
     if `first' local first 0
-    else       append using `master'
-    save `master', replace
+    else       append using "`master'"
+    save "`master'", replace
 }
-use `master', clear
+use "`master'", clear
 \end{verbatim}
 }
 Two details of the loop matter beyond this example. First, the loop's tail is the accumulate pattern. On the first pass the tempfile is saved fresh, and each later pass appends to it, so five county pulls grow into one dataset with no intermediate files. The line after the loop loads that dataset. Run it in the same selection as the loop, because Stata deletes a tempfile, and forgets its local, when the run that created them ends. Second, we force columns~1 and~3 (the county FIPS code\index{FIPS codes} and the industry code) to import as strings with \texttt{stringcols(1 3)}, because they are identifiers, not quantities. Read as numbers, \texttt{"48453"} would keep its value, but industry codes such as \texttt{31-33} are not numbers at all, the leading zeros in smaller FIPS codes (such as \enquote{06037}) would vanish, and \texttt{append} would fail if Stata inferred a numeric type in one county file and text in another. Reading identifiers as text is a habit that prevents a whole class of silent merge and append failures later.\marginnote{In the typical failure, a five-digit FIPS code such as \texttt{01001} (Autauga, Alabama) is read as a number, loses the leading zero, becomes \texttt{1001}, and fails to merge with a crosswalk in which the code is a string. Every county in a state coded below 10, Alabama (01) through Connecticut (09), is at risk.}
@@ -3699,13 +3699,13 @@ The chart is a horizontal bar chart of the percent missing per variable. Count t
 local vars ln_wage hours tenure union wks_ue msp
 tempname M
 tempfile mm
-postfile `M' str12 varname double pctmiss using `mm', replace
+postfile `M' str12 varname double pctmiss using "`mm'", replace
 foreach v of local vars {
     quietly count if missing(`v')
     post `M' ("`v'") (100*r(N)/_N)
 }
 postclose `M'
-use `mm', clear
+use "`mm'", clear
 graph hbar (mean) pctmiss, ///
     over(varname, sort(1) descending) ///
     bar(1, color(maroon)) ///
@@ -5352,9 +5352,9 @@ foreach fips of local counties {
       if _rc continue
       keep if own_code == 5 & industry_code == "10"
       keep area_fips year qtr avg_wkly_wage
-      if `first' save `master', replace
-      else       append using `master'
-      save `master', replace
+      if `first' save "`master'", replace
+      else       append using "`master'"
+      save "`master'", replace
       local first 0
     }
   }
@@ -6503,9 +6503,9 @@ preserve
         (mean) medage [aw=pop]
     gen str28 state = "United States"
     tempfile us
-    save `us'
+    save "`us'"
 restore
-append using `us'
+append using "`us'"
 
 dashboardbuilder init , title("State explorer") ///
     selector(state) sellabel("Choose a state") ///
@@ -8803,7 +8803,7 @@ For this example, we collect the files, the run command, and the outputs in one 
 \begin{verbatim}
 tempfile master
 clear
-save `master', emptyok
+save "`master'", emptyok
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
     2021 2022 2023 2024 2025
 foreach y of local years {
@@ -8816,8 +8816,8 @@ foreach y of local years {
     keep if inlist(subject, "ela", "math")
     keep schyear stateassignedschid schname subject gradelevel ///
         proficientorabove_percent
-    append using `master'
-    save `master', replace
+    append using "`master'"
+    save "`master'", replace
 }
 \end{verbatim}
 }

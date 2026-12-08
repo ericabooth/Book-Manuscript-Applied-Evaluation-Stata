@@ -2,9 +2,9 @@
 * Validation script 0422: 43_ch_08
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 226 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -82,5 +83,30 @@ googlesheets format using "$SS", ///
     numfmt(`""$"#,##0"')
 googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("H2:H52") numfmt("0.0")
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* format stores nothing itself, so r() holds the status and result of its internal helper call for the last format line, read them first
+local fmtst `"`r(status)'"'
+local fmtct `"`r(content)'"'
+assert `"`fmtst'"' == "ok"
+* the last line put a number format on H2:H52 of the main tab
+assert strpos(`"`fmtct'"', "formatted_range='CHR states 2025'!H2:H52") > 0
+assert strpos(`"`fmtct'"', "fields=userEnteredFormat.numberFormat") > 0
+* the fixed ranges fit the data: 11 header cells (A1:K1) and 51 data rows (rows 2 to 52)
+assert c(k) == 11 & _N == 51
+* income is column E and the uninsured rate column H, both numeric, so the number formats land on them
+unab fmtvars : *
+local fmtv5 : word 5 of `fmtvars'
+local fmtv8 : word 8 of `fmtvars'
+assert "`fmtv5'" == "median_income" & "`fmtv8'" == "uninsured"
+confirm numeric variable median_income uninsured
+* prose claim (R2-E5, 2026-12-08): Text: income reads as dollars and the uninsured rate shows one decimal
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_08"

@@ -38,7 +38,7 @@ if _rc {
 * and proficiency fields; reading only those keeps each import small.
 tempfile master
 clear
-save `master', emptyok
+save "`master'", emptyok
 local years 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025
 foreach y of local years {
     import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
@@ -50,8 +50,8 @@ foreach y of local years {
     keep if inlist(subject, "ela", "math")
     keep schyear stateassignedschid schname subject gradelevel ///
         proficientorabove_percent
-    append using `master'
-    save `master', replace
+    append using "`master'"
+    save "`master'", replace
 }
 
 *--- 3. Save the extract in a fixed order ------------------------------------*

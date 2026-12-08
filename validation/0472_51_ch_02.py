@@ -9,8 +9,8 @@
 #                    survives;
 #   option names:    syntax option PLOT2STyle accepts plot2style on Stata 19
 #                    and stops with r(198) on Stata 16.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re
@@ -32,7 +32,7 @@ check(rc == 0 and 199 in errors(log) and "after" not in log.split("this_is_not_a
 
 # tempfile scope
 code = ("capture program drop mk\nprogram define mk, rclass\n    tempfile f\n"
-        "    sysuse auto, clear\n    save `f'\n    return local f \"`f'\"\nend\n"
+        "    sysuse auto, clear\n    save \"`f'\"\n    return local f \"`f'\"\nend\n"
         "mk\nlocal f \"`r(f)'\"\ncapture confirm file \"`f'\"\nassert _rc == 601\n"
         "capture program drop mk2\nprogram define mk2\n    args path\n    sysuse auto, clear\n"
         "    save \"`path'\"\nend\ntempfile g\nmk2 \"`g'\"\nconfirm file \"`g'\"\n"

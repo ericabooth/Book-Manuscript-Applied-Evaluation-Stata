@@ -2,9 +2,9 @@
 * Validation script 0259: 24_ch_26
 * Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 672 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -36,5 +37,19 @@ sysdir set PERSONAL "$VALDIR/ado/personal/"
 
 * ==================== The block as printed =========================
 ssc install reshapehelper
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* the block installs reshapehelper, help file included, into this run's own new package folder
+foreach f in reshapehelper.ado reshapehelper.sthlp {
+    findfile `f'
+    assert strpos(`"`r(fn)'"', `"$VALDIR"') == 1
+}
+* check (R2-E5, 2026-12-08): the install the text prints puts reshapehelper on the ado-path
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 24_ch_26"

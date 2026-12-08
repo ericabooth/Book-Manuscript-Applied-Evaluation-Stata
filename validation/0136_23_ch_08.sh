@@ -11,8 +11,8 @@
 # and /usr/local/bin/stata-se replaced by $STATA. The schtasks command cannot
 # run on macOS or Linux, so its syntax is checked against the schtasks
 # documentation instead.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 set -u
 fail() { echo "VALIDATION FAILED: $*"; exit 1; }
@@ -22,7 +22,8 @@ TEX="$BOOKROOT/LaTeXBookCode/src/chapters/23_ch05.tex"
 WORK="$(pwd)"
 
 # The printed block, read from the book
-block="$(awk '/^# crontab -e/{p=1} p{print} p&&/\/st 07:00/{exit}' "$TEX")"
+# (carriage returns removed, in case Git checked the book out with Windows line ends)
+block="$(tr -d '\r' < "$TEX" | awk '/^# crontab -e/{p=1} p{print} p&&/\/st 07:00/{exit}')"
 [ -n "$block" ] || fail "the cron block was not found in the book"
 echo "$block"
 cronline="$(echo "$block" | grep '^0 7 ')"
@@ -39,6 +40,8 @@ echo "cron schedule: minute 0, hour 7, Monday (1) to Friday (5)"
 mkdir -p "$WORK/eval"
 cp -R "$BOOKROOT/code/." "$WORK/eval/"
 rm -f "$WORK/eval/ch05_monitoring.log"
+# an empty profile.do in each folder Stata starts in, as the runner gives every script
+: > "$WORK/eval/profile.do"
 run="${cmd/\/usr\/local\/bin\/stata-se/\"$STATA\"}"
 [ "$run" != "$cmd" ] || fail "the cron command does not call /usr/local/bin/stata-se"
 echo "running: $run"
@@ -47,20 +50,22 @@ status=$?
 log="$WORK/eval/ch05_monitoring.log"
 [ "$status" -eq 0 ] || fail "the cron command returned exit status $status"
 [ -f "$log" ] || fail "no ch05_monitoring.log in the folder the job changed into"
-grep -q '^DONE$' "$log" || fail "the run did not reach DONE; see $log"
-if grep -qE '^r\([0-9]+\);' "$log"; then fail "the run stopped on an error"; fi
+tr -d '\r' < "$log" | grep -q '^DONE$' || fail "the run did not reach DONE; see $log"
+if tr -d '\r' < "$log" | grep -qE '^r\([0-9]+\);'; then fail "the run stopped on an error"; fi
 echo "the cron run finished, and its log is in the folder the job started in"
 
 # 3. Started from another folder, the log lands there and the run stops with
 #    r(199), while batch mode still returns exit status 0
 mkdir -p "$WORK/elsewhere"
-(cd "$WORK/elsewhere" && HOME="$WORK" "$STATA" -b do "$WORK/eval/ch05_monitoring.do")
+: > "$WORK/elsewhere/profile.do"
+# a relative path, since batch mode splits a do-file path at its first space
+(cd "$WORK/elsewhere" && HOME="$WORK" "$STATA" -b do ../eval/ch05_monitoring.do)
 status=$?
 log2="$WORK/elsewhere/ch05_monitoring.log"
 [ -f "$log2" ] || fail "no log in the folder the job started in"
-grep -qE '^r\(199\);' "$log2" || fail "the run from another folder did not stop with r(199)"
-grep -q '^DONE$' "$log2" && fail "the run from another folder reached DONE"
-first="$(grep -m1 'is unrecognized$' "$log2")"
+tr -d '\r' < "$log2" | grep -qE '^r\(199\);' || fail "the run from another folder did not stop with r(199)"
+tr -d '\r' < "$log2" | grep -q '^DONE$' && fail "the run from another folder reached DONE"
+first="$(tr -d '\r' < "$log2" | grep -m1 'is unrecognized$')"
 [ "$first" = "command likertscale is unrecognized" ] \
     || fail "the first failure was '$first', not likertscale, the first code/ command"
 echo "from another folder: $first, r(199)"

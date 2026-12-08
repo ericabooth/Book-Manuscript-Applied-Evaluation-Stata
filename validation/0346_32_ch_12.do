@@ -2,9 +2,9 @@
 * Validation script 0346: 32_ch_12
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 320 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -52,5 +53,40 @@ peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
 peerpick spec, k(5 10 15) distance(all) dropone
 peerpick placebo
 peerpick stability
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* r() now holds peerpick stability's results; the spec and placebo r() were replaced (32_ch_11__claim1 and __claim2 test them)
+matrix vF = r(dropfactor)
+local gb = r(gap_base)
+* the replay is the same comparison: Webb 6.8 points above its peers
+assert abs(`gb' - 6.8) < 0.05
+assert rowsof(vF) == 4
+local j = colnumb(vF, "jaccard")
+local g = colnumb(vF, "gap")
+* dropping percent Hispanic: overlap 0.11 and the 14.9 gap; any other factor: most of the list stays and the gap stays below 14.9
+assert abs(vF[rownumb(vF, "hisp"), `j'] - 0.11) < 0.005
+assert abs(vF[rownumb(vF, "hisp"), `g'] - 14.9) < 0.05
+foreach f in pov lpop medage {
+    assert vF[rownumb(vF, "`f'"), `j'] > .5 & vF[rownumb(vF, "`f'"), `g'] <= 14.85
+}
+* these four rows are specifications on the curve, so their gaps lie in its 0.3 to 14.9 range
+forvalues i = 1/4 {
+    assert vF[`i', `g'] > 0.25 & vF[`i', `g'] < 14.95
+}
+* the three calls leave the original comparison in memory: ten metro peers averaging 29.4, Webb the focal unit
+quietly count if pp_peer == 1
+assert r(N) == 10
+quietly count if pp_peer == 2 & fips5 == "48479"
+assert r(N) == 1
+quietly summarize unins [aweight=pp_w] if pp_peer == 1
+assert abs(r(mean) - 29.4) < 0.05
+* prose claim (R2-E5, 2026-12-08): Text: "an overlap score of 0.11 with the original ten"
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 32_ch_12"

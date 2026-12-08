@@ -10,8 +10,8 @@
 # The download is 470 MB. Set STAAR_ZIP to a copy of edc-3.1-texas.zip you
 # already have to skip it; otherwise the script downloads it, as the build
 # file does.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re
@@ -53,7 +53,7 @@ code = ('local zip "edc-3.1-texas.zip"\n'
         'if _rc copy "https://storage.googleapis.com/edc-education-exports/3.1/`zip\'" "`zip\'"\n'
         'unzipfile "`zip\'", replace\n'
         + text + "\n"
-        "use `master', clear\n"
+        'use "`master\'", clear\n'
         'display "LOOP_ROWS=" _N\n'
         'assert _N > 0\n'
         'assert inlist(subject, "ela", "math") & inlist(gradelevel, "G04", "G08")\n')
@@ -65,6 +65,10 @@ rc, log = stata('do "staar_build_slice.do"', "build")
 check(not errors(log) and os.path.exists("staar_slice.csv"), "staar_build_slice.do writes staar_slice.csv")
 with zipfile.ZipFile(staar / "staar_slice.zip") as zf:
     shipped = zf.read("staar_slice.csv")
-check(open("staar_slice.csv", "rb").read() == shipped,
+rebuilt = open("staar_slice.csv", "rb").read()
+if os.name == "nt":
+    # Stata on Windows may end lines with CR LF, so there the lines are compared
+    rebuilt, shipped = rebuilt.replace(b"\r\n", b"\n"), shipped.replace(b"\r\n", b"\n")
+check(rebuilt == shipped,
       "the rebuilt staar_slice.csv is byte-identical to the one in staar_slice.zip")
 print("VALIDATION PASSED: 60_ap_05")

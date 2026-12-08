@@ -193,7 +193,7 @@ For this example, we collect the files, the run command, and the outputs in one 
 \begin{verbatim}
 tempfile master
 clear
-save `master', emptyok
+save "`master'", emptyok
 local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
     2021 2022 2023 2024 2025
 foreach y of local years {
@@ -206,8 +206,8 @@ foreach y of local years {
     keep if inlist(subject, "ela", "math")
     keep schyear stateassignedschid schname subject gradelevel ///
         proficientorabove_percent
-    append using `master'
-    save `master', replace
+    append using "`master'"
+    save "`master'", replace
 }
 \end{verbatim}
 }

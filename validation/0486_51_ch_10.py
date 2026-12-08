@@ -7,8 +7,8 @@
 # lands in "tmp dir", the save to ~ writes fakehome/test_paths_probe.dta, and
 # the log ends with "PASS: test_paths.do finished". Without the mkdir line,
 # as the text warns, the save to ~ stops with r(603).
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import pathlib

@@ -2,9 +2,9 @@
 * Validation script 0425: 43_ch_11
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 265 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -98,5 +99,24 @@ googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M4) string("Max uninsured (%)")
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N4) formula("=MAX(H2:H52)")
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* put stores nothing itself, r(value) is the range Google reported for this put (internal _gs_field call)
+local upd11 `"`r(value)'"'
+* the MAX formula landed in N4 of the main tab
+assert strpos(`"`upd11'"', "CHR states 2025") > 0
+assert substr(`"`upd11'"', -3, .) == "!N4"
+* the formula range H2:H52 is the uninsured rate in all 51 data rows
+unab f11vars : *
+local f11v8 : word 8 of `f11vars'
+assert "`f11v8'" == "uninsured" & _N == 51
+* prose claim (R2-E5, 2026-12-08): Text: so it tracks the cells it points at
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_11"

@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 192 (Chapter 8)
 * Claim: exercise 2, second half: new seed in part (a), freeze set to 0, the
 * file runs to the end and reports new estimates against the same truth
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -49,8 +50,11 @@ foreach f in raw clean output figures {
 }
 
 * ==================== The block as printed =========================
-filefilter "$BOOKROOT/code/ch08_did.do" "ch08_did_seed.do", from("set seed 20260704\Uset obs 60") to("set seed 12345\Uset obs 60") replace
+filefilter "$BOOKROOT/code/ch08_did.do" "ch08_did_lf.do", from("\W") to("\U") replace
+filefilter "ch08_did_lf.do" "ch08_did_seed.do", from("set seed 20260704\Uset obs 60") to("set seed 12345\Uset obs 60") replace
+assert r(occurrences) == 1
 filefilter "ch08_did_seed.do" "ch08_did_seed2.do", from("local freeze 1") to("local freeze 0") replace
+assert r(occurrences) == 1
 do "ch08_did_seed2.do"
 
 * ==================== Checks on what the text says =================

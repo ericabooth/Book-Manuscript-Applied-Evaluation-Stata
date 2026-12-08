@@ -6,8 +6,8 @@
 # that the Mata delta block prints (both blocks rerun here from their own
 # validation scripts). Row 3 reuses p03.txt with a newer LLM and a lower
 # kappa, as the text says, and the columns line up under the header.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re

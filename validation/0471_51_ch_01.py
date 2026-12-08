@@ -5,8 +5,8 @@
 # nlsw88 has 2,246 rows; 757 have wage < 5; the 200_model regression runs.
 # The 120_clean step matches 120_clean.do, the next printed block, and the
 # status column lines up.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import re

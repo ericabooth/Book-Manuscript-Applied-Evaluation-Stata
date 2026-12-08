@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 71 (Chapter 3)
 * Variant: text: the one-year ACS has no standard 2020 release, so the
 * 2019-2023 one-year pull loads nothing
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -33,8 +34,10 @@ ssc install jsonio, replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
-capture mkdir "~/.local"
-capture mkdir "~/.local/share"
+if c(os) != "Windows" {
+    capture mkdir "~/.local"
+    capture mkdir "~/.local/share"
+}
 global figures "$VALDIR/figures"
 capture mkdir "$figures"
 local _ck : env CENSUSKEY

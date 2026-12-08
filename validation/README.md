@@ -17,8 +17,8 @@ same block on an older release).
 
 A Stata script
 
-1. starts from `clear all` in an empty folder and points `PLUS` and
-   `PERSONAL` at empty folders inside it;
+1. starts from `clear all` in an empty folder and points `PLUS`,
+   `PERSONAL`, and `OLDPLACE` at empty folders inside it;
 2. installs the community-contributed packages the block calls, from SSC or
    from the authors' GitHub, as the book says;
 3. runs any earlier block the block relies on, then the block as printed;
@@ -36,7 +36,8 @@ way the text says to, and check what the text says about it. Where a shell
 block calls `stata-se`, the edition the book assumes, the script puts a
 `stata-se` on `PATH` that starts the Stata given in `STATA`. The Python
 scripts share the helpers in `bookblocks.py`. The R and Python blocks of
-Chapter 15 need R with the `haven` package and a Python 3 with `pandas`.
+Chapter 15 need R with the `haven` package and a Python 3 with `pandas`, and
+the Chapter 4 `importr` block needs R.
 
 ## Running them
 
@@ -69,12 +70,42 @@ STATA=/path/to/stata-mp ./run_all.sh 0113 0188
 ```
 
 Both copy each script into a new folder under the temporary folder, give it
-an empty `profile.do` and set `HOME` to that folder, so no personal settings
-load, and run it in batch mode. A passing script's folder is removed; set
-`KEEP=1` to keep it.
+an empty `profile.do` and `sysprofile.do`, set `HOME` to that folder, and run
+it in batch mode. So packages and data do not carry over, and a `profile.do`
+in your home folder does not run (one in Stata's own folder still would). A
+passing script's folder is removed; set `KEEP=1` to keep it.
 
 On macOS, the Stata executable is inside the application bundle, for example
 `/Applications/StataNow/StataMP.app/Contents/MacOS/stata-mp`.
+
+### On Windows
+
+Use `_runall.do` from Stata; `run_all.sh` is for macOS and Linux. On Windows:
+
+- The runner starts the Stata it runs in (`StataMP-64.exe`, `StataSE-64.exe`,
+  or `StataBE-64.exe`; `StataIC-64.exe` on Stata 16) with `/e`. If it cannot
+  find it, set `STATA` to the full path, without quotes, in System Properties
+  or with `setx`, then restart Stata.
+- The Python scripts run with `python`, which must be a Python 3 on the
+  `PATH` and not the Microsoft Store stub. The `webapi` package also calls
+  `python` on Windows.
+- The R installer does not put `Rscript` on the `PATH`. Add R's `bin` folder
+  (for example `C:\Program Files\R\R-x.y.z\bin`) to the `PATH` before you
+  start Stata.
+- The shell script (`.sh`) is listed as not run, and the Python scripts that
+  run one of the book's shell blocks skip, because those blocks are for macOS
+  and Linux.
+- The runner starts the local stand-in API for the Chapter 3 examples
+  (`mock_api.py`, on port 8765) and stops it at the end.
+- Setting `HOME` does not move Windows' home folder, so the `getcensus`
+  scripts leave the package's cache in `%LOCALAPPDATA%\getcensus`.
+- A Command Prompt window opens briefly for each script.
+- Use a temporary folder whose path has no spaces. When it has one (as when
+  the Windows user name has a space), Stata's Python link and R do not start,
+  so the Chapter 12 `dashboardbuilder` scripts and the R scripts in Chapters 4
+  and 15 fail, and `getcensus` (Chapter 3) and `statplot` (Chapter 9) stop at
+  a path without quotes. Point `TEMP` at a folder such as `C:\statatemp`
+  before you start Stata. Spaces in the book's own folder are fine.
 
 ### Optional settings
 
@@ -97,10 +128,13 @@ reference check then prints `unreached` where the book prints `MISMATCH`.
 ## What pass and skip mean
 
 A script passes when its log has a line starting `VALIDATION PASSED`. It is
-skipped, with a line starting `VALIDATION SKIPPED` and the reason, in two
+skipped, with a line starting `VALIDATION SKIPPED` and the reason, in three
 cases only: the book itself says the block needs a newer Stata than the one
-running it, or the block writes to Google Sheets and `GS_CLIENT`, `GS_TOKEN`,
-and `GS_SHEET` are not set. Everything else counts as a failure. The scripts
+running it; the block writes to Google Sheets and `GS_CLIENT`, `GS_TOKEN`,
+and `GS_SHEET` are not set; or the script runs on Windows and the block is a
+shell command line, or a claim the book makes for macOS and Linux only. On
+Windows the runner also lists the shell script as not run. Everything else
+counts as a failure. The scripts
 copy the sign-in files into their own folder, so a token refresh never
 changes your originals.
 
@@ -119,4 +153,9 @@ failed. Names and numbers must still match.
 
 ## Tested on
 
-StataNow 19.5 (MP) and Stata 16.1 (MP), macOS.
+StataNow 19.5 (MP) and Stata 16.1 (MP), macOS, also from a copy with Windows
+(CRLF) line endings and spaces in the folder names. With a space in the
+temporary folder's path, the 20 scripts that use the tools in the last
+Windows note fail, and every other script passes or skips. The Windows steps
+above follow Stata's and Microsoft's documentation; they have not yet been
+run on Windows.

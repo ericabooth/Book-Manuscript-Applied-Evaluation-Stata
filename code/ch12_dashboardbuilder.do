@@ -122,9 +122,9 @@ preserve
     gen double div_rt   = 1000 * divorce  / pop
     gen str28 state = "United States"
     tempfile us
-    save `us'
+    save "`us'"
 restore
-append using `us'
+append using "`us'"
 
 dashboardbuilder init , title("State explorer") ///
     selector(state) sellabel("Choose a state") ///
@@ -179,11 +179,11 @@ preserve
     * (tolerance form, not round()==x: rounded doubles rarely compare exactly)
     gen str28 state = "United States"
     tempfile us
-    save `us'
+    save "`us'"
 restore
-append using `us'
+append using "`us'"
 tempfile censusplus
-save `censusplus'
+save "`censusplus'"
 
 dashboardbuilder init , title("State explorer") ///
     subtitle("every state against the national picture (1980 census)") ///
@@ -193,14 +193,14 @@ dashboardbuilder tab , name(today) label("Where states stand")
 dashboardbuilder tab , name(rank)  label("Rankings")
 
 * KPI tiles: one row per unit, so the collapse is already done
-use `censusplus', clear
+use "`censusplus'", clear
 keep state pop medage death_rt
 dashboardbuilder panel kpi , tab(today) values(pop medage death_rt) ///
     title("Headline numbers") ///
     interp("Pick a state above; tiles and bars update. 'United States' is the reference.")
 
 * compare bullet bars: metrics long; the US row draws the | reference markers
-use `censusplus', clear
+use "`censusplus'", clear
 keep state death_rt marr_rt div_rt
 rename (death_rt marr_rt div_rt) (v1 v2 v3)
 reshape long v, i(state) j(metric)
@@ -212,7 +212,7 @@ dashboardbuilder panel compare , tab(today) x(metric) y(v) ///
     ytitle("per 1,000 residents")
 
 * a STATIC ranking: rename the selector column so this panel does NOT filter
-use `censusplus', clear
+use "`censusplus'", clear
 drop if state == "United States"
 gsort -medage
 keep in 1/10
@@ -221,7 +221,7 @@ dashboardbuilder panel hbar , tab(rank) x(stname) y(medage) ///
     title("Ten oldest states by median age") ytitle("median age (years)")
 
 * full data table on the rankings tab (filterable again)
-use `censusplus', clear
+use "`censusplus'", clear
 keep state region pop medage death_rt marr_rt div_rt
 dashboardbuilder panel table , tab(rank) title("Every state, every metric")
 

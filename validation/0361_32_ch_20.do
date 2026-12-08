@@ -2,9 +2,9 @@
 * Validation script 0361: 32_ch_20
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 503 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -53,7 +54,7 @@ gen y = 50 + true_fx*treat + 2*(grp==1) - 1*(grp==4) + rnormal(0, 10)
 * the six estimates go to a temporary file, so nothing lands in code/
 tempname h
 tempfile subfx
-postfile `h' grp n b se using `subfx', replace
+postfile `h' grp n b se using "`subfx'", replace
 
 * ==================== The block as printed =========================
 forvalues g = 1/6 {
@@ -62,7 +63,7 @@ forvalues g = 1/6 {
     post `h' (`g') (r(N)) (_b[treat]) (_se[treat])
 }
 postclose `h'
-use `subfx', clear
+use "`subfx'", clear
 
 * precision-weighted pooled effect, then empirical-Bayes shrinkage
 gen double w  = 1/se^2

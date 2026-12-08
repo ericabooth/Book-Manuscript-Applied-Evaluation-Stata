@@ -6,8 +6,8 @@
 # validated), writes 120_clean.log, and the log shows STEP 120 PASSED with no
 # error. It runs again in the same folder, and from a folder whose path has a
 # space and an accent.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import sys

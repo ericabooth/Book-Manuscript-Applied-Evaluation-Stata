@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 573 (Chapter 5)
 * Claim: text: ch05_demo_inputs.do repeats the package test file's data step
 * (same two workbooks)
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -73,9 +74,9 @@ restore
 foreach f in crosswalk_w3 crosswalk_prior {
     import excel using "tb/`f'.xlsx", firstrow clear allstring
     tempfile t
-    save `t'
+    save "`t'"
     import excel using "`f'.xlsx", firstrow clear allstring
-    cf _all using `t', all
+    cf _all using "`t'", all
 }
 
 display as result "VALIDATION PASSED: 23_ch_22__claim1"

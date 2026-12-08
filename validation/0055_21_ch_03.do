@@ -2,9 +2,9 @@
 * Validation script 0055: 21_ch_03
 * Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 101 (Chapter 3)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -32,8 +33,10 @@ ssc install libjson, replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
-capture mkdir "~/.local"
-capture mkdir "~/.local/share"
+if c(os) != "Windows" {
+    capture mkdir "~/.local"
+    capture mkdir "~/.local/share"
+}
 global figures "$VALDIR/figures"
 capture mkdir "$figures"
 local _ck : env CENSUSKEY
@@ -65,7 +68,7 @@ sort year
 summarize n_dist
 assert r(min) == 1203 & r(max) == 1214
 assert abs((enrollment[5] - enrollment[1])/4 - 48000) < 1500
-assert abs(enrollment[5] - enrollment[6] - 122000) < 1500
+assert abs(enrollment[5] - enrollment[6] - 123000) < 1500
 assert abs(100*(enrollment[5] - enrollment[6])/enrollment[5] - 2.2) < 0.05
 assert abs(enrollment[8]/1e6 - 5.52) < 0.005
 

@@ -5,8 +5,8 @@
 # one that fails, the printed loop runs them at once (stata-se starts the
 # Stata being validated) and prints "pass a_ok.do" and "FAIL b_bad.do". The
 # failing do-file still exits 0, so only its log shows the failure.
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import sys

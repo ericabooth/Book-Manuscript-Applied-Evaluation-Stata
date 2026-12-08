@@ -37,14 +37,14 @@ foreach fips of local counties {
       if _rc continue
       keep if own_code == 5 & industry_code == "10"
       keep area_fips year qtr avg_wkly_wage
-      if `first' save `master', replace
-      else       append using `master'
-      save `master', replace
+      if `first' save "`master'", replace
+      else       append using "`master'"
+      save "`master'", replace
       local first 0
     }
   }
 }
-use `master', clear
+use "`master'", clear
 
 *--- Build a continuous quarter index for the x-axis --------------------------*
 gen tq = yq(year, qtr)

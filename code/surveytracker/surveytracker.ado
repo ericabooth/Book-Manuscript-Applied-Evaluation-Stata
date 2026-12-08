@@ -1,4 +1,4 @@
-*! version 1.0.0  Eric A. Booth  29jul2026
+*! version 1.0.1  Eric A. Booth  08dec2026
 *! surveytracker: launch-day metadata snapshot, one wave per block, appended to a running tracker
 program define surveytracker, rclass
     version 16.0
@@ -37,7 +37,7 @@ program define surveytracker, rclass
     tempname ph
     tempfile snap
     postfile `ph' str40 wave str32 varname str80 varlab str32 vallabname ///
-        str244 vallabtext str12 vtype str12 vformat using `snap'
+        str244 vallabtext str12 vtype str12 vformat using "`snap'"
     foreach v of local varlist {
         local vl : variable label `v'
         local ln : value label `v'
@@ -58,7 +58,7 @@ program define surveytracker, rclass
 
     * append to the tracker (create on first use)
     preserve
-    quietly use `snap', clear
+    quietly use "`snap'", clear
     if `exists' {
         quietly append using `"`using'"'
         quietly sort wave varname

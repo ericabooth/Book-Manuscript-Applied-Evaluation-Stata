@@ -2,9 +2,9 @@
 * Validation script 0428: 43_ch_14
 * Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 331 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -23,6 +23,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 if c(stata_version) < 17 {
@@ -135,5 +136,31 @@ googlesheets addchart using "$SS", ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) ///
     width(620) height(400)
+
+* ==================== Checks on what the text says =================
+preserve
+capture noisily {
+* check (R2-E5, 2026-12-08): what the text says about this block's result
+* addchart stores nothing itself, r(value) is the chartId Google assigned (internal _gs_field call)
+local cid14 `"`r(value)'"'
+assert `"`cid14'"' != ""
+confirm integer number `cid14'
+* the scatter plots income (column E) against years of life lost (column F) over rows 2 to 52
+unab scvars : *
+local scv5 : word 5 of `scvars'
+local scv6 : word 6 of `scvars'
+assert "`scv5'" == "median_income" & "`scv6'" == "premature_death"
+assert _N == 51
+* the correlation block is 4 by 4, so from M6 it fills M6:P9 and the M11 anchor sits below it
+confirm matrix C
+assert rowsof(C) == 4 & colsof(C) == 4
+* the chart title says higher income goes with fewer years of life lost
+quietly correlate median_income premature_death
+assert r(N) == 51 & r(rho) < 0
+* prose claim (R2-E5, 2026-12-08): Text: reads columns E and F of the main tab directly and appears below the correlation block
+}
+local _zz_rc = _rc
+restore
+if `_zz_rc' exit `_zz_rc'
 
 display as result "VALIDATION PASSED: 43_ch_14"

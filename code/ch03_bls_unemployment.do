@@ -5,7 +5,7 @@
 * -webapi-, stacks the three replies into one long panel, and saves it.
 * No key: the public (v1) API allows 25 requests a day and 10 years per
 * request. These are the same series FRED republishes as TXUR, CAUR, NYUR.
-* One-time install: ssc install webapi  (needs python3 on the PATH)
+* One-time install: ssc install webapi  (needs python3 on the PATH; python on Windows)
 *==============================================================================*
 * Globals normally live in code/00_control.do; they are defined here only if
 * missing, so this file also runs on its own from the code/ folder.
@@ -22,14 +22,14 @@ local url "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 local yrs `""startyear":"2016","endyear":"2025""'
 tempfile panel
 clear
-save `panel', emptyok
+save "`panel'", emptyok
 foreach s in 48 06 36 {
     local id "LASST`s'0000000000003"
     webapi post using "`url'", records("Results.series.0.data") ///
         body(`"{"seriesid":["`id'"],`yrs'}"') clear
     generate str2 statefips = "`s'"
-    append using `panel'
-    save `panel', replace
+    append using "`panel'"
+    save "`panel'", replace
 }
 generate mdate = ym(year, real(substr(period, 2, 2)))
 format mdate %tm

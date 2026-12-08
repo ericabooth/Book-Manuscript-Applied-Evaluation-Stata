@@ -8,8 +8,8 @@
 # ran at the same time, each chunk log says "chunk <t> done: 250 replicates,
 # seed 100<t>", and boot_combine.do prints the result of the sequential run,
 # reps=1000 SE=0.019 95%CI=[0.112, 0.187].
-# Run with run_all.sh, which starts this file in a new empty folder and sets
-# BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
+# Run with _runall.do or run_all.sh, which start this file in a new empty
+# folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
 # ----------------------------------------------------------------------------
 import os
 import pathlib

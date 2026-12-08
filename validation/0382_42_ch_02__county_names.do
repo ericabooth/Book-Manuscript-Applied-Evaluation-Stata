@@ -3,9 +3,9 @@
 * Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 105 (Chapter 10)
 * Variant: text: the do-file's county lines, then by(county, ...) for
 * county-name headers; the FIPS-to-county mapping the text gives
-* Run with run_all.sh, which starts this file in a new empty folder and
-* sets BOOKROOT to the book repository. The script passes only if it
-* reaches its last line.
+* Run with _runall.do or run_all.sh, which start this file in a new empty
+* folder and set BOOKROOT to the book repository. The script passes only
+* if it reaches its last line.
 * ----------------------------------------------------------------------------
 clear all
 set more off
@@ -24,6 +24,7 @@ capture mkdir "$VALDIR/ado/plus"
 capture mkdir "$VALDIR/ado/personal"
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
+sysdir set OLDPLACE "$VALDIR/ado/"
 local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
@@ -51,9 +52,9 @@ foreach fips of local counties {
       if _rc continue
       keep if own_code == 5 & industry_code == "10"
       keep area_fips year qtr avg_wkly_wage
-      if `first' save `master', replace
-      else       append using `master'
-      save `master', replace
+      if `first' save "`master'", replace
+      else       append using "`master'"
+      save "`master'", replace
       local first 0
     }
   }

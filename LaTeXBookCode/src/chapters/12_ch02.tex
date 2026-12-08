@@ -462,7 +462,7 @@ graph export "$figures/ch02_benchmark.png", ///
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch02_benchmark.png}
-\caption[Native versus gtools timings]{Seconds per run for four operations on a two-million-row file built by expanding \texttt{nlsw88}, native Stata versus \texttt{gtools}, mean of five runs in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. \texttt{gtools} is about ten times faster on \texttt{egen}, where the native command is slow, and only slightly faster on \texttt{collapse}, where the native command is already fast. The bars report the same numbers as the first four rows of Table~\ref{tab:bench}. Built by \texttt{ch02\_benchmark.do}.}
+\caption[Native versus gtools timings]{Seconds per run for four operations on a two-million-row file built by expanding \texttt{nlsw88}, native Stata versus \texttt{gtools}, mean of five runs in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. \texttt{gtools} is about 13 to 17 times faster on \texttt{egen}, where the native command is slow, and only slightly faster on \texttt{collapse}, where the native command is already fast. The bars report the same numbers as the first four rows of Table~\ref{tab:bench}. Built by \texttt{ch02\_benchmark.do}.}
 \label{fig:bench}
 \end{figure*}
 
