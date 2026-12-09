@@ -1,0 +1,19 @@
+Reference: notes_ref.dta, unchanged since it was frozen
+  note: barrier codes checked by hand, p03.txt
+Answers compared: 20 rows on id
+  same:        16  (80.0%)
+  changed:      3
+  missing:      1  (answered before, not now)
+  kappa:    0.801
+
+Changed answers (reference -> now):
+      1  other -> none
+      1  other -> schedule
+      1  transport -> other
+
+First changed rows:
+  id 11:  transport -> other
+  id 15:  other -> none
+  id 20:  other -> schedule
+
+driftcheck stops: agreement 0.800 is below minagree(0.95)

@@ -1,9 +1,0 @@
-    #  Line  Result     Stopped  Fault
-  ---  ----  ---------  -------  ----------------------
-    1   107  caught     r(9)     sampling variance loses n
-    2   140  caught     r(9)     reliability leaves out beta
-    3    66  caught     r(459)   missing values are kept
-    4   132  caught     r(9)     upper bound uses lower tail
-    5    80  caught     r(9)     zero denominator accepted
-
-Caught 5 of 5 faults.
