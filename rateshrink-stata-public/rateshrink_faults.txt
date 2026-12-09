@@ -1,0 +1,25 @@
+* rateshrink_faults.txt -- faults for tripcheck to plant in rateshrink.ado,
+* one at a time. Each is a mistake a careful reviewer could miss. Run:
+*   tripcheck code using rateshrink.ado, tests(test_rateshrink.do) ///
+*       faults(rateshrink_faults.txt)
+* test_rateshrink.do 0.1.2 caught faults 2 and 4; 0.1.3 catches all five.
+
+fault  sampling variance loses n
+change `pbar'*(1 - `pbar')/`denominator' if
+to     `pbar'*(1 - `pbar') if
+
+fault  reliability leaves out beta
+change `denominator'/(`denominator' + `a' + `b')
+to     `denominator'/(`denominator' + `a')
+
+fault  missing values are kept
+change markout `touse' `success' `denominator'
+to     markout `touse'
+
+fault  upper bound uses lower tail
+change `denominator' - `success' + `b', `phi')
+to     `denominator' - `success' + `b', `plo')
+
+fault  zero denominator accepted
+change `denominator' > 0 if
+to     `denominator' >= 0 if

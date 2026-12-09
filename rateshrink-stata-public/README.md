@@ -1,7 +1,7 @@
 # rateshrink
 
 Empirical-Bayes shrinkage for noisy small-denominator rates in Stata.
-Current version: 0.1.2.
+Current version: 0.1.3.
 
 Rates computed on tiny denominators are wild by construction. A single
 failure at a five-person clinic can drop it to the bottom of a ranking that
@@ -92,8 +92,34 @@ version; for known structure, shrink within groups using `if`, or fit a
 multilevel model. `rel()` is defined for the Beta-binomial model only;
 combining it with `type(ebgamma)` exits with error 198.
 
+## Testing
+
+`test_rateshrink.do` checks the shrinkage geometry, the intervals, the
+reliability identity, every error code, and reference values for both
+models that were computed outside Stata from the formulas in the help file.
+Run it in batch from any scratch directory and pass the package folder as
+the argument (`stata-mp -b do test_rateshrink.do "<package folder>"`).
+
+`rateshrink_faults.txt` lists five faults for
+[`tripcheck`](https://github.com/ericabooth/tripcheck-stata-public) to plant
+in `rateshrink.ado` one at a time, to check that the tests catch them:
+
+```stata
+tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink_faults.txt)
+```
+
 ## Changelog
 
+- 0.1.3 (2026-12-09): `rel()` may not reuse the `generate()` name or its
+  `_lb` and `_ub` names; before, the command stopped partway and left the
+  `generate()` variable behind. The test battery gained five blocks after
+  `tripcheck` planted faults in the command one at a time and found ones
+  the tests missed: reference values computed outside Stata for both
+  models, interval bounds checked as posterior percentiles, each input
+  check tested on data with only one bad value (two of the old error tests
+  passed because a different check stopped the command), missing values
+  with no `if` or `in`, `r(maxunit)` and `r(generate)`, and both fallback
+  priors. Results are unchanged.
 - 0.1.2 (2026-11-09): `ci(0)` is now an error, like `ci(100)`; before,
   it silently meant "no interval". Omit `ci()` for no interval. The help
   plot example now runs on the proportions data it needs, and the test

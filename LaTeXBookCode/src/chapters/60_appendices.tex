@@ -92,6 +92,7 @@ A few of these packages need a note beyond that line:
     \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc} and a follow-up \texttt{net get webdoc2} for its header template; the box in Chapter~\ref{ch:portals} shows all three lines)
     \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also contains the R and Python packages, and Section~\ref{sec:deposit} gives the install line)
     \item \texttt{peerpick-stata-public} (add \texttt{net get peerpick} from the same address to copy its example county data into your working folder, as Section~\ref{ch08-sec:peers} shows)
+    \item \texttt{driftcheck-stata-public} (add \texttt{net get driftcheck} from the same address to copy the two example files of Chapter~\ref{ch:ai} into your working folder)
 \end{itemize}
 The companion \texttt{01\_install.do} installs all of the packages that our companion code calls.
 
@@ -118,6 +119,8 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{mergemap}: reads a build's do-files and reports every join and row-changing step, with observed counts in run mode (Chapter~\ref{ch:panels}).
     \item \texttt{peerpick}: picks a comparison group for one unit by any of ten methods under one syntax and reports a balance table, a specification curve, placebo gaps, and a stability check. Example county data are included in the package (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).
     \item \texttt{datadeposit}: builds archive-style folders of data, codebook, and setup scripts that open the same way in Stata, R, Python, and Excel. Matching R and Python packages are in the \texttt{datadeposit} repository as well (Chapter~\ref{ch:tools}, Section~\ref{sec:deposit}).
+    \item \texttt{tripcheck}: plants one fault at a time in a do-file, an ado-file, or a dataset, reruns your checks, and reports which faults they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
+    \item \texttt{driftcheck}: saves checked answers or results as a signed reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
     \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
     \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:sheets}, \ref{ch:surveys}, \ref{ch:apis}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.2  2026-11-09}{...}
+{* *! version 0.1.3  2026-12-09}{...}
 {viewerjumpto "Syntax" "rateshrink##syntax"}{...}
 {viewerjumpto "Description" "rateshrink##description"}{...}
 {viewerjumpto "Options" "rateshrink##options"}{...}
@@ -107,8 +107,9 @@ weight the posterior mean places on the unit's own data, so it lies in
 (0, 1] and rises with the denominator.  Available only with
 {cmd:type(ebbeta)}; with {cmd:type(ebgamma)}, {cmd:rel()} exits with
 error 198 because this reliability statistic is defined under the
-Beta-binomial model.  The mean reliability is stored in
-{cmd:r(meanrel)}.{p_end}
+Beta-binomial model.  The name must differ from {cmd:generate()} and,
+with {cmd:ci()}, from its {cmd:_lb} and {cmd:_ub} names.  The mean
+reliability is stored in {cmd:r(meanrel)}.{p_end}
 
 
 {marker methods}{...}

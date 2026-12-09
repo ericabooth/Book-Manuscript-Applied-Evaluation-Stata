@@ -3,7 +3,7 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 382 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
+**Status:** complete manuscript draft (preprint). 386 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
 
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) 
 
@@ -75,7 +75,7 @@ The fourteen packages built alongside the book live in the `*-stata-public/` fol
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 ```
 
-Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, `datadeposit`, `googlesheets`, and `dashboardbuilder`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth), with the exceptions Appendix C lists: the `datadeposit` repository has no `-stata-public` suffix, because it also contains the R and Python packages, and `webdoc2` needs `ssc install webdoc` first. [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
+Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, `tripcheck`, `driftcheck`, `datadeposit`, `googlesheets`, and `dashboardbuilder`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth), with the exceptions Appendix C lists: the `datadeposit` repository has no `-stata-public` suffix, because it also contains the R and Python packages, and `webdoc2` needs `ssc install webdoc` first. [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
 
 ## Repository layout
 

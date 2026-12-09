@@ -75,11 +75,11 @@ foreach pkg in webapi googlechart statashiny          ///
 
 *--- The book's own packages on GitHub ----------------------------------------*
 * Ten of the packages built for this book, plus peerpick (Chapter 8 and the
-* capstone) and datadeposit (ch15_deposit.do), install from the authors' GitHub
-* with one net line each.
+* capstone), tripcheck and driftcheck (Chapters 13 and 15), and datadeposit
+* (ch15_deposit.do), install from the authors' GitHub with one net line each.
 local gh "https://raw.githubusercontent.com/ericabooth"
 foreach pkg in cxchangelog rateshrink conformalpred hlmr2 peermatch roisim ///
-    suppress riskscan undummy synthgen peerpick {
+    suppress riskscan undummy synthgen peerpick tripcheck driftcheck {
     capture which `pkg'
     if _rc net install `pkg', from("`gh'/`pkg'-stata-public/main/") replace force
 }
@@ -140,7 +140,8 @@ if c(stata_version) >= 17 {
 * the version line of each; note them, and freeze the files in $root/ado at a
 * milestone (Chapter 2, "Keeping package versions fixed").
 foreach pkg in cxchangelog rateshrink conformalpred hlmr2 peermatch roisim ///
-    suppress riskscan undummy synthgen peerpick dashboardbuilder datadeposit {
+    suppress riskscan undummy synthgen peerpick tripcheck driftcheck ///
+    dashboardbuilder datadeposit {
     capture noisily which `pkg'
 }
 

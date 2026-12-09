@@ -1,0 +1,22 @@
+
+tripcheck data: 110_checks.do, run on the data in memory
+Clean run: the checks pass. Planting 8 defects, one at a time.
+
+    #  Result     Stopped  Defect
+  ---  ---------  -------  --------------------------
+    1  caught     r(459)   a record appears twice
+    2  caught     r(9)     a record is missing
+    3  caught     r(9)     no records
+    4  missed              wage: a missing value
+    5  missed              wage: a value far too large
+    6  caught     r(9)     wage: a negative value
+    7  caught     r(109)   wage: stored as text
+    8  caught     r(111)   wage: variable dropped
+
+Caught 6 of 8 defects. Missed: 4 5.
+
+Missed defects (the checks passed with each one in place):
+    4  wage: a missing value
+       code: replace wage = . in 1
+    5  wage: a value far too large
+       code: replace wage = 42000 in 1

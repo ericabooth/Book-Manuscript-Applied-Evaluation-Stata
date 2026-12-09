@@ -3,7 +3,9 @@
 block(id)     the text of a printed block, read from the book source. The id is
               the first five characters of the chapter file name and the
               block's place in that file: "51_ch_04" is the fourth verbatim
-              block of 51_ch13.tex.
+              block of 51_ch13.tex. A block added later carries its own id
+              in a "% blockid: 51_ch_05a" comment just above it and is not
+              counted, so the numbers of the other blocks do not change.
 stata(code)   runs Stata code in batch mode in the current folder, with HOME
               set to that folder, and returns (exit status, log text).
 errors(log)   the r(#) codes in a log, in order.
@@ -47,24 +49,34 @@ def _empty_profiles(d):
 
 def _blocks(stem):
     lines = (CHAPTERS / f"{stem}.tex").read_text().split("\n")
-    out, i = [], 0
+    out, i, k = {}, 0, 0
     while i < len(lines):
         if lines[i].strip().startswith("\\begin{verbatim}"):
             j = i + 1
             while not lines[j].strip().startswith("\\end{verbatim}"):
                 j += 1
-            out.append("\n".join(lines[i + 1:j]))
+            mark = [m.group(1) for l in lines[max(0, i - 4):i]
+                    for m in [re.search(r"%\s*blockid:\s*(\S+)", l)] if m]
+            if mark:
+                bid = mark[-1]
+            else:
+                k += 1
+                bid = f"{stem[:5]}_{k:02d}"
+            out[bid] = "\n".join(lines[i + 1:j])
             i = j
         i += 1
     return out
 
 
 def block(bid):
-    prefix, k = bid[:5], int(bid.split("_")[-1])
+    prefix = bid[:5]
     stems = [p.stem for p in CHAPTERS.glob(prefix + "*.tex")]
     if len(stems) != 1:
         check(False, f"no single chapter file for {bid}: {stems}")
-    return _blocks(stems[0])[k - 1]
+    blocks = _blocks(stems[0])
+    if bid not in blocks:
+        check(False, f"no printed block {bid} in {stems[0]}.tex")
+    return blocks[bid]
 
 
 def stata(code, name="t", cwd="."):

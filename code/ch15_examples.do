@@ -9,9 +9,13 @@
 *     they were
 * (3) the writeinput example: two rows of auto written to mwe.do, then rerun
 * (4) the rateshrink worked passage, with the values the box quotes
+* (5) tripcheck plants the five faults of rateshrink_faults.txt in a copy of
+*     rateshrink.ado and runs test_rateshrink.do after each; all five are
+*     caught (the 0.1.2 battery caught two)
 * The timing benchmark is ch15_bench.do, and the deposit is ch15_deposit.do.
-* Needs: writeinput (SSC) and rateshrink (the authors' GitHub). 01_install.do
-* installs both, and the lines below install either one if it is missing.
+* Needs: writeinput (SSC), and rateshrink and tripcheck (the authors'
+* GitHub). 01_install.do installs all three, and the lines below install any
+* that is missing.
 * Run it from code/, or after 00_control.do (it then finds code/ as $code).
 * Works in a temporary folder, so it leaves nothing in code/, and returns to
 * the folder you started in, also when a line fails.
@@ -32,6 +36,9 @@ local gh "https://raw.githubusercontent.com/ericabooth"
 capture which rateshrink
 if _rc net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force
+capture which tripcheck
+if _rc net install tripcheck, ///
+    from("`gh'/tripcheck-stata-public/main/") replace force
 
 * c(tmpdir) ends with a separator on macOS, so trim it before joining a name.
 local tmp "`c(tmpdir)'"
@@ -155,6 +162,17 @@ capture noisily {
     assert abs(r(mean) - 0.65) < 0.005
     summarize reliab if n == 9, meanonly
     assert abs(r(mean) - 0.07) < 0.005
+
+    *--- (5) tripcheck: do the rateshrink tests catch planted faults? ---------
+    local gh "https://raw.githubusercontent.com/ericabooth"
+    local rs "`gh'/rateshrink-stata-public/main"
+    foreach f in rateshrink.ado test_rateshrink.do ///
+        rateshrink_faults.txt {
+        copy "`rs'/`f'" `f', replace
+    }
+    tripcheck code using rateshrink.ado, ///
+        tests(test_rateshrink.do) faults(rateshrink_faults.txt)
+    assert r(N) == 5 & r(caught) == 5
 }
 local rc = _rc
 cd "`here'"

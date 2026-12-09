@@ -1,5 +1,5 @@
 * ==========================================================================
-* test_rateshrink.do -- test battery for rateshrink v0.1.2
+* test_rateshrink.do -- test battery for rateshrink v0.1.3
 * Run from any scratch directory:  stata-mp -b do test_rateshrink.do "<package folder>"
 * All paths live in globals below; nothing else is hard-coded.
 * ==========================================================================
@@ -187,6 +187,9 @@ replace y = 5 in 1
 replace y = 12 in 2
 rateshrink, success(y) denominator(n) generate(zz) type(ebgamma)
 drop zz
+* (0.1.3) put row 2 back, so each case below has exactly one bad value and
+* its own check is the one that stops the command
+replace y = 5 in 2
 
 * (c) invalid type() -> 198
 capture rateshrink, success(y) denominator(n) generate(zz) type(bogus)
@@ -207,10 +210,14 @@ capture rateshrink, success(y) denominator(n) generate(zz)
 assert _rc == 459
 replace y = 5 in 3
 
-* (g) nonpositive denominator -> 459
+* (g) nonpositive denominator -> 459 (success is 0 there too, so only the
+*     denominator check can stop it)
 replace n = 0 in 4
+replace y = 0 in 4
 capture rateshrink, success(y) denominator(n) generate(zz)
 assert _rc == 459
+capture confirm variable zz
+assert _rc != 0
 
 * --------------------------------------------------------------------------
 * Test 6: rel() -- Beta-binomial reliability n/(n + alpha + beta)
@@ -283,6 +290,191 @@ capture confirm variable c7_lb
 assert _rc != 0
 rateshrink, success(y) denominator(n) generate(c7b) ci(0.5)
 confirm variable c7b_lb c7b_ub
+
+* --------------------------------------------------------------------------
+* Test 8 (0.1.3): reference values from an independent calculation.
+* The numbers below were computed in Python from the method-of-moments
+* formulas in the help file, outside Stata, and are frozen here. A change
+* to the arithmetic in the .ado that moves any of them fails this block.
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 8: reference values (ebbeta and ebgamma)"
+clear
+input y n
+ 4  40
+30 100
+50 100
+40 200
+end
+gen unit = _n
+rateshrink, success(y) denominator(n) generate(p8) rel(r8)
+assert reldif(r(alpha), 1.78045250415) < 1e-9
+assert reldif(r(beta),  4.69392023821) < 1e-9
+assert reldif(r(mean),  0.275)         < 1e-12
+assert reldif(p8[1], 0.124379354966) < 1e-9
+assert reldif(p8[2], 0.298479828391) < 1e-9
+assert reldif(p8[3], 0.486318455516) < 1e-9
+assert reldif(p8[4], 0.202351758958) < 1e-9
+assert reldif(r8[1], 0.860689400194) < 1e-9
+assert reldif(r8[4], 0.968643213894) < 1e-9
+clear
+input y expos
+ 2  10
+30 100
+ 5  50
+80 200
+end
+rateshrink, success(y) denominator(expos) generate(g8) type(ebgamma)
+assert reldif(r(alpha), 14.7669902913) < 1e-9
+assert reldif(r(beta),  45.4368932039) < 1e-9
+assert reldif(r(mean),  0.325)         < 1e-12
+assert reldif(g8[1], 0.302451838879) < 1e-9
+assert reldif(g8[2], 0.307810413885) < 1e-9
+assert reldif(g8[3], 0.207121057986) < 1e-9
+assert reldif(g8[4], 0.386115506329) < 1e-9
+
+* --------------------------------------------------------------------------
+* Test 9 (0.1.3): interval bounds are the posterior percentiles. The check
+* runs the distribution function (ibeta, gammap) on each bound, the reverse
+* of the inverse functions the .ado uses.
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 9: posterior percentiles"
+clear
+input y n
+ 4  40
+30 100
+50 100
+40 200
+end
+rateshrink, success(y) denominator(n) generate(p9) ci(95)
+scalar a = r(alpha)
+scalar b = r(beta)
+assert reldif(ibeta(y + a, n - y + b, p9_lb), 0.025) < 1e-8
+assert reldif(ibeta(y + a, n - y + b, p9_ub), 0.975) < 1e-8
+rateshrink, success(y) denominator(n) generate(g9) type(ebgamma) ci(90)
+scalar a = r(alpha)
+scalar b = r(beta)
+assert reldif(gammap(y + a, g9_lb*(n + b)), 0.05) < 1e-8
+assert reldif(gammap(y + a, g9_ub*(n + b)), 0.95) < 1e-8
+
+* --------------------------------------------------------------------------
+* Test 10 (0.1.3): each input check on clean data with one bad value, and
+* the boundary values the checks must allow
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 10: input checks and their boundaries"
+clear
+set obs 6
+gen n = 10*_n
+gen y = _n
+* success equal to the denominator is a legal proportion of 1
+replace y = n in 6
+rateshrink, success(y) denominator(n) generate(ok10)
+assert r(N) == 6
+drop ok10
+* exactly two units is enough; one is not
+rateshrink in 1/2, success(y) denominator(n) generate(two10)
+assert r(N) == 2
+capture noisily rateshrink in 1, success(y) denominator(n) generate(one10)
+assert _rc == 2001
+capture confirm variable one10, exact
+assert _rc != 0
+* ebgamma with no events at all
+replace y = 0
+capture noisily rateshrink, success(y) denominator(n) generate(z10) type(ebgamma)
+assert _rc == 459
+capture confirm variable z10, exact
+assert _rc != 0
+
+* --------------------------------------------------------------------------
+* Test 11 (0.1.3): missing values with no if or in, and the stored labels
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 11: missing values, r(maxunit), r(generate)"
+clear
+input str8 name y n
+"alpha"   1  50
+"bravo"   9  50
+"charlie" 0   5
+"delta"   .  40
+"echo"    6   .
+"fox"     4  30
+end
+gen code = 100 + _n
+rateshrink, success(y) denominator(n) generate(p11) id(name)
+assert r(N) == 4
+assert missing(p11) if inlist(name, "delta", "echo")
+assert !missing(p11) if !inlist(name, "delta", "echo")
+assert "`r(generate)'" == "p11"
+* the unit that moves most is the small zero, named by its id
+assert `"`r(maxunit)'"' == "name = charlie"
+rateshrink, success(y) denominator(n) generate(q11) id(code)
+assert `"`r(maxunit)'"' == "code = 103"
+rateshrink, success(y) denominator(n) generate(s11)
+assert `"`r(maxunit)'"' == "observation 3"
+* with if, the most-moved unit comes from the units in the sample
+rateshrink if name != "charlie", success(y) denominator(n) generate(t11) id(name)
+assert `"`r(maxunit)'"' != "name = charlie"
+assert `"`r(maxunit)'"' != "name = delta"
+assert `"`r(maxunit)'"' != "name = echo"
+
+* --------------------------------------------------------------------------
+* Test 12 (0.1.3): fallback priors, and names that are already taken
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 12: fallbacks and taken names"
+* rates spread so widely that no Beta prior has that mean and variance:
+* the command falls back to Beta(1, 1)
+clear
+input y n
+ 0 100
+100 100
+ 0 100
+100 100
+end
+rateshrink, success(y) denominator(n) generate(u12)
+assert r(alpha) == 1 & r(beta) == 1
+* identical rates: no variance between units, so tau2 is set to 1e-6
+clear
+input y expos
+ 2  10
+ 4  20
+ 6  30
+end
+rateshrink, success(y) denominator(expos) generate(v12) type(ebgamma)
+assert reldif(r(beta), 0.2/1e-6) < 1e-9
+assert r(alpha) > 0
+* a taken name in ci() or rel() stops the command before it creates anything
+gen w12_lb = 1
+capture rateshrink, success(y) denominator(expos) generate(w12) ci(95)
+assert _rc == 110
+capture confirm variable w12, exact
+assert _rc != 0
+drop w12_lb
+gen w12_ub = 1
+capture rateshrink, success(y) denominator(expos) generate(w12) ci(95)
+assert _rc == 110
+capture confirm variable w12, exact
+assert _rc != 0
+drop w12_ub
+gen taken12 = 1
+capture rateshrink, success(y) denominator(expos) generate(w12) rel(taken12)
+assert _rc == 110
+capture confirm variable w12, exact
+assert _rc != 0
+* rel() may not reuse a name the command is about to create
+capture noisily rateshrink, success(y) denominator(expos) generate(w12) rel(w12)
+assert _rc == 198
+capture confirm variable w12, exact
+assert _rc != 0
+capture noisily rateshrink, success(y) denominator(expos) generate(w12) ci(95) rel(w12_lb)
+assert _rc == 198
+capture confirm variable w12, exact
+assert _rc != 0
+* ...while ci() with any other rel() name works
+rateshrink, success(y) denominator(expos) generate(w12) ci(95) rel(r12)
+confirm variable w12 w12_lb w12_ub r12, exact
 
 * --------------------------------------------------------------------------
 * Done
