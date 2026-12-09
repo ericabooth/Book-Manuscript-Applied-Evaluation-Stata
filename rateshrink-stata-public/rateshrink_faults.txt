@@ -1,4 +1,4 @@
-* rateshrink_faults.txt -- faults for tripcheck to plant in rateshrink.ado,
+* rateshrink_faults.txt: faults for tripcheck to plant in rateshrink.ado,
 * one at a time. Each is a mistake a careful reviewer could miss. Run:
 *   tripcheck code using rateshrink.ado, tests(test_rateshrink.do) ///
 *       faults(rateshrink_faults.txt)

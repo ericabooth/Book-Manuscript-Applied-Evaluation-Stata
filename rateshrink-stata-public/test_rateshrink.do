@@ -1,7 +1,7 @@
 * ==========================================================================
-* test_rateshrink.do -- test battery for rateshrink v0.1.3
+* test_rateshrink.do: test battery for rateshrink v0.1.3
 * Run from any scratch directory:  stata-mp -b do test_rateshrink.do "<package folder>"
-* All paths live in globals below; nothing else is hard-coded.
+* All paths are set in globals below; nothing else is hard-coded.
 * ==========================================================================
 * pkgroot: argument 1 if given, else an existing $pkgroot, else the
 * current folder when it holds rateshrink.ado (a repo clone), else the folder

@@ -5,7 +5,8 @@ Current version: 0.1.3.
 
 Rates computed on tiny denominators are wild by construction. A single
 failure at a five-person clinic can drop it to the bottom of a ranking that
-decides its budget, even though the estimate carries almost no information.
+decides its budget, even though one failure among five people is weak evidence
+about the clinic.
 `rateshrink` fixes this by pulling each unit's raw rate toward the overall
 mean in proportion to how little data supports it: a site with 5 cases is
 nudged hard toward the average, a site with 500 barely moves. The data
@@ -39,7 +40,7 @@ net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rates
 help rateshrink
 ```
 
-Requires Stata 16.0 or newer. No dependencies.
+It requires Stata 16.0 or newer and no other packages.
 
 ## Quick start
 
@@ -96,9 +97,11 @@ combining it with `type(ebgamma)` exits with error 198.
 
 `test_rateshrink.do` checks the shrinkage geometry, the intervals, the
 reliability identity, every error code, and reference values for both
-models that were computed outside Stata from the formulas in the help file.
-Run it in batch from any scratch directory and pass the package folder as
-the argument (`stata-mp -b do test_rateshrink.do "<package folder>"`).
+models, computed in Python from the formulas in the help file. Run it in
+batch from any scratch directory and pass the package folder as the
+argument (`stata-mp -b do test_rateshrink.do "<package folder>"`). Stata
+names the batch log after the last argument, so read `<package folder>.log`
+(for a clone, `rateshrink-stata-public.log`).
 
 `rateshrink_faults.txt` lists five faults for
 [`tripcheck`](https://github.com/ericabooth/tripcheck-stata-public) to plant
@@ -112,14 +115,17 @@ tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink
 
 - 0.1.3 (2026-12-09): `rel()` may not reuse the `generate()` name or its
   `_lb` and `_ub` names; before, the command stopped partway and left the
-  `generate()` variable behind. The test battery gained five blocks after
-  `tripcheck` planted faults in the command one at a time and found ones
-  the tests missed: reference values computed outside Stata for both
-  models, interval bounds checked as posterior percentiles, each input
-  check tested on data with only one bad value (two of the old error tests
-  passed because a different check stopped the command), missing values
-  with no `if` or `in`, `r(maxunit)` and `r(generate)`, and both fallback
-  priors. Results are unchanged.
+  `generate()` variable behind. Results are unchanged. The test battery
+  gained Tests 8 to 12 after a `tripcheck` run showed faults that the tests
+  missed:
+  - Test 8 compares both models with reference values computed in Python.
+  - Test 9 checks the interval bounds as posterior percentiles.
+  - Test 10 tests each input check on data with only one bad value. Two of
+    the old error tests could not fail: with their own check broken, a
+    different check stopped the command with the same error.
+  - Test 11 checks missing values with no `if` or `in`, and `r(maxunit)`
+    and `r(generate)`.
+  - Test 12 checks both fallback priors and the new `rel()` name check.
 - 0.1.2 (2026-11-09): `ci(0)` is now an error, like `ci(100)`; before,
   it silently meant "no interval". Omit `ci()` for no interval. The help
   plot example now runs on the proportions data it needs, and the test
@@ -145,4 +151,4 @@ MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Eric A. Booth.
 
 ## Authors
 
-Eric A. Booth, Sr Researcher, Texas 2036 — support: eric.a.booth@gmail.com
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).

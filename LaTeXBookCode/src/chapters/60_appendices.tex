@@ -96,7 +96,7 @@ A few of these packages need a note beyond that line:
 \end{itemize}
 The companion \texttt{01\_install.do} installs all of the packages that our companion code calls.
 
-The ten commands in the companion repository's \texttt{code/} folder, listed below, are not packages, so neither line installs them. Each one sits in its own subfolder of \texttt{code/}, and Stata finds it once that subfolder is on the ado-path. Run the loop below from \texttt{code/}, the folder the companion do-files run from, to add all ten for the current session. The same loop is in \texttt{00\_control.do}. To add them every time Stata starts, put the loop in your \texttt{profile.do} and replace \texttt{c(pwd)} with the full path of \texttt{code/}:
+The ten commands in the companion repository's \texttt{code/} folder, listed below, are not packages, so neither line installs them. Each one has its own subfolder of \texttt{code/}, and Stata finds it once that subfolder is on the ado-path. Run the loop below from \texttt{code/}, the folder the companion do-files run from, to add all ten for the current session. The same loop is in \texttt{00\_control.do}. To add them every time Stata starts, put the loop in your \texttt{profile.do} and replace \texttt{c(pwd)} with the full path of \texttt{code/}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -119,8 +119,8 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{mergemap}: reads a build's do-files and reports every join and row-changing step, with observed counts in run mode (Chapter~\ref{ch:panels}).
     \item \texttt{peerpick}: picks a comparison group for one unit by any of ten methods under one syntax and reports a balance table, a specification curve, placebo gaps, and a stability check. Example county data are included in the package (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).
     \item \texttt{datadeposit}: builds archive-style folders of data, codebook, and setup scripts that open the same way in Stata, R, Python, and Excel. Matching R and Python packages are in the \texttt{datadeposit} repository as well (Chapter~\ref{ch:tools}, Section~\ref{sec:deposit}).
-    \item \texttt{tripcheck}: plants one fault at a time in a do-file, an ado-file, or a dataset, reruns your checks, and reports which faults they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
-    \item \texttt{driftcheck}: saves checked answers or results as a signed reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
+    \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or an ado-file, reruns your checks, and reports which ones they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
+    \item \texttt{driftcheck}: saves checked answers or results, with a data signature, as a reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
     \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
     \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:sheets}, \ref{ch:surveys}, \ref{ch:apis}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).

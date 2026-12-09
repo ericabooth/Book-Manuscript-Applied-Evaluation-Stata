@@ -92,9 +92,9 @@ option names     a capital after a digit in a syntax
                  Stata 16; test under each version
 \end{verbatim}
 }
-Each entry is short because its purpose is to stop a repeat, not to explain the whole episode. The log of the run that confirmed the trap contains the detail, and the entry can name that log.
+Each entry is short because its purpose is to stop a repeat. The log of the run that confirmed the trap contains the full episode, and the entry can name that log.
 
-When a program can check a trap, we suggest you also turn its entry into a guard that runs before the analysis, because you are unlikely to reread the log before each run, and a program checks the rule every time. A raw file that someone re-exported or edited by hand between runs is a common trap of this kind. Stata's \texttt{datasignature}\index{datasignature@\texttt{datasignature}} command computes a short signature from the number of rows and variables, the variable names, and the values, and it can save that signature to a file. A guard file that the control file runs first then compares the data with the saved signature:
+When a program can check a trap, we suggest you also write a guard, a short do-file that checks for the trap before the analysis runs. You are unlikely to reread the traps log before each run, but a guard checks the rule every time. A raw file that someone re-exported or edited by hand between runs is a trap of this kind. Stata's \texttt{datasignature}\index{datasignature@\texttt{datasignature}} command computes a short signature from the number of rows and variables, the variable names, and the values, and it can save that signature to a file. A guard file that the control file runs first then compares the data with the saved signature:
 \par
 % blockid: 51_ch_02a
 {\footnotesize
@@ -108,7 +108,7 @@ sysuse nlsw88, clear
 datasignature confirm using raw_nlsw88
 \end{verbatim}
 }
-If a value or a variable name has changed since you saved the signature, \texttt{datasignature confirm} stops the run with \texttt{r(9)} and prints the date of the saved signature. Add the guard's file name to the trap's entry, so anyone who reads the log can see which traps a program now checks.
+If a value or a variable name has changed since you saved the signature, \texttt{datasignature confirm} stops the run with \texttt{r(9)} and prints the date of the saved signature. When you add an entry for such a trap to \texttt{TRAPS.md}, name \texttt{000\_guard.do} in it, so anyone who reads the traps log can see which traps a guard checks.
 
 \subsection{Step 2: scaffold the project and its documentation layer}
 In the second step, you hand the LLM a workspace that documents itself. The \texttt{projectbuilder}\index{projectbuilder@\texttt{projectbuilder}} scaffold of Chapter~\ref{ch:workshop} lays down the folders and the control file. The addition here is a documentation layer that the LLM writes \emph{during the work}, so the record is a by-product of the analysis instead of a chore at the end. As the LLM cleans and explores, it appends to a running \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}} report (Chapter~\ref{ch:portals}), regenerates a variable-level codebook, and tags each variable's origin with the \texttt{srctag} command\index{srctag@\texttt{srctag}} (Chapter~\ref{ch:panels}). The result is the first pass a careful research assistant would make before the main analysis begins, with distributions, missingness, outliers, and provenance all written down.
@@ -159,10 +159,10 @@ A failed assertion shows that the expected count and the computed count disagree
 
 Set routing rules before the first run. If a tripwire fires, make sure the LLM sees the complete log, including the return code, failing line, and observed count, either by pasting the log in yourself or by approving the assistant to read the log file. Then read the same log yourself, so you can check the diagnosis the LLM proposes against the evidence it cites. A paraphrase can omit the detail that identifies the cause. After a fix passes, rerun the file in a fresh batch instance and compare the two logs. Matching clean runs provide evidence that the result does not depend on leftover session state, but they do not establish that the definition or estimator is appropriate.
 
-You learn little from a tripwire that has never fired, because in the log a check that cannot fail looks the same as a pipeline with no errors. To test the checks themselves, plant a known defect in a copy of the data, rerun the checks, and see whether they stop the run. The next box shows a command that plants the defects for you, one at a time.
+You learn little from a tripwire that has never fired, because the log of a check that cannot fail looks the same as the log of a pipeline with no errors. To test the checks themselves, plant a known defect in a copy of the data, rerun the checks, and see whether they stop the run. The next box shows a command that plants the defects for you, one at a time.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{tripcheck},nobreak=false]
-\textbf{Integrated command:} \texttt{tripcheck}\index{tripcheck@\texttt{tripcheck}} runs a do-file of checks on the data in memory, then plants one defect at a time in a copy of the data and runs the checks again in a new batch session of Stata. A defect counts as caught when the checks stop with an error. With the \texttt{auto} option, \texttt{tripcheck} writes the defects itself: a duplicated record, a missing record, an empty dataset, and, for each variable named in \texttt{vars()}, a missing value, a value far out of range, a negative value, the numbers stored as text, and the variable dropped. \texttt{tripcheck} leaves your files and the data in memory unchanged.
+\textbf{Integrated command:} \texttt{tripcheck}\index{tripcheck@\texttt{tripcheck}} runs a do-file of checks on the data in memory, then plants one defect at a time in a copy of the data and runs the checks again in a new batch session of Stata. A defect counts as caught when the checks stop with an error. With the \texttt{auto} option, \texttt{tripcheck} writes the defects itself: a duplicated record, a missing record, an empty dataset, and, for each numeric variable named in \texttt{vars()}, a missing value, a value far too large, a negative value (if the variable has none), the numbers stored as text, and the variable dropped. \texttt{tripcheck} leaves your files and the data in memory unchanged.
 
 \medskip
 \textbf{Install (house idiom).}
@@ -218,7 +218,7 @@ Missed defects (the checks passed with each one in place):
        code: replace wage = 42000 in 1
 \end{verbatim}
 }
-The checks missed two of the eight defects. Stata treats a missing value as larger than any number, so \texttt{assert wage > 0} passes when a wage is missing, and it also passes when a wage is \$42,000 an hour. If you replace that line with \texttt{assert inrange(wage, 1, 50)}, the checks catch both defects, because \texttt{inrange()} returns 0 for a missing value and for a value above 50. The wages in this extract run from about \$1 to \$41 an hour. With the new line, a rerun of \texttt{tripcheck} catches all eight defects. You then decide about each missed defect: strengthen a check, as here, or record in the traps log why you accept the miss.
+The Stopped column gives the return code that ended each run: \texttt{r(459)} from \texttt{isid}, \texttt{r(9)} from a false \texttt{assert}, \texttt{r(109)} from comparing a string with a number, and \texttt{r(111)} from a variable that does not exist. The checks missed two of the eight defects. Stata treats a missing value as larger than any number, so \texttt{assert wage > 0} passes when a wage is missing, and it also passes when a wage is \$42,000 an hour. The wages in this extract run from about \$1 to \$41 an hour, so a range of 1 to 50 allows every observed wage. If you replace the wage line with \texttt{assert inrange(wage, 1, 50)}, the checks catch both defects, because \texttt{inrange()} returns 0 for a missing value and for a value above 50. With the new line, a rerun of \texttt{tripcheck} catches all eight defects. For each missed defect, you decide whether to strengthen a check, as here, or to record in the traps log why you accept the miss.
 
 \medskip
 In \texttt{code} mode, \texttt{tripcheck} plants faults in a do-file or an ado-file instead, such as a \texttt{<} that becomes \texttt{<=}, and runs your tests after each one. Chapter~\ref{ch:tools} uses code mode on the test battery of a package.
@@ -711,13 +711,13 @@ date       llm            prompt   output   check
 }
 The third row is an illustrative log entry, with a different LLM version and a lower kappa under the same prompt filename as the first row. The version change is the first thing to check, but it may not be the cause, so look at the actual prompt contents, input records, settings, and cached responses as well. Without the log, finding out why the kappa fell costs an afternoon of comparing outputs and guessing. With the log, the answer is a sentence a program officer can read. In a year's time, the analyst who wrote the pipeline may be gone and the LLM version may well be retired, but the log is still there, with the exact prompt, the exact version, and the check the output passed before it reached the report.
 
-The cache freezes the answers you already have, but each new batch still goes to an LLM that its vendor may update, retune, or retire. We suggest you keep a small set of inputs whose answers a person has checked, send that set along with the new inputs, and have Stata compare the new answers with the checked ones before the batch reaches the analysis. A do-file run on a saved dataset gives the result next year that it gives today, whatever has changed at the vendor, so you measure every batch against one fixed standard. If an assistant helps write your code, keep the checks in Stata as well, since a new LLM release cannot change what a do-file tests.
+The cache freezes the answers you already have, but each new batch still goes to an LLM that its vendor may update, retune, or retire. We suggest you keep a small set of inputs whose answers a person has checked, send that set along with the new inputs, and have Stata compare the new answers with the checked ones before the analysis uses the batch. A do-file run on a saved dataset gives the result next year that it gives today, whatever has changed at the vendor, so you measure every batch against one fixed standard. If an assistant helps write your code, still write the comparison as a do-file instead of asking the assistant to judge the answers, because a new LLM release cannot change what a do-file tests.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{driftcheck},nobreak=false]
-\textbf{Integrated command:} \texttt{driftcheck}\index{driftcheck@\texttt{driftcheck}} saves checked answers as a reference dataset and compares later answers with it. \texttt{driftcheck freeze} saves the reference with a data signature, so \texttt{driftcheck} stops the next comparison if anyone edits the reference file. \texttt{driftcheck labels} compares category answers row by row, reports the share that agree and Cohen's kappa (agreement corrected for the agreement expected by chance), and stops the run when the share falls below \texttt{minagree()}. \texttt{driftcheck values} compares numbers within a tolerance in the same way.
+\textbf{Integrated command:} \texttt{driftcheck}\index{driftcheck@\texttt{driftcheck}} saves checked answers as a reference dataset and compares later answers with it. When you save the reference with \texttt{driftcheck freeze}, the command stores a data signature with it, so a later comparison stops if anyone edits the reference file. \texttt{driftcheck labels} compares category answers row by row, reports the share that agree and Cohen's kappa (agreement corrected for the agreement expected by chance), and stops the run when the share falls below \texttt{minagree()}. \texttt{driftcheck values} compares numbers within a tolerance in the same way.
 
 \medskip
-\textbf{Install (house idiom).} The \texttt{net get} line copies two example files into the current folder. The first contains twenty case notes with checked barrier codes, and the second contains an example later batch of codes for the same notes.
+\textbf{Install (house idiom).} The \texttt{net get} line copies two example files into the current folder. \texttt{driftcheck\_key.csv} contains twenty case notes with barrier codes that a person checked, and \texttt{driftcheck\_rerun.csv} contains example codes for the same notes, standing in for a later batch from an LLM.
 \par
 % blockid: 51_ch_24a
 {\footnotesize
@@ -759,18 +759,21 @@ Answers compared: 20 rows on id
   changed:      3
   missing:      1  (answered before, not now)
   kappa:    0.801
+
 Changed answers (reference -> now):
       1  other -> none
       1  other -> schedule
       1  transport -> other
+
 First changed rows:
   id 11:  transport -> other
   id 15:  other -> none
   id 20:  other -> schedule
+
 driftcheck stops: agreement 0.800 is below minagree(0.95)
 \end{verbatim}
 }
-The later batch agrees with the checked codes on 16 of the 20 notes. In that batch, the LLM changed the code of three notes and returned no code for a fourth, note 16. Agreement of 0.80 is below the 0.95 that the project set, so \texttt{driftcheck} stops the run before the new codes reach the analysis. Read the changed notes and the blank one before you decide whether the prompt, the LLM version, or the reference needs attention, and record the comparison in the check column of the prompt log. Set \texttt{minagree()} before the first comparison, because if you choose the threshold after you see the agreement, you will tend to choose one that the batch passes.
+The later batch agrees with the checked codes on 16 of the 20 notes. In that batch, the LLM changed the code of three notes and returned no code for a fourth, note 16. The kappa uses only the 19 notes that have a code in both batches, so it can come out slightly above the agreement share, which counts the blank note as a disagreement. Agreement of 0.80 is below the 0.95 that the project set, so \texttt{driftcheck} stops the run before the analysis uses the new codes. Read the changed notes and the blank one before you decide whether the prompt, the LLM version, or the reference needs attention, and record the comparison in the check column of the prompt log. Set \texttt{minagree()} before the first comparison, because if you choose the threshold after you see the agreement, you will tend to choose one that the batch passes.
 \end{kaobox}
 
 \section{Guarding against instructions hidden in untrusted text (prompt injection)}
