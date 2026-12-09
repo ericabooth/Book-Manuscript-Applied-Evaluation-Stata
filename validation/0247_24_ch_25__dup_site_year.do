@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0247: 24_ch_25__dup_site_year
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 591 (Chapter 6)
 * Variant: table: two site 102 rows in 2021; given i() and j(), counts the
 * clashes and lists the ways out (drop, average, or add a variable to i()),
 * called as ch06_reshapehelper.do line 56 calls it

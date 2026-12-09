@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0270: 24_ch_31__claim2
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 844 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 846 (Chapter 6)
 * Claim: text: 'in Stata 18 and later, fralias add makes them available
 * without copying' (the frget bullet)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -36,7 +36,7 @@ if c(stata_version) < 18 {
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_29 (24_ch06.tex:814)
+* -- earlier block 24_ch_29 (24_ch06.tex:816)
 sysuse nlsw88, clear
 keep idcode industry wage union
 drop if missing(industry)          // 14 dropped, 2,232 women left

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0244: 24_ch_25__front_period
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 591 (Chapter 6)
 * Variant: table: qld_p nsw_p -> part of the name at the front (data from the
 * package's example file)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

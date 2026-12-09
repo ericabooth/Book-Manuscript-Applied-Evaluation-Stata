@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0237: 24_ch_22__claim5
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 535 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 537 (Chapter 6)
 * Claim: Exercise 4 and margin note: reshape halts on a nonunique i-j pair
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

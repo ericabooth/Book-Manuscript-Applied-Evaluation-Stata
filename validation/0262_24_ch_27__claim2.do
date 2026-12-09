@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0262: 24_ch_27__claim2
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 685 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 687 (Chapter 6)
 * Claim: box: Asjad Naqvi's sankey command is on SSC
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0268: 24_ch_31
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 844 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 846 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -31,7 +31,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_29 (24_ch06.tex:814)
+* -- earlier block 24_ch_29 (24_ch06.tex:816)
 sysuse nlsw88, clear
 keep idcode industry wage union
 drop if missing(industry)          // 14 dropped, 2,232 women left

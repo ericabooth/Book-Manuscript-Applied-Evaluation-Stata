@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0264: 24_ch_28__student_year_file
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 741 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 743 (Chapter 6)
 * Variant: text: on the two-year roster isid studentid stops with r(459)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

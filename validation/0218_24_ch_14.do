@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0218: 24_ch_14
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 417 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 419 (Chapter 6)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -37,7 +37,7 @@ ssc install projectbuilder, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_13 (24_ch06.tex:407)
+* -- earlier block 24_ch_13 (24_ch06.tex:409)
 capture mkdir "drop"
 set seed 20260808
 quietly {

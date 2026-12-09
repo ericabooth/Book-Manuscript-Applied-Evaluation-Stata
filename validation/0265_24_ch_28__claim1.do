@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0265: 24_ch_28__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 741 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 743 (Chapter 6)
 * Claim: text: on the two-year roster the pair identifies the rows, and
 * duplicates report counts 400 students with two copies each
 * Run with _runall.do or run_all.sh, which start this file in a new empty
