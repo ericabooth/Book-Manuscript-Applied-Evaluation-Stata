@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0528: 51_ch_26__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 828 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 833 (Chapter 13)
 * Claim: text: unquoted, input keeps only the first word of a label with a
 * space
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0475: 51_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 130 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 135 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text: a hallucinated option fails
 * loudly when the line runs
 * Run with _runall.do or run_all.sh, which start this file in a new empty

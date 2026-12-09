@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0594: 53_ch_08__claim2
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 395 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 399 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (margin at the deposit block):
 * "Without to(), the deposit is written to the working directory. It is never
 * written beside the source file". Validated 19.5.

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0533: 51_ch_28__ex4_off025
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 868 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 873 (Chapter 13)
 * Variant: Exercise 4: at offset 0.25 the ratio is still below 0.80
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

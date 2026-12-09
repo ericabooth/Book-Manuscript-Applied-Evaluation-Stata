@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0491: 51_ch_08__claim3
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 295 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 300 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text: line breaks split rows; quote +
 * bindquote(strict) keeps them in one row (same on 16.1)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

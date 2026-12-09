@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0499: 51_ch_14
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 390 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 395 (Chapter 13)
 * Printed output: runs code/ch13_claims.do in a new folder and compares every
 * printed line with the log.
 * Run with _runall.do or run_all.sh, which start this file in a new empty

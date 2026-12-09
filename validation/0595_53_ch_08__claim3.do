@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0595: 53_ch_08__claim3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 395 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 399 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L367 margin): "On a machine
 * without R, the deposit is still written. The receipt says the .rds file was
 * skipped and how to add it" (rscript(none) stands in for no R). Validated

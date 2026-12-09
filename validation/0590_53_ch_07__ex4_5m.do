@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0590: 53_ch_07__ex4_5m
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 306 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 310 (Chapter 15)
 * Variant: Exercise 4: five million rows; the loop is still far slower than
 * gen
 * Run with _runall.do or run_all.sh, which start this file in a new empty

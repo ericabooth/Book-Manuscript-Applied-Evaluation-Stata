@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0476: 51_ch_03__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 130 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 135 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): box: one in-memory datadictionary
 * call records types, labels, missingness, examples, srctag; saving() writes a
 * dataset

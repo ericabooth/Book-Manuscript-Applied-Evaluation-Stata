@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0585: 53_ch_06a__claim3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 263 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 267 (Chapter 15)
 * Claim: text: the 0.1.2 test for a zero denominator could not fail: its data
 * held success counts above their denominators (row 4 itself and row 2 left
 * over), so with fault 5 planted the next check still stopped the command with

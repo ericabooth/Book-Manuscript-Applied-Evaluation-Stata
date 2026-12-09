@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0607: 53_ch_14
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 500 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 504 (Chapter 15)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -31,7 +31,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_08 (53_ch15.tex:395)
+* -- earlier block 53_ch_08 (53_ch15.tex:399)
 sysuse nlsw88, clear
 keep idcode age race married collgrad union wage hours tenure
 char union[question] "Are you covered by a union contract at work?"

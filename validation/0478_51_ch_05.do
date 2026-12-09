@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0478: 51_ch_05
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 153 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 158 (Chapter 13)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_03 (51_ch13.tex:130)
+* -- earlier block 51_ch_03 (51_ch13.tex:135)
 * 120_clean.do
 sysuse nlsw88, clear
 gen byte lowpay = wage < 5      // the LLM's proposed step

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0522: 51_ch_24b__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 739 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 744 (Chapter 13)
 * Claim: text: the later batch agrees on 16 of 20 notes, changed three, and
 * returned no code for note 16
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -36,7 +36,7 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:726)
+* -- earlier block 51_ch_24a (51_ch13.tex:731)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace force

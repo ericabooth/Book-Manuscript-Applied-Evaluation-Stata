@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0501: 51_ch_15__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 441 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 446 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): box: action(stop) halts the run when
 * patterns are found
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_15 (51_ch13.tex:441)
+* -- earlier block 51_ch_15 (51_ch13.tex:446)
 clear
 input str244 notes
 "Client reports progress on transportation barrier this week."

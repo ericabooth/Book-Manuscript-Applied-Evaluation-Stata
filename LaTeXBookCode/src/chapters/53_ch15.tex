@@ -170,6 +170,8 @@ Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the
   \node[stage, below=9mm of test] (ver) {version\\line};
   \node[stage, left=of ver] (pkg) {\texttt{.pkg} +\\\texttt{.toc}};
   \node[io, left=of pkg] (install) {\texttt{net install}\\(shared tool)};
+  \node[guard, text width=3.0cm, right=9mm of test] (trip)
+      {\textbf{\texttt{tripcheck}} code mode\\Plant one fault at a time in a copy of the \texttt{.ado} file. Does a test fail?};
 
   \draw[flow] (script) -- (ado);
   \draw[flow] (ado) -- (help);
@@ -177,13 +179,15 @@ Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the
   \draw[flow] (test) -- (ver);
   \draw[flow] (ver) -- (pkg);
   \draw[flow] (pkg) -- (install);
+  \draw[check] (trip.west) -- (test.east);
 
   \node[annot, above=0.5mm of ado] {generalize};
   \node[annot, above=0.5mm of help] {document};
   \node[annot, above=0.5mm of test] {check};
+  \node[annot, above=0.5mm of trip] {check the checks};
   \node[annot, below=0.5mm of pkg] {distribute};
 \end{tikzpicture}
-\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, checked with a test battery, and pinned with a version line. The two manifest files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps.}
+\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, checked with a test battery, and pinned with a version line. The two manifest files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps. In \texttt{code} mode, \texttt{tripcheck} checks the battery itself: it plants one fault at a time in a copy of the \texttt{.ado} file and records whether a test fails.}
 \label{fig:ch15-viz-harden}
 \end{figure*}
 

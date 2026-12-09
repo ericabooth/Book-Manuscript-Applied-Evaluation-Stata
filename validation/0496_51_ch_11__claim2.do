@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0496: 51_ch_11__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 343 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 348 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text: the closing assert turns a
 * failing ledger into a stopped pipeline (slice ends at the first, failing
 * checkledger; verified r(9))

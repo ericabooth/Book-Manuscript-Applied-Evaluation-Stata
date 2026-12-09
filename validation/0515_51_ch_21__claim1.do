@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0515: 51_ch_21__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 628 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 633 (Chapter 13)
 * Claim: text: lengths count characters, so an accented letter is one
 * character
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_21 (51_ch13.tex:628)
+* -- earlier block 51_ch_21 (51_ch13.tex:633)
 mata:
 real scalar lev(string scalar a,
                 string scalar b) {

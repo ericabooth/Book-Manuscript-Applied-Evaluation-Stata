@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0483: 51_ch_05c__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 196 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 201 (Chapter 13)
 * Claim: text: wages run from about $1 to $41; inrange() is 0 for a missing
 * value and for a value above 50; Stata treats a missing value as larger than
 * any number

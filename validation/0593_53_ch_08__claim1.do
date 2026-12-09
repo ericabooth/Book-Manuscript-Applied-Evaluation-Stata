@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0593: 53_ch_08__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 395 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 399 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L465): "In this example, it
 * reports files: 17 checked, 0 problems." Validated 19.5.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_08 (53_ch15.tex:395)
+* -- earlier block 53_ch_08 (53_ch15.tex:399)
 sysuse nlsw88, clear
 keep idcode age race married collgrad union wage hours tenure
 char union[question] "Are you covered by a union contract at work?"

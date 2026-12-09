@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0591: 53_ch_07__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 306 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 310 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): Exercise 5: "Change the loop body in
 * ch15_bench.do so it computes x^3 instead of x^2, rerun the do-file, and
 * confirm that the assert ... stops the run" (path may be written as

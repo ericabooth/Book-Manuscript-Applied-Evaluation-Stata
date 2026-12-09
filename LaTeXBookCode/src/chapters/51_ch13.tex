@@ -42,11 +42,16 @@ When an LLM's answers look right, it is tempting to skip the paperwork. We still
   \draw[flow] (log) -- node[above, font=\sffamily\scriptsize] {pass} (tri);
   \draw[flow] (log) to[out=110, in=70]
       node[above, font=\sffamily\scriptsize] {fail: hand the log back} (llm);
-  \draw[flow] (tri) to[out=-90, in=-90]
-      node[below, font=\sffamily\scriptsize]
-      {tick the item, update the docs, next step} (todo);
+  \node[guard, text width=3.0cm, below left=1.25cm and -0.9cm of log] (trip)
+      {\textbf{\texttt{tripcheck}}\\Plant one defect at a time in a copy of the data. Do the checks stop the run?};
+  \node[guard, text width=3.2cm, below right=1.25cm and -0.9cm of log] (drift)
+      {\textbf{\texttt{driftcheck}}\\Compare each new batch with a frozen reference that a person checked. Did the LLM's answers change?};
+  \draw[check] (trip.north) -- node[annot, left, pos=0.45] {tests the checks} (log.south west);
+  \draw[check] (drift.north) -- node[annot, right, pos=0.45] {same reference for\\every LLM version} (log.south east);
+  \draw[flow, rounded corners=8pt] (tri.east) -- ++(0.35,0) |- ($(drift.south)+(0,-0.45)$)
+      -| node[pos=0.25, below, font=\sffamily\scriptsize] {tick the item, update the docs, next step} (todo.south);
 \end{tikzpicture}
-\caption[The checked proposal loop]{The checked proposal loop. A checklist defines one step, the language model proposes code for it, and Stata executes the code in batch. The evaluator reads the log and all stated checks, verifies the main result independently, and records the accepted step before continuing.}
+\caption[The checked proposal loop]{The checked proposal loop. A checklist defines one step, the language model proposes code for it, and Stata executes the code in batch. The evaluator reads the log and all stated checks, verifies the main result independently, and records the accepted step before continuing. The dashed boxes show where \texttt{tripcheck} and \texttt{driftcheck} enter the loop. \texttt{tripcheck} plants one defect at a time in a copy of the data to confirm that the assertions stop the run (Section~\ref{sec:ch13-tripwires}). \texttt{driftcheck} compares each new batch of LLM answers with a frozen reference that a person checked (Section~\ref{ch13-sc-promptlog}).}
 \label{fig:backbone}
 \end{figure*}
 
@@ -119,7 +124,7 @@ In the second step, you hand the LLM a workspace that documents itself. The \tex
 
 Create the prompt-and-version log of Section~\ref{ch13-sc-promptlog} as part of the initial scaffold, because a log started later means reconstructing calls that the project never recorded.
 
-\subsection{Step 3: the propose, run, verify loop with tripwires}
+\subsection{Step 3: the propose, run, verify loop with tripwires}\label{sec:ch13-tripwires}
 This step is the heart of the method. The LLM drafts one do-file, you run it in batch Stata from a shell, and you inspect the log to see what ran and which checks passed. You make the log trustworthy by filling the do-file with \emph{tripwires}, \texttt{assert}\index{assert@\texttt{assert}} statements that stop the run the instant the data depart from the LLM's claim about them. An assertion is a one-line contract. You state what must be true, and if it is not, Stata halts with an error instead of continuing with wrong data.
 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}

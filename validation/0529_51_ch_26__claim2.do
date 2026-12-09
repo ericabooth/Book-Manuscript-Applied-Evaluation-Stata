@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0529: 51_ch_26__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 828 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 833 (Chapter 13)
 * Claim: text: in double quotes, input keeps the whole label
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0577: 53_ch_05__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 233 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 237 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L188): "The .ado header opens
 * with a version line, *! version 0.1.3 09dec2026". Validated 19.5.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_05 (53_ch15.tex:233)
+* -- earlier block 53_ch_05 (53_ch15.tex:237)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force
