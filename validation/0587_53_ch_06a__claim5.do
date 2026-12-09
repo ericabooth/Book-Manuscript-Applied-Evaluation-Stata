@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0587: 53_ch_06a__claim5
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 263 (Chapter 15)
 * Claim: text: a copy of rateshrink.ado in the current folder comes before the
 * installed one; the Line column gives the line each fault changes (107, 140,
 * 66, 132, 80); reliability n/(n + alpha + beta), so kappa = alpha + beta; the

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0456: 44_ch_10__truepdf
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 258 (Chapter 12)
 * Variant: margin: truepdf needs a library 'which the page requests from a CDN
 * when it opens'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

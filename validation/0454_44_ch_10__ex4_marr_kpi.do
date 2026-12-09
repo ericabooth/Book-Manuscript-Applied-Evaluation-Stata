@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0454: 44_ch_10__ex4_marr_kpi
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 258 (Chapter 12)
 * Variant: exercise 4: marriage rate as a fourth KPI tile; the US tile reads
 * the national rate
 * Run with _runall.do or run_all.sh, which start this file in a new empty

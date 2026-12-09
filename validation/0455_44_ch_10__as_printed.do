@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0455: 44_ch_10__as_printed
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 258 (Chapter 12)
 * Variant: the excerpt as printed: the compare panel needs metric and v from
 * the elided reshape (text: 'The block below is an excerpt ... reshapes the
 * data for the compare panel')

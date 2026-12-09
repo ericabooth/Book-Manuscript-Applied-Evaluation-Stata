@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0602: 53_ch_09
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 413 (Chapter 15)
-* Printed output: reruns the block that prints it (53_ch_08, 53_ch15.tex:397)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 411 (Chapter 15)
+* Printed output: reruns the block that prints it (53_ch_08, 53_ch15.tex:395)
 * and compares every printed line with the log.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -153,7 +153,7 @@ void _vcompare(string scalar logf, string scalar expf, real scalar rc, real scal
 }
 end
 * The printed output is in 0602_53_ch_09.expected.txt
-* The text says older releases ship an older nlsw88 with lowercase labels
+* The text says older releases include an older nlsw88 with lowercase labels
 _vcompare "$VALDIR/block_output.log" "$VALDIR/0602_53_ch_09.expected.txt" $VAL_BLKRC `=c(stata_version) < 18'
 _return restore _vblock
 

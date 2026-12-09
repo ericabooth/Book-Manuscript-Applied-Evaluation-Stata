@@ -53,7 +53,7 @@ foreach v of local ok {
 gen byte route_human = !valid    // off-list -> human
 quietly count if route_human
 di "off-allowlist rows = " r(N)
-capture assert valid == 1        // any survivors?
+capture assert valid == 1        // any off-list rows?
 if _rc {
     di as error "BLOCKED: off-allowlist output present"
 }

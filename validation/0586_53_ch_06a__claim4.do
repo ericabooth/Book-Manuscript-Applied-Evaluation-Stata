@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0586: 53_ch_06a__claim4
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 263 (Chapter 15)
 * Claim: text (margin note): under varabbrev on, confirm variable w12 matched
 * w12_lb as an abbreviation; the exact option fixed the test
 * Run with _runall.do or run_all.sh, which start this file in a new empty

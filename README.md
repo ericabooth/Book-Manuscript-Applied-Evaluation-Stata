@@ -22,7 +22,7 @@ You learn to do each stage of an evaluation in Stata:
 - deliver the result in the form the client already uses: a formatted workbook, a live Google Sheet, or a self-contained HTML report or dashboard that opens without a server;
 - work with an AI assistant iteratively, approving each piece of code before it runs and checking every reported number and reference against its evidence.
 
-The book extends J. Scott Long's *The Workflow of Data Analysis Using Stata* into the parts of an evaluation that arrive messy: data releases whose columns change between years, metadata that must survive years of merges, and reviewers who need to trace every number. Four principles run through it, and each chapter tests its deliverables against them: **replicable, extensible, accessible, and actionable**.
+The book extends J. Scott Long's *The Workflow of Data Analysis Using Stata* into the parts of an evaluation that arrive messy: data releases whose columns change between years, metadata that must stay intact through years of merges, and reviewers who need to trace every number. Four principles run through it, and each chapter tests its deliverables against them: **replicable, extensible, accessible, and actionable**.
 
 ## Who it is for
 
@@ -45,13 +45,13 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 
 ## Every printed number comes from a do-file
 
-Each chapter's worked examples, and the capstone of Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, datasets shipped with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community package.
+Each chapter's worked examples, and the capstone of Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, example datasets that come with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community-contributed package.
 
 To run the examples:
 
 1. Open `code/00_control.do` and set the one `global root` line to the folder that contains `code/`.
 2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 18), and `00_control.do` needs Stata 18 or later.
-3. Start Stata in `code/` (or `cd` there first), because the do-files find their shipped data and helper commands from that folder. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
+3. Start Stata in `code/` (or `cd` there first), because the do-files look in that folder for the data and helper commands that come with the repository. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
 
 Every code block printed in the book also has its own check in [`validation/`](validation/): one script per block, in book order, that runs the block in a new, empty Stata session and compares the result with what the book prints and says. Run them all with `do _runall.do` from that folder (or `run_all.sh`); [`validation/README.md`](validation/README.md) explains the settings. They pass on StataNow 19.5 and on Stata 16.1, where the blocks the book ties to a newer release report a skip.
 

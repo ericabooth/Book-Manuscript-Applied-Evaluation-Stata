@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0460: 44_ch_10__claim4
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 258 (Chapter 12)
 * Claim: text: the full file adds a subtitle and panel notes (in the figure)
 * and a callout and source line below the panels
 * Run with _runall.do or run_all.sh, which start this file in a new empty

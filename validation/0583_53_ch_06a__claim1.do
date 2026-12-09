@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0583: 53_ch_06a__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 263 (Chapter 15)
 * Claim: text: the battery of version 0.1.2 caught only faults 2 and 4 (commit
 * 454016d, the 0.1.2 release)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

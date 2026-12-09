@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0608: 53_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 502 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 500 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L465): "marks the new folder as
 * version 2 ... and records the parent deposit's folder, version, and hash in
 * its MANIFEST.json". Validated 19.5.
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_08 (53_ch15.tex:397)
+* -- earlier block 53_ch_08 (53_ch15.tex:395)
 sysuse nlsw88, clear
 keep idcode age race married collgrad union wage hours tenure
 char union[question] "Are you covered by a union contract at work?"
@@ -44,7 +44,7 @@ label define unionlbl .d "Don't know", modify
 
 datadeposit, to(nlsw88_deposit) authors("Evaluation team") replace ///
     title("NLSW 1988 extract for the wage team")
-* -- earlier block 53_ch_14 (53_ch15.tex:502)
+* -- earlier block 53_ch_14 (53_ch15.tex:500)
 datadeposit use nlsw88_deposit, clear
 replace wage = . if wage > 40
 datadeposit, changes("Wages above 40 dollars an hour set to missing")

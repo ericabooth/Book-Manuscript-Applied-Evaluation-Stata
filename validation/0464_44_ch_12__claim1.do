@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0464: 44_ch_12__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 412 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 416 (Chapter 12)
 * Claim: the footer stamp, built under webdoc do, carries the version and
 * build date
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -41,7 +41,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_12 (44_ch12.tex:412)
+* -- earlier block 44_ch_12 (44_ch12.tex:416)
 * set once per delivery, at the top of the build:
 global version "v1.3"
 

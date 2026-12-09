@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0580: 53_ch_06__claim2
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 245 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 243 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L254): "rateshrink falls back
 * to a uniform prior and reports the fallback." Log shows '... back to a
 * uniform prior (alpha=1, beta=1)'. Validated 19.5.
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_05 (53_ch15.tex:235)
+* -- earlier block 53_ch_05 (53_ch15.tex:233)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force

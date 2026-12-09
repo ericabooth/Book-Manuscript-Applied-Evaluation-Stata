@@ -158,7 +158,7 @@ void _vcompare(string scalar logf, string scalar expf, real scalar rc, real scal
 }
 end
 * The printed output is in 0555_52_ch_09.expected.txt
-* The text says older releases ship an older nlsw88 with lowercase labels
+* The text says older releases include an older nlsw88 with lowercase labels
 _vcompare "$VALDIR/block_output.log" "$VALDIR/0555_52_ch_09.expected.txt" $VAL_BLKRC `=c(stata_version) < 18'
 _return restore _vblock
 

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0462: 44_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 292 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 296 (Chapter 12)
 * Claim: text: the webdoc2 embed is one wdiframe line with height(720),
 * without title or loading attributes
 * Run with _runall.do or run_all.sh, which start this file in a new empty

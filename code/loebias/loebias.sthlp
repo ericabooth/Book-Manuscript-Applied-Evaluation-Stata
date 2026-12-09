@@ -15,7 +15,7 @@
 {title:Description}
 
 {pstd}
-The respondents who needed five calls are the closest available stand-ins
+The respondents who needed the most calls are the closest available stand-ins
 for the people who never answered.  {cmd:loebias} computes the cumulative
 estimate of {it:outcomevar} as each attempt level is folded in, reports the
 last-step change, and calls the series stable when that change is under

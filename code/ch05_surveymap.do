@@ -86,7 +86,8 @@ copy "ch05_surveymap_flow.png" "$figures/ch05_surveymap_flow.png", replace
 
 * ---- a delivered file with id, sampling, admin, and verbatim columns -------
 * (after the figures, because this scan writes its own journal). The follow-up
-* file has none of these columns, so the printed block adds a stand-in for each.
+* file has an identifier, resp_id, but none of the other columns, so the
+* printed block adds a stand-in for each of those.
 preserve
     generate byte sample_stratum = mod(resp_id, 3)
     generate byte interviewer = mod(resp_id, 7)

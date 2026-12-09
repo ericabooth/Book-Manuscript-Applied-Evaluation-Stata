@@ -45,7 +45,7 @@ foreach f in raw clean output figures {
 * -- earlier block 44_ch_03 (44_ch12.tex:77)
 wdinit quickstart, replace
 wputh1 Quickstart
-wput   Generated from a 20-line do-file by webdoc2.
+wput   Generated from a 14-line do-file by webdoc2.
 wputh2 Run a regression and show it inline
 wd
 sysuse auto, clear

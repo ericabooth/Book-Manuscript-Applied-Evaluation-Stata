@@ -11,7 +11,7 @@
 * usepackage (Booth, SSC) is itself a package-loader: -usepackage- installs
 * and loads a named list of packages in one call, which teams use to pin a
 * project's toolchain. Installed here the ordinary way; see help usepackage.
-* reghdfe needs ftools and require, so those come first; csdid is used by
+* reghdfe needs ftools and require, so the list includes both; csdid is used by
 * ch08_did.do (drdid is kept for readers on csdid 1.x).
 version 16                     // written for Stata 16 or newer
 foreach pkg in estout coefplot gtools ftools require reghdfe usepackage ///

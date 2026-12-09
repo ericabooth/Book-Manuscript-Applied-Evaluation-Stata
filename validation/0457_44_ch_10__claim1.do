@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0457: 44_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 254 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 258 (Chapter 12)
 * Claim: text: collapse (sum) pop [aw=pop] silently returns 467,012,262
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

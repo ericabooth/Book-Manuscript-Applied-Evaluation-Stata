@@ -27,7 +27,7 @@ A Stata script
    the text says about the result.
 
 A few claim scripts run an earlier block saved as a do-file, as the text
-describes; that block ships beside the script as `NNNN_<block>.blk00.txt`.
+describes; that block is saved beside the script as `NNNN_<block>.blk00.txt`.
 
 Blocks that are not Stata (shell lines, R, Python, LaTeX, a help file, a
 cron line, a printed folder tree) have scripts of their own (`.sh` or `.py`)
@@ -144,7 +144,7 @@ book shortens, and lets a printed date and time (such as `26 Nov 2026
 08:15:28`) match any date and time.
 
 On Stata releases before 19, it also allows for the differences the book
-describes: older releases ship an older `nlsw88` whose labels are in
+describes: older releases include an older `nlsw88` whose labels are in
 lowercase, and they lay out and spell some table headers differently (for
 example `Coef.` and `Std. Err.` for `Coefficient` and `std. err.`, and `Ho:`
 for `H0:`). So on those releases case is ignored, the older spellings match,

@@ -2,8 +2,8 @@
 
 Each chapter's worked examples, and the Appendix E capstone, are do-files here.
 They use public downloads that need no login (most with a single
-`import delimited` from a URL), datasets shipped with Stata, or data the
-do-file simulates with a fixed seed. The chapters' figures are produced by these files.
+`import delimited` from a URL), example datasets that come with Stata, or data
+the do-file simulates with a fixed seed. These files produced the chapters' figures.
 
 ## Setup (once)
 
@@ -41,7 +41,7 @@ prediction intervals), `hlmr2` (Nakagawa multilevel R-squared), `peermatch`
 `suppress` (small-cell + complementary suppression), `riskscan`
 (k-anonymity scan), and `synthgen` (rank-preserving synthetic stand-ins).
 Each folder contains the ado, a SMCL help file, a `test_<name>.do` battery that
-runs on synthetic or shipped Stata data, and installation files.
+runs on synthetic data or Stata's example data, and installation files.
 `projectbuilder`, `combineall`, `datadictionary`, and `reshapehelper` are on
 SSC; the other ten install from the authors' GitHub (`<name>-stata-public`
 repositories). `01_install.do` installs all fourteen.
@@ -65,9 +65,9 @@ folder and installs the package from there into a throwaway ado folder.
 
 ## Running an example
 
-Start Stata in this `code/` folder, or `cd` to it first. The do-files find
-their inputs, the shipped data in `data/`, and the commands in the subfolders
-below from the working folder, so a run from the project folder above
+Start Stata in this `code/` folder, or `cd` to it first. The do-files look
+in the working folder for their inputs, the data in `data/`, and the commands in
+the subfolders below, so a run from the project folder above
 `code/` fails. Then either:
 
 - run `00_control.do` to load the paths, then run any chapter do-file, or

@@ -57,8 +57,8 @@ postclose `h'
 * numbers.tex, ref1.bib to ref3.bib) to the folder it runs from. The folder
 * is kept in a local, so the project's $root from 00_control.do is left alone.
 local here "`c(pwd)'"
-* Typed exactly as the draft states it. Row 4 has a dropped digit that
-* still reads as plausible in a sentence: 0.07 for a grade coefficient of 0.70.
+* Typed exactly as the draft states it. Row 4 has transposed digits that
+* still read as plausible in a sentence: 0.07 for a grade coefficient of 0.70.
 clear
 input str12 id double claimed double tol str40 where
 "N_workers"   2246   0     "para 2"

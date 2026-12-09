@@ -177,11 +177,10 @@ display as result "Method B after 2nd drop: raw = " r(nraw)
 * _code/             000_control.do + the numbered 100..600 pipeline
 * _documentation/    Readme.md and website/index.html, stamped and rebuilt
 *
-* The generated 300_labels.do is where documentation earns its keep: with
-* descsave it exports an Excel codebook, and its commented-out srctag/srcfind
-* block, once switched on, tags each variable with
-* the raw file it came from, so a year from now you can answer "where did this
-* number come from?" without opening a single spreadsheet.
+* The generated 300_labels.do exports an Excel codebook with descsave. Its
+* commented-out srctag/srcfind block, once you switch it on, tags each
+* variable with the raw file it came from, so a year from now you can answer
+* "where did this number come from?" without opening a spreadsheet.
 
 cd "`home'"
 display as result "Done. Open " ///
