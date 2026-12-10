@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0316: 24_ch_22__claim2
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 536 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 539 (Chapter 6)
 * Claim: text and Exercise 2: xtreg, fe runs after xtset idcode alone
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

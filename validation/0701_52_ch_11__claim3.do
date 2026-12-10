@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0701: 52_ch_11__claim3
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 334 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 340 (Chapter 14)
 * Claim: box syntax: synthgen varlist, frame(name)|saving(file) [n(#) seed(#)]
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

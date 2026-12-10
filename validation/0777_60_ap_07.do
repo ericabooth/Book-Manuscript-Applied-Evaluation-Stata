@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0777: 60_ap_07
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 252 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 255 (Appendices)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 60_ap_06 (60_appendices.tex:240)
+* -- earlier block 60_ap_06 (60_appendices.tex:243)
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace

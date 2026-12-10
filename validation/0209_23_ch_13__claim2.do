@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0209: 23_ch_13__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 372 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 377 (Chapter 5)
 * Claim: text: in Stata 18 and later, the official svycal rake command also
 * rakes weights to known population totals
 * Run with _runall.do or run_all.sh, which start this file in a new empty

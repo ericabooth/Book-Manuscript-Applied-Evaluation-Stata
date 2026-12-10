@@ -243,7 +243,7 @@ projectbuilder CountyBudgets,                 ///
 }
 The first argument names the project, and it becomes the root folder name. The \texttt{data()} option does most of the work in this call: when you point it at a file or a folder, the command copies what it finds into \texttt{01\_raw/}, the write-once raw-data folder of Section~\ref{sec:folders}. The rest of the options are metadata, and you should fill them in while you still remember the answers.\marginnote{The text you give the \texttt{description()} option is stamped into the header of the generated control file and into the documentation page. The \texttt{outcomes()} and \texttt{over()} options name no more than ten variables apiece for the generated profiler, \texttt{400\_data\_profiler.do}, which skips names missing from the analytic file. The \texttt{publicfacing()} option takes \texttt{yes}, \texttt{no}, or \texttt{unsure} and records your sharing stance where colleagues will find it. Type \texttt{help projectbuilder} for other options.} The command reports progress while running and closes with a summary block. We ran the SSC release for the output below, with its two optional companions, \texttt{convertanything} and \texttt{combineall}, installed (\texttt{01\_install.do} installs both). We shortened full paths to \texttt{.../}, and left out the file-by-file messages of the two optional companions as well as the closing list of next steps:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 projectbuilder: scaffolding .../CountyBudgets
 projectbuilder: copied 2 file(s) from drop into 01_raw/

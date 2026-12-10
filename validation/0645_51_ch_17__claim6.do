@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0645: 51_ch_17__claim6
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 524 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 527 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): consensus table 80/58/12 and
 * accuracies about 85/80/78. Must not follow a bootstrap with seed() unless
 * rngstate is restored (an unrestored bootstrap gave 77/61/12)
@@ -34,7 +34,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_17 (51_ch13.tex:524)
+* -- earlier block 51_ch_17 (51_ch13.tex:527)
 clear
 set seed 20260704
 set obs 150

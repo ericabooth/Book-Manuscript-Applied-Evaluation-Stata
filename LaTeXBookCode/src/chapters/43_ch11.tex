@@ -83,7 +83,7 @@ esttab m1 m2 using "$output/ch11_wage_body.tex", ///
     mtitle("Dose only" "Dose + controls")
 \end{verbatim}
 }
-The \texttt{fragment} option writes only the rows. The companion \texttt{ch11\_tables.do} then writes them, with a short \texttt{file read}/\texttt{file write} loop, in a \texttt{tabular} with \texttt{\textbackslash hline} rules and saves the result as \texttt{ch11\_wage\_table.tex}, which the manuscript reads with \texttt{\textbackslash input}. The row names come from the \texttt{label} option, which prints the variable and value labels (\enquote{Prior experience (yrs)}, \enquote{2023 cohort}) that the companion do-file attaches when it simulates the data. The \texttt{nobaselevels} option drops the empty row for the 2022 base cohort. Table~\ref{tab:wage} includes that file when the book is compiled. If you write your report in Word rather than \LaTeX{}, the same \texttt{esttab} command works. To get a file that Word opens directly, point \texttt{using} at an \texttt{.rtf} file and drop the \texttt{fragment} option.
+The \texttt{fragment} option writes only the rows of the table. The companion do-file \texttt{ch11\_tables.do} then writes them, with a short \texttt{file read}/\texttt{file write} loop, in a \texttt{tabular} with \texttt{\textbackslash hline} rules and saves the result as \texttt{ch11\_wage\_table.tex}, which the manuscript reads with \texttt{\textbackslash input}. The row names come from the \texttt{label} option, which prints the variable and value labels (\enquote{Prior experience (yrs)}, \enquote{2023 cohort}) that the companion do-file attaches when it simulates the data. The \texttt{nobaselevels} option drops the empty row for the 2022 base cohort. Table~\ref{tab:wage} includes that file when the book is compiled. If you write your report in Word rather than \LaTeX{}, the same \texttt{esttab} command works. To get a file that Word opens directly, point \texttt{using} at an \texttt{.rtf} file and drop the \texttt{fragment} option.
 
 \begin{table*}[htbp]
 \centering
@@ -133,7 +133,7 @@ Because \texttt{putexcel} fills \texttt{B3} from \texttt{\_b[hours]} rather than
 \node[anchor=east] at (10.75,-2.79) {900};
 \node[annot, text width=7.6cm, anchor=north] (typed) at (5.45,-3.7)
   {the two value cells arrived from \texttt{\_b[hours]} and \texttt{e(N)}; no number in this tab was ever typed};
-\draw[flow, dashed] (typed.north) to[bend right=10] (9.6,-2.44);
+\draw[flow, dashed] (typed.east) -| (11.35,-2.17) -- (10.98,-2.17);
 \draw[flow, dashed] (typed.north east) to[bend right=15] (10.1,-3.06);
 \end{tikzpicture}
 \caption[The generated summary tab]{The generated \texttt{summary.xlsx}, with column~A widened to show the labels in full. The bold cells are the layout skeleton the client signed off on, and the value cells are wired to stored results, so a rerun of the do-file rewrites them and you can compare the rewritten workbook with the stored model. Cell \texttt{B3} contains the unrounded coefficient, shown as 20.012522, whereas Table~\ref{tab:wage} prints 20.0. Adding the \texttt{nformat("0.0")} option to the \texttt{B3} line rounds the display to match while the cell keeps full precision. Built by \texttt{ch11\_tables.do}.}

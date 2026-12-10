@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0225: 23_ch_18__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 474 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 480 (Chapter 5)
 * Claim: text: the command takes the columns in their current order and
 * reorders nothing; an alphabetized file gives a map of the alphabet
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -152,23 +152,6 @@ The monitor is written for the program team and not for the analyst. A program t
 
 We cut one monitoring dataset into three products, because each audience gets more from its own cut than from one chart sent to everyone. Field staff need lists of names to call. We build them by merging alarm sites back to the enrollment roster, dropping anyone who has already responded, and handing coordinators short lists with contact columns (name, phone, email)\marginnote{A coordinator can call a name but cannot call a rate. \enquote{Site~3 is below the limit} gives site staff nothing to act on, and \enquote{these eleven enrollees have not responded} gives them a list to work.}. The director needs the trend and the alarms: the small-multiples chart plus the four-row alarm list. For the funder, report the closing response rate, the sites that lagged, the follow-up undertaken, and any unresolved gaps that affect interpretation. If a lagging site caught up, say so only when the later records show it.
 
-Something also has to run the do-file every weekday morning without anyone having to remember. On macOS or Linux one \texttt{cron} line does it, and the equivalent Windows command registers a Task Scheduler job. Both are shown for Stata/SE, the edition this book assumes, so substitute your own edition and paths. A \texttt{cron} entry must stay on one line, because \texttt{cron} has no line continuation:
-\par
-{\footnotesize
-\begin{verbatim}
-# crontab -e  (runs 7:00 every weekday)
-0 7 * * 1-5 cd ~/eval && /usr/local/bin/stata-se -b do ch05_monitoring.do
-
-# Windows Command Prompt equivalent (Task Scheduler):
-schtasks /create /tn "SurveyMonitor" /tr ^
-  "StataSE-64.exe /e do C:\eval\ch05_monitoring.do" ^
-  /sc weekly /d MON,TUE,WED,THU,FRI /st 07:00
-\end{verbatim}
-}
-Stata writes the batch log, named after the do-file, into the folder the job starts in, not into the folder that contains the do-file. That is why the \texttt{cron} line changes into the project folder first. For \texttt{ch05\_monitoring.do}, that folder must be the \texttt{code/} folder of the companion repository. In both commands, \texttt{\textasciitilde/eval} and \texttt{C:\textbackslash eval} stand for that folder, so replace them with the path to your copy of \texttt{code/}. The do-file adds the commands in the subfolders of \texttt{code/}, such as \texttt{likertscale}, to the ado-path relative to the folder it starts in. Started anywhere else, the run stops with \texttt{r(199)} at the first of those commands. On a Mac, \texttt{/usr/local/bin/stata-se} is the link that Stata > Install Terminal Utility creates. The \texttt{schtasks} command has no option for that folder, so after you create the task, open it in Task Scheduler and set its \enquote{Start in} folder to \texttt{C:\textbackslash eval}, as Stata's batch-mode FAQ describes. Stata's folder is not on the Windows search path, so replace \texttt{StataSE-64.exe} with the full path to your copy. A path with spaces, such as \texttt{C:\textbackslash Program Files\textbackslash Stata19}, goes inside \texttt{\textbackslash"} and \texttt{\textbackslash"} within the \texttt{/tr} string.
-
-The schedule launches the do-file, but notification requires a separate tested arrangement. In our tests (StataNow~19.5 on macOS), Stata's batch mode returned exit status~0 even when the do-file stopped on an error, so \texttt{cron} cannot tell a failed run from a good one, and the only record of the failure is the \texttt{r()} line at the end of the batch log. The simulation shown here only prints the alarm list. Configure the scheduling wrapper to read the log, distinguish a completed pull with low response from a failed pull, route the appropriate message, and test both cases before relying on it. The box below adds one more product to the same morning routine: a one-line check of who is responding, not just how many, so an under-covered group is caught while a targeted reminder can still reach it.
-
 \begin{figure*}[htbp]
 \centering
 \begin{tikzpicture}[node distance=7mm and 9mm]
@@ -192,20 +175,40 @@ The schedule launches the do-file, but notification requires a separate tested a
 \label{fig:ch05-viz-cronloop}
 \end{figure*}
 
+Something also has to run the do-file every weekday morning without anyone having to remember. On macOS or Linux one \texttt{cron} line does it, and the equivalent Windows command registers a Task Scheduler job. Both are shown for Stata/SE, the edition this book assumes, so substitute your own edition and paths. A \texttt{cron} entry must stay on one line, because \texttt{cron} has no line continuation:
+\par
+{\footnotesize
+\begin{verbatim}
+# crontab -e  (runs 7:00 every weekday)
+0 7 * * 1-5 cd ~/eval && /usr/local/bin/stata-se -b do ch05_monitoring.do
+
+# Windows Command Prompt equivalent (Task Scheduler):
+schtasks /create /tn "SurveyMonitor" /tr ^
+  "StataSE-64.exe /e do C:\eval\ch05_monitoring.do" ^
+  /sc weekly /d MON,TUE,WED,THU,FRI /st 07:00
+\end{verbatim}
+}
+Stata writes the batch log, named after the do-file, into the folder the job starts in, not into the folder that contains the do-file. That is why the \texttt{cron} line changes into the project folder first. For \texttt{ch05\_monitoring.do}, that folder must be the \texttt{code/} folder of the companion repository. In both commands, \texttt{\textasciitilde/eval} and \texttt{C:\textbackslash eval} stand for that folder, so replace them with the path to your copy of \texttt{code/}. The do-file adds the commands in the subfolders of \texttt{code/}, such as \texttt{likertscale}, to the ado-path relative to the folder it starts in. Started anywhere else, the run stops with \texttt{r(199)} at the first of those commands. On a Mac, \texttt{/usr/local/bin/stata-se} is the link that Stata > Install Terminal Utility creates. The \texttt{schtasks} command has no option for that folder, so after you create the task, open it in Task Scheduler and set its \enquote{Start in} folder to \texttt{C:\textbackslash eval}, as Stata's batch-mode FAQ describes. Stata's folder is not on the Windows search path, so replace \texttt{StataSE-64.exe} with the full path to your copy. A path with spaces, such as \texttt{C:\textbackslash Program Files\textbackslash Stata19}, goes inside \texttt{\textbackslash"} and \texttt{\textbackslash"} within the \texttt{/tr} string.
+
+The schedule launches the do-file, but notification requires a separate tested arrangement. In our tests (StataNow~19.5 on macOS), Stata's batch mode returned exit status~0 even when the do-file stopped on an error, so \texttt{cron} cannot tell a failed run from a good one, and the only record of the failure is the \texttt{r()} line at the end of the batch log. The simulation shown here only prints the alarm list. Configure the scheduling wrapper to read the log, distinguish a completed pull with low response from a failed pull, route the appropriate message, and test both cases before relying on it. The box below adds one more product to the same morning routine: a one-line check of who is responding, not just how many, so an under-covered group is caught while a targeted reminder can still reach it.
+
 \begin{kaobox}[frametitle=Package Integration: \texttt{reachcheck}]
 \textbf{Integrated command:} \texttt{reachcheck}\index{reachcheck@\texttt{reachcheck}}. One line compares the responding sample's composition on any categorical variable against target margins you supply, reporting each gap in percentage points, a goodness-of-fit test, and a plain recommendation. Run it mid-field so under-covered groups get targeted outreach rather than a footnote. Section~\ref{sec:ch05-reach} works the full example. The command is in the companion repository's \texttt{code/} folder, and Appendix~\ref{app:toolkit} shows how to put it and the chapter's other \texttt{code/} commands on the ado-path.
 \end{kaobox}
 
 \section{From platform metadata to labeled variables}
-Your survey platform has already recorded the text of every question and the coding of every response, so retyping what it can hand you is wasted work. Pulling that metadata into Stata labels (\texttt{label variable} and \texttt{label define}) and variable characteristics (\texttt{char define}\index{char define@\texttt{char define}}) stores concise labels and the full question wording with the variable itself, so the analyst reading \texttt{q17} six months later can recover what was asked without opening the instrument.\marginnote{Characteristics survive \texttt{save} and stay in the \texttt{.dta} (Stata stores \texttt{notes} the same way). Read one back with \texttt{char list q17[]}. Stata's own commands, such as the \texttt{xtset} command of Chapter~\ref{ch:panels}, keep their settings in the same slot, so you are storing metadata the way Stata itself does.} This builds accessibility into the data, since the meaning is stored inside the file instead of in a separate document that will be lost.
+Your survey platform has already recorded the text of every question and the coding of every response, so retyping it is wasted work. Pulling that metadata into Stata labels (\texttt{label variable} and \texttt{label define}) and variable characteristics (\texttt{char define}\index{char define@\texttt{char define}}) stores concise labels and the full question wording with the variable itself, so the analyst reading \texttt{q17} six months later can recover what was asked without opening the instrument.\marginnote{Characteristics survive \texttt{save} and stay in the \texttt{.dta} (Stata stores \texttt{notes} the same way). Read one back with \texttt{char list q17[]}. Stata's own commands, such as the \texttt{xtset} command of Chapter~\ref{ch:panels}, keep their settings in the same slot, so you are storing metadata the way Stata itself does.} The meaning then stays inside the file instead of in a separate document.
 
-We take the metadata snapshot on launch day because platforms let editors reword questions mid-field. If an editor does, the wording the first respondents saw is recoverable only from a launch-day pull. A closing pull captures any revision, and the launch-day metadata pull, filed with the first data pull, is the baseline for later comparisons.
+We take the metadata snapshot on launch day because platforms let editors reword questions mid-field. If one does, only a launch-day pull recovers the wording the first respondents saw. A closing pull captures any revision, and the launch-day pull, filed with the first data pull, is the baseline.
 
-Across waves, the same idea scales into an instrument history. Running \texttt{surveytracker} records each wave's variables, labels, and value-label text in a running tracker file, so you can see which items are new, which changed, and which were dropped. Exported to a CSV file, that inventory can serve as the crosswalk that \texttt{cxchangelog} reads in Section~\ref{sec:cxchangelog}. Without it, a multi-wave survey is a pile of unrelated files rather than an extensible longitudinal study.
+Across waves, the same idea builds an instrument history: \texttt{surveytracker} records each wave's variables, labels, and value-label text in a running tracker file, so you can see which items are new, changed, or dropped. Exported to a CSV file, that inventory can serve as the crosswalk that \texttt{cxchangelog} reads in Section~\ref{sec:cxchangelog}.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveytracker} and \texttt{validemail}]
-\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} snapshots the instrument's metadata (variable names, labels, and value-label text) as one wave-tagged block appended to a running tracker file, and stops with an error if you try to log the same wave twice, because a snapshot is a record of the fielded instrument. The companion \texttt{cxchangelog} (Section~\ref{sec:cxchangelog}) diffs the waves when the next one arrives. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection), the small but constant chore of cleaning a contact field before follow-up. The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} installs from SSC (\texttt{ssc install validemail}).
+\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} is on SSC.
 \end{kaobox}
+\end{figure}
 
 \section{Building scales from Likert batteries}
 Most survey constructs arrive as batteries of Likert items, and turning a battery into a reportable scale takes repetitive steps that invite errors nobody notices. For numeric items coded in one direction, the \texttt{likertscale}\index{likertscale@\texttt{likertscale}} command computes a row-wise index, runs Cronbach's alpha\index{Cronbach's alpha} \parencite{cronbach1951alpha} for reliability, and builds the top-two-box\index{top-two-box} \enquote{percent agree} indicators that program boards read. It does not encode text responses or reverse-code items, so do both first (the \texttt{encode} command for text answers, and \texttt{replace q5 = 6 - q5} for a reverse-worded item on a five-point scale).\marginnote{Cronbach's alpha summarizes how consistently the items move together, and it rests on assumptions about the scale. The value of alpha depends on the number of items, the covariances among them, and the respondents sampled. Inspect the wording and item relationships rather than treating a conventional cutoff as proof that the scale measures one construct.} When you do these steps by hand across thirty items, a miscopied percent-agree line slips through easily. Running the steps as a single command gives you a replicable scale that rebuilds identically every wave.
@@ -364,6 +367,8 @@ The next step depends on which branch of Figure~\ref{fig:ch05-reachtree} the res
 
 The survey describes \enquote{our respondents}, but funders quote the findings as if they describe \enquote{our participants}, and that reading holds only as far as the respondents represent the participants. These diagnostics lead into the weighting of Chapter~\ref{ch:trust}, where you assess whether weighting can reduce the observed imbalance without giving a small number of respondents excessive influence. Of the two boxes below, the \texttt{nonresponse} box covers frame comparison and raking for analysts who hold the frame file, while the \texttt{loebias} box covers the level-of-effort check on records of contact attempts.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{nonresponse}]
 \textbf{Integrated command:} \texttt{nonresponse}\index{nonresponse@\texttt{nonresponse}} runs on a sampling frame that includes a 0/1 response flag, tabulates respondent and frame shares for categories in which you trust the frame, and prints the response model (a logit of answering). With the \texttt{generate()} option, \texttt{nonresponse} rakes responders to the frame margins \parencite{deming1940raking} and stops with an error message if a category has no responders to rake. Our excerpt uses a simulated frame of 2{,}000 in which younger members answer less (part (n) of \texttt{ch05\_monitoring.do}), and the \texttt{nomodel} option suppresses the logit to keep the excerpt short:
 \par
@@ -387,6 +392,7 @@ rerun the headline weighted and unweighted, and report both.
 }
 The \texttt{nonresponse} command is in the companion repository's \texttt{code/} folder. In Stata~18 and later, the official \texttt{svycal rake} command also rakes weights to known population totals.
 \end{kaobox}
+\end{figure}
 
 In the example above, weights move respondent shares toward the frame shares for region and age group. They help an outcome estimate only as far as region and age group explain how respondents differ from nonrespondents. Check for respondents in all adjustment categories, inspect the range of weights, and compare weighted with unweighted outcome estimates. A close match to the margins is evidence that the adjustment ran as intended. It cannot show that unmeasured differences have gone away.
 
@@ -395,7 +401,7 @@ In the example above, weights move respondent shares toward the frame shares for
 \begin{kaobox}[frametitle=Package Integration: \texttt{loebias}]
 \textbf{Integrated command:} \texttt{loebias}\index{loebias@\texttt{loebias}} adds contact-attempt levels in turn to a cumulative estimate and reports whether the series is stable. Respondents who needed the most calls are the closest available stand-ins for the people who never answered. The command requires a recorded attempts variable with at least three levels, because the order of arrival does not measure effort. The example uses 900 simulated responses in which hard-to-reach respondents differ (part (l) of \texttt{ch05\_monitoring.do}):
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . loebias engaged, attempts(attempts)
 
@@ -421,7 +427,7 @@ A drifting series is evidence that reluctant respondents differ from earlier one
 \subsection{Telling refusals apart from questions the survey skipped}\label{sec:ch05-surveymap}
 A count of item nonresponse can combine people who refused an item with people the survey never asked. Suppose the six-month follow-up for a workforce program comes back and two items look badly answered: the hourly-wage item has answers from half the sample, and the household-income item from about two-thirds. The obvious reading is that income did better. The companion do-file \texttt{ch05\_demo\_inputs.do} simulates this follow-up and saves it as \texttt{followup.dta} in the current folder, and \texttt{ch05\_surveymap.do} runs the whole section. We load the file and start with Stata's missing-value summary:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . use followup.dta, clear
 
@@ -454,7 +460,7 @@ ssc install surveymap
 }
 After loading the survey, run the scan with the routing item (the question whose answers decide which questions follow) in the \texttt{branch()} option:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 use followup.dta, clear
 surveymap, branch(employed) out("followup_journal.tsv") replace
@@ -469,7 +475,7 @@ If the delivered file has columns that were never questions, such as timestamps,
 
 The \texttt{surveymap} command makes this split for every item in one run, working from the responses themselves because a usable questionnaire specification is rarely on hand. Point \texttt{surveymap} at the data in memory, and name the gate and the journal file that later views read. The command takes the columns in their current order as the questionnaire order and reorders nothing, so first put them in question order with the \texttt{order} command or an explicit \texttt{varlist}. Otherwise, an alphabetized file will produce a map of the alphabet:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . surveymap, branch(employed) out("followup_journal.tsv") replace
 surveymap: 8 items, 900 respondents, journal followup_journal.tsv
@@ -501,7 +507,7 @@ Read answered, declined, and not shown as mutually exclusive statuses, with the 
 
 The receipt and the flow map use different denominators. In Figure~\ref{fig:ch05-flow}, the branching question divides the sample into groups, and the flow map calculates the response percentage within the relevant group. Only 514 people were working, and only those 514 were asked about their wage. The receipt divides by the whole sample in scope. The first lines count the three inputs from the data in memory:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 * the inputs: wage answers, the sample, the employed lane
 quietly count if !missing(wage)
@@ -634,11 +640,11 @@ datadictionary, excel(staff_extract_codebook) ///
 export delimited using staff.csv, nolabel replace
 \end{verbatim}
 }
-The round trip depends on two choices in the block above. First, the relabel file is readable Stata that you or a reviewer can open. Every line that refers to a column runs under the \texttt{capture} prefix with the \texttt{varabbrev} setting turned off, so a column the collaborator renamed or dropped is skipped and logged in the receipt instead of being matched to the wrong variable. Second, the \texttt{nolabel} option on the export sends numeric codes instead of label text, and the generated \texttt{label values} statements need those integers to reattach the labels. An export that sends the word \enquote{Disagree} brings the column back as a string, and the original numeric codes are lost. Figure~\ref{fig:datadictionary-roundtrip} traces the full loop.
+The round trip depends on two choices in the block above. First, the relabel file is readable Stata. Every line that refers to a column runs under the \texttt{capture} prefix with the \texttt{varabbrev} setting turned off, so a column the collaborator renamed or dropped is skipped and logged in the receipt instead of being matched to the wrong variable. Second, the \texttt{nolabel} option on the export sends numeric codes instead of label text, and the generated \texttt{label values} statements need those integers to reattach the labels. An export that sends the word \enquote{Disagree} brings the column back as a string without its numeric codes. Figure~\ref{fig:datadictionary-roundtrip} traces the full loop.
 
-The receipt is the part that makes the loop safe to trust. Because a collaborator working in another tool may rename a header, drop a column they thought was junk, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. The \texttt{do} command echoes each line of the relabel file, so the excerpt below omits those echoed commands and keeps the receipt they print:
+The receipt is the part that makes the loop safe to trust. Because a collaborator may rename a header, drop a column, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. The \texttt{do} command echoes each line of the relabel file, so the excerpt below omits those echoed commands and keeps the receipt they print:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear
 (7 vars, 180 obs)
@@ -680,6 +686,8 @@ datadictionary relabel receipt
 
 The receipt reports \texttt{q4} as absent and \texttt{q4\_manage} and \texttt{overworked} as present, but it cannot establish that \texttt{q4} and \texttt{q4\_manage} are the same item. Ask the collaborator whether the column was renamed, recoded, or replaced, and compare the new column's values and meaning with the original before restoring a label. Five variables matched by name, but those matches also need review if the collaborator changed any coding. Teams that would rather hand off a Stata dictionary than a relabel file have the \texttt{dictionary()} option, which writes a legacy \texttt{infile} dictionary (\texttt{.dct}) instead. Its scope is narrower, because a dictionary records only storage type and variable label, and the \texttt{infile} command reads whitespace-delimited data. For the general labeled CSV round trip, the relabel file is the complete tool and the dictionary a convenience.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{datadictionary}]
 \textbf{Integrated command:} \texttt{datadictionary}\index{datadictionary@\texttt{datadictionary}} builds a side-by-side Excel codebook (statistics, percent missing, distinct count, common values, labels, and notes in one \texttt{Variables} sheet) from the dataset in memory or from wave files (\texttt{files()} or \texttt{folder()/pattern()}). Over the wave files it stacks a per-wave row for every variable, writes cross-wave changes (variables added or dropped, types, labels, value-label sets, formats) to a \texttt{Changes} sheet, and adds a \texttt{changed} column flagging any variable whose meaning may have shifted. It writes the workbook (\texttt{Overview}, \texttt{Variables}, \texttt{ValueLabels}, and, for wave files, \texttt{Changes}) plus a \texttt{saving()} dataset, and prints clickable links to open them. In-memory mode also writes a \texttt{dofile()} that reapplies labels, formats, notes, and characteristics after a CSV/Excel round trip (Section~\ref{sec:datadictionary-roundtrip}), and an optional \texttt{dictionary()} \texttt{infile} dictionary. It returns \texttt{r(nvars)}, \texttt{r(nchanges)}, \texttt{r(xlsx)}, \texttt{r(dta)}, \texttt{r(dofile)}, and \texttt{r(dct)} for scripting, so a control file can halt when \texttt{r(nchanges)} is nonzero and someone has to look. Install it from SSC:
 \par
@@ -690,6 +698,7 @@ ssc install datadictionary
 }
 It extends two community-contributed commands: Roger Newson's \texttt{descsave} (SSC), which writes a variable-level description dataset, and Kishor Das's \texttt{codebookout} (SSC), which exports names, labels, and types to Excel. The \texttt{datadictionary} command adds the cross-wave diff, the missingness grid, example values, and the \texttt{notes}/\texttt{srctag} harvest. The three demo wave files come from the package's own test battery, and \texttt{ch05\_demo\_inputs.do} writes them, so the worked example reproduces from a clean install.
 \end{kaobox}
+\end{figure}
 
 We close where the chapter began, with the platform pull. The \texttt{surveypull} command gathers what each platform requires, reduces the REDCap call to one line, and prints the Qualtrics sequence ready to run.
 
@@ -698,7 +707,7 @@ We close where the chapter began, with the platform pull. The \texttt{surveypull
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveypull}]
 \textbf{Integrated command:} \texttt{surveypull}\index{surveypull@\texttt{surveypull}} handles the differences between platform APIs. For REDCap, the command builds and runs the single tokened POST through the \texttt{webapi} command and loads the records. A Qualtrics export is a sequence of request, poll, and download that ends in a zip file Stata cannot yet read directly, so for Qualtrics \texttt{surveypull} prints the three exact calls ready to run and says so in its output. The \texttt{dryrun} option prints the call without sending the request. Use a placeholder token for demonstrations and shared logs, because a dry run that prints a real token can expose the token just as a live call can.
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . surveypull redcap, url(https://redcap.youruni.edu/api/) ///
       token(YOURTOKEN) dryrun

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0298: 24_ch_15__rebuild_then_rerun
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 427 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 430 (Chapter 6)
 * Variant: text: 'To rerun this step later, run the projectbuilder call again
 * with the rebuild option first'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

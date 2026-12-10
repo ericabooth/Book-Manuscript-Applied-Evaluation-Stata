@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0336: 24_ch_25__capital_S_dry_run
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: text: with a stray capital the suggestion passes the dry run and
 * the after box shows 6 rows
 * Run with _runall.do or run_all.sh, which start this file in a new empty

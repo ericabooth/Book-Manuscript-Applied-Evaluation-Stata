@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0154: 22_ch_08__claim1
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 210 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 217 (Chapter 4)
 * Claim: text: ch04_chr.do copies the shipped file into an empty $raw and
 * reads the reference values from the state row
 * Run with _runall.do or run_all.sh, which start this file in a new empty

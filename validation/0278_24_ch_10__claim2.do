@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0278: 24_ch_10__claim2
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 257 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 260 (Chapter 6)
 * Claim: text: assert r(N_events) == 12 fails the day somebody adds a join
 * nobody mentioned (the scan itself runs cleanly and counts 13 events)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -35,7 +35,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

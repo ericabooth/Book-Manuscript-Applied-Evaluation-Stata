@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0771: 60_ap_04__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 164 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 167 (Appendices)
 * Claim: prose claim (audit 2026-12-05): text (Appendix D): "about 0.34 in the
 * bivariate model, shrinks to about 0.05 with smoking added, and turns
 * negative, at about -0.24"; "the correlation between pre-pregnancy smoking

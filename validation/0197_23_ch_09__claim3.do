@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0197: 23_ch_09__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 217 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 220 (Chapter 5)
 * Claim: surveytracker box: each call appends one wave-tagged block to the
 * tracker file, and a wave logged twice is refused with an error
 * Run with _runall.do or run_all.sh, which start this file in a new empty

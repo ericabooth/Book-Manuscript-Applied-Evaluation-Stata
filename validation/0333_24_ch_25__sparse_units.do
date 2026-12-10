@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0333: 24_ch_25__sparse_units
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: text: when units repeat too seldom, the tool says so, names the
 * variable, and offers to proceed
 * Run with _runall.do or run_all.sh, which start this file in a new empty

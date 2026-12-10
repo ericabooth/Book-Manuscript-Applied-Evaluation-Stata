@@ -5,6 +5,9 @@
 
 \appendix
 \pagelayout{wide}
+\setpartpreamble[uc][.75\textwidth]{%
+\vspace*{2\baselineskip}\normalsize\noindent
+You will consult the appendices as the need arises. Turn to Appendix~\ref{app:setup} when an example will not run on your machine, and to Appendix~\ref{app:data} for the source of each dataset we use. Appendix~\ref{app:causal} summarizes causal designs beyond difference-in-differences, and Appendix~\ref{app:toolkit} lists each tool with the chapter that uses it. Appendices~\ref{app:walkthroughs} and~\ref{app:capstone} run the whole workflow on real files, for when you want to practice it from ingest to deliverable.}
 \addpart{Appendices}
 
 \pagelayout{margin}
@@ -30,7 +33,7 @@ This appendix helps you install packages and configure the accounts used by the 
     \item Create a free project at \texttt{console.cloud.google.com}. Any name will do. The project is only a container that Google uses to track the permission you are about to grant.
     \item Inside that project, switch on both the Google Sheets API and the Google Drive API. Stata calls both, so enabling one and not the other is the most common reason a first run fails.
     \item On the consent screen, choose \emph{External}, add your own Google address as a test user, and grant the scopes that the package requests: \texttt{.../auth/spreadsheets}, \texttt{.../auth/drive.file}, and \texttt{.../auth/drive.metadata.readonly}. On this screen you say which account Stata may act as and what it may touch.
-    \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google. Save it somewhere stable, such as \texttt{\textasciitilde/.config/stata-googlesheets/client.json}.
+    \item Create credentials of type \emph{Desktop app} and download the small \texttt{.json} file Google gives you. That file identifies the package to Google. Save it somewhere stable, such as \nolinkurl{~/.config/stata-googlesheets/client.json}.
     \item Point Stata to your credentials file with a global that gives the file's full path, \texttt{global GS\_CLIENT "\ldots"}. In the path, write out the home folder that \texttt{\textasciitilde} stands for in the previous step, as in \path{/Users/yourname/.config/stata-googlesheets/client.json} on a Mac, because operating systems and Python expand \texttt{\textasciitilde} differently. We suggest you put this line in your \texttt{profile.do} so that you set the path once and never paste it into a script you share.
     \item Run any \texttt{googlesheets} command. A browser opens, and you pick your account and click \emph{Allow}. Stata then saves a reusable token next to your credentials file, and all later calls run without opening a browser.
 \end{enumerate}
@@ -359,5 +362,19 @@ Each record in an evaluation describes someone who answered a survey, enrolled a
 \printbibliography[heading=bibintoc, title=Bibliography]
 
 \printindex
+
+\pagelayout{margin}
+\chapter*{About the Authors}
+\markboth{About the Authors}{About the Authors}
+
+\textbf{Eric A. Booth} \ph{bio of 80 to 120 words: current role, evaluation and Stata work, community-contributed packages, education}
+
+\textbf{Elizabeth Teas} \ph{bio of 80 to 120 words}
+
+% The last interior page stays blank: KDP and IngramSpark print a barcode
+% and the print date there.
+\clearpage
+\thispagestyle{empty}
+\null
 
 \end{document}

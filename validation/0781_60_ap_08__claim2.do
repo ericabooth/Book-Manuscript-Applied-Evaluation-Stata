@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0781: 60_ap_08__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 268 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 271 (Appendices)
 * Claim: prose claim (audit 2026-12-05): Figure E caption: "Counties in the 30
 * percent bin average about 12,900 YPLL, roughly double the 6,800 in the 10
 * percent bin ... The two highest bins contain only 30 and 11 counties".
@@ -31,13 +31,13 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 60_ap_06 (60_appendices.tex:240)
+* -- earlier block 60_ap_06 (60_appendices.tex:243)
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
     case(lower) stringcols(1 2 3)
-* -- earlier block 60_ap_07 (60_appendices.tex:252)
+* -- earlier block 60_ap_07 (60_appendices.tex:255)
 drop in 1
 keep if countyfipscode != "000"
 rename (prematuredeathrawvalue childreninpovertyrawvalue ///

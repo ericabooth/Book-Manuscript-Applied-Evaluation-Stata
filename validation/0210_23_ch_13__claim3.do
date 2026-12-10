@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0210: 23_ch_13__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 372 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 377 (Chapter 5)
 * Claim: text: without nomodel, nonresponse prints the response model (a logit
 * of answering)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

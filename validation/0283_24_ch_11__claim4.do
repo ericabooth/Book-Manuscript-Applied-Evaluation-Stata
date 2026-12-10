@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0283: 24_ch_11__claim4
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 298 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 301 (Chapter 6)
 * Claim: text: the wrappers put Stata's random-number state back
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -34,7 +34,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

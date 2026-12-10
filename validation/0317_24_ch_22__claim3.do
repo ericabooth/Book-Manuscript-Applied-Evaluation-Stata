@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0317: 24_ch_22__claim3
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 536 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 539 (Chapter 6)
 * Claim: Exercise 2: xtdescribe needs the time variable
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

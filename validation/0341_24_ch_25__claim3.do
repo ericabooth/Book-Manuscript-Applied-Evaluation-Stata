@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0341: 24_ch_25__claim3
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Claim: margin note: Stata's wording 'values of variable year not unique
 * within id'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

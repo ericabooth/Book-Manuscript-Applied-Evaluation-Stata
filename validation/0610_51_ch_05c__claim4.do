@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0610: 51_ch_05c__claim4
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 206 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 209 (Chapter 13)
 * Claim: text (51_ch13.tex:170): tripcheck leaves your files and the data in
 * memory unchanged
 * Run with _runall.do or run_all.sh, which start this file in a new empty

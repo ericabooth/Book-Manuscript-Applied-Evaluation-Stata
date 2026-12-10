@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0355: 24_ch_31__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 844 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 849 (Chapter 6)
 * Claim: margin: the link variable is saved with the data and frlink rebuild
 * restores the link
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_29 (24_ch06.tex:814)
+* -- earlier block 24_ch_29 (24_ch06.tex:819)
 sysuse nlsw88, clear
 keep idcode industry wage union
 drop if missing(industry)          // 14 dropped, 2,232 women left
@@ -43,7 +43,7 @@ frame indlevel {
     format ind_wage %6.2f
     list in 1/4, noobs abbrev(12)
 }
-* -- earlier block 24_ch_31 (24_ch06.tex:844)
+* -- earlier block 24_ch_31 (24_ch06.tex:849)
 frlink m:1 industry, frame(indlevel)
 frget ind_wage n_women, from(indlevel)
 

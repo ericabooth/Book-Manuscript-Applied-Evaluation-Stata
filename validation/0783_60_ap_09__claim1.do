@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0783: 60_ap_09__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 293 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 296 (Appendices)
 * Claim: text: Webb 8,126, peers 10,018, gap about 1,900, 95% CI -3,341 to
 * -442, peers incl. Cameron, Hidalgo, El Paso, Starr, Maverick; peers match on
 * poverty and size, fall short on uninsured
@@ -33,13 +33,13 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 60_ap_06 (60_appendices.tex:240)
+* -- earlier block 60_ap_06 (60_appendices.tex:243)
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
     case(lower) stringcols(1 2 3)
-* -- earlier block 60_ap_07 (60_appendices.tex:252)
+* -- earlier block 60_ap_07 (60_appendices.tex:255)
 drop in 1
 keep if countyfipscode != "000"
 rename (prematuredeathrawvalue childreninpovertyrawvalue ///
@@ -49,7 +49,7 @@ destring ypll childpov unins, replace force
 replace childpov = childpov*100
 replace unins = unins*100
 drop if missing(ypll, childpov, unins)
-* -- earlier block 60_ap_08 (60_appendices.tex:268)
+* -- earlier block 60_ap_08 (60_appendices.tex:271)
 count
 assert r(N) > 2900 & r(N) < 3200
 assert ypll > 0 & ypll < 50000

@@ -4,8 +4,15 @@
 % 2026 Edition
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% --- Edition switch ---------------------------------------------------------
+% Screen edition (the free PDF, default): colored links and bookmarks.
+% Print edition: build with  pdflatex "\def\printedition{1}\input{main.tex}"
+% for black text with no links or bookmarks. Page breaks are the same in both.
+\providecommand{\printedition}{0}
+\if1\printedition\PassOptionsToPackage{draft}{hyperref}\fi
+
 \documentclass[
-    a4paper,
+    letterpaper,
     fontsize=10pt,
     twoside=true,
     numbers=noenddot,
@@ -142,8 +149,8 @@
 % Keep callout boxes on one page and never make one breakable. A box that may
 % not fit where it falls goes in \begin{figure}[tp], after \suppressfloats[t];
 % a short box may use [htp] so that it stays right after its lead-in when it
-% fits. kao.sty sets textfraction .35 and floatpagefraction .8, so a floated
-% box taller than about 65 percent of the text block can be placed only by a
+% fits. kao.sty sets textfraction .15 (was .35 before the Letter switch) and floatpagefraction .8, so a floated
+% box taller than about 85 percent of the text block can be placed only by a
 % forced page clear, which leaves a blank page. Such a box keeps its
 % description and install lines, and its worked example follows in the body
 % text (tripcheck and driftcheck, Chapter 13; roisim, Chapter 8;
@@ -218,6 +225,11 @@
 
 % Paths for figures
 \graphicspath{{images/}}
+% Placeholder text for facts still to come (ISBN, city, bios); shown in gold.
+\definecolor{placeholdergold}{HTML}{8A6D1F}
+% Long-line code blocks (79 columns): the largest size that fits the text block.
+\newcommand{\codesmall}{\fontsize{7.4}{8.6}\selectfont}
+\newcommand{\ph}[1]{{\color{placeholdergold}[#1]}}
 
 % Display equations (align/aligned/cases); amssymb already loaded by kao.sty
 \usepackage{amsmath}
@@ -239,6 +251,11 @@
 \newlength{\fullpagewidth}
 \setlength{\fullpagewidth}{\dimexpr\textwidth+\marginparsep+\marginparwidth\relax}
 
+% Print rule: diagram labels at 7 pt or more. Inside every TikZ picture the
+% two smallest sizes move up one step (\scriptsize to \footnotesize, \tiny to
+% \scriptsize), so labels set in 6.3 pt sans now print at about 7.2 pt.
+\tikzset{every picture/.prefix style={execute at begin picture={%
+    \let\tiny\scriptsize\let\scriptsize\footnotesize}}}
 \tikzset{
     stage/.style={rectangle, rounded corners=3pt, draw=vizRule, line width=0.9pt,
         fill=vizBg, text width=1.7cm, align=center, minimum height=1.0cm, font=\sffamily\footnotesize},

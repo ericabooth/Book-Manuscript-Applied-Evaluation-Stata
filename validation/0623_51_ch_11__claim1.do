@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0623: 51_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 351 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 354 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text: union share among 1,878
 * recorded workers (368 missing)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

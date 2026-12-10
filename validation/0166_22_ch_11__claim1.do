@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0166: 22_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 302 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 305 (Chapter 4)
 * Claim: text: the printed block is the first block of the PRAMS do-file; same
 * data either way
 * Run with _runall.do or run_all.sh, which start this file in a new empty

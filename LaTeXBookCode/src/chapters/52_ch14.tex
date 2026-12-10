@@ -62,7 +62,7 @@ The syntax is \texttt{riskscan varlist [if] [in], [k(\#) flag(newvar) sensitive(
 Once a threshold is agreed, anyone can rerun the scan and reach the same verdict, but clearing it is only one part of disclosure review. Check the proposed fields, possible outside information, sensitive attributes, and earlier releases before deciding whether to share the file.\marginnote{HIPAA accepts two routes to a de-identified file. Safe Harbor requires removal of specified identifiers and no actual knowledge that remaining information could identify an individual. Expert Determination requires an appropriately qualified expert to assess and document a very small identification risk. A chosen $k$ threshold alone establishes neither route. The standard your data-use agreement invokes determines whether you owe a checklist or a computation.} \index{re-identification}
 
 \subsection{A worked example: how many people are one of a kind?}\label{sec:kanon}
-Before signing off on a release, a data steward wants a blunt answer. Once the names are stripped, how many records are unique on the columns that remain, and so potentially linkable by someone who knows those facts and can establish that the person is in the file? We answer that question on \texttt{sysuse nlsw88}\index{sysuse@\texttt{sysuse}}, the 1988 wage survey that comes with Stata, treated here as a stand-in for an administrative caseload of 2{,}246 records. Nothing in it is secret, so it is safe to demonstrate on, and the arithmetic is identical when the records are real clients. These are the same 2{,}246 women whose wages we decomposed in Chapter~\ref{ch:claims} and charted in Chapter~\ref{ch:graphs}. The columns that made them analyzable throughout the book are the columns that make them findable here. We pick four quasi-identifiers that any partner file would plausibly contain (race, marital status, college-graduate status, and industry) and count how many records share each combination:\marginnote{Each extra person in a cell is one more record that looks the same on these four fields. Even a large cell does not rule out identification through other fields, outside information, or knowing that a person is in the file.}
+Before signing off on a release, a data steward wants a blunt answer. Once the names are stripped, how many records are unique on the columns that remain, and so potentially linkable by someone who knows those facts and can establish that the person is in the file? We answer that question on \texttt{sysuse nlsw88}\index{sysuse@\texttt{sysuse}}, the 1988 wage survey that comes with Stata, treated here as a stand-in for an administrative caseload of 2{,}246 records. The arithmetic is identical when the records are real clients. These are the same 2{,}246 women whose wages we decomposed in Chapter~\ref{ch:claims} and charted in Chapter~\ref{ch:graphs}. We pick four quasi-identifiers that any partner file would plausibly contain (race, marital status, college-graduate status, and industry) and count how many records share each combination:\marginnote{Each extra person in a cell is one more record that looks the same on these four fields. Even a large cell does not rule out identification through other fields, outside information, or knowing that a person is in the file.}
 \par
 {\footnotesize
 \begin{verbatim}
@@ -213,10 +213,13 @@ A published rate needs two separate checks. For statistical stability, apply the
 
 The packaged command \texttt{suppress}, introduced next, automates both kinds of blanking.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{suppress}]
 \textbf{Integrated command:} \texttt{suppress}\index{suppress@\texttt{suppress}} automates public-release QA for tables: primary small-cell suppression, complementary suppression to keep totals from revealing hidden cells, a warning for any group the command cannot protect, and a marked output column for publication. Install \texttt{suppress} with the house idiom of Appendix~\ref{app:toolkit} (repository \texttt{suppress-stata-public}).
 The syntax is \texttt{suppress countvar [if] [in], threshold(\#) [by(varlist) gens(newvar) complementary]}. The \texttt{suppress} command protects one grouping dimension per run. A two-way table published with row and column totals therefore needs one run in each direction, with the union of the flags blanked. Recheck the table afterward, because the union can leave a new single blank. Returned results are \texttt{r(n\_primary)}, \texttt{r(n\_complementary)}, and \texttt{r(n\_unprotected)}. With the \texttt{gens()} option, \texttt{suppress} writes a display column in which primary blanks print as \texttt{<\#} and complementary blanks print as \texttt{*}, which keeps these two kinds of suppression distinct in the released table.
 \end{kaobox}
+\end{figure}
 
 \subsection{A worked example: blanking a cell without leaking it}\label{sec:supexample}
 We blank cells by hand first, in a two-way table small enough to check mentally, because it is easier to see there how printed totals can expose a blank, and then we run the packaged command on the same table. We want a table in which a reader cannot difference any blank back from the totals and the totals still add up. Staying in the stand-in file, cross college-graduate status against the four goods-producing industries, where the thin cells cluster, and count people. Suppose the release rule is the common one: blank any cell with fewer than five people. Here is the raw count:
@@ -228,7 +231,7 @@ tabulate collgrad industry if industry<=4
 }
 Stata prints the cross-tabulation:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
                  |                  Industry
 College graduate | Ag/Forest     Mining  Construct  Manufactu |     Total
@@ -323,9 +326,12 @@ If source records cannot be shared, a synthetic dataset\index{synthetic data} ma
 
 The \texttt{synthgen} command generates the stand-in and returns diagnostics on fidelity and exact matches.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{synthgen}]
 \textbf{Integrated command:} \texttt{synthgen}\index{synthgen@\texttt{synthgen}} generates this stand-in in one call and does not need Python or any external dependencies. The command samples values from the observed marginal distributions, uses a joint normal draw to approximate rank associations, and then introduces missing values. A simulated sample need not reproduce the source distributions and associations exactly, so check them in the returned diagnostics. The command refuses string and ID-shaped variables. Install \texttt{synthgen} with the house idiom of Appendix~\ref{app:toolkit} (repository \texttt{synthgen-stata-public}). The syntax is \texttt{synthgen varlist, frame(name)|saving(file) [n(\#) seed(\#)]}. Each run returns \texttt{r(maxdmean)}, \texttt{r(maxdrho)}, and \texttt{r(dupes)}. These scalars describe fidelity and exact matches. They do not estimate membership or attribute-disclosure risk.
 \end{kaobox}
+\end{figure}
 
 On the chapter's running stand-in, one seeded call synthesizes the four quasi-identifiers together with the wage column:
 \par
@@ -343,10 +349,12 @@ An outside team can develop code on the synthetic file, and you can then run tha
 \section{Sanitizing raw files with a human in the loop}\label{sec:rawsweep}
 Protected information most often enters at intake, in the raw files a partner drops in the shared drive, so the gate belongs there. We suggest a human-in-the-loop sweep: scan each incoming file, emit a review workbook listing the fields the scan flags for removal, let a person confirm, and then execute the removals with a dry-run mode and an audit receipt recording what was stripped and when.\marginnote{Keep a person in the loop. An auto-redactor that silently drops a column is the fastest way to lose the one field you needed. The reviewer's confirmation is also what makes the receipt meaningful, since it records a person's decision rather than a script's guess.} This workflow is simple enough to script, and the \texttt{rawsweep} command packages its scanning step.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{rawsweep}]
 \textbf{Integrated command:} \texttt{rawsweep}\index{rawsweep@\texttt{rawsweep}} gives files in a shared intake folder a triage read before any import. By default, \texttt{rawsweep} inventories CSV and TXT files and scans only their first 25 lines against the same six pattern classes as the \texttt{ai\_privacy\_gate} command. It can flag an early, recognizable pattern, but it cannot establish that a file lacks protected information. Files in other formats, later lines, multiline fields, names, and indirect identifiers require separate review. The command does not delete or edit anything. It is in the companion repository's \texttt{code/} folder, and Appendix~\ref{app:toolkit} shows how to put it on the ado-path. On a three-file intake folder (part~7 of \texttt{ch14\_kanon.do}):
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . rawsweep, directory("raw/intake") pii clear
 
@@ -359,6 +367,7 @@ rawsweep: 3 file(s) in raw/intake
 }
 The zero-byte flag automates the manifest triage of Chapter~\ref{ch:noapi}, and the PII flag sends the file to the gate of Chapter~\ref{ch:ai}.
 \end{kaobox}
+\end{figure}
 
 The manifest that \texttt{rawsweep} builds records each file it inspected and how many sampled lines matched a pattern. Keep a separate record of the reviewer's decisions and the code that creates the cleaned copy. Run a fuller inspection before the data enter derived files. The default triage result is one input to that review and is not a decision to release the data.
 

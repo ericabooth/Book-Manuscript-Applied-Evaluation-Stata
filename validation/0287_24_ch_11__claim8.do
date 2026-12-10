@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0287: 24_ch_11__claim8
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 298 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 301 (Chapter 6)
 * Claim: text: after run mode, runiform() and sample draw what they would have
 * drawn after the plain build, while a later sort can order tied rows
 * differently
@@ -36,7 +36,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

@@ -105,7 +105,7 @@
 \@ifclasswith{\@baseclass}{ansicpaper}{\setlength{\hscale}{2.057mm}\setlength{\vscale}{1.882mm}}{}
 \@ifclasswith{\@baseclass}{ansidpaper}{\setlength{\hscale}{2.662mm}\setlength{\vscale}{2.909mm}}{}
 \@ifclasswith{\@baseclass}{ansiepaper}{\setlength{\hscale}{4.114mm}\setlength{\vscale}{3.764mm}}{}
-\@ifclasswith{\@baseclass}{letterpaper}{\setlength{\hscale}{1.028mm}\setlength{\vscale}{0.939mm}}{}
+\@ifclasswith{\@baseclass}{letterpaper}{\setlength{\hscale}{1.02810mm}\setlength{\vscale}{0.94074mm}}{}% exactly 8.5 x 11 in
 \@ifclasswith{\@baseclass}{executivepaper}{\setlength{\hscale}{0.876mm}\setlength{\vscale}{0.898mm}}{}
 \@ifclasswith{\@baseclass}{legalpaper}{\setlength{\hscale}{1.028mm}\setlength{\vscale}{1.198mm}}{}
 \@ifclasswith{\@baseclass}{smallpocketpaper}{\setlength{\hscale}{0.571mm}\setlength{\vscale}{0.639mm}}{}
@@ -492,7 +492,7 @@
 
 % Improve the figure placing (see https://www.overleaf.com/learn/latex/Tips)
 \def\topfraction{.9}%
-\def\textfraction{0.35}%
+\def\textfraction{0.15}%
 \def\floatpagefraction{0.8}%
 
 % Set the space between floats and main text
@@ -1026,7 +1026,7 @@
 	\RequirePackage{amssymb} % Math symbols, including \blacktriangleright, used for bullets
 	\RequirePackage[scaled=.97,helvratio=.93,p,theoremfont]{newpxtext} % Serif palatino font
 	\RequirePackage[vvarbb,smallerops,bigdelims]{newpxmath} % Math palatino font
-	\RequirePackage[scaled=.85]{beramono} % Monospace font
+	\RequirePackage[scaled=.88]{beramono} % Monospace font
 	\RequirePackage[scr=rsfso,cal=boondoxo]{mathalfa} % Mathcal from STIX, unslanted a bit
     \RequirePackage{morewrites} % Fix some errors related to floats
 \fi

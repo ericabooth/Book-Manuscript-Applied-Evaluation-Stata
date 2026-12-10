@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0162: 22_ch_09__claim4
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 277 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 279 (Chapter 4)
 * Claim: kaobox: run on its own, ch04_convert.do builds the drop in Stata's
 * temporary folder and prints where
 * Run with _runall.do or run_all.sh, which start this file in a new empty

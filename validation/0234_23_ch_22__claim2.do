@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0234: 23_ch_22__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 576 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 582 (Chapter 5)
 * Claim: text: in version 0.1.2 the code() option exits with an error
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

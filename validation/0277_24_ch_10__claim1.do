@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0277: 24_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 257 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 260 (Chapter 6)
 * Claim: text: a folder of clean.do, merge.do, and analysis.do scans in name
 * order, which sorts analysis.do to the front; listing the files explicitly
 * puts them back in order (no raw data exist here, so this also shows a scan

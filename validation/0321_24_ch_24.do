@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0321: 24_ch_24
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 564 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 567 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -31,7 +31,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_22 (24_ch06.tex:536)
+* -- earlier block 24_ch_22 (24_ch06.tex:539)
 webuse nlswork, clear
 xtset idcode year
 xtdescribe, patterns(0)

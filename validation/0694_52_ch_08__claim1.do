@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0694: 52_ch_08__claim1
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 226 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 229 (Chapter 14)
 * Claim: exercise 4: the agriculture total of 17 less the visible 14 recovers
 * the hidden 3
 * Run with _runall.do or run_all.sh, which start this file in a new empty

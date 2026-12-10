@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0587: 44_ch_12__claim2
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 421 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 419 (Chapter 12)
 * Claim: table: the scaffold stamps index.html with version and build date,
 * names the folder site-portal-v1.3, and puts the tag in the README
 * Run with _runall.do or run_all.sh, which start this file in a new empty

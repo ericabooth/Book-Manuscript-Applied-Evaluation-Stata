@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0330: 24_ch_25__crossed_factors
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: table: a level and a delay per row -> widens one factor, shows how
 * to fold both
 * Run with _runall.do or run_all.sh, which start this file in a new empty

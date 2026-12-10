@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0195: 23_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 217 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 220 (Chapter 5)
 * Claim: Exercise 5: alpha after dropping one item (q5)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_09 (23_ch05.tex:217)
+* -- earlier block 23_ch_09 (23_ch05.tex:220)
 clear
 set seed 20260704
 set obs 320                        // 40 respondents x 8 sites

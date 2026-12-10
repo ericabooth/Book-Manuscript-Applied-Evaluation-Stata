@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0764: 60_ap_01__claim4
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 73 (Appendices)
 * Claim: prose claim (audit 2026-12-05): text (Appendix A): "Stata 18 and
 * later add the official hdidregress and xthdidregress commands"; "Stata 19's
 * cate command". Validated 19.5; all three absent on 16.1 as expected.

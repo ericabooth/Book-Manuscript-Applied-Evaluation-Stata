@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0343: 24_ch_25__claim5
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Claim: text: 'If you know the stub, name it yourself, as in reshapehelper,
 * to(long) stubs(inc) i(id) j(sex)'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

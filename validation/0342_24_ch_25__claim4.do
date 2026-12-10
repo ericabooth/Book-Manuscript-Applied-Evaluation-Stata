@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0342: 24_ch_25__claim4
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Claim: box: the package's GitHub repository has example_reshapehelper.do,
 * which works through seventeen scenarios (checked in the local clone of that
 * repository; no network)

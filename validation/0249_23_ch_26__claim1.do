@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0249: 23_ch_26__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 643 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 649 (Chapter 5)
 * Claim: text: the dictionary() option writes a legacy infile dictionary
 * (.dct) that records only storage type and variable label; the box: it
 * returns r(dct)

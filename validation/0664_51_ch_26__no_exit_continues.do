@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0664: 51_ch_26__no_exit_continues
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 843 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 846 (Chapter 13)
 * Variant: text (51_ch13.tex:853): without the exit, Stata prints BLOCKED and
 * continues; the two off-list rows stay in the data
 * Run with _runall.do or run_all.sh, which start this file in a new empty

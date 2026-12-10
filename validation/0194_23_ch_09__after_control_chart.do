@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0194: 23_ch_09__after_control_chart
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 217 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 220 (Chapter 5)
 * Variant: the block's clear makes it independent of the 48-row control-chart
 * data left in memory
 * Run with _runall.do or run_all.sh, which start this file in a new empty

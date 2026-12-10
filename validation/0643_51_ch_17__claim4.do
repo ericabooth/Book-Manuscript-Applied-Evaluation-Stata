@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0643: 51_ch_17__claim4
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 524 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 527 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text as corrected: percentile
 * interval 0.75 to 0.89 (verified in scratch)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_17 (51_ch13.tex:524)
+* -- earlier block 51_ch_17 (51_ch13.tex:527)
 clear
 set seed 20260704
 set obs 150

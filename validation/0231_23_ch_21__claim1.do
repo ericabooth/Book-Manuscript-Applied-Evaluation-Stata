@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0231: 23_ch_21__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 567 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 573 (Chapter 5)
 * Claim: text: the printed install line installs cxchangelog (run after
 * removing the copy the script's own package step installed, so the printed
 * line is what installs it)

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0274: 24_ch_09__rerun_over_png
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 243 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 245 (Chapter 6)
 * Variant: the block runs again over an existing pipeline.png and replaces it
 * (a text stub stands in for the earlier file, so the check sees the rewrite)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

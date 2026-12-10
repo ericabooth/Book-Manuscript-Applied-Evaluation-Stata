@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0300: 24_ch_16
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 455 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 458 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -37,7 +37,7 @@ ssc install srctag, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_13 (24_ch06.tex:408)
+* -- earlier block 24_ch_13 (24_ch06.tex:411)
 capture mkdir "drop"
 set seed 20260808
 quietly {
@@ -58,10 +58,10 @@ projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
     topic("wages") publicfacing(no) timeline("annual")       ///
     outcomes(wage hours) over(year)
-* -- earlier block 24_ch_14 (24_ch06.tex:418)
+* -- earlier block 24_ch_14 (24_ch06.tex:421)
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 count if missing(hours)
-* -- earlier block 24_ch_15 (24_ch06.tex:427)
+* -- earlier block 24_ch_15 (24_ch06.tex:430)
 tempname mh
 file open `mh' using "renames.csv", write text replace
 file write `mh' "oldname,newname,firstyear,lastyear" _n

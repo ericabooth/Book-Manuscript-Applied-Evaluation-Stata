@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0275: 24_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 243 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 245 (Chapter 6)
 * Claim: text: mergemap demo writes three small do-files, scans them, and
 * shows the output
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0347: 24_ch_27__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 685 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 691 (Chapter 6)
 * Claim: text: xttrans wq prints the same table and pairs each row with the
 * next recorded observation
 * Run with _runall.do or run_all.sh, which start this file in a new empty

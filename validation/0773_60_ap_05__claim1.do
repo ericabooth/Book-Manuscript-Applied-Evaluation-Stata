@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0773: 60_ap_05__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 196 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 199 (Appendices)
 * Claim: Example D.2 (60_appendices.tex:184-219): staar_redesign.do outputs, a
 * 176,819-row panel, math +6.9 and +1.8, ELA +3.7 and +3.9
 * Run with _runall.do or run_all.sh, which start this file in a new empty

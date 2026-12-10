@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0704: 52_ch_12__claim1
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 351 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 359 (Chapter 14)
 * Claim: box: CSV and TXT only, first 25 lines by default
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

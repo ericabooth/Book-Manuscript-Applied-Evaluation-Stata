@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0293: 24_ch_12__claim4
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 342 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 345 (Chapter 6)
 * Claim: text: install with net sj 15-3 dm0081 and net install dm0081;
 * precombine lists shared variables, lists one-file variables under
 * uniquevars, flags string versus numeric, and prints both code sets of sex

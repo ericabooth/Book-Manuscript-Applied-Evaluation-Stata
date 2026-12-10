@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0784: 60_ap_09__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 293 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 296 (Appendices)
 * Claim: prose claim (audit 2026-12-05): text (Appendix E, Stage 7): "Across
 * all 24 specifications the gap stays negative, from -3,485 to -1,335, and
 * dropping any one peer moves it to between -2,243 and -1,531 ... (an overlap
@@ -35,13 +35,13 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 60_ap_06 (60_appendices.tex:240)
+* -- earlier block 60_ap_06 (60_appendices.tex:243)
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
     case(lower) stringcols(1 2 3)
-* -- earlier block 60_ap_07 (60_appendices.tex:252)
+* -- earlier block 60_ap_07 (60_appendices.tex:255)
 drop in 1
 keep if countyfipscode != "000"
 rename (prematuredeathrawvalue childreninpovertyrawvalue ///

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0292: 24_ch_12__claim3
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 342 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 345 (Chapter 6)
 * Claim: figure caption: 2,400 rows, 97 and 100 percent coverage, 73 kept,
 * 1,967 after the county merge at 82 percent, and the flagged line !! 433
 * master-only dropped by keep(match) (checked in the SVG that draw writes
@@ -37,7 +37,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"
@@ -100,7 +100,7 @@ file write `fh' "* 30_analyze.do -- the estimation sample" _n ///
     `"save "build/estimation.dta", replace"' _n
 file close `fh'
 mergemap build/
-* -- earlier block 24_ch_11 (24_ch06.tex:298)
+* -- earlier block 24_ch_11 (24_ch06.tex:301)
 mergemap run build/
 
 * ==================== The block as printed =========================

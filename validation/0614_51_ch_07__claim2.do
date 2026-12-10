@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0614: 51_ch_07__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 258 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 261 (Chapter 13)
 * Claim: text (51_ch13.tex:289): Stata on macOS expands ~ to the home folder,
 * and a Python helper given the same path does not
 * Run with _runall.do or run_all.sh, which start this file in a new empty

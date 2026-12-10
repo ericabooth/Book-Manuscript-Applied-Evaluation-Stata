@@ -63,9 +63,9 @@ Because the work is recorded in logged do-files, you can review and resume it ou
 \subsection{Step 1: give the LLM an external checklist it must keep}
 The first file you create, before any code, is a plain-text checklist that you keep outside the LLM. Because the LLM forgets the middle of a long exchange (Section~\ref{sec:llm-limits}) and because a real prompt contains many requirements, we suggest you write the plan down in a Markdown file and require the LLM to update it after every step. Each update records what the LLM did, or that it skipped an item and why. You can then compare the completed files and logs with the checklist to find an omitted step.
 
-A checklist is only as checkable as its steps, so we suggest you hold each step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
+We suggest you hold each checklist step to one action, one observable check, and one file touched. The \texttt{120\_clean} step recodes one indicator, asserts one count, and writes one log, and ticking the item or leaving it unticked takes no judgment call. A step written as \enquote{clean the data} breaks all three parts of this rule. With no single observable check, the LLM can declare such a step finished, and no log could show the claim to be wrong.\marginnote{A draft step that resists the one-action form is two steps. Splitting it in the planning pass costs less than untangling it after a tripwire fires in the middle of a run.}
 
-Split the steps between the LLM and people during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that are published, and anything that moves identified records. We suggest you add a checklist column marked \texttt{llm} or \texttt{human}, so that you settle the question in writing and in advance instead of answering it badly under deadline pressure.
+Split the steps between the LLM and people during this planning pass. The LLM may draft steps such as recodes, merges, chart code, and robustness variants, while other steps stay human under any deadline: the gold-standard hand-coding of Section~\ref{sec:aiverify}, sign-off on numbers that are published, and anything that moves identified records. We suggest you add a checklist column marked \texttt{llm} or \texttt{human}, so that you settle the question in writing, in advance.
 
 \begin{kaobox}[frametitle=The checklist the LLM maintains: \texttt{TODO.md}]
 \par\vspace*{\medskipamount}% clear the title rule
@@ -82,7 +82,7 @@ Split the steps between the LLM and people during this planning pass. The LLM ma
 In the system prompt (standing instructions that an assistant reads before anything you type), instruct the LLM to treat \texttt{TODO.md} as the source of truth. The LLM then reads the checklist first, works on the next unchecked item, and writes back what it did at the end of the step. The \texttt{[\textasciitilde]} marker for an item skipped on purpose, with the reason beside it, keeps a caveat from dropping out unnoticed.
 \end{kaobox}
 
-\paragraph{Two more files the assistant reads first.} The checklist records what to do next. Two companion files record how to work and what has already gone wrong, so the assistant does not relearn either in every session. The first is a standing-instructions file, which many coding assistants read automatically at the start of a session. It states the project's purpose, the folder layout and control file, the data boundary, the style rules for code and prose, and the actions that need your approval, which by default include every run. The second is a traps log, with one entry for each surprise that a run has confirmed. Each entry gives the symptom, the cause, and the fix, so the same failure costs you time only once. We suggest you have the assistant add an entry only after a run demonstrates the problem, and have it read both files before it touches the checklist.
+\paragraph{Two more files the assistant reads first.} The checklist records what to do next. Two companion files record how to work and what has already gone wrong, so the assistant does not relearn either in every session. The first is a standing-instructions file, which many coding assistants read automatically at the start of a session. It states the project's purpose, the folder layout and control file, the data boundary, the style rules for code and prose, and the actions that need your approval, which by default include every run. The second is a traps log, with one entry for each surprise that a run has confirmed. Each entry gives the symptom, the cause, and the fix. We suggest you have the assistant add an entry only after a run demonstrates the problem, and have it read both files before it touches the checklist.
 \par
 {\footnotesize
 \begin{verbatim}
@@ -118,9 +118,12 @@ If a value or a variable name has changed since you saved the signature, \texttt
 \subsection{Step 2: scaffold the project and its documentation layer}
 In the second step, you hand the LLM a workspace that documents itself. The \texttt{projectbuilder}\index{projectbuilder@\texttt{projectbuilder}} scaffold of Chapter~\ref{ch:workshop} lays down the folders and the control file. The addition here is a documentation layer that the LLM writes \emph{during the work}, so the record is a by-product of the analysis instead of a chore at the end. As the LLM cleans and explores, it appends to a running \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}} report (Chapter~\ref{ch:portals}), regenerates a variable-level codebook, and tags each variable's origin with the \texttt{srctag} command\index{srctag@\texttt{srctag}} (Chapter~\ref{ch:panels}). The result is the first pass a careful research assistant would make before the main analysis begins, with distributions, missingness, outliers, and provenance all written down.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{datadictionary}]
 \textbf{Integrated command:} \texttt{datadictionary}\index{datadictionary@\texttt{datadictionary}} (Chapter~\ref{ch:surveys}) is the codebook layer of this scaffold. Have the LLM's control file run \texttt{datadictionary} after every data step with one in-memory call (\texttt{datadictionary, excel(codebook.xlsx) replace}). The workspace then keeps a current dictionary of variable types, value labels, missingness rates, example values, and \texttt{srctag} origins, in a workbook embedded in the \texttt{webdoc2} report. The documentation therefore tracks the data's state at each step. A reviewer can see what the LLM encountered and what it changed instead of trusting a summary written from memory. With the \texttt{saving()} option added to the call, the codebook is a dataset as well, and the control file can diff the current codebook against the previous one and halt the loop if the data shifted in a way the checklist never planned.
 \end{kaobox}
+\end{figure}
 
 Create the prompt-and-version log of Section~\ref{ch13-sc-promptlog} as part of the initial scaffold, because a log started later means reconstructing calls that the project never recorded.
 
@@ -186,7 +189,7 @@ In \texttt{code} mode, \texttt{tripcheck} plants faults in a do-file or an ado-f
 \end{kaobox}
 \end{figure}
 
-The raw-data checks for the NLSW extract are four lines in \texttt{110\_checks.do}:
+The do-file \texttt{110\_checks.do} checks the raw NLSW extract in four lines:
 \par
 % blockid: 51_ch_05b
 {\footnotesize
@@ -337,14 +340,14 @@ With the home folder pointed at a scratch folder, tests that write to \texttt{\t
 
 \paragraph{Review twice, with different methods, and try to refute each finding.} One review checks the code for a list of known failure types, such as the four above. A second review starts from the help file and tests every documented option and example before reading any code, which finds the places where the help file and the code disagree. The two methods start from different evidence, so one can catch a problem that the other misses. Before you fix a finding, give it to a fresh reviewer whose only instruction is to reproduce it or show that it is wrong. Findings that the fresh reviewer reproduces go into the fix list, and the rest go into the log with the reason each was dropped.
 
-\paragraph{Name the setups you could not test.} You may have no Windows machine, no Linux machine, or no copy of Stata~17. Write those gaps into the test log, mark any claim about an untested setup as reasoned instead of run, and ask a colleague who has that setup to run a short diagnostic do-file that writes its own log. A sentence such as \enquote{tested in Stata 16.1 and 19.5 on macOS; Windows behavior reasoned from the documentation, not run} tells a user how far to trust the code.
+\paragraph{Name the setups you could not test.} You may have no Windows or Linux machine, or no copy of Stata~17. Write those gaps into the test log, mark any claim about an untested setup as reasoned instead of run, and ask a colleague who has that setup to run a short diagnostic do-file that writes its own log. A sentence such as \enquote{tested in Stata 16.1 and 19.5 on macOS; Windows behavior reasoned from the documentation, not run} tells a user how far to trust the code.
 
-\paragraph{The loop so far.} An LLM has proposed one bounded coding step at a time, and Stata has computed every result. The checklist records the plan, batch logs and \texttt{assert} statements show that each step ran as intended, and an independent calculation checks the main finding. If other people will run your code, the tests in Section~\ref{sec:ch13-environments} extend these checks to Stata versions and operating systems you do not use yourself.
+\paragraph{The loop so far.} An LLM has proposed one bounded coding step at a time, and Stata has computed every result. The checklist records the plan, batch logs and \texttt{assert} statements show that each step ran as intended, and an independent calculation checks the main finding. The tests in Section~\ref{sec:ch13-environments} extend these checks to Stata versions and operating systems you do not use.
 
 \section{An evidence ledger for every number and reference}\label{sec:ledger}
-How do you show that a number in the final report is the number Stata computed, after the draft has passed through three rounds of editing by you, a colleague, and an LLM? The loop of Section~\ref{sec:backbone} protects the computation, but the prose is edited after the computation ends, and an LLM asked to tighten a paragraph may change a figure while it smooths the sentence around it. We build an evidence ledger (a fact log with one row for every number the report states), check it against the saved results in Stata, have the document read its numbers from a file that Stata writes, and check every reference against the record its DOI points to. You finish with a ledger check that runs as the last step of the pipeline, after every editing pass. The companion do-file is \texttt{ch13\_claims.do}.
+How do you show that a number in the final report is the number Stata computed, after three rounds of editing by you, a colleague, and an LLM? The loop of Section~\ref{sec:backbone} protects the computation, but an LLM asked later to tighten a paragraph may change a figure while it smooths the sentence around it. We build an evidence ledger (a fact log with one row for every number the report states), check it against the saved results in Stata, have the document read its numbers from a file that Stata writes, and check every reference against the record its DOI points to. The ledger check runs as the pipeline's last step, after every editing pass. The companion do-file is \texttt{ch13\_claims.do}.
 
-\paragraph{The analysis saves what it will report.} A ledger can compare a stated number with a computed one only if the analysis keeps the computed numbers. We suggest you have each reporting step post the values it will report to a small results file, under a short claim identifier that the ledger will use:
+\paragraph{The analysis saves what it will report.} A ledger can compare a stated number with a computed one only if the analysis keeps it. We suggest you have each reporting step post the values it will report to a small results file, under a short claim identifier that the ledger will use:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -945,13 +948,32 @@ The 0.549 in the output is the four-fifths ratio computed above, now printed alo
 
 A quantitative audit is one part of reviewing a targeting model. The program should also determine whether selection provides a benefit or imposes a burden, consult affected groups where feasible, and provide a way to correct data or appeal consequential classifications.
 
+Applied Example~\ref{ae:ch13-notes} returns to the 4,000 case notes that opened the chapter and lists the chapter's guardrails in the order you would apply them.
+
+\begin{appliedexample}[Coding 4,000 case notes with a reproducible workflow]\label{ae:ch13-notes}
+\textbf{Scenario.} A workforce program has 4,000 free-text case notes. You want each note tagged with the primary barrier a participant faced (transportation, childcare, scheduling, none, other) to see which barriers predict drop-off.
+
+\medskip
+\textbf{The build.}
+\begin{enumerate}
+    \item \textbf{Gate.} Review hosted-processing eligibility under the data-use agreement, scan and mask recognized identifiers with \texttt{ai\_privacy\_gate}, and inspect indirect identifying detail. Use an approved local LLM for local-only records. The pattern scanner does not generally recognize personal names.
+    \item \textbf{Gold standard.} Hand-code a random 150 notes as the validation baseline.
+    \item \textbf{Sieve.} Run \texttt{llmsieve} across two LLMs, log the prompts and exact LLM version identifiers, and set the temperature to zero where the service allows.
+    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82 with a bootstrap interval from 0.75 to 0.89, which is a pass, though a narrow one.
+    \item \textbf{Cache.} Freeze the verified classifications to a saved dataset so the API is never called again.
+    \item \textbf{Correct.} For labels used in an estimate, apply the prediction-powered correction of Section~\ref{sec:ppi} using the same random gold subset to estimate the correction, and for labels that enter a regression, use an estimand-specific correction.
+    \item \textbf{Disclose.} Report the method, the validation kappa, the correction, and the residual error rate in the write-up.
+\end{enumerate}
+Each guardrail appears once in the example, and the order matters: the gate runs before any note leaves its approved environment, and validation runs before any label is cached or used in an estimate.
+\end{appliedexample}
+
 \section{Governing AI use in a small shop with a one-page procedure}\label{sec:ch13-governance}
 The checks in this chapter help only if someone runs them on every project. In a small shop, that depends on writing down who owns each check, which uses of an LLM are approved, and what to do after a failure. The NIST AI Risk Management Framework organizes this work under \emph{govern}, \emph{map}, \emph{measure}, and \emph{manage} \parencite{tabassi2023airmf}. Its governance function covers ongoing duties such as deciding who is accountable, monitoring the tools in use, responding to incidents, and hearing from the people affected. We offer the one-page procedure below as a starting point for small evaluation teams. It does not meet the full framework by itself, and it works alongside your organization's privacy, cybersecurity, legal, and data-governance requirements and does not replace them.
 
 The procedure names an owner, approved and prohibited uses, the data boundary, the record kept for each call, validation and sign-off for each reported number, the events that trigger a review, incident handling, a retention period for records, and a way for affected people to correct data or challenge a classification. As you adapt this procedure, we suggest you link each item to the project file that implements it, so the page describes controls that exist. For example, the hosted-processing boundary is recorded in the checklist of Section~\ref{sec:backbone}, and the prompt-and-version log of Section~\ref{ch13-sc-promptlog} supplies part of the call record.
 
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
-\begin{figure}[tp]
+\begin{figure}[htp]
 \begin{kaobox}[frametitle={A one-page AI-use procedure for a two-person shop}]
 \par\vspace*{\medskipamount}% clear the title rule
 {\footnotesize
@@ -984,25 +1006,6 @@ Keep the procedure in the project folder beside the analysis it governs, and rev
 \end{figure}
 
 Before work begins, name the person who owns the procedure. Write down the date of each review, and revise the procedure whenever the LLM, the data, the use, or the governing agreement changes.
-
-Applied Example~\ref{ae:ch13-notes} returns to the 4,000 case notes that opened the chapter and lists the chapter's guardrails in the order you would apply them.
-
-\begin{appliedexample}[Coding 4,000 case notes with a reproducible workflow]\label{ae:ch13-notes}
-\textbf{Scenario.} A workforce program has 4,000 free-text case notes. You want each note tagged with the primary barrier a participant faced (transportation, childcare, scheduling, none, other) to see which barriers predict drop-off.
-
-\medskip
-\textbf{The build.}
-\begin{enumerate}
-    \item \textbf{Gate.} Review hosted-processing eligibility under the data-use agreement, scan and mask recognized identifiers with \texttt{ai\_privacy\_gate}, and inspect indirect identifying detail. Use an approved local LLM for local-only records. The pattern scanner does not generally recognize personal names.
-    \item \textbf{Gold standard.} Hand-code a random 150 notes as the validation baseline.
-    \item \textbf{Sieve.} Run \texttt{llmsieve} across two LLMs, log the prompts and exact LLM version identifiers, and set the temperature to zero where the service allows.
-    \item \textbf{Verify.} Compare LLM labels with the gold standard and require kappa $\ge 0.75$ before scaling. In the simulated run above, kappa was 0.82 with a bootstrap interval from 0.75 to 0.89, which is a pass, though a narrow one.
-    \item \textbf{Cache.} Freeze the verified classifications to a saved dataset so the API is never called again.
-    \item \textbf{Correct.} For labels used in an estimate, apply the prediction-powered correction of Section~\ref{sec:ppi} using the same random gold subset to estimate the correction, and for labels that enter a regression, use an estimand-specific correction.
-    \item \textbf{Disclose.} Report the method, the validation kappa, the correction, and the residual error rate in the write-up.
-\end{enumerate}
-Each guardrail appears once in the example, and the order matters: the gate runs before any note leaves its approved environment, and validation runs before any label is cached or used in an estimate.
-\end{appliedexample}
 
 \paragraph{Where this leaves you.} Return to the 4,000 case notes from the start of the chapter. You can now tell the privacy officer which notes stayed inside their approved environment and show the gate that enforced it. You can show the funder the saved code, the frozen LLM output, the agreement between the LLM's labels and a random human-coded sample, and an estimate corrected for measured label error. You also know the limits of two of these checks. A format check stops a label outside the allowed set but passes a wrong label inside it, so you watch the distribution as well. A single fairness ratio does not settle whether a classifier treats groups fairly, so you report the group-specific error rates beside it. Stata ran and logged every statistical step, and you checked each LLM proposal. In Chapter~\ref{ch:sharing} we turn to the last decision before delivery: what you may release, to whom, and in what form.
 

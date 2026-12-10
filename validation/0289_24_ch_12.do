@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0289: 24_ch_12
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 342 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 345 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -35,7 +35,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"
@@ -98,7 +98,7 @@ file write `fh' "* 30_analyze.do -- the estimation sample" _n ///
     `"save "build/estimation.dta", replace"' _n
 file close `fh'
 mergemap build/
-* -- earlier block 24_ch_11 (24_ch06.tex:298)
+* -- earlier block 24_ch_11 (24_ch06.tex:301)
 mergemap run build/
 
 * ==================== The block as printed =========================

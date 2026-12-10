@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0159: 22_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 277 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 279 (Chapter 4)
 * Claim: margin: Stata's import excel reads the .xls format of Excel 97 to
 * 2003; try the locale() option
 * Run with _runall.do or run_all.sh, which start this file in a new empty

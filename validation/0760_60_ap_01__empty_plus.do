@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0760: 60_ap_01__empty_plus
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 73 (Appendices)
 * Variant: the loop installs all eighteen packages into an empty PLUS
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

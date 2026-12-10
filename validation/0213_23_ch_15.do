@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0213: 23_ch_15
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 426 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 432 (Chapter 5)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty

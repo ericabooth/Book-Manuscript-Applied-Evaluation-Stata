@@ -108,18 +108,24 @@ save "$clean/chr`yr'_tx.dta", replace
 
 *--- 6. Summary figure: premature death vs child poverty --------------------*
 gen mlab = cname if _n <= 5   // five highest-need
+* label positions (clock): left by default; two moved so the labels do not overlap
+gen byte mpos = 9
+replace mpos = 3 if mlab == "Zavala"
+replace mpos = 7 if mlab == "Cochran"
 scatter yrslost childpov, ///
     msymbol(Oh) mcolor(navy%60) ///
-    mlabel(mlab) mlabsize(vsmall) mlabcolor(maroon) mlabpos(9) ///
+    mlabel(mlab) mlabsize(medium) mlabcolor(maroon) mlabvposition(mpos) ///
     xline(`tx_childpov', lpattern(dash) lcolor(gs8)) ///
     yline(`tx_yrslost',  lpattern(dash) lcolor(gs8)) ///
-    xlabel(0(10)50, format(%2.0f)) ///
-    xtitle("Children in poverty (%)", size(small)) ///
-    ytitle("Years of life lost before 75, per 100,000", size(small)) ///
+    xlabel(0(10)50, format(%2.0f) labsize(medium)) ///
+    ylabel(, labsize(medium)) ///
+    xtitle("Children in poverty (%)", size(medium)) ///
+    ytitle("Years of life lost before 75, per 100,000", size(medium)) ///
     title("Premature death vs child poverty, Texas counties, CHR `yr' release", ///
+        size(medlarge)) ///
+    note("Source: County Health Rankings `yr' analytic file."     ///
+         "Dashed lines mark the official statewide values.", ///
         size(medium)) ///
-    note("Source: County Health Rankings `yr' analytic file. Dashed lines mark the official statewide values.", ///
-        size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch04_chr_scatter.png", replace width(2400)
 di "FIGURE_SAVED"

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0242: 23_ch_24__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 605 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 611 (Chapter 5)
 * Claim: text: the demo waves come from the package's test file and
 * ch05_demo_inputs.do writes them (same data)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0693: 52_ch_08__as_read
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 226 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 229 (Chapter 14)
 * Variant: reading order: the figure block (now inside preserve/restore) runs
 * before this table, which must count people, not cells
 * Run with _runall.do or run_all.sh, which start this file in a new empty

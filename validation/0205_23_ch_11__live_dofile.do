@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0205: 23_ch_11__live_dofile
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 295 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 298 (Chapter 5)
 * Variant: text: the 400 responses with a dozen planted straight-liners are
 * built in ch05_monitoring.do
 * Run with _runall.do or run_all.sh, which start this file in a new empty

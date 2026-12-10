@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0595: 44_ch_16__claim2
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 557 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 555 (Chapter 12)
 * Claim: text: the portal index carries the version and the build date from
 * $S_DATE
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -44,7 +44,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_16 (44_ch12.tex:557)
+* -- earlier block 44_ch_16 (44_ch12.tex:555)
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns

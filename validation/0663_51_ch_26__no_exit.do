@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0663: 51_ch_26__no_exit
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 843 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 846 (Chapter 13)
 * Variant: text: without the exit, capture hides the error and Stata continues
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

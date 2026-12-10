@@ -257,7 +257,7 @@ rateshrink, success(y) denominator(n) ///
 display r(meanrel)
 \end{verbatim}
 }
-In this seeded run, mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest move, \texttt{r(maxmove)} $= 0.206$, belongs to a site with a raw rate of zero. This zero rests on only a handful of observations, and \texttt{rateshrink} shrinks it toward a mean rate of about 0.21 instead of reporting it as a true zero. The reliability column shows the logic. The command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so readers can see which rates rest mostly on the site's own data and which are mostly borrowed from the prior.
+In this seeded run, mean reliability across the fifty units is \texttt{r(meanrel)} $= 0.480$, and the largest move, \texttt{r(maxmove)} $= 0.206$, belongs to a site with a raw rate of zero. This zero rests on only a handful of observations, and \texttt{rateshrink} shrinks it toward a mean rate of about 0.21 instead of reporting it as a true zero. The command gives a reliability near 0.65 for a 208-observation site and near 0.07 for a 9-observation site, so readers can see which rates rest mostly on the site's own data and which are mostly borrowed from the prior.
 \end{kaobox}
 \end{figure}
 
@@ -413,7 +413,7 @@ datadeposit, to(nlsw88_deposit) authors("Evaluation team") replace ///
 }
 Stata answers with a short receipt (we have shortened the folder path), and the line to read first is the round-trip line:\marginnote{R writes the \texttt{.rds} copy, and \texttt{datadeposit} finds R on its own. On a machine without R, the deposit is still written. The receipt says the \texttt{.rds} file was skipped and how to add it, and R users rebuild the data from the csv instead.}
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 ------------------------------------------------------------------------
 datadeposit wrote .../nlsw88_deposit
@@ -512,7 +512,7 @@ datadeposit, changes("Wages above 40 dollars an hour set to missing")
 A deposit multiplies storage, because the full form writes the data three times. Before writing anything, \texttt{datadeposit} estimates file sizes and stops if any file would pass 5 GB. The \texttt{lean} option then keeps the Stata file and one csv, and \texttt{onlarge(lean)} makes this switch automatic, which suits a deposit written in the last line of a do-file whose data grow month by month. \texttt{datadeposit} also reads more than Stata datasets. Point the \texttt{files()} or \texttt{folder()} option at text or Excel files, and \texttt{datadeposit} identifies each file's type by its contents. A pipe-delimited export named \texttt{.txt} deposits correctly, a column of ZIP codes keeps its leading zeros, and a file that is not a table is refused with the reason.
 
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
-\begin{figure}[tp]
+\begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{datadeposit}]
 \textbf{Integrated command:} \texttt{datadeposit}\index{datadeposit@\texttt{datadeposit}} writes an archive-style folder from the data in memory, from named files, or from every data file in a folder. The folder contains the data in csv, \texttt{.dta}, and \texttt{.rds} files, a codebook in Markdown, Excel, and DDI form, and setup scripts that rebuild the labeled data in Stata, R, and Python. Subcommands load a deposit (\texttt{use}), check one (\texttt{verify}), write the documentation without the data (\texttt{codebook}), and apply labels edited in Excel (\texttt{apply}). \texttt{datadeposit} needs Stata~16 or later and no other community-contributed commands. The same repository contains the R and Python packages, and its README gives the install line for each. The Stata package installs from GitHub:
 \par

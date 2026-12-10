@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0253: 23_ch_27__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 688 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 696 (Chapter 5)
 * Claim: text: the printed install line installs datadictionary (run after
 * removing the copy the script's own package step installed, so the printed
 * line is what installs it)

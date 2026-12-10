@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0164: 22_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 291 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 294 (Chapter 4)
 * Claim: margin: without R, importr tries Stata's Python integration with
 * pyreadr and pyreadstat
 * Run with _runall.do or run_all.sh, which start this file in a new empty

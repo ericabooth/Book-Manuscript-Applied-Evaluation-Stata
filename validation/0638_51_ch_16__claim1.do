@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0638: 51_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 468 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 471 (Chapter 13)
 * Claim: text (51_ch13.tex:486, 585): ch13_validation.do shows five known
 * misses of the gate and exports ch13_agreement.png
 * Run with _runall.do or run_all.sh, which start this file in a new empty

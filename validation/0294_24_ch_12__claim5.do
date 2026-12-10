@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0294: 24_ch_12__claim5
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 342 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 345 (Chapter 6)
 * Claim: text: appending prints (label sexlbl already defined), keeps the
 * roster's labels, and shows the outcome file's women (coded 1) as male
 * Run with _runall.do or run_all.sh, which start this file in a new empty

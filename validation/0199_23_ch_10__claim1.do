@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0199: 23_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 239 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 242 (Chapter 5)
 * Claim: likertscale box: alpha with generate() saves the same row-mean index
 * when the items all run in one direction
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_09 (23_ch05.tex:217)
+* -- earlier block 23_ch_09 (23_ch05.tex:220)
 clear
 set seed 20260704
 set obs 320                        // 40 respondents x 8 sites
@@ -50,7 +50,7 @@ forvalues i = 1/5 {
                       + (z`i'>0.3) + (z`i'>1.0)
 }
 alpha q1 q2 q3 q4 q5
-* -- earlier block 23_ch_10 (23_ch05.tex:239)
+* -- earlier block 23_ch_10 (23_ch05.tex:242)
 adopath ++ "$BOOKROOT/code/likertscale"
 likertscale q1 q2 q3 q4 q5, agree(4 5) genstub(ls_) ///
       index(ls_index)

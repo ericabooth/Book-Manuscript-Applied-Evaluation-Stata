@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0763: 60_ap_01__claim3
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 73 (Appendices)
 * Claim: prose claim (audit 2026-12-05): text (Appendix C): "srctag (with
 * srcfind)"; "One SSC package installs both commands". Validated 19.5 (clean
 * room).

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0761: 60_ap_01__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 73 (Appendices)
 * Claim: Appendix A: googlechart, googlesheets, and sparkta2 need Stata 17 or
 * later (each declares version 17.0)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

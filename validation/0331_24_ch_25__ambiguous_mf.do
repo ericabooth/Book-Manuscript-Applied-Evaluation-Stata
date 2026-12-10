@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0331: 24_ch_25__ambiguous_mf
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: table: incm incf -> will not guess; asks you to rename the columns
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0335: 24_ch_25__region_constant
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: box: a variable constant within each unit stays a single column
 * when you go wide
 * Run with _runall.do or run_all.sh, which start this file in a new empty

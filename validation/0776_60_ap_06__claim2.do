@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0776: 60_ap_06__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 240 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 243 (Appendices)
 * Claim: Appendix E (60_appendices.tex:290): stage 7 runs only if peerpick is
 * installed; without it the do-file skips the stage and finishes
 * Run with _runall.do or run_all.sh, which start this file in a new empty

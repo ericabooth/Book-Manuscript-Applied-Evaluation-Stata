@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0695: 52_ch_09
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 233 (Chapter 14)
-* Printed output: reruns the block that prints it (52_ch_08, 52_ch14.tex:226)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 236 (Chapter 14)
+* Printed output: reruns the block that prints it (52_ch_08, 52_ch14.tex:229)
 * and compares every printed line with the log.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

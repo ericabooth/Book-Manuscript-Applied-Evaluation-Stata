@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0212: 23_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 400 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 406 (Chapter 5)
 * Claim: text: loebias requires a recorded attempts variable with at least
 * three levels
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0775: 60_ap_06__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 240 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 243 (Appendices)
 * Claim: Appendix E (60_appendices.tex:230, 286, 288, 290): capstone_chr.do
 * writes to the capstone_chr folder of Stata's temporary folder, prints its
 * path, leaves its start folder as it was, labels the extract with its name,

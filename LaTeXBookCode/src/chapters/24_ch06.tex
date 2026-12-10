@@ -228,6 +228,8 @@ If the data are bad for a known reason, flagging the period tells readers more t
 \section{Where did the rows go?}\label{sec:ch06-mergemap}
 A build runs cleanly and the estimation sample comes out smaller than the roster. The roster lists 2,400 program participants, and the file the models run on has 1,293 rows. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. You can answer the question from the code itself with the two modes of \texttt{mergemap}, the command described in the box that follows: scan mode reads the build without running it, and run mode runs the build and counts the rows. To follow along, run part~0 of the companion do-file \texttt{ch06\_mergemap.do}, and only part~0, because the full file returns to the starting folder when it ends. Part~0 changes to a scratch folder in Stata's temporary directory, simulates the three raw files there in \texttt{raw/} (a 2{,}400-row roster, 9{,}100 quarterly wage rows, and a 210-county lookup), and writes the three build do-files into \texttt{build/}, so the commands below run as printed.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
 \textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
 \par
@@ -238,7 +240,7 @@ ssc install mergemap
 }
 Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 mergemap build/                    // scan: executes nothing
 mergemap build/10_stack.do build/20_link.do build/30_analyze.do
@@ -249,10 +251,11 @@ mergemap detail 7                  // one join, in full
 }
 A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail}, and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
 \end{kaobox}
+\end{figure}
 
 A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . mergemap build/
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
@@ -293,7 +296,7 @@ Counts come only from run mode, which executes the build with instrumentation wr
 
 The output below uses Stata's terms for the two sides of a merge. The \emph{master} is the dataset in memory when the merge runs (here, the roster), and the \emph{using} file is the file named after \texttt{using} (here, the earnings file). Rows can go unmatched in either file, so the coverage line from \texttt{mergemap} gives a figure for each side. Run mode also echoes each instrumented command and ends with a receipt that adds the row counts. The excerpt keeps the report lines for the two joins and the two filters, and \texttt{...} marks the lines left out.
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 . mergemap run build/
 ...
@@ -337,7 +340,7 @@ The two filters do legitimate work, and they still deserve a read. The \texttt{d
 \subsection{Keeping the map readable and putting it to use}
 Figure~\ref{fig:ch06-mergemap} is a chosen view of four events, because twelve events are not readable at page size. A real build has more than three files, and its full map can be enormous, so you have to choose a view. The package's README reports one pipeline used to test the package, in which 3,092 recorded events, 2,527 of them \texttt{keep} and \texttt{drop} statements, drew an HTML map 208,092 pixels tall. The journal and the receipt always keep every event, and you choose only what the drawing shows. Each option of \texttt{draw} leaves out one kind of event, and you can combine the options. The \texttt{draw} subcommand prints a line naming the hidden events. Copy this line into the caption whenever a map goes into a document, because readers of the document see a chosen view and not the full record. Two of the options and an \texttt{if} qualifier are shown below:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 mergemap draw, joinsonly        // no filters, no transforms
 mergemap draw, filesonly        // joins between named files only
@@ -403,7 +406,7 @@ The example is small enough to read in one sitting and shaped like the real thin
 
 The \texttt{projectbuilder} command organizes the project and ingests the folder (Chapter~\ref{ch:workshop} covers the rest):
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
@@ -450,7 +453,7 @@ The harmonization table is the receipt. All variables now have data in all years
 \subsection{Tag, sign, and hand the codebook to a person}
 The \texttt{combineall} stamp covers only the variable it renamed. The \texttt{hours} variable now records what it used to be called and which file the rename came from, but nothing yet states which agency, which vintage, or what to watch out for, and \texttt{wage} and \texttt{id} have no tags at all. The \texttt{srctag} command of Section~\ref{sec:lineage} adds all of that, and \texttt{srctag sign} stores a fingerprint of the data so that you can catch a tag that no longer matches the data it described. Before you tag, note that \texttt{combineall} wrote the harmonized panel to disk and put your previous dataset back in memory, so reload the panel, tag it, and save it, because the tags are stored inside the file:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
@@ -462,7 +465,7 @@ save, replace
 }
 Two \texttt{datadictionary} calls then convert the tagged file into documentation. The first call writes a codebook workbook that reviewers can open without Stata. Its \texttt{Variables} sheet lists each variable's source tag in a \texttt{srctag} column and its other lineage tags, the vintage among them, in a \texttt{chars} column. The second call writes a relabel file (here, \texttt{310\_relabel.do}), numbered into the project's pipeline, which restores all variable labels and lineage tags after the data make a round trip through a collaborator's R, Python, or Excel workflow (Sections~\ref{sec:datadictionary} and~\ref{sec:datadictionary-roundtrip}):
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
@@ -470,9 +473,9 @@ datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 }
 
 \subsection{Correcting the record without touching the data}
-Most pipelines stop here, before anyone reviews the metadata. A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, not the data, and it should go through the same guarded door the tags came in through. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag (twelve rows here), and the reviewer fixes the value column in that file, in the Data Editor or in code. The lines after \texttt{srcfind} make the fix in code: they set the four vintage rows (\texttt{source\_vintage} and \texttt{src\_vintage} for \texttt{wage} and \texttt{hours}) to 2019q1-2021q4 and then put the tagged panel back in memory:
+A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, so it should go through the same commands that wrote them. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag (twelve rows here), and the reviewer fixes the value column in the Data Editor or in code. The lines after \texttt{srcfind} set the four vintage rows (\texttt{source\_vintage} and \texttt{src\_vintage} for \texttt{wage} and \texttt{hours}) to 2019q1-2021q4 and then put the tagged panel back in memory:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * the reviewer's fix: the four vintage rows name the quarters
@@ -498,7 +501,7 @@ srctag apply: 2 tag(s) applied, 8 already current
 }
 This report separates changed tags from tags already current. Without the \texttt{replace} option, \texttt{srctag apply} would have changed nothing and listed the two changes. The note about skipped rows accounts for the remaining two. The \texttt{srctag} command stores each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to the \texttt{src\_vintage} rows need no separate step. The report ends with a reminder to re-sign the data. Re-signing takes one line, and three more save the file and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next round trip of the data:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
 srctag sign
 save, replace
@@ -540,7 +543,7 @@ xtdescribe, patterns(0)
 }
 The \texttt{xtdescribe} output is a shape report for the panel, and reading it is the first thing you do with any new longitudinal file:
 \par
-{\scriptsize
+{\codesmall
 \begin{verbatim}
   idcode:  1, 2, ..., 5159                                   n =       4711
     year:  68, 69, ..., 88                                   T =         15
@@ -664,6 +667,8 @@ The bottom group is where the dry run matters most, because any failure happens 
 
 The next box gives the installation line, the stored results, and the remaining features of \texttt{reshapehelper}.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{reshapehelper}]
 \textbf{Integrated command:} \texttt{reshapehelper} diagnoses the dataset in memory and suggests a likely \texttt{reshape} command without reshaping the data. It scans variable names for wide patterns, honors any \texttt{xtset}, \texttt{tsset}, or \texttt{svyset} declaration when choosing \texttt{i} and \texttt{j}, composes the command, and dry-runs it on a sample inside \texttt{preserve} and \texttt{restore}. The package is on SSC:
 \par
@@ -674,6 +679,7 @@ ssc install reshapehelper
 }
 The suggestion is returned in \texttt{r(cmd)} and also stored in the global \texttt{\$reshapehelper\_cmd}, so a control file can capture it, and the tool prints click-to-run and click-to-view links for interactive work. It also checks the other variables. A variable that is constant within each unit, such as a site's region, is repeated on every row when you go long and stays a single column when you go wide. If that variable turns out to vary within a unit, the suggested \texttt{reshape wide} widens it too, so you do not hit the error \enquote{variable region not constant within site}. For a doubly wide layout, where two indices are packed into each name, it writes the two chained reshapes and tests both. Where it cannot settle on a command, it returns a diagnosis and a numbered checklist instead. The package's GitHub repository also has \texttt{example\_reshapehelper.do}, which works through seventeen scenarios, from the textbook case to the ones that fill discussion boards.
 \end{kaobox}
+\end{figure}
 
 \subsection{Coding the transitions to see where people go}\label{sec:ch06-transitions}
 With the data in long form, the director's question from the top of this section, \emph{where do people go?}, turns into something you can count. A transition matrix answers it directly. Take each unit's state now and its state at the next observation, and tabulate one against the other, so every row reads as a sentence: given where participants are this period, here is where they are next.\marginnote{For a program that tracks people through phases, the states are intake, active, and graduated, and the matrix shows how many advanced, how many stalled, and how many left.}
@@ -719,7 +725,6 @@ The matrix is the analyst's view of the movement. Directors usually ask for a pi
 Build a Sankey diagram of participant movement through program phases (Intake $\rightarrow$ Active $\rightarrow$ Graduated, showing the exits at each stage). Shape the flow into source-target counts with a five-line \texttt{collapse}. The \texttt{sankey} box shows the tool that draws it and names the interactive option for when you need one. The width of each stream is the count, so a director sees where participants are lost without reading a table.
 \end{vizcallout}
 
-\needspace{12\baselineskip}
 A community-contributed package already draws the Sankey diagram:
 
 \begin{kaobox}[frametitle=Existing tool: \texttt{sankey} for participant-flow pictures]
@@ -872,16 +877,6 @@ About a third of the women earn above their own industry's average, which is the
 After linking, the industry frame still has its original twelve rows. If a reviewer asks how many women stand behind the mining average, you can answer four, because \texttt{n\_women} came across with \texttt{ind\_wage}. The women's file also keeps its original row count. When a new extract arrives, rebuild the industry summary and link the frames again. A \texttt{merge m:1} command would have produced the same \texttt{above} variable here, and for one-off comparisons a merge is a good choice. Frames help when you need the second level again later in the do-file, when several lookups would otherwise need several merges, or when you want the industry table as an output instead of scaffolding to discard.
 
 \subsection{When a database is the right call}\label{sec:ch06-dbcase}
-Now we can answer the meeting question. When someone proposes a database, give a considered answer by separating three decisions that people lump under a single word.
-
-How results reach non-Stata readers is a \emph{delivery} question, and the dashboards and portals of Part~IV answer it with or without a database underneath. Who may see which data is an \emph{access} question, and folder permissions plus the de-identified extracts of Chapter~\ref{ch:sharing} answer it for teams in which everyone with access is cleared for the data. Only the third decision, how the data are stored and combined, is a database question, and for most small evaluation shops the previous two subsections have already settled it.
-
-For a small team, a documented chain of do-files may be enough to manage an analysis. \textcite{long2009workflow} emphasizes recording the steps from raw files to results so that an analyst can repeat and inspect them. A database can support the same principle if its loading and transformation queries are versioned. Judge the options against your team's actual work. How large are the joins, how often do files arrive, who needs access at the same time, and who will maintain the system? Whatever you choose, count staff time in the cost and keep a reproducible record of cleaning decisions.
-
-Investigate a database if routine files exceed available memory, several users need controlled access at one time, or a data-use agreement requires detailed access logs. Frequent data arrivals may instead be handled by a scheduled do-file. Name the constraint before you pick a system. A refresh that is too slow by hand calls for a scheduled build, while an agreement requiring row-level access logs may need a database.
-
-Use Table~\ref{tab:ch06-dbdecision} to discuss requirements with the team responsible for maintaining the data. A dated extract gives an analysis a stable input even when the database changes, and it can spare collaborators a separate connection setup. If you query a database directly, record the query and keep the result you used, so others can reproduce the numbers.
-
 \begin{table*}[htbp]
 \centering
 \footnotesize
@@ -904,6 +899,15 @@ Can collaborators read the output with their tools? & Test connections or supply
 \bottomrule
 \end{tabular}
 \end{table*}
+Now we can answer the meeting question. When someone proposes a database, give a considered answer by separating three decisions that people lump under a single word.
+
+How results reach non-Stata readers is a \emph{delivery} question, and the dashboards and portals of Part~IV answer it with or without a database underneath. Who may see which data is an \emph{access} question, and folder permissions plus the de-identified extracts of Chapter~\ref{ch:sharing} answer it for teams in which everyone with access is cleared for the data. Only the third decision, how the data are stored and combined, is a database question, and for most small evaluation shops the previous two subsections have already settled it.
+
+For a small team, a documented chain of do-files may be enough to manage an analysis. \textcite{long2009workflow} emphasizes recording the steps from raw files to results so that an analyst can repeat and inspect them. A database can support the same principle if its loading and transformation queries are versioned. Judge the options against your team's actual work. How large are the joins, how often do files arrive, who needs access at the same time, and who will maintain the system? Whatever you choose, count staff time in the cost and keep a reproducible record of cleaning decisions.
+
+Investigate a database if routine files exceed available memory, several users need controlled access at one time, or a data-use agreement requires detailed access logs. Frequent data arrivals may instead be handled by a scheduled do-file. Name the constraint before you pick a system. A refresh that is too slow by hand calls for a scheduled build, while an agreement requiring row-level access logs may need a database.
+
+Use Table~\ref{tab:ch06-dbdecision} to discuss requirements with the team responsible for maintaining the data. A dated extract gives an analysis a stable input even when the database changes, and it can spare collaborators a separate connection setup. If you query a database directly, record the query and keep the result you used, so others can reproduce the numbers.
 
 \section{Diagnosing and reporting missing data}
 Before fitting a model, find out which observations its missing-value exclusions would remove. We use \texttt{misstable patterns}\index{misstable@\texttt{misstable}} to see which variables are missing together, and then compare the retained observations with those excluded. Together they show how much information the exclusions lose and give you leads on why.\marginnote{The usual distinctions are missing completely at random, missing at random conditional on observed information, and missing not at random, in which missingness still depends on the unobserved value after conditioning \parencite{rubin1987imputation}. A pattern table alone cannot distinguish these mechanisms. Ask how the agency collected the variable and why a value could be absent.} The output below summarizes 200 random rows:

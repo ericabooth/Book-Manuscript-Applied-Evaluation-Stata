@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0344: 24_ch_25__claim6
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Claim: box: reshapehelper honors an xtset, tsset, or svyset declaration when
 * choosing i (undeclared it picks grp; each declaration of psu makes it pick
 * psu)

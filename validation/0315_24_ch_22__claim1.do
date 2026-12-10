@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0315: 24_ch_22__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 536 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 539 (Chapter 6)
 * Claim: text: most common pattern (3 percent) is a single first-wave
 * appearance, next a single last-wave one
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_22 (24_ch06.tex:536)
+* -- earlier block 24_ch_22 (24_ch06.tex:539)
 webuse nlswork, clear
 xtset idcode year
 xtdescribe, patterns(0)

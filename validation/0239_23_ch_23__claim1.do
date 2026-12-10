@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0239: 23_ch_23__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 595 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 601 (Chapter 5)
 * Claim: text: to document part of the data, add a varlist or an if qualifier
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

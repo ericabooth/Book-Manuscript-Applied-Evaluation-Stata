@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0770: 60_ap_04__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 164 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 167 (Appendices)
 * Claim: text: none of the three uninsurance estimates distinguishable from
 * zero; full model smoking +, Medicaid -; seven figures, master .dta/.csv
 * Run with _runall.do or run_all.sh, which start this file in a new empty

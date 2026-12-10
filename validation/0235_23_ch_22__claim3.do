@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0235: 23_ch_22__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 576 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 582 (Chapter 5)
 * Claim: text: an item that skips a wave and returns reworded counts as
 * removed then added, not reworded
 * Run with _runall.do or run_all.sh, which start this file in a new empty

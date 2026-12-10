@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0297: 24_ch_15
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 427 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 430 (Chapter 6)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -37,7 +37,7 @@ ssc install projectbuilder, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_13 (24_ch06.tex:408)
+* -- earlier block 24_ch_13 (24_ch06.tex:411)
 capture mkdir "drop"
 set seed 20260808
 quietly {
@@ -58,7 +58,7 @@ projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
     topic("wages") publicfacing(no) timeline("annual")       ///
     outcomes(wage hours) over(year)
-* -- earlier block 24_ch_14 (24_ch06.tex:418)
+* -- earlier block 24_ch_14 (24_ch06.tex:421)
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 count if missing(hours)
 

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0281: 24_ch_11__claim2
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 298 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 301 (Chapter 6)
 * Claim: text: with warn(.05) stop(.35) each step that loses 5 percent or more
 * passes and counts as a warning (the 10_stack drop, the county merge, the
 * cohort filter)
@@ -37,7 +37,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

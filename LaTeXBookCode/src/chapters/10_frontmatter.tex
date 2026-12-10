@@ -8,14 +8,40 @@
 \title[Applied Program Evaluation Using Stata]{Applied Program Evaluation \\ Using Stata}
 \subtitle{A Practical Workflow from Data to Deliverables}
 
-\author[Eric Booth and Elizabeth Teas]{Eric Booth \hspace{0.5in} Elizabeth Teas}
+\author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth\\[0.2em]{\normalsize\ph{affiliation}} \and Elizabeth Teas\\[0.2em]{\normalsize\ph{affiliation}}}
 
-\date{November 2026}
+\date{}
 
-%\publishers{} % set when the press is confirmed
+% Half title (page i, with a blank page ii).
+\extratitle{\vspace*{2.6in}\begin{center}\fontsize{26}{32}\selectfont Applied Program Evaluation\par Using Stata\par\end{center}}
 
-% Title pages are numbered A, B so their PDF anchors differ from main-matter
-% pages 1 and 2 (\frontmatter and \mainmatter restart the numbering).
+% Press logo and city at the foot of the title page.
+\publishers{\vspace{1.2in}\includegraphics[width=1.3in]{aep-stacked-ink-1200.png}\\[0.6em]{\sffamily\small \ph{City}, Texas}}
+
+% Copyright page (back of the title page).
+\lowertitleback{\footnotesize\setlength{\parskip}{0.7em}\raggedright
+Copyright \copyright\ \ph{2027} Eric A. Booth and Elizabeth Teas. All rights reserved. \ph{or the open license chosen for the text, such as CC BY-NC-SA 4.0}
+
+First edition. Version \ph{1.0}, \ph{month} \ph{2027}.
+
+Published by Applied Evidence Press, \ph{street or PO box address}, \ph{City}, Texas \ph{ZIP}, United States. \ph{appliedevidencepress.org}
+
+The free PDF of this book, the companion code and data, and a list of corrections are at \ph{companion site address}. The code in the companion repository is released under the MIT License.
+
+Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 on \ph{date}. Built from tag \ph{v1.0}. Printed on demand; the last page gives the print date and place.
+
+ISBN \ph{978-x-xxxxxx-xx-x} (paperback)\\
+ISBN \ph{978-x-xxxxxx-xx-x} (PDF or ebook edition, if one is published)\\
+Library of Congress Control Number: \ph{2027xxxxxx}\\
+DOI: \ph{10.5281/zenodo.xxxxxxx}
+
+Stata and Mata are registered trademarks of StataCorp LLC, and StataNow is a trademark of StataCorp LLC. Other company and product names may be trademarks of their owners. Applied Evidence Press and the authors are not affiliated with, sponsored by, or endorsed by StataCorp LLC.
+
+The code and data are provided as is, without warranty of any kind. Web addresses, data sources, and package versions change after printing; the companion site lists corrections and updates.
+}
+
+% Title pages are numbered A, B so their PDF anchors differ from the roman
+% front-matter pages and the arabic main-matter pages.
 \pagenumbering{Alph}
 % Center the title page on the paper, not on the narrower text column.
 \pagelayout{wide}
@@ -28,15 +54,6 @@
 
 \frontmatter
 
-\makeatletter
-\lowertitleback{
-    \textbf{Applied Program Evaluation Using Stata}\\
-    © 2026 Eric Booth \& Elizabeth Teas \vspace{0.5in}
-
-    \textbf{Colophon} \\
-    This book was typeset with the \texttt{kaobook} class. The chapter do-files in the companion \texttt{code/} folder use public, Stata-supplied, or simulated data. Worked examples identify their source files. Schematic diagrams illustrate the workflow and do not report computed results.
-}
-\makeatother
 
 \pagelayout{wide}
 \tableofcontents
@@ -47,7 +64,6 @@
 %	MAIN BODY
 %----------------------------------------------------------------------------------------
 
-\mainmatter
 \setchapterstyle{kao}
 
 \pagelayout{wide}
@@ -108,7 +124,15 @@ the research-shop tool-builder & code the rest of the team will reuse & \ref{ch:
 \end{tabular}
 \end{table}
 
-\noindent The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools on SSC or GitHub and gives the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
+\paragraph{Conventions.} Stata code and output are set in a monospaced font. In printed output, a line that begins with a period (\texttt{. regress wage tenure}) is a command typed at the Stata prompt, and the lines below it are what Stata printed. Code without the leading period is a do-file excerpt that you can copy into your own do-file, and a line that ends in \texttt{///} continues on the next line. Command, variable, option, and file names in the text use the same font, as in \texttt{merge}, \texttt{wage}, and \texttt{00\_control.do}. Notes in the outer margin give definitions, sources, and asides that you can skip on a first reading.
+
+The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools on SSC or GitHub and gives the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
+
+\medskip
+\begin{flushright}\itshape
+Eric A. Booth and Elizabeth Teas\\
+\ph{City}, Texas, \ph{month year}
+\end{flushright}
 
 \chapter*{Acknowledgments}
 \markboth{Acknowledgments}{Acknowledgments}
@@ -119,6 +143,7 @@ We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataC
 % PART I
 %----------------------------------------------------------------------------------------
 
+\mainmatter
 \pagelayout{margin}
 \pagelayout{wide}
 \setpartpreamble[uc][.75\textwidth]{%

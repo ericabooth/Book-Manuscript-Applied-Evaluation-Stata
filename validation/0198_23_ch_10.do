@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0198: 23_ch_10
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 239 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 242 (Chapter 5)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_09 (23_ch05.tex:217)
+* -- earlier block 23_ch_09 (23_ch05.tex:220)
 clear
 set seed 20260704
 set obs 320                        // 40 respondents x 8 sites

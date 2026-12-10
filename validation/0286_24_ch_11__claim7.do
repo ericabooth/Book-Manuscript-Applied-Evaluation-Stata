@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0286: 24_ch_11__claim7
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 298 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 301 (Chapter 6)
 * Claim: text: from the same sort seed, the datasets that come out of run mode
 * are the ones the plain build produces (all three saved files: datasignature,
 * the sort flag, and cf _all where Stata has c(sortseed); on Stata 16 the text
@@ -37,7 +37,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:257)
+* -- earlier block 24_ch_10 (24_ch06.tex:260)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

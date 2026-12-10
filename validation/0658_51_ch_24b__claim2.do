@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0658: 51_ch_24b__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 756 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 759 (Chapter 13)
 * Claim: text: the kappa uses only the 19 notes that have a code in both
 * batches, so it comes out slightly above the 0.80 share, which counts the
 * blank note as a disagreement
@@ -37,7 +37,7 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:741)
+* -- earlier block 51_ch_24a (51_ch13.tex:744)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace force

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0762: 60_ap_01__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 70 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 73 (Appendices)
 * Claim: Appendix B margin: estat bdecomp after xtdidregress reports the Bacon
 * decomposition (19.5)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

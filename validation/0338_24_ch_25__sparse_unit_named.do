@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0338: 24_ch_25__sparse_unit_named
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: text: when the unit repeats so seldom the data may be too thin to
 * widen, the tool says so, names the variable (the unit, id), and offers to
 * proceed

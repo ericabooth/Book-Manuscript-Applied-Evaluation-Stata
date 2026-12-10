@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0196: 23_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 217 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 220 (Chapter 5)
 * Claim: surveytracker box (just before this section): it appends one
 * wave-tagged block per call and stops with an error if you log the same wave
 * twice

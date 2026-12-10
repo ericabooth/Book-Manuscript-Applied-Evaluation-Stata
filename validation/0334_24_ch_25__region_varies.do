@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0334: 24_ch_25__region_varies
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: box: a variable that varies within a unit is widened too
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

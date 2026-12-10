@@ -185,7 +185,7 @@ di "DIFF        = " %4.1f `post' - `pre'
 sysuse nlsw88, clear
 statplot wage, over(occupation) ci sort descending wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)") ///
-    note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(small))
+    note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(medium))
 graph export "$figures/ch09_statplot.png", replace width(2400)
 * plotted numbers for the caption (top, bottom, and the widest-CI category)
 statplot wage, over(occupation) ci sort descending listdata
@@ -304,14 +304,14 @@ twoway (rbar lo hi item if level == 1, horizontal barwidth(.6) ///
        (rbar lo hi item if level == 5, horizontal barwidth(.6) ///
             color("1 133 113") lwidth(none)),                   ///
     xline(0, lcolor(gs6) lwidth(thin))                          ///
-    ylabel(1 2 3, valuelabel angle(0) nogrid labsize(small))    ///
+    ylabel(1 2 3, valuelabel angle(0) nogrid labsize(medium))    ///
     yscale(reverse range(0.5 3.5)) ytitle("")                   ///
     xlabel(-80 "80" -40 "40" 0 "0" 40 "40" 80 "80", nogrid)     ///
     xtitle("percent of respondents: disagree to the left, agree to the right") ///
     legend(order(1 "Strongly disagree" 2 "Disagree" 3 "Neutral" ///
                  4 "Agree" 5 "Strongly agree")                  ///
-           rows(1) position(6) size(small) symxsize(*.5))       ///
-    xsize(7.5) ysize(3.2) name(likert_div, replace)
+           rows(1) position(6) size(medium) symxsize(*.5))       ///
+    xsize(7.5) ysize(4.2) name(likert_div, replace)
 graph export "$figures/ch09_likert.png", replace width(2400)
 
 * numbers for the caption: net agreement (agree + strongly agree minus the

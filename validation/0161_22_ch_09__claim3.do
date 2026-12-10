@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0161: 22_ch_09__claim3
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 277 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 279 (Chapter 4)
 * Claim: margin: rerunning the call converts a new file into the existing
 * folder layout
 * Run with _runall.do or run_all.sh, which start this file in a new empty

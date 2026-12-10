@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0332: 24_ch_25__transpose
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 589 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 592 (Chapter 6)
 * Variant: table: metrics down the side -> points you to xpose
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

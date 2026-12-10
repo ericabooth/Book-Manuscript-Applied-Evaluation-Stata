@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0769: 60_ap_04
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 164 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 167 (Appendices)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

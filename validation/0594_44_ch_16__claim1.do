@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0594: 44_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 557 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 555 (Chapter 12)
 * Claim: text: webdoc2 writes index.html with three wdiframe panels and the
 * stamp
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -44,7 +44,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_16 (44_ch12.tex:557)
+* -- earlier block 44_ch_16 (44_ch12.tex:555)
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
