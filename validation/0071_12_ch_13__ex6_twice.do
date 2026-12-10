@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0071: 12_ch_13__ex6_twice
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 379 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 386 (Chapter 2)
 * Variant: Exercise 6: run the logging lines and the fragment together, twice;
 * one header row and two data rows
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -35,11 +35,11 @@ global output "$root/output"
 global figures "$root/figures"
 capture mkdir "$output"
 capture mkdir "$figures"
-* -- earlier block 12_ch_11 (12_ch02.tex:358)
+* -- earlier block 12_ch_11 (12_ch02.tex:365)
 local today : display %tdCY-N-D date("$S_DATE", "DMY")
 capture log close mylog
 log using "$output/clean_`today'.log", name(mylog) replace text
-* -- earlier block 12_ch_13 (12_ch02.tex:379)
+* -- earlier block 12_ch_13 (12_ch02.tex:386)
 capture confirm file "$output/spine.csv"
 local new = _rc                // nonzero: no spine yet
 file open spine using "$output/spine.csv", write append

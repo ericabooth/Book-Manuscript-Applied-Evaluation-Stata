@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0226: 23_ch_18__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 471 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 474 (Chapter 5)
 * Claim: text: every respondent in scope, meaning the rows the scan read after
 * any if or in you applied
 * Run with _runall.do or run_all.sh, which start this file in a new empty

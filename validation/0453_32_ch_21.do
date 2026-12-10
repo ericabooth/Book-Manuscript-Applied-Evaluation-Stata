@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0453: 32_ch_21
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 520 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 530 (Chapter 8)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -38,7 +38,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 32_ch_20 (32_ch08.tex:506)
+* -- earlier block 32_ch_20 (32_ch08.tex:516)
 clear
 set seed 20260807
 set obs 3000

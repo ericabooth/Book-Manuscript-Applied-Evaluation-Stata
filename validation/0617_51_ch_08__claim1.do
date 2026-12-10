@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0617: 51_ch_08__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 300 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 303 (Chapter 13)
 * Claim: prose claim (audit 2026-12-05): text: version 16 inside the program
 * does not restore the older rule on 19.5 (19.5-only spec)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

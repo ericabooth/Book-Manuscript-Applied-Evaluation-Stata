@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0727: 53_ch_06a__claim2
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 271 (Chapter 15)
 * Claim: text: version line 0.1.3 09dec2026; twelve test blocks; reference
 * values computed in Python, 12 significant digits, relative difference below
 * 1e-9; the exact option in the w12 test

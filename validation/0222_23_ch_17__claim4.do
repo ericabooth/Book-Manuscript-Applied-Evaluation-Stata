@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0222: 23_ch_17__claim4
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 457 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 459 (Chapter 5)
 * Claim: text: name refusal codes in nonresponse(98 99) and surveymap counts
 * them as declined
 * Run with _runall.do or run_all.sh, which start this file in a new empty

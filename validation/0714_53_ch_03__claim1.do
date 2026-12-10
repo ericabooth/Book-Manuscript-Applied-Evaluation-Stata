@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0714: 53_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 111 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 115 (Chapter 15)
 * Claim: text: official dataex prints a similar input block
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

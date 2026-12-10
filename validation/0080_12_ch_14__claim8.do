@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0080: 12_ch_14__claim8
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: text: on Stata 16.1, native collapse took about one and two seconds
 * and gcollapse under two-tenths (archived run
 * code/output/ch02_benchmark_2026-12-09_stata16.1.log)

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0745: 53_ch_08__claim7
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 396 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 402 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L467): "A pipe-delimited export
 * named .txt deposits correctly, a column of ZIP codes keeps its leading
 * zeros". Validated 19.5.

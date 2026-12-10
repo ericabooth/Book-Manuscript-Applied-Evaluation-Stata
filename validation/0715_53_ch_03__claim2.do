@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0715: 53_ch_03__claim2
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 111 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 115 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L125 margin): "The default
 * output is already round-trip exact ... so the pasted block reproduces your
 * values bit for bit." Validated 19.5.

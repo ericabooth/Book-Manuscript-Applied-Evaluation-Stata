@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0613: 51_ch_07__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 255 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 258 (Chapter 13)
 * Claim: callout (51_ch13.tex:268): in a test folder of three step files, one
 * seeded with a failing assert, the loop printed FAIL 120_clean.do for the
 * seeded step and pass for the two clean ones

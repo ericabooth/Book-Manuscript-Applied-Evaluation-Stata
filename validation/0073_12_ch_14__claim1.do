@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0073: 12_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: text: since Stata 19, areg accepts several variables in absorb()
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

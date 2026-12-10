@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0716: 53_ch_03__claim3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 111 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 115 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L125 margin): "Reach for the
 * precision(hex) option when you want the bits shown explicitly, as %21x".
 * Validated 19.5.

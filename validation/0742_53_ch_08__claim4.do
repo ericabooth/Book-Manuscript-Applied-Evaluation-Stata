@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0742: 53_ch_08__claim4
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 396 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 402 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L465 margin): "The replace
 * option overwrites a deposit and refuses to touch a folder that is not a
 * deposit." Validated 19.5.

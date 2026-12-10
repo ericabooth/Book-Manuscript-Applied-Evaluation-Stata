@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0662: 51_ch_26
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 837 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 843 (Chapter 13)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

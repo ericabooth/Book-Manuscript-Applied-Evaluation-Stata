@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0255: 23_ch_28__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 700 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 703 (Chapter 5)
 * Claim: text: for Qualtrics surveypull prints the three exact calls ready to
 * run
 * Run with _runall.do or run_all.sh, which start this file in a new empty

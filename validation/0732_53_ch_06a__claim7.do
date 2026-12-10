@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0732: 53_ch_06a__claim7
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 271 (Chapter 15)
 * Claim: text (53_ch15.tex:258): rateshrink falls back to a uniform prior and
 * reports the fallback
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_05 (53_ch15.tex:235)
+* -- earlier block 53_ch_05 (53_ch15.tex:240)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force

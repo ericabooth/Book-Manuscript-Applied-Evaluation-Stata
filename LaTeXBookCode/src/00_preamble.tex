@@ -139,8 +139,15 @@
     \end{restsonbox}%
 }
 
-% Keep callout boxes on one page. A box taller than about a page opts out
-% locally with [nobreak=false] (the roisim box in Chapter 8).
+% Keep callout boxes on one page and never make one breakable. A box that may
+% not fit where it falls goes in \begin{figure}[tp], after \suppressfloats[t];
+% a short box may use [htp] so that it stays right after its lead-in when it
+% fits. kao.sty sets textfraction .35 and floatpagefraction .8, so a floated
+% box taller than about 65 percent of the text block can be placed only by a
+% forced page clear, which leaves a blank page. Such a box keeps its
+% description and install lines, and its worked example follows in the body
+% text (tripcheck and driftcheck, Chapter 13; roisim, Chapter 8;
+% editanything, Chapter 15; 2026-12-10).
 \renewmdenv[
     style=kaoboxstyle,
     backgroundcolor=RoyalBlue!25!White,

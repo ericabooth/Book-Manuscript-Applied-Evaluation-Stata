@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0659: 51_ch_24b__claim3
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 749 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 756 (Chapter 13)
 * Claim: text (51_ch13.tex:719): a later comparison stops if anyone edits the
 * reference file
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -36,7 +36,7 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:736)
+* -- earlier block 51_ch_24a (51_ch13.tex:741)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace force

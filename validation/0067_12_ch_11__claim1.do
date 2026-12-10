@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0067: 12_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 358 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 365 (Chapter 2)
 * Claim: prose claim (audit 2026-12-05): Text: named close leaves other logs
 * open; default smcl; $S_DATE format
 * Run with _runall.do or run_all.sh, which start this file in a new empty

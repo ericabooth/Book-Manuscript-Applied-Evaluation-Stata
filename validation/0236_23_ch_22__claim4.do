@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0236: 23_ch_22__claim4
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 573 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 576 (Chapter 5)
 * Claim: text: to run this example and the datadictionary examples of the next
 * two subsections in order, use ch05_datadictionary.do
 * Run with _runall.do or run_all.sh, which start this file in a new empty

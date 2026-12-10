@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0756: 53_ch_14__rerun
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 499 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 505 (Chapter 15)
 * Variant: margin (53_ch15.tex:505): a second run of the three lines stops
 * with an error because version 2 already exists
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_08 (53_ch15.tex:396)
+* -- earlier block 53_ch_08 (53_ch15.tex:402)
 sysuse nlsw88, clear
 keep idcode age race married collgrad union wage hours tenure
 char union[question] "Are you covered by a union contract at work?"

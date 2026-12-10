@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0743: 53_ch_08__claim5
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 396 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 402 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L467): "Before writing
 * anything, datadeposit estimates file sizes and stops if any file would pass
 * 5 GB" (maxsize() lowers the limit). Validated 19.5.

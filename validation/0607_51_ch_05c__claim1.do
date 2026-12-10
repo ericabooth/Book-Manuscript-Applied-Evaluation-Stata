@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0607: 51_ch_05c__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 199 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 206 (Chapter 13)
 * Claim: text: with assert inrange(wage, 1, 50), a rerun catches all eight
 * defects
 * Run with _runall.do or run_all.sh, which start this file in a new empty

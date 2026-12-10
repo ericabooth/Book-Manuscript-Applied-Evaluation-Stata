@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0219: 23_ch_17__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 457 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 459 (Chapter 5)
 * Claim: text: the scan leaves r(K_items), r(N), r(N_gates), r(N_unbalanced);
 * put assert r(N_unbalanced) == 0 in the do-file
 * Run with _runall.do or run_all.sh, which start this file in a new empty

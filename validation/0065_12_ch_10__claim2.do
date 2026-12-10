@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0065: 12_ch_10__claim2
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 319 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 321 (Chapter 2)
 * Claim: prose claim (audit 2026-12-05): Text: publicfacing() takes yes or no
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0616: 51_ch_08__PLOT2style
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 300 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 303 (Chapter 13)
 * Variant: text: declared as PLOT2style it passes (16.1 run in check_other)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

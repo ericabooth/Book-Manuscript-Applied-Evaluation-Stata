@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0749: 53_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 412 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 418 (Chapter 15)
 * Claim: margin (53_ch15.tex:408): without R the deposit is written, and the
 * receipt says the .rds was skipped and how to add it
 * Run with _runall.do or run_all.sh, which start this file in a new empty

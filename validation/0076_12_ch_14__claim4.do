@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0076: 12_ch_14__claim4
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: text: since Stata 19, areg and xtreg, fe absorb several categorical
 * variables and match the regression with explicit indicators; Stata 16.1
 * refuses both calls

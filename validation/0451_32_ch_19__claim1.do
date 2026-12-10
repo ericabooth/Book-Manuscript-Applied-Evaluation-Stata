@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0451: 32_ch_19__claim1
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 473 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 479 (Chapter 8)
 * Claim: exercise 6: the options as listed (no reps()); r(p50) near the
 * hand-coded 1.47
 * Run with _runall.do or run_all.sh, which start this file in a new empty

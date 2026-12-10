@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0078: 12_ch_14__claim6
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: text: the do-file runs the printed graph command, holds Stata/MP to
 * one core, restores the core count, asserts equal coefficients, and keeps a
 * dated log (run on a light copy)

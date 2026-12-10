@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0075: 12_ch_14__claim3
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: margin: in Stata 18 and later, fralias add makes a linked frame's
 * variable available without copying it
 * Run with _runall.do or run_all.sh, which start this file in a new empty

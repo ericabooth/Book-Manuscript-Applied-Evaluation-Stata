@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0077: 12_ch_14__claim5
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: margin: fralias add makes an alias that follows the linked frame (no
 * copy)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

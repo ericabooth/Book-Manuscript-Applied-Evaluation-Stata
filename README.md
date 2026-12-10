@@ -41,7 +41,7 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **III. Turning data into evidence** | 7. Making numbers trustworthy · 8. From differences to defensible claims |
 | **IV. Communicating results** | 9. Graphing for busy readers · 10. Building interactive charts and infographics · 11. Delivering through spreadsheets · 12. Publishing self-contained reports and portals |
 | **V. Sustaining the practice** | 13. Using AI in a reproducible evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
-| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. A replicable capstone that takes one public dataset from ingest to deliverable · F. Data used in this book |
+| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. A replicable capstone from ingest to deliverable · F. Data used in this book |
 
 ## Every printed number comes from a do-file
 

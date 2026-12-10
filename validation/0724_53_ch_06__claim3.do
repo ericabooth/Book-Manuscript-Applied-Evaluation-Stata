@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0724: 53_ch_06__claim3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 245 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 250 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L254): "Asking for rel() under
 * the Poisson-gamma model exits with an error rather than returning a
 * misleading number." Validated 19.5.
@@ -33,11 +33,11 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_05 (53_ch15.tex:235)
+* -- earlier block 53_ch_05 (53_ch15.tex:240)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force
-* -- earlier block 53_ch_06 (53_ch15.tex:245)
+* -- earlier block 53_ch_06 (53_ch15.tex:250)
 clear
 set seed 20260706
 set obs 50

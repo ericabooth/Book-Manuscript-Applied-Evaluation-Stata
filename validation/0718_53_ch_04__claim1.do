@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0718: 53_ch_04__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 140 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 143 (Chapter 15)
 * Claim: margin (53_ch15.tex:192): version 0.1.1 ran ci(0) as no interval;
 * 0.1.2 rejects it and its changelog says why
 * Run with _runall.do or run_all.sh, which start this file in a new empty

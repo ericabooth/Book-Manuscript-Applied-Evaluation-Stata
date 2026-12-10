@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0081: 12_ch_14__claim9
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: prose claim (audit 2026-12-05): Text (corrected): "a coarse grouping
 * of 38 cells (industry by union status, where a missing value forms a cell of
 * its own)"

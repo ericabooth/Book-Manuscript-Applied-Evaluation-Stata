@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0744: 53_ch_08__claim6
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 396 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 402 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L467): "The lean option then
 * keeps the Stata file and one csv, and onlarge(lean) makes this switch
 * automatic". Validated 19.5.

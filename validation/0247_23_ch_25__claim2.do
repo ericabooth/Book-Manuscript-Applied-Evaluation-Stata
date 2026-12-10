@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0247: 23_ch_25__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 628 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 631 (Chapter 5)
 * Claim: text: every line that refers to a column runs under capture, so a
 * dropped column is skipped
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -39,7 +39,7 @@ ssc install surveymap, replace
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_25 (23_ch05.tex:628)
+* -- earlier block 23_ch_25 (23_ch05.tex:631)
 do "$BOOKROOT/code/ch05_demo_inputs.do"
 use staff, clear
 datadictionary, excel(staff_extract_codebook) ///

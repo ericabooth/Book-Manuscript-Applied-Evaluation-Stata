@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0064: 12_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 319 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 321 (Chapter 2)
 * Claim: margin: publicfacing() takes yes, no, or unsure; any other value
 * stops before a folder is made
 * Run with _runall.do or run_all.sh, which start this file in a new empty

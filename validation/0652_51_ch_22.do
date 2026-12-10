@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0652: 51_ch_22
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 674 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 677 (Chapter 13)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_21 (51_ch13.tex:639)
+* -- earlier block 51_ch_21 (51_ch13.tex:642)
 mata:
 real scalar lev(string scalar a,
                 string scalar b) {

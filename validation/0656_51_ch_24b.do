@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0656: 51_ch_24b
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 749 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 756 (Chapter 13)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -35,7 +35,7 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:736)
+* -- earlier block 51_ch_24a (51_ch13.tex:741)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace force

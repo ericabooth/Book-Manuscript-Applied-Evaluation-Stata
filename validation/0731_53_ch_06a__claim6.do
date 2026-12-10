@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0731: 53_ch_06a__claim6
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 265 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 271 (Chapter 15)
 * Claim: text (53_ch15.tex:217): six test blocks in 0.1.1, a seventh (ci(0)
 * rejected) with 0.1.2
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0609: 51_ch_05c__claim3
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 199 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 206 (Chapter 13)
 * Claim: text: the Stopped column gives r(459) from isid, r(9) from a false
 * assert, r(109) from comparing a string with a number, and r(111) from a
 * variable that does not exist

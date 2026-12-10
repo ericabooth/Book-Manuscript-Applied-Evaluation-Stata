@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0651: 51_ch_21__claim2
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 639 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 642 (Chapter 13)
 * Claim: llmsieve box: the command computes the chapter's convergence delta
 * for every row
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_21 (51_ch13.tex:639)
+* -- earlier block 51_ch_21 (51_ch13.tex:642)
 mata:
 real scalar lev(string scalar a,
                 string scalar b) {

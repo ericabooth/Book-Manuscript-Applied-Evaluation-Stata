@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0079: 12_ch_14__claim7
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 448 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 455 (Chapter 2)
 * Claim: Table 2.2, the speed paragraph, and the Figure 2.6 caption match the
 * archived run code/output/ch02_benchmark_2026-12-06.log (StataNow/MP 19.5)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0228: 23_ch_19
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 503 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 506 (Chapter 5)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -38,7 +38,7 @@ ssc install surveymap, replace
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_17 (23_ch05.tex:457)
+* -- earlier block 23_ch_17 (23_ch05.tex:459)
 do "$BOOKROOT/code/ch05_demo_inputs.do"
 use followup.dta, clear
 surveymap, branch(employed) out("followup_journal.tsv") replace

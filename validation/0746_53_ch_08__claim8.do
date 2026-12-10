@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0746: 53_ch_08__claim8
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 396 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 402 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L467): "and a file that is not
 * a table is refused with the reason". Validated 19.5.
 * Run with _runall.do or run_all.sh, which start this file in a new empty

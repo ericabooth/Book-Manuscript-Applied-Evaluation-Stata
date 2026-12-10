@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0754: 53_ch_13__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 486 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 492 (Chapter 15)
 * Claim: text (53_ch15.tex:492): ch15_deposit.do runs the R and Python lines
 * from inside the deposit after writing it
 * Run with _runall.do or run_all.sh, which start this file in a new empty

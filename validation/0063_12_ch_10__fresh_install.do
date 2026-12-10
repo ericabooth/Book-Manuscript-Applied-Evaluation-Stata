@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0063: 12_ch_10__fresh_install
-* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 319 (Chapter 2)
+* Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 321 (Chapter 2)
 * Variant: box: ssc install webdoc and the two GitHub lines install webdoc2
 * and copy header.html (net)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
