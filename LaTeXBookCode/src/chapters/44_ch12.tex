@@ -111,13 +111,13 @@ wdiframe "charts/dashboard.html", ///
 webdoc close
 \end{verbatim}
 }
-The two embed lines show the pipeline. The \texttt{wdimg} line inserts a static graph exported by Stata, and the \texttt{wdiframe} line embeds the interactive dashboard built by \texttt{statashiny}, whole and live, into the scrolling page. That panel stays empty until the capstone at the end of this chapter writes \texttt{charts/dashboard.html}. Keep every \texttt{wdiframe} and \texttt{wdimg} path relative to the portal folder, never absolute, so the page that works on your machine still works on the laptop the folder is copied to. The rebuild rehearsal at the end of this chapter catches this slip. The page header written by \texttt{wdinit} links to Bootstrap and web fonts hosted on public content-delivery networks. Opened offline, the report stays readable, but collapsed code panels show expanded and fonts fall back to system fonts. The live \texttt{webdoc2} example site shows a finished report of this shape.\marginnote{\raggedright See \url{ericabooth.github.io/Webdoc2_Example_Site} for a full report, as well as the \texttt{statashiny} example site, which is itself a \texttt{webdoc2} page that embeds a dashboard with \texttt{wdiframe}. Both sites are hosted free on GitHub Pages, which is the last step of the capstone below.}
+The two embed lines show the pipeline. The \texttt{wdimg} line inserts a static graph exported by Stata, and the \texttt{wdiframe} line embeds the interactive dashboard built by \texttt{statashiny}, whole and live, into the scrolling page. That panel stays empty until the capstone at the end of this chapter writes \texttt{charts/dashboard.html}. Keep every \texttt{wdiframe} and \texttt{wdimg} path relative to the portal folder, never absolute, so the page that works on your machine still works on the laptop the folder is copied to. The rebuild rehearsal at the end of this chapter catches this slip. The page header written by \texttt{wdinit} links to Bootstrap and web fonts hosted on public content-delivery networks. Opened offline, the report stays readable, but collapsed code panels show expanded and fonts fall back to system fonts. The live \texttt{webdoc2} example site shows a finished report of this shape.\marginnote{\raggedright See \href{https://ericabooth.github.io/Webdoc2_Example_Site}{\nolinkurl{ericabooth.github.io/}\allowbreak\nolinkurl{Webdoc2_Example_Site}} for a full report, as well as the \texttt{statashiny} example site, which is itself a \texttt{webdoc2} page that embeds a dashboard with \texttt{wdiframe}. Both sites are hosted free on GitHub Pages, which is the last step of the capstone below.}
 
 \section{Interactive pages without a server}
-Clients without a server of their own still deserve interactivity, and \texttt{statashiny}\index{statashiny@\texttt{statashiny}} provides it. The command compiles a Stata dataset into one static file that behaves like a small app, with searchable tables, charts, and value cards all running in the browser.\marginnote{When it opens, the page loads Bootstrap, jQuery, DataTables, and Chart.js from public content-delivery networks, so readers need an internet connection.}
+Clients without a server of their own still deserve interactivity, and \texttt{statashiny}\index{statashiny@\texttt{statashiny}} provides it. The command compiles a Stata dataset into one static file that behaves like a small app, with searchable tables, charts, and value cards all running in the browser.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{statashiny}]
-\textbf{Integrated command:} \texttt{statashiny}. The command compiles a Stata dataset into one interactive HTML file (searchable tables via DataTables and charts via Chart.js, plus filters and value cards) that runs in any browser without a server. When the page opens, the browser fetches DataTables and Chart.js along with Bootstrap and jQuery. The package is on SSC:
+\textbf{Integrated command:} \texttt{statashiny}. The command compiles a Stata dataset into one interactive HTML file (searchable tables via DataTables and charts via Chart.js, plus filters and value cards) that runs in any browser without a server. When the page opens, the browser fetches DataTables and Chart.js, along with Bootstrap and jQuery, from public content-delivery networks, so readers need an internet connection. The package is on SSC:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -131,7 +131,7 @@ Interactivity with nothing to install and no server to maintain lowers the bar f
 Calling this portal accessible means two different things, and evaluators working with under-resourced agencies need both. The first meaning is technical. The Web Content Accessibility Guidelines, set out by \textcite{w3c2018wcag}, govern how a page serves readers who use a screen reader, navigate by keyboard, or need sufficient color contrast. Because a \texttt{webdoc2} portal is ordinary HTML, we can meet these guidelines with the care we give a printed report: real headings for readers to jump between, alt text on embedded charts, and findings stated in words instead of by color alone. The second meaning is structural, and it is the one we rely on in this chapter. A deliverable that runs from local files assumes nothing about the partner's infrastructure.
 
 \subsection{A self-contained deliverable is an access decision}
-The access argument is easiest to weigh in a concrete case: the under-resourced partner that the researcher-practitioner model serves most often\marginnote{Examples of such partners are county health departments that have one data-literate staffer and no budget line for a business-intelligence license, or community nonprofits whose entire technology stack is a shared laptop and a free email account.}. A hosted dashboard requires things this partner does not have: a maintained server, an IT staffer to whitelist a new domain, a recurring subscription, and someone to renew the subscription after the evaluator's contract ends. A single-file portal needs none of these. It opens by double-click on the laptop the staffer already owns and keeps working in the year after the engagement closes, when the grant that paid for a hosted tool has lapsed. The choice can look like a matter of taste, but in making it we decide whether the partner can still read their own evidence.
+The access argument is easiest to weigh in a concrete case: the under-resourced partner that the researcher-practitioner model serves most often\marginnote{Examples of such partners are county health departments that have one data-literate staffer and no budget line for a business-intelligence license, or community nonprofits whose entire technology stack is a shared laptop and a free email account.}. A hosted dashboard requires things this partner does not have: a maintained server, an IT staffer to approve a new domain, a recurring subscription, and someone to renew the subscription after the evaluator's contract ends. A single-file portal needs none of these. It opens by double-click on the laptop the staffer already owns and keeps working in the year after the engagement closes, when the grant that paid for a hosted tool has lapsed. The choice can look like a matter of taste, but in making it we decide whether the partner can still read their own evidence.
 
 There is a wider argument behind this, about whom open work serves. \textcite{mckiernan2016open} review evidence that open research, such as open-access articles and shared data and code, is read, cited, and reused more widely than closed work: a result anyone can open reaches readers a paywalled one does not. They wrote for researchers weighing whether openness helps their own careers, but the same logic runs the other direction for an evaluator. If you assume a well-resourced reader, you narrow the audience to the well-resourced, and if you assume nothing but a browser, you widen it. When you deliver a self-contained folder, you make the accessible principle a distributional choice about which partners get to hold their own numbers, not only a technical box checked on a delivery form.
 
@@ -161,7 +161,6 @@ Read the moves in order. The first \texttt{statashiny} line, with \texttt{title(
 
 Most real dashboards add a few more elements before they build, and the two to add first are value cards and an input. A \emph{value card} puts one headline number in a box at the top of the page, so the figure that matters is read before the table below it. An \emph{input} is a control the reader changes in the browser, with nothing recomputed on a server. Each is one line, added between init and build, and a \texttt{calc()} line of JavaScript puts a number in each card:
 \par
-\needspace{20\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse auto, clear
@@ -200,6 +199,8 @@ Ask an AI assistant for \enquote{a quick dashboard for the board} and you will g
 
 You can escape the trap by demoting the dashboard from application to artifact. Every figure in this book is an artifact that a do-file builds from data, and when the data change, you rerun the do-file instead of editing the picture. The \texttt{dashboardbuilder}\index{dashboardbuilder@\texttt{dashboardbuilder}} command extends this discipline to interactive dashboards. You describe the page in Stata, panel by panel, and \texttt{dashboardbuilder} writes one self-contained HTML file, which contains the data inlined as JSON and a small engine of plain JavaScript and SVG (scalable vector graphics, the text-based image format browsers draw natively) that draws the charts. There is no framework, no build chain, and no content-delivery network at build time or at view time.\marginnote{There is one opt-in exception. The \texttt{truepdf} build option adds a one-click PDF button that needs a JavaScript library, which the page requests from a CDN when it opens. Offline, that button fails while the rest of the page works, and the build receipt says so whenever you use the option. The \texttt{pdf} option adds a button that drives the browser's own print dialog and stays offline.} For a refresh, you rerun the do-file and review both its changes and the resulting page. A \texttt{git diff} helps a colleague see which panel definitions changed. When an LLM assists with this work, apply the review procedure in Chapter~\ref{ch:ai}. The assistant proposes a change to the panel spec in your do-file, you read the dozen lines and run them, and the page that results is still one your code built.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{dashboardbuilder}]
 \textbf{Integrated command:} \texttt{dashboardbuilder}. The command builds self-contained interactive KPI dashboards (tiles; line, bar, horizontal-bar, bullet-compare, and table panels; tabs; a unit selector with a reference benchmark; per-panel CSV downloads and PNG downloads of charts) from a panel-by-panel grammar: \texttt{init}, then \texttt{tab} and \texttt{panel} calls, then \texttt{build}. It requires Stata~16 or later and a Python~3 that is visible to Stata (standard library only; \texttt{python query} shows whether Stata can find one, and \texttt{set python\_exec} sets the path to yours). The figures and returned results in this section come from version 1.3.5, which installs from our GitHub repository:
 \par
@@ -213,6 +214,7 @@ net install dashboardbuilder, ///
 }
 Install it from GitHub, because SSC still has version 1.3.1 and this section needs 1.3.5. Releases before 1.3.5 draw an empty box above the first panel, and releases before 1.3.3 store \texttt{r(bytes)} as text. If \texttt{which dashboardbuilder} reports an earlier version, run the \texttt{net install} lines above.
 \end{kaobox}
+\end{figure}
 
 The choice between \texttt{dashboardbuilder} and \texttt{statashiny} turns first on the reader's connection and then on what the reader will do with the page. Both commands are serverless containers in the suite grid (Table~\ref{tab:suite-matrix}), and only \texttt{dashboardbuilder} works offline. Readers who \emph{explore rows}, by searching and sorting a table or by changing an input that recomputes a value, want \texttt{statashiny}. Readers who \emph{read headline numbers against a benchmark}, in the form of tiles on top and bars below that compare this site with a declared reference, want \texttt{dashboardbuilder}, whose built-in parts are KPI tiles, tabs, and a unit selector with a declared reference unit. Boards, funders, and steering committees are usually readers of the second kind.
 
@@ -290,7 +292,6 @@ One line of that block needs a warning, because it cost us a debugging session w
 \subsection{Put the dashboard where the readers already are}
 When the build finishes, you have a file, and the file is the deliverable. Delivery is then a decision about where readers already look. Three routes cover nearly every case. The first is the file itself: attach it to the email the committee already expects, and it opens by double-click, because the data are inlined in the HTML and the \texttt{file://} pitfall in this chapter's margin never arises. The second is the organization's existing website, and the mechanism is the \emph{iframe}, the same embed-a-page-in-a-page element \texttt{webdoc2} writes with \texttt{wdiframe}. Host the built file on any static web host, such as GitHub Pages or the web root the organization already rents. Then paste the four lines below into the page where readers should find the dashboard, with \texttt{src} set to the address of your hosted file in place of the \texttt{your.org} placeholder:
 \par
-\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 <iframe src="https://your.org/dash/state_explorer.html"
@@ -304,7 +305,7 @@ When the build finishes, you have a file, and the file is the deliverable. Deliv
 The embed also gives you the update path. The iframe points at a URL, and the do-file rebuilds the file behind that URL. Next quarter, you rerun the build on refreshed data and overwrite one hosted file, and every page that embeds the file is current without any change to the embed line. We stamp the build with its version and date in the page footer, as Section~\ref{sec:versioning} does for all delivered artifacts, so a screenshot of the dashboard in a board deck can always be traced to the build that produced it.
 
 \section{One folder the client can own}
-Hand the client one folder they fully control, so the evidence stays in their hands after your engagement and your server access end. That folder contains the report, the interactive elements, and the figures as a single deliverable: it opens from a double-click, it can be posted to GitHub Pages\index{GitHub Pages} if the client wants a link,\marginnote{GitHub Pages is free within limits. Published sites may be no larger than 1\,GB, and GitHub rejects any file larger than 100\,MB, which rules out portals heavy in raw data or video. A self-contained HTML file that the client can email around also sidesteps the wary IT department that will never whitelist your server.} and each delivered version has a stamp, so there is no confusion about which numbers a board saw. Handing over a folder the client owns respects that the evidence is theirs, and the folder is extensible because next quarter's version is one rerun away.
+Hand the client one folder they fully control, so the evidence stays in their hands after your engagement and your server access end. That folder contains the report, the interactive elements, and the figures as a single deliverable: it opens from a double-click, it can be posted to GitHub Pages\index{GitHub Pages} if the client wants a link,\marginnote{GitHub Pages is free within limits. Published sites may be no larger than 1\,GB, and GitHub rejects any file larger than 100\,MB, which rules out portals heavy in raw data or video. A self-contained HTML file that the client can email around also sidesteps the wary IT department that will never approve your server.} and each delivered version has a stamp, so there is no confusion about which numbers a board saw. Handing over a folder the client owns respects that the evidence is theirs, and the folder is extensible because next quarter's version is one rerun away.
 
 The folder has a shape worth standardizing, so that any file's job is obvious from its location and so that the client meets the same layout every quarter. A landing page names the deliverables and links to them. The compiled report is its own page, the interactive tables and charts are stored in a \texttt{charts/} subfolder, and the data behind them are inlined in the pages or bundled in \texttt{data/}. The landing page is the entry point: double-click it and the portal opens in the browser without a server, a login, or anything to install. Figure~\ref{fig:portal} draws the folder.
 
@@ -344,15 +345,15 @@ Choose the format by the work the reader will do and the environment in which th
 \caption[Delivery formats compared]{Typical capabilities of delivery formats. Offline use assumes the required data and libraries are bundled and the recipient permits local files. Rebuilding depends on the workflow as well as the format.}
 \label{tab:formats}
 \begin{tabular}{lcccc}
-\hline
+\toprule
 Format & Opens offline & Interactive & Client-editable & Rebuild from code \\
-\hline
+\midrule
 PDF               & Yes & Limited & Limited & Yes \\
 Excel workbook    & Yes & Yes & Yes & Yes \\
 Google Sheet      & Usually no & Yes & Yes & Yes \\
 Static portal folder & If bundled & Yes & Via source & Yes \\
 Hosted dashboard  & No & Yes & Via source & Yes \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -388,7 +389,11 @@ Table~\ref{tab:formats} scores the options, and Figure~\ref{fig:ch12-viz-choose}
 \label{fig:ch12-viz-choose}
 \end{figure*}
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-10).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{Versioning the artifacts you hand over}\label{sec:versioning}
+\let\FloatBarrier\kaoFBsave
 When you hand a client a portal they own, you take on a question a hosted dashboard never has to answer: which version is this? A hosted dashboard shows whatever the server returns right now, so there is only ever one version. A folder the client can copy, email, and archive multiplies, and six months later a board member is looking at a completion rate on a laptop and no one can say whether it is the number the committee approved in the spring or a later revision. We suggest you stamp every artifact you hand over, so that any copy records its own provenance.
 
 We put version information in the delivered files as well as in the release record.\marginnote{Borrow the semantic-versioning habit from software: bump the middle number when the numbers change, the last when only wording or layout does. If you document that convention, readers can take a change from \enquote{v1.3.0} to \enquote{v1.3.1} as a wording or layout correction, but a move from \enquote{v1.2} to \enquote{v1.3.1} does not imply unchanged results.} First, put a visible version and date on the landing page itself, so a reader sees at a glance which cut they are holding. Second, name the folder with the same stamp, so a copy on a shared drive is identified before anyone opens it. Third, and most important, record the commit or tag of the code that produced the folder, so \enquote{Which numbers did the board see?} resolves to \enquote{Run the pipeline at this commit and watch them reappear.} A person skimming uses the first two. An auditor or a successor evaluator needs the third. Table~\ref{tab:stamps} pairs each stamp with the reader's question it answers.
@@ -399,13 +404,13 @@ We put version information in the delivered files as well as in the release reco
 \caption[What to stamp on a delivered portal]{The stamps that keep delivered copies from being confused, and the question each one answers. The visible stamp is for a board member skimming, the folder name is for a colleague browsing a shared drive, and the code tag is for the auditor who has to reproduce the exact numbers.}
 \label{tab:stamps}
 \begin{tabular}{lll}
-\hline
+\toprule
 Stamp & Where to record it & Question it answers \\
-\hline
+\midrule
 Version \& date & on \texttt{index.html} & \enquote{which cut is this?} \\
-Folder name     & \texttt{site-portal-2026Q1/} & \enquote{which copy is on the drive?} \\
+Folder name     & \texttt{site-portal-v1.3/} & \enquote{which copy is on the drive?} \\
 Code tag        & footer \& \texttt{README} & \enquote{how do I rebuild it?} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 

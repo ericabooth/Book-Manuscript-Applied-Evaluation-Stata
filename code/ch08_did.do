@@ -173,8 +173,8 @@ twoway (rbar ci_low ci_high x if series=="Pre",  barwidth(0.7)            ///
     ytitle("Estimated effect (outcome units)", size(small))              ///
     xtitle("Periods since treatment", size(small))                       ///
     note("Simulated: 60 units, 12 periods, cohorts at t=5 and t=9,"     ///
-        " never-treated controls; true effect grows 2 to 9.",            ///
-        size(vsmall))                                                    ///
+        "never-treated controls; true effect grows 2 to 9.",            ///
+        size(small))                                                    ///
     legend(order(3 "Pre-treatment (should be flat near 0)"               ///
         4 "Post-treatment (the estimated effect)")                       ///
         rows(2) size(small) position(3)                                  ///
@@ -277,8 +277,8 @@ graph hbar (asis) swing, over(input, sort(1) descending               ///
     ytitle("Swing in ROI (low bound to high bound)", size(small))     ///
     title("Tornado: what moves the ROI", size(medium))               ///
     note("Simulated: each input alone swept low to high, others at" ///
-        " center. Longer bar = input the debate should focus on.",   ///
-        size(vsmall))                                                 ///
+        "center. Longer bar = input the debate should focus on.",   ///
+        size(small))                                                 ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
 graph export "$figures/ch08_tornado.png", replace width(2400)
 di "FIGURE_TORNADO_SAVED"
@@ -343,7 +343,7 @@ di "MEDIANSPLIT_OK"
 *     net get copies peerpick's example files there (tx_counties.dta, two
 *     more datasets, an example do-file, three test do-files, and an HTML
 *     simulator), and the saving() call writes ledger/twins.csv there, so
-*     none of them lands in code/. The part returns to the starting folder
+*     none of them is written to code/. The part returns to the starting folder
 *     at the end.
 *     The chapter's numbers come from peerpick 0.1.2 (9 November 2026) and
 *     its example file, peermatch 0.2.1, and roisim 0.1.1. The three

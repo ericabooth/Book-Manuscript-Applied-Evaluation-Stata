@@ -27,7 +27,7 @@ By the end, a block you keep pasting will be a version-locked \texttt{.ado} comm
 \end{figure*}
 
 \section{When to turn repeated code into a command}
-When the same block of code appears in five projects, every fix has to be made five times, and the copies drift apart into the three-answers problem. Turning the block into a command leaves one copy to fix. We suggest you extract the repeated logic into an \texttt{.ado} file, which is a text file that defines a program. After you save the file in a folder on Stata's search path, the program's name works as a command. Then replace hard-coded specifics with arguments, and generalize the command just enough to serve the cases you have.\marginnote{Resist over-generalizing on the first pass. A command written for cases you do not yet have ends up with unused options and untested code paths, where bugs go unnoticed. The rule of three (write a command after the third paste) limits abstraction to cases you have already seen.} In our \texttt{dsload}\index{dsload@\texttt{dsload}} example, three colleagues had each modified their own copy of the same block of project controls and path settings. The three versions became one command that takes paths as arguments, so everyone runs the same logic. The applied example below lists the steps of this packaging path, which you can reuse for any block of your own.
+When the same block of code appears in five projects, every fix has to be made five times, and the copies drift apart into the three-answers problem. Turning the block into a command leaves one copy to fix. We suggest you extract the repeated logic into an \texttt{.ado} file, which is a text file that defines a program. After you save the file in a folder on Stata's search path, the program's name works as a command. Then replace hard-coded specifics with arguments, and generalize the command just enough to serve the cases you have.\marginnote{Resist over-generalizing on the first pass. A command written for cases you do not yet have ends up with unused options and untested code paths, where bugs go unnoticed. The rule of three (write a command after the third paste) limits abstraction to cases you have already seen.} In our \texttt{dsload}\index{dsload@\texttt{dsload}} example, three colleagues had each modified their own copy of the same block of project controls and path settings. The three versions became one command that takes paths as arguments, so everyone runs the same logic. Applied Example~\ref{ae:ch15-sharedtool} lists the steps of this packaging path, which you can reuse for any block of your own.
 
 \index{net install@\texttt{net install}}%
 \begin{appliedexample}[Turning a one-off script into a shared tool]\label{ae:ch15-sharedtool}
@@ -106,7 +106,6 @@ Written after the code, the help file is documentation; drafted first, it is a s
 
 A useful bug report includes a small dataset that reproduces the problem, and \texttt{writeinput} writes the rows of that dataset as code you can paste into a plain-text message. The command copies the selected values as they are and does not anonymize them. If the original records are confidential, first create a nonconfidential stand-in that fails in the same way. In this example, the command writes two rows of the \texttt{auto} data:
 \par
-\needspace{13\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . sysuse auto, clear
@@ -132,11 +131,10 @@ Paste a block like this into a Statalist post or a test battery, and the reader 
 With a working example in the help file, whoever inherits your tool can use it without you in the room, which is what the accessible principle asks of code. Documentation is also the step most often put off, and an undocumented tool usually falls out of use once its author moves on.\marginnote[13mm]{In the \emph{Speaking Stata} column, which has taught a generation of user-programmers, \textcite{cox2002lists} shows how to write loops and list-handling code that a stranger can follow. We suggest adopting his style as a whole, because a shared command written that way reads like the commands that come with Stata.}
 
 \section{Distributing through GitHub and \texttt{net install}}
-A personal fix becomes the team standard only when colleagues can install it. With a \texttt{.pkg} manifest and a \texttt{stata.toc} file in a GitHub repository, colleagues and clients install and update a tool by pasting one \texttt{net install} line. Versioning the repository gives every user a known release to pin to or upgrade from.\marginnote{Adopt semantic versioning for the \texttt{.pkg}. Raise the major number only when you break an existing call, the minor number for backward-compatible features, and the patch number for fixes. A user who ran \texttt{net install ..., from(...)} at v1.2 then knows a jump to v2.0 may need their do-files revised, while v1.3 will not.} All of that assumes the machine can reach GitHub, which is not true in every office. For machines with no internet access, \texttt{scrapessc}\index{scrapessc@\texttt{scrapessc}} builds a local catalog of SSC package manifests on a connected machine, so an analyst on an air-gapped machine can still search for community-contributed packages, though installing one means bringing its files over from a connected machine.
+A personal fix becomes the team standard only when colleagues can install it. With a \texttt{.pkg} file and a \texttt{stata.toc} file in a GitHub repository, colleagues and clients install and update a tool by pasting one \texttt{net install} line. Versioning the repository gives every user a known release to pin to or upgrade from.\marginnote{Adopt semantic versioning for the \texttt{.pkg}. Raise the major number only when you break an existing call, the minor number for backward-compatible features, and the patch number for fixes. A user who ran \texttt{net install ..., from(...)} at v1.2 then knows a jump to v2.0 may need their do-files revised, while v1.3 will not.} All of that assumes the machine can reach GitHub, which is not true in every office. For machines with no internet access, \texttt{scrapessc}\index{scrapessc@\texttt{scrapessc}} builds a local catalog of SSC package metadata, read from each package's \texttt{.pkg} file, on a connected machine, so an analyst on an air-gapped machine can still search for community-contributed packages, though installing one means bringing its files over from a connected machine.
 
-Two small text files do the distributing. The \texttt{stata.toc} file is the table of contents Stata reads first, and it lists the packages a repository offers. The \texttt{.pkg} file is the manifest for one package, with a title line, a distribution date, and an \texttt{f} line for each file to copy. Stata reads both when a colleague runs \texttt{net install}:
+Two small text files do the distributing. The \texttt{stata.toc} file is the table of contents Stata reads first, and it lists the packages a repository offers. The \texttt{.pkg} file describes one package, with a title line, a distribution date, and an \texttt{f} line for each file to copy. Stata reads both when a colleague runs \texttt{net install}:
 \par
-\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 * --- stata.toc ---
@@ -187,11 +185,11 @@ Here we put the pieces of the previous sections (the \texttt{.ado} skeleton, the
   \node[annot, above=0.5mm of trip] {check the checks};
   \node[annot, below=0.5mm of pkg] {distribute};
 \end{tikzpicture}
-\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, checked with a test battery, and pinned with a version line. The two manifest files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps. In \texttt{code} mode, \texttt{tripcheck} checks the battery itself: it plants one fault at a time in a copy of the \texttt{.ado} file and records whether a test fails.}
+\caption[The hardening path from script to installable tool]{The hardening path from a pasted block to a shared command. The block is generalized into an \texttt{.ado} file with a \texttt{syntax} line, documented with a help file, checked with a test battery, and pinned with a version line. The \texttt{.pkg} and \texttt{stata.toc} files then distribute the command, and a colleague installs it with one \texttt{net install} line. The seven-row checklist audits these steps. In \texttt{code} mode, \texttt{tripcheck} checks the battery itself: it plants one fault at a time in a copy of the \texttt{.ado} file and records whether a test fails.}
 \label{fig:ch15-viz-harden}
 \end{figure*}
 
-The checklist names what a maintainer should give users, and \texttt{rateshrink} supplies all of it. The package includes a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so readers learn \texttt{rateshrink} by pasting the example instead of reading source code. The \texttt{.ado} header opens with a \emph{version line}, \texttt{*! version 0.1.3  09dec2026}, which identifies the package release. This comment is distinct from the executable \texttt{version} statement, which selects Stata's language rules. The package's GitHub repository also includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose twelve blocks assert that each shrunken rate lies between the unit's raw rate and the mean rate, that reliability rises with the denominator, that the command reproduces values computed outside Stata, and that an unsupported combination of options exits with an error rather than a wrong answer. The \emph{\texttt{.pkg} and \texttt{stata.toc}} manifests tell \texttt{net install} which files to copy. A \emph{README} says what the command does, when to use it, and where the method comes from. The \emph{install URL} is a raw GitHub folder that a colleague pastes once. The seventh row, a \emph{semantic version}, is easy to postpone, but without it users cannot tell what an upgrade will change until they install it.\marginnote[-45mm]{The version string \texttt{0.1.3} is a promise in three numbers \parencite{prestonwerner2013semver}. The leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} began rejecting \texttt{ci(0)}, which had silently meant \enquote{no interval}, it moved from 0.1.1 to 0.1.2, which the leading zero permits, and said why in its changelog.}
+The checklist names what a maintainer should give users, and \texttt{rateshrink} supplies all of it. The package includes a \emph{help file} (\texttt{rateshrink.sthlp}) with a runnable example, so readers learn \texttt{rateshrink} by pasting the example instead of reading source code. The \texttt{.ado} header opens with a \emph{version line}, \texttt{*! version 0.1.3  09dec2026}, which identifies the package release. This comment is distinct from the executable \texttt{version} statement, which selects Stata's language rules. The package's GitHub repository also includes a \emph{test battery} (\texttt{test\_rateshrink.do}) whose twelve blocks assert that each shrunken rate lies between the unit's raw rate and the mean rate, that reliability rises with the denominator, that the command reproduces values computed outside Stata, and that an unsupported combination of options exits with an error rather than a wrong answer. The \emph{\texttt{.pkg} and \texttt{stata.toc}} package files list what \texttt{net install} copies. A \emph{README} says what the command does, when to use it, and where the method comes from. The \emph{install URL} is a raw GitHub folder that a colleague pastes once. The seventh row, a \emph{semantic version}, is easy to postpone, but without it users cannot tell what an upgrade will change until they install it.\marginnote[-45mm]{The version string \texttt{0.1.3} is a promise in three numbers \parencite{prestonwerner2013semver}. The leading zero says the public interface may still change, the middle digit counts backward-compatible features, and the trailing digit counts fixes. When \texttt{rateshrink} began rejecting \texttt{ci(0)}, which had silently meant \enquote{no interval}, it moved from 0.1.1 to 0.1.2, which the leading zero permits, and said why in its changelog.}
 
 \begin{table*}[htbp]
 \centering
@@ -199,17 +197,17 @@ The checklist names what a maintainer should give users, and \texttt{rateshrink}
 \label{tab:ch15-viz-checklist}
 \footnotesize
 \begin{tabular}{lll}
-\hline
+\toprule
 Row & Artifact & What to check \\
-\hline
+\midrule
 Help file     & \texttt{rateshrink.sthlp}     & Runnable documented example \\
 Version lines & header + \texttt{version} & Release label; language rules \\
 Test battery  & \texttt{test\_rateshrink.do}  & Fails loudly if math drifts \\
-Manifests     & \texttt{.pkg} + \texttt{.toc} & \texttt{net install} copies files \\
+Package files & \texttt{.pkg} + \texttt{.toc} & \texttt{net install} copies files \\
 README        & method + limits              & When to use, where it stops \\
 Install URL   & raw GitHub folder            & One paste to install \\
 Semantic ver. & \texttt{major.minor.patch}    & What a version jump means \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -332,17 +330,17 @@ The Mata line is the one to decode: \texttt{st\_data(., "x")} copies the variabl
 The \texttt{timer list} output settles the argument. The timings in Table~\ref{tab:matabench} come from a recorded run of \texttt{ch15\_bench.do} on simulated data, with Stata held to one processor core, as in Stata/SE.
 
 \begin{table*}[htbp]
-\centering
+\centering\footnotesize
 \caption[Three ways to build one variable on one million rows]{Wall-clock seconds to compute \texttt{x\textasciicircum 2} on one million simulated rows in three ways. Vectorized \texttt{gen} and the Mata column both take about two hundredths of a second or less. The explicit loop takes about fifty-five times as long as \texttt{gen}, so the row-at-a-time loop is the method to reach for last. Times come from Stata's \texttt{timer} on an Apple-silicon Mac with one processor core, as in Stata/SE. Built by \texttt{ch15\_bench.do}.}
 \label{tab:matabench}
 \begin{tabular}{lr}
-\hline
+\toprule
 Method                       & Seconds \\
-\hline
+\midrule
 Vectorized \texttt{gen}      & 0.020 \\
 Mata matrix column           & 0.013 \\
 Explicit \texttt{forvalues}  & 1.098 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -376,8 +374,8 @@ Data archives worked out the answer decades ago, and we can borrow it.\marginnot
 \node[stage, text width=2.4cm] (v2) at (14.4,1.4) {a change comes\\back as version 2,\\naming its parent};
 \node[io] (arc) at (14.4,-1.4) {\texttt{verify}, then\\the archive\\(Section~\ref{sec:archive})};
 \draw[flow] (file) -- (big);
-\draw[flow] (big) |- node[pos=0.75, above] {\scriptsize no} (full);
-\draw[flow] (big) -- node[above] {\scriptsize yes} (lean);
+\draw[flow] (big) |- node[annot, pos=0.75, above] {no} (full);
+\draw[flow] (big) -- node[annot, above] {yes} (lean);
 \draw[flow] (big) |- node[pos=0.28, left, align=right, font=\scriptsize] {data shared\\another way} (nod);
 \draw[flow] (full) -| (team);
 \draw[flow] (lean) -- (team);
@@ -393,7 +391,6 @@ Data archives worked out the answer decades ago, and we can borrow it.\marginnot
 \subsection{A worked example with one extract in three languages}\label{sec:deposit-example}
 We work through a full handoff with an extract of \texttt{nlsw88}, and you can run every line yourself. The extract needs the kind of documentation a real survey file has, so we first store the wording of two questions in characteristics, attach a note to the wage variable, and mark some of the missing union answers as \enquote{Don't know}. That last step is for illustration only. It gives the file a labeled missing code, which real survey files usually have. The deposit itself is the final command:\marginnote{We name the folder in the \texttt{to()} option, and we suggest you do the same in a project do-file. Without \texttt{to()}, the deposit is written to the working directory. It is never written beside the source file, so a cleaned-data folder that other do-files read stays as it was.}
 \par
-\needspace{11\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse nlsw88, clear
@@ -463,7 +460,6 @@ nlsw88_deposit/
 
 Now take the R colleague's seat. They have the folder and R, and they have never installed \texttt{datadeposit}. The setup script needs only base R, and the last line below uses the \texttt{haven} package to show the labels. With R working in the deposit folder, they run the setup script and ask for the things a plain export would have lost:
 \par
-\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 source("setup/nlsw88_setup.R")        # creates the data frame nlsw88
@@ -493,10 +489,9 @@ df.attrs["datadeposit"]["questions"]["union"]
 df.attrs["variable_value_labels"]["union"]
 \end{verbatim}
 }
-The third line returns the wording of the union question, and the fourth returns \texttt{\{0: 'Nonunion', 1: 'Union', '.d': "Don't know"\}}. The program officer needs no script at all, because \texttt{nlsw88.csv} and \texttt{nlsw88\_codebook.xlsx} open in Excel. The R and Python lines are in the companion files \texttt{ch15\_deposit.R} and \texttt{ch15\_deposit.py}. Each runs from inside the deposit folder, and \texttt{ch15\_deposit.do} runs both there after it writes the deposit.
+The third line returns the wording of the union question, and the fourth returns \texttt{\{0: \textquotesingle Nonunion\textquotesingle, 1: \textquotesingle Union\textquotesingle, \textquotesingle .d\textquotesingle: "Don\textquotesingle t know"\}}. The program officer needs no script at all, because \texttt{nlsw88.csv} and \texttt{nlsw88\_codebook.xlsx} open in Excel. The R and Python lines are in the companion files \texttt{ch15\_deposit.R} and \texttt{ch15\_deposit.py}. Each runs from inside the deposit folder, and \texttt{ch15\_deposit.do} runs both there after it writes the deposit.
 
 \subsection{When a colleague changes the data}\label{sec:deposit-versions}
-\enlargethispage{2\baselineskip}
 Sooner or later, a colleague fixes something in a deposit and wants to send it back. We suggest you treat a deposit as a snapshot and never edit it, for the reason archives give: anyone who already ran an analysis on version~1 must be able to get version~1 again. A change therefore goes into a new deposit that names the old one as its parent. In Stata, the exchange takes three lines:
 \par
 {\footnotesize
@@ -510,8 +505,8 @@ datadeposit, changes("Wages above 40 dollars an hour set to missing")
 
 A deposit multiplies storage, because the full form writes the data three times. Before writing anything, \texttt{datadeposit} estimates file sizes and stops if any file would pass 5 GB. The \texttt{lean} option then keeps the Stata file and one csv, and \texttt{onlarge(lean)} makes this switch automatic, which suits a deposit written in the last line of a do-file whose data grow month by month. \texttt{datadeposit} also reads more than Stata datasets. Point the \texttt{files()} or \texttt{folder()} option at text or Excel files, and \texttt{datadeposit} identifies each file's type by its contents. A pipe-delimited export named \texttt{.txt} deposits correctly, a column of ZIP codes keeps its leading zeros, and a file that is not a table is refused with the reason.
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{datadeposit}]
-\textbf{Integrated command:} \texttt{datadeposit}\index{datadeposit@\texttt{datadeposit}} writes an archive-style folder from the data in memory, from named files, or from every data file in a folder. The folder contains the data in csv, \texttt{.dta}, and \texttt{.rds} files, a codebook in Markdown, Excel, and DDI form, and setup scripts that rebuild the labeled data in Stata, R, and Python. Subcommands load a deposit (\texttt{use}), check one (\texttt{verify}), write the documentation without the data (\texttt{codebook}), and apply labels edited in Excel (\texttt{apply}). \texttt{datadeposit} needs Stata~16 or later and no other community-contributed commands.
+\begin{kaobox}[frametitle=Package Integration: \texttt{datadeposit}, nobreak=false]
+\textbf{Integrated command:} \texttt{datadeposit}\index{datadeposit@\texttt{datadeposit}} writes an archive-style folder from the data in memory, from named files, or from every data file in a folder. The folder contains the data in csv, \texttt{.dta}, and \texttt{.rds} files, a codebook in Markdown, Excel, and DDI form, and setup scripts that rebuild the labeled data in Stata, R, and Python. Subcommands load a deposit (\texttt{use}), check one (\texttt{verify}), write the documentation without the data (\texttt{codebook}), and apply labels edited in Excel (\texttt{apply}). \texttt{datadeposit} needs Stata~16 or later and no other community-contributed commands. The same repository contains the R and Python packages, and its README gives the install line for each. The Stata package installs from GitHub:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -520,7 +515,6 @@ net install datadeposit, ///
     from("`gh'/datadeposit/main/") replace force
 \end{verbatim}
 }
-The same repository contains the R and Python packages, and its README gives the install line for each.
 \end{kaobox}
 
 A deposit and the replication archive of the next section do different jobs, and a finished project needs both. The deposit makes one analysis file usable by people without your software, while the archive preserves the whole project, raw data and code included, so that the work can be rebuilt. The deposit folder is a natural item to place inside the archive, and it fills the portable-data row of the manifest below with contents a reader in any language can use.
@@ -528,16 +522,16 @@ A deposit and the replication archive of the next section do different jobs, and
 \section{A replication archive that lasts beyond the engagement}\label{sec:archive}
 Years after the engagement ends, someone will ask how a number in the final report was computed. A workflow that cannot be rerun then has failed replicability, the first principle this book asks of every analysis.\marginnote{\textcite{king1995replication} argued for the replication standard in social science long before it was routine. Under this standard, a study should share enough for others to reproduce every reported number. \textcite{stodden2018reproducibility} later studied articles in \emph{Science} published under a policy asking authors to share data and code, and they could obtain the materials for 44~percent and reproduce the findings for 26~percent.} We suggest building the replication archive in two tiers. The canonical copy goes on a repository such as openICPSR\index{openICPSR} \parencite{openicpsr}, which gives the archive a permanent DOI, versioning, and longevity. A convenience mirror goes on GitHub, where one \texttt{use} command pointed at a file's raw URL loads the data without a login.\marginnote{Cite the openICPSR DOI in the paper, because the DOI is designed to resolve permanently and freezes an exact version. A GitHub raw URL can move or vanish, so never cite it as the archival record.} The canonical copy is for permanence and citation, and the mirror is for the colleague who just wants to run the code today.
 
-We organize the archive around a manifest, a list of everything it contains, so a stranger can check item by item that nothing is missing. The manifest below\index{replication archive} draws its examples from this book's own materials, and it doubles as a checklist: every row names an item, points to where the book demonstrated it, and says why a replicator needs it.
+We organize the archive around a manifest, a list of everything it contains, so a stranger can check item by item that nothing is missing. This archive manifest lists items across the whole project, while the \texttt{MANIFEST.json} of a data deposit lists only the files and hashes inside one deposit folder. The manifest below\index{replication archive} draws its examples from this book's own materials, and it doubles as a checklist: every row names an item, points to where the book demonstrated it, and says why a replicator needs it.
 
 \begin{table*}[htbp]
-\centering
+\centering\footnotesize
 \caption[A replication-archive manifest]{A replication-archive manifest, with an example of each item from this book's materials. Each row gives an item a stranger needs to reproduce the work without asking, the chapter or command that demonstrates it, and the reason it belongs in the archive.}
 \label{tab:manifest}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
-\hline
+\toprule
 Item & Example & What a stranger cannot do without it \\
-\hline
+\midrule
 Raw data          & QCEW CSVs (Ch.~\ref{ch:apis})  & Start from the unedited source rather than from your cleaned copy \\
 Cleaning code     & \texttt{ch03\_*.do}  & See how the raw files became the analytic file \\
 Analysis code     & \texttt{ch07\_trust.do} & Rebuild the tables and figures the report shows \\
@@ -547,7 +541,7 @@ Shared tools      & \texttt{dsload.ado}  & Run the custom commands your do-files
 Environment note  & \texttt{version 16} & Match the Stata and package state that produced the numbers \\
 Read-me           & \texttt{00\_control.do} & Know which file to run first, and in what order \\
 DOI record        & openICPSR            & Cite the archive, and find it again in five years \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 

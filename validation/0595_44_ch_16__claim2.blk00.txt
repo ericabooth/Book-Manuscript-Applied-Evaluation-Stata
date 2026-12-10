@@ -1,0 +1,13 @@
+* 4. WRAP: webdoc2 assembles the one page
+wdinit "$portal/index", replace
+wputh1 Q3 Site Outcomes
+wput   Rebuilt from the analysis on $S_DATE.
+wputh2 Interactive dashboard
+wdiframe "charts/dashboard.html", height(640)
+wputh2 Uninsured by state
+wdiframe "charts/geo_uninsured.html", height(600)
+wputh2 Completion by county (offline map)
+wdiframe "charts/county_map.html", height(680)
+webdoc put <hr>
+wput Version $version, built $S_DATE.
+webdoc close

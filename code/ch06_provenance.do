@@ -13,7 +13,7 @@ local home "`c(pwd)'"
 
 * ---- 0. setup: three annual releases, three formats, one renamed column -----
 * Run this part to follow the chapter.  It changes to a scratch folder in
-* Stata's temporary directory (so nothing lands in the book tree), simulates
+* Stata's temporary directory (so nothing is written to the book tree), simulates
 * the three releases in drop/, and writes the rename map renames.csv.
 local work "`c(tmpdir)'/ch06_provenance"
 capture mkdir "`work'"

@@ -4,7 +4,7 @@
 * (b) the ledger: each number as the prose states it, checked against (a)
 * (c) the report reads its numbers from a file Stata writes
 * (d) references: each claimed title checked against its DOI's record
-* Data: nlsw88, shipped with Stata. Part (d) needs internet access and skips
+* Data: nlsw88, installed with Stata. Part (d) needs internet access and skips
 * itself, with a message, when the DOI service cannot be reached.
 *==============================================================================*
 version 16                     // written for Stata 16 or newer

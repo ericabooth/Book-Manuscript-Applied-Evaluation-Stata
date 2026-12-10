@@ -1,7 +1,7 @@
 *==============================================================================*
 * ch01_reach.do  --  Chapter 1: the embedded evaluator
 * Runs the chapter's three code blocks in reading order:
-*   1. the compact codebook of nlsw88 (ships with Stata);
+*   1. the compact codebook of nlsw88 (installed with Stata);
 *   2. the opening rural-reach exhibit from SIMULATED enrollment (seed
 *      20260704): for five host sites, a committed target rural share and an
 *      observed share, drawn side by side. This is the concrete Monday
@@ -60,11 +60,12 @@ graph bar (asis) target observed, ///
     over(site, label(labsize(small))) ///
     bar(1, color(gs10)) bar(2, color(navy)) ///
     blabel(bar, format(%3.0f)) ///
+    ytitle("Percent of enrollees who are rural") ///
     legend(order(1 "Target" 2 "Observed")) ///
     title("Rural enrollment share by site (simulated)", ///
         size(medium)) ///
     note("Simulated data, seed 20260704.", ///
-        size(vsmall)) ///
+        size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch01_reach.png", ///
     replace width(2400)

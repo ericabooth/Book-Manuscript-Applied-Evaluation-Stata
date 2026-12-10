@@ -8,12 +8,16 @@ This book draws on earlier work on Stata workflows. In 2009, J.\ Scott Long wrot
 
 What has changed since 2009 is the job around the workflow. Long could reasonably assume the dataset had arrived. Today the dataset is an API endpoint\marginnote{An API endpoint is a web address that returns data on request.}, a website with no download button, or a survey still in the field, and the data will be refreshed twice by the time a report goes out. Long could also assume the deliverable was a paper or a report, while our clients open spreadsheets, dashboards, and portals and ask an AI assistant to summarize whatever we send. We take Long's foundations as settled and add the stages an embedded evaluator needs and he did not: getting the data, combining public sources with a program's own records into files that update as the data are refreshed, choosing a level of rigor that fits the claim, and delivering products a partner can use without us in the room.
 
+
+\section{Who this book is for and the workweek it describes}
+% Figure 1.1 follows the heading: placed before it, the section float barrier
+% flushed it and ended the chapter opening page early (2026-12-10).
 \begin{figure*}
 \centering
 \begin{tikzpicture}[node distance=0.55cm and 0.9cm]
   \node[stage] (get)  {Get the data};
   \node[stage, right=of get]   (evi) {Turn it into evidence};
-  \node[stage, right=of evi]   (com) {Communicate it};
+  \node[stage, right=of evi, text width=2.1cm] (com) {Communicate it};
   \node[stage, right=of com]   (sus) {Sustain it};
   \node[stage, left=of get]    (set) {Set up};
   \draw[flow] (set) -- (get);
@@ -30,8 +34,6 @@ What has changed since 2009 is the job around the workflow. Long could reasonabl
 \caption[The embedded evaluator's pipeline]{The pipeline this book follows, with the chapters for the stages of the work. Work flows left to right: you set up a project, get the data (from APIs, scraped files, and surveys), turn the data into evidence, communicate the evidence, and sustain the work for the next cycle. Each later chapter supplies the tools for one stage.}
 \label{fig:pipeline}
 \end{figure*}
-
-\section{Who this book is for and the workweek it describes}
 The embedded evaluator\index{embedded evaluation} sits inside or beside a program rather than auditing it from a distance. Being that close gives you context: you see how the program runs while it runs, and you sit in the meetings where operational decisions get made. It also means the work arrives on the program's schedule, in the program's formats, and under the program's political pressures. We chose every method in this book to work under those constraints on a real deadline. We assume a small team, standard Stata licenses without the multi-processor edition, data that are often protected by law or agreement, and funders who read the first page and skim the rest.\marginnote{We target Stata/SE, which caps you at 32{,}767 variables, and never assume Stata/MP (type the \texttt{about} command to see your edition and version). Stata/MP runs some commands faster in parallel, but we do not tune for it. Stata/BE (formerly IC) has every command and function we use and runs most examples, although its limit of 2{,}048 variables bites on wide survey exports.}
 
 When you consider a new tool, those constraints are the test it has to pass. A method that needs a cluster, a data-science team, or a week of runtime is not a method you can use on a Thursday-to-Monday clock. That is why we order the chapters by when the work happens (Figure~\ref{fig:pipeline}), not as a statistics syllabus would. The constraints also shape how you handle a request the hour it arrives: on a four-day clock, scoping time is scarcer than computing time, and Section~\ref{sec:ch01-sc-scoping} gives you a routine for spending it well.
@@ -49,21 +51,21 @@ A principle you cannot test is a slogan. To keep these four from becoming slogan
 \caption[The four principles, with pass/fail tests]{The four principles, with a one-sentence test to run on your own project and the chapter in which you learn to pass the test. If your workflow fails a row, reopen the chapter in the right column.}
 \label{tab:principles}
 \begin{tabular}{@{}p{2.0cm}p{8.4cm}p{4.6cm}@{}}
-\hline
+\toprule
 \textbf{Principle} & \textbf{Pass/fail test} & \textbf{Where you learn to pass it} \\
-\hline
+\midrule
 Replicable & Cloned into an empty folder on a fresh machine, it rebuilds every number with one command. & Chapter~\ref{ch:workshop}, \emph{Setting up a project that survives deadlines} \\
 Extensible & The next program year or client fits by changing a parameter, with no script copied. & Chapter~\ref{ch:panels}, \emph{Building longitudinal data you can trust} \\
 Accessible & A funder with no license or statistics degree can open the result and read it. & Chapter~\ref{ch:graphs}, \emph{Graphing for busy readers} \\
 Actionable & It names a next step in the units staff plan in: students, dollars, points. & Chapter~\ref{ch:claims}, \emph{From differences to defensible claims} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
 \section{Working with partners, handling pressure, and reporting bad news}\label{sec:literacy}
-Embedded evaluation runs on trust, and trust is easiest to keep when the ground rules pre-date the findings. For the day a program manager asks you to soften a null result, we build protections in turn: a written agreement dated ahead of unblinding, a plain way to deliver a number nobody wanted, and a short set of questions every finding must pass before it leaves your desk. Program managers hope for good news, and this hope can turn into quiet pressure to move a baseline or explain away a disappointing result. You defend against this pressure by procedure. Agree in writing on data ownership, primary outcomes, and success thresholds while the data are still blinded, and treat a pre-registered analysis plan\index{pre-registered analysis plan} (Section~\ref{sec:prereg}) as a document to point to when the pressure comes.\sidenote{The phrase \enquote{garden of forking paths}, borrowed from a Borges story, entered statistics by way of \textcite{gelman2013forking}. Even with no cheating, analysts who would have made different choices had the data looked different are implicitly running many tests. A plan written down before unblinding closes the garden gate.} None of this requires distrusting your partners. The written steps protect the relationship from the incentives around it.
+Embedded evaluation runs on trust, and trust is easiest to keep when the ground rules predate the findings. For the day a program manager asks you to soften a null result, we build protections in turn: a written agreement dated ahead of unblinding, a plain way to deliver a number nobody wanted, and a short set of questions every finding must pass before it leaves your desk. Program managers hope for good news, and this hope can turn into quiet pressure to move a baseline or explain away a disappointing result. You defend against this pressure by procedure. Agree in writing on data ownership, primary outcomes, and success thresholds while the data are still blinded, and treat a pre-registered analysis plan\index{pre-registered analysis plan} (Section~\ref{sec:prereg}) as a document to point to when the pressure comes.\sidenote{The phrase \enquote{garden of forking paths}, borrowed from a Borges story, entered statistics by way of \textcite{gelman2013forking}. Even with no cheating, analysts who would have made different choices had the data looked different are implicitly running many tests. A plan written down before unblinding closes the garden gate.} None of this requires distrusting your partners. The written steps protect the relationship from the incentives around it.
 
-You can turn the analysis provisions of that agreement into a plan written before you inspect the outcomes. While outcome data are still blinded, you write down in a dated file the primary outcome, the comparison, the model, and the threshold that will count as success. To pre-register the plan, deposit the dated file in a registry or another agreed repository that preserves the original and records later amendments.\marginnote{Public registries that accept evaluation plans include OSF Registries (\texttt{osf.io/registries}) for any discipline, the AEA RCT Registry (\texttt{socialscienceregistry.org}) for randomized trials in the social sciences, and the Registry of Efficacy and Effectiveness Studies (\texttt{sreereg.icpsr.umich.edu}) for education studies.} A private file you can overwrite is a planning document but does not provide the same independent record. The plan does not forbid you from looking at anything else. It only marks which analysis was the one you promised to report, so that a null result on the primary outcome cannot be quietly demoted in favor of a subgroup that happened to shine. When a program manager later asks whether you could \enquote{just check} a different cut, the plan lets you say yes to the exploration and still report the pre-specified test as the headline.
+You can turn the analysis provisions of that agreement into a plan written before you inspect the outcomes. While outcome data are still blinded, you write down in a dated file the primary outcome, the comparison, the model, and the threshold that will count as success. To pre-register the plan, deposit the dated file in a registry or another agreed repository that preserves the original and records later amendments.\marginnote{Public registries that accept evaluation plans include OSF Registries (\texttt{osf.io/registries}) for any discipline, the American Economic Association's RCT Registry (\texttt{socialscienceregistry.org}) for randomized trials in the social sciences, and the Registry of Efficacy and Effectiveness Studies (\texttt{sreereg.icpsr.umich.edu}) for education studies.} A private file you can overwrite is a planning document but does not provide the same independent record. The plan does not forbid you from looking at anything else. It only marks which analysis was the one you promised to report, so that a null result on the primary outcome cannot be quietly demoted in favor of a subgroup that happened to shine. When a program manager later asks whether you could \enquote{just check} a different cut, the plan lets you say yes to the exploration and still report the pre-specified test as the headline.
 
 Pressure to soften a finding arrives with a null result, a missed target, or an underperforming site, and those are the times when the pre-registered plan matters most. We suggest you deliver the bad number plainly, in the same units and format you would have used for a good one, and pair it with the next decision it implies rather than an excuse. \marginnote{A missed rural-reach target is a finding to report, and it shows the program where to place next year's host site.}Delivered that way, bad news builds more trust than a string of flattering results, because the funder learns that your good news is worth believing.
 
@@ -96,25 +98,22 @@ wage       2246    967  7.766949  1.004952  40.74659  Hourly wage
 }
 The row for \texttt{wage} shows 2{,}246 observations, 967 distinct values, and a mean near \$7.77 an hour. That mean is credible for 1988 dollars, and at a glance a staffer knows the column is populated and plausible. If you run the compact codebook on the day an export arrives, you catch half-empty columns and miscoded categories well before they reach a funder's table. Stata's built-in commands audit one snapshot, while longitudinal projects need more. For these projects we provide a companion program, \texttt{datadictionary}\index{datadictionary@\texttt{datadictionary}}, which builds a codebook across waves, and Chapter~\ref{ch:surveys} applies the \texttt{datadictionary} command to a survey whose items change between waves.
 
-In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that opened this chapter and trace it through the full workflow, mapping each step to the later chapter where we build it.
-
 Figure~\ref{fig:reach} previews the Monday exhibit using simulated enrollment, before any real data arrive. We generate five host sites, give each site a target rural share that the program committed to (sites in more rural catchments promised more) and an observed share, and plot the two shares side by side. Reading across the sites gives the officer an answer to act on. Some sites meet their commitment while others fall short, so the next discussion can focus on why particular sites missed their targets and what changes staff could make to close the gaps. The graph command printed above the figure is the one the do-file runs, so it rebuilds the figure exactly.
 
-\needspace{14\baselineskip}
 The setup lines that enter the targets and observed shares for the five sites are in the companion file \texttt{ch01\_reach.do}\marginnote{\texttt{\$figures} is a folder global. The control file of Chapter~\ref{ch:workshop} defines it, and \texttt{ch01\_reach.do} sets it to a \texttt{figures} folder inside the current folder when it is missing, so run the do-file rather than the block alone.}, and the simulated numbers are set by a fixed seed, so any reader can rebuild an identical exhibit:
 \par
-\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 graph bar (asis) target observed, ///
     over(site, label(labsize(small))) ///
     bar(1, color(gs10)) bar(2, color(navy)) ///
     blabel(bar, format(%3.0f)) ///
+    ytitle("Percent of enrollees who are rural") ///
     legend(order(1 "Target" 2 "Observed")) ///
     title("Rural enrollment share by site (simulated)", ///
         size(medium)) ///
     note("Simulated data, seed 20260704.", ///
-        size(vsmall)) ///
+        size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch01_reach.png", ///
     replace width(2400)
@@ -127,6 +126,8 @@ graph export "$figures/ch01_reach.png", ///
 \caption[Simulated rural reach against target]{Observed versus targeted rural enrollment share across five host sites, on simulated data (seed 20260704). Two sites clear their target and three fall short, with the largest shortfalls at Cedar and Fork. Reach is uneven across nameable sites, which is the pattern the funder's Thursday email asks about. Built by \texttt{ch01\_reach.do}, which also runs the codebook and QCEW examples of this chapter.}
 \label{fig:reach}
 \end{figure*}
+
+In Applied Example~\ref{ae:ch01-funder} we return to the Thursday email that opened this chapter and trace it through the full workflow, mapping each step to the later chapter where we build it.
 
 \index{convertanything@\texttt{convertanything}}%
 \begin{appliedexample}[From a funder's question to a one-page answer]\label{ae:ch01-funder}
@@ -169,7 +170,7 @@ Methodologists have reached the same conclusion from the causal side, and it sha
 \subsection{The profession named these instincts first}\label{sec:ch01-profession-instincts}
 The evaluation profession codified these same instincts before the partnership literature coined a term for them. \textcite{weiss1998evaluation} taught evaluators to write down a program's theory, the claimed chain from activities to outcomes, so that a study can test the link actually in doubt instead of the whole chain at once. \textcite{patton2008utilization} built utilization-focused evaluation\index{utilization-focused evaluation} around a single design question: who will use a finding, and for what decision? You will recognize the accessible and actionable principles at work in that question. \textcite{cousins1992participatory} argued that practitioners involved in producing findings are the ones who use them, an early version of the case for evaluation literacy in Section~\ref{sec:ch01-beyond-verdict}. Improvement science\index{improvement science} \parencite{bryk2015improve} organizes the Plan-Do-Study-Act cycle of Section~\ref{sec:ch01-beyond-verdict} into networked improvement communities, in which programs compare notes across sites and learn faster than any single site could. Improvement science sums up its approach as learning fast to implement well, by asking what works, for whom, and under what conditions.
 
-You are not the first evaluator to feel the tension in this role. The Guiding Principles of the American Evaluation Association (AEA) \parencite{aea2018principles} ask every evaluator for systematic inquiry, competence, integrity, respect for people, and attention to the common good and equity. Those principles draw no line between embedded and external evaluators: the integrity obligations bind you equally whether your desk sits inside the program or across town. Read that way, the written agreements of Section~\ref{sec:literacy} are how an embedded evaluator meets the same independence standard that an external evaluator meets through distance.
+You are not the first evaluator to feel the tension in this role. The Guiding Principles of the American Evaluation Association (AEA; \cite{aea2018principles}) ask every evaluator for systematic inquiry, competence, integrity, respect for people, and attention to the common good and equity. Those principles draw no line between embedded and external evaluators: the integrity obligations bind you equally whether you work inside the program or across town. Read that way, the written agreements of Section~\ref{sec:literacy} are how an embedded evaluator meets the same independence standard that an external evaluator meets through distance.
 
 \subsection{A written charter buys independence back after you trade distance for access}\label{sec:ch01-charter}
 An embedded evaluator gives up physical and reporting distance in exchange for daily access, a trade an external evaluator never makes. Distance is the classic guarantor of independence, so the trade has a cost. \marginnote{An evaluator down the hall shares the program's lunch table, its budget line, and often its supervisor, so proximity costs you the appearance of independence and sometimes the real thing.}The Joint Committee's Program Evaluation Standards \parencite{yarbrough2011standards} address this trade directly under their propriety and accountability standards, which ask that an evaluation's contractual obligations, conflicts of interest, and formal reporting duties be made explicit up front rather than negotiated once findings are in hand. You cannot recreate the distance you gave up, and the standards do not ask you to. They ask for a written record in its place.
@@ -183,14 +184,14 @@ Before the first analysis runs, you and the program agree on a one-page charter 
 \label{tab:ch01-viz-charter}
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
-\hline
+\toprule
 \textbf{Clause} & \textbf{What it fixes in writing} & \textbf{Pressure it defuses} \\
-\hline
+\midrule
 Data \& access & Who owns the data and who may see them before they are final. & A late request to re-cut a null before release. \\
 Primary outcome & Which outcome is primary and the threshold that counts as success. & Demoting a null in favor of a subgroup that happened to shine. \\
 Review \& release & Who reviews a draft and who releases the final number. & Recasting your release of a bad number as insubordination. \\
 Escalation & The path to follow when the two sides read a result differently. & A disagreement litigated only after the findings are in. \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -218,7 +219,7 @@ For an embedded evaluator, a shared logic model does a job that a diagram drawn 
   \node[substep, left=1.4cm of var, text width=2.6cm] (thr) {Threshold agreed\\in advance:\\observed $\geq$ target};
   \draw[flow, draw=vizRule] (var) -- (thr);
 \end{tikzpicture}
-\caption[A logic model wired to a variable and a threshold]{A logic model wired to a named column and an agreed threshold. Read left to right: inputs feed activities, activities produce outputs, and outputs are meant to move the outcome. The heavy arrow labeled \enquote{link in doubt} marks the one link a study tests. Below the outcome cell are the named column in the enrollment export and the success threshold agreed by evaluator and program before the data were unblinded. With both in place, the evaluator knows which number to produce and program staff know which result would change their minds.}
+\caption[A logic model wired to a variable and a threshold]{A logic model wired to a named column and an agreed threshold. Read the top row left to right: inputs feed activities, activities produce outputs, and outputs are meant to move the outcome. The heavy arrow labeled \enquote{link in doubt} marks the one link a study tests. Below the outcome cell is the named column in the enrollment export, and to its left is the success threshold that evaluator and program agreed before the data were unblinded. With both in place, the evaluator knows which number to produce and program staff know which result would change their minds.}
 \label{fig:ch01-viz-logic}
 \end{figure*}
 
@@ -233,22 +234,21 @@ You will work with a handful of public datasets throughout this book, among them
 \caption[The book's downloadable datasets]{The datasets you download. All six are public, and the last column gives the route to the data. Appendix~\ref{app:setup} gives the full setup for the ACS, the one dataset that needs a free key.}
 \label{tab:data}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
-\hline
+\toprule
 \textbf{Dataset} & \textbf{What it is} & \textbf{Unit} & \textbf{How to get it} \\
-\hline
+\midrule
 BLS QCEW & County employment and wages, quarterly & County-quarter & \texttt{import delimited} a URL (no API key needed) \\
 County Health Rankings & Health and social measures, annual & County-year & \texttt{copy} a URL (no API key needed) \\
 Texas STAAR and TAPR & School test results, 2012--2025 & School-year & scraped TAPR files (Ch.~\ref{ch:noapi}) or the extract in the companion code (App.~\ref{app:walkthroughs}); neither needs an API key \\
 CDC PRAMS & Maternal-health indicators & State & Excel workbooks (no API key needed) \\
 ACS (Census) & Income, poverty, insurance & Any geography & \texttt{getcensus} with a free API key \\
 BLS LAUS & Unemployment rates, monthly & State- or county-month & \texttt{webapi} a URL (no API key needed) \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
 The book's code installs and runs from the companion \texttt{code/} folder.\marginnote{Run \texttt{01\_install.do} once to fetch the packages this book uses, then \texttt{00\_control.do} to set your paths (Chapter~\ref{ch:workshop}).} As a first example, here is the full recipe for one real number, the average private-sector weekly wage in Austin's county. The recipe takes four commands and does not need an API key:
 \par
-\needspace{6\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local url "https://data.bls.gov/cew/data/api"
@@ -282,12 +282,12 @@ Part~IV rests on a single idea: every deliverable in this book has to serve thre
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
 \item \emph{Try it on your own data.} Run the \texttt{codebook, compact} command on an export from your regular work. Read the row for one variable you thought was complete, and confirm that its observation count matches the number of observations in the dataset, so that any missing values turn up before you build a number on that variable.
-\item Before you run anything, predict how many distinct values \texttt{wage} contains in Stata's \texttt{nlsw88} sample. Then load the data with \texttt{sysuse nlsw88, clear}, run \texttt{codebook, compact}, and compare your guess with the \texttt{Unique} column in the output.
+\item Before you run anything, predict how many distinct values \texttt{tenure} (years in the current job) contains in Stata's \texttt{nlsw88} sample. Then load the data with \texttt{sysuse nlsw88, clear}, run \texttt{codebook, compact}, and compare your guess with the \texttt{Unique} column in the output. Compare the \texttt{Obs} column for \texttt{tenure} with the 2{,}246 observations of \texttt{wage} as well, and explain the gap.
 \item Rerun the BLS QCEW block from this chapter for two other Texas counties by swapping the \texttt{48453} FIPS code for another county's (the Census county list supplies the codes; Harris is \texttt{48201}, El Paso \texttt{48141}). Confirm each run prints one average weekly wage, and note which county pays the most.
 \item Attach a value label to a variable but leave its highest code unlabeled, then run \texttt{codebook, problems}. Confirm that the report lists the variable as incompletely labeled, so you learn to catch a miscoded category before it appears in a chart. Then run \texttt{labelbook, problems} and notice that it reports no potential problems: it audits the labels themselves, not the codes your data use.
 \item Take one workflow you already maintain and grade it against the four principles in Table~\ref{tab:principles}. Name the single row it most clearly fails, and write the one concrete change that would let it pass.
 \item Write a half-page researcher-practitioner map for your own role: name the intended users of your next deliverable and the decision they face, the problem of practice your work is organized around, and the one logic-model link your next analysis will test. Section~\ref{sec:ch01-rpp} names the literature behind each part.
-\item\label{ex:ch01-charter} Draft the four clauses of a one-page charter (Section~\ref{sec:ch01-charter}) for a project you are on now: who owns and may pre-view the data, which outcome is primary and what counts as its success threshold, who reviews the draft and who releases the final number, and the escalation path for a disagreement. Then mark the clause that would have been hardest to keep had you written it after seeing the results.
+\item\label{ex:ch01-charter} Draft the four clauses of a one-page charter (Section~\ref{sec:ch01-charter}) for a project you are on now: who owns the data and who may see them before they are final, which outcome is primary and what counts as its success threshold, who reviews the draft and who releases the final number, and the escalation path for a disagreement. Then mark the clause that would have been hardest to keep had you written it after seeing the results.
 \item Take the most recent data request you received (or invent one) and write the four-line scoping note of Section~\ref{sec:ch01-sc-scoping}: the decision the answer feeds, who makes it, when it is made, and what counts as good enough. Then mark the smallest complete answer you could deliver, and note what could move to an appendix.
 \end{enumerate}
 

@@ -171,13 +171,39 @@
 %    paragraph skip above and below beyond a small fixed gap.
 \makeatletter
 \preto{\@verbatim}{\topsep=6pt plus 1pt minus 1pt \partopsep=0pt \parskip=0pt}
+% 3a. Page breaks in code blocks (2026-12-09): a block of up to \vbShortMax
+%     lines never splits; a longer block keeps at least \vbKeep lines on each
+%     side of a page break; and the lead-in line above a block stays with it.
+%     Each block's line count is written to the .aux file and read on the next
+%     run, which the three-pass build already provides.
+\newcount\vb@line \newcount\vb@total \newcount\vb@block
+\def\vbShortMax{12}\def\vbKeep{4}
+\def\vb@settotal#1#2{\expandafter\gdef\csname vb@total@#1\endcsname{#2}}
+\def\vb@linepenalty{%
+  \global\advance\vb@line\@ne
+  \ifnum\vb@line<\vb@total
+    \ifnum\vb@total<\numexpr\vbShortMax+1\relax \penalty\@M
+    \else\ifnum\vb@line<\vbKeep\relax \penalty\@M
+    \else\ifnum\vb@line>\numexpr\vb@total-\vbKeep\relax \penalty\@M
+    \else \penalty\interlinepenalty \fi\fi\fi
+  \else \penalty\interlinepenalty \fi}
+\patchcmd{\@verbatim}{\penalty\interlinepenalty}{\vb@linepenalty}{}{\PackageWarningNoLine{preamble}{verbatim page-break patch failed (1)}}
+\patchcmd{\@verbatim}{\penalty\interlinepenalty}{\vb@linepenalty}{}{\PackageWarningNoLine{preamble}{verbatim page-break patch failed (2)}}
+\preto{\@verbatim}{%
+  \global\advance\vb@block\@ne \global\vb@line\z@
+  \@ifundefined{vb@total@\the\vb@block}{\global\vb@total\maxdimen}%
+    {\global\vb@total\csname vb@total@\the\vb@block\endcsname\relax}%
+  \@beginparpenalty\@M}
+\preto{\endverbatim}{\immediate\write\@auxout{\string\vb@settotal{\the\vb@block}{\the\vb@line}}}
 \makeatother
 % 4. Pages end at their natural height. With bottom justification, TeX
 %    stretched the paragraph skip (0.5\baselineskip plus 0.5\baselineskip)
 %    to fill each page, which opened large gaps after code blocks.
 \raggedbottom
+%    A paragraph never leaves its first line alone at the foot of a page: at
+%    9000 TeX still did so on four pages (2026-12-10).
 \widowpenalty=9000
-\clubpenalty=9000
+\clubpenalty=10000
 \AtBeginDocument{\setlength{\parskip}{0.5\baselineskip plus 1pt minus 0.5pt}}
 % 5. Tighter section and subsection headings.
 \RedeclareSectionCommand[beforeskip=-2.6ex plus -0.6ex minus -0.2ex,afterskip=1.0ex plus 0.2ex]{section}
@@ -224,17 +250,83 @@
 }
 
 % Index & Glossary
-\makeindex[columns=3, title=Alphabetical Index, intoc]
+\makeindex[columns=2, title=Alphabetical Index, intoc]
+% The index running head matches the mixed-case heads elsewhere (2026-12-09).
+\indexsetup{headers={Alphabetical Index}{Alphabetical Index}}
 \makeglossaries
 
 % Raise float ceiling: added text shifted anchors and jammed the 18-float queue (2026-07-23)
 \extrafloats{100}
 
 % hyphenat (loaded by kao.sty) prints a hyphen when a line breaks at \_ in an
-% inline name (01_-raw/). Keep the break point but print no hyphen (2026-11-27).
+% inline name (01_-raw/). Names do not break at an underscore at all: readers
+% took a line that starts with "_" for a separate token, and a line that ends
+% in "ch13_" for a typo. Without these breaks the book has no overfull line and
+% five looser ones, each reworded (2026-12-10; the 2026-12-09 version broke
+% before the underscore).
 \makeatletter
-\renewcommand{\BreakableUnderscore}{\leavevmode\prw@zbreak\textunderscore\discretionary{}{}{}\prw@zbreak}
+\renewcommand{\BreakableUnderscore}{\leavevmode\nobreak\textunderscore\nobreak}
 \makeatother
+% No page ends with a hyphenated word, so a reader never turns a page in the
+% middle of one (2026-12-10).
+\brokenpenalty=10000
+
+% Chapter titles: kaobook centers the vertical rule in a box \marginparsep
+% wide, and the wide layout sets \marginparsep to 0, so on the Preface and
+% Acknowledgments pages the rule touched the last letter of the title. The rule
+% now sits in a box of the margin layout's width on every page (2026-12-10).
+\newlength{\kaoRuleSep}
+\setlength{\kaoRuleSep}{6.2\hscale}
+\makeatletter
+\RenewDocumentCommand{\chapterstylekao}{}{%
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+	}%
+	\renewcommand\chapterlinesformat[3]{%
+		\vspace{3.5\vscale}%
+		\if@twoside%
+			\Ifthispageodd{%
+				\smash{\makebox[0pt][l]{%
+					\parbox[b]{\textwidth}{\flushright{##3}}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{\marginparwidth}{##2}%
+				}}%
+			}{
+				\smash{\makebox[\textwidth][r]{%
+					\parbox[b]{\marginparwidth}{\flushright{##2}}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{\textwidth}{\flushleft{##3}}%
+				}}%
+			}
+		\else%
+			\smash{\makebox[0pt][l]{%
+				\parbox[b]{\textwidth}{\flushright{##3}}%
+				\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\parbox[b]{\marginparwidth}{##2}%
+			}}%
+		\fi%
+	}%
+	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
+    \setlength{\mtocshift}{-3\vscale}%
+}
+\makeatother
+
+% The table of contents does not list itself (kaobook sets totoc).
+\unsettoc{toc}{totoc}
+% Margin notes stop at the bottom of the text block; kaobook lets them run
+% 0.5cm lower, into the footer area (2026-12-09).
+\marginheightadjustment=0pt
+% Margin notes are set ragged right: justified margin lines stretched badly
+% around URLs and code names that cannot break (2026-12-09).
+\makeatletter
+\renewcommand{\@margin@par}{%
+    \RaggedRight\setlength{\RaggedRightParindent}{0em}\setlength{\parindent}{0em}%
+    \setlength{\parskip}{0.5pc}\frenchspacing\normalfont\footnotesize}
+\makeatother
+% Product names that must not break across lines (2026-12-09).
+\hyphenation{DataTables macOS JavaScript GitHub OpenStreetMap PowerPoint}
+% No hyphenation inside diagram boxes ("defen-sible", "fold-ers").
+\tikzset{every node/.append style={execute at begin node={\hyphenpenalty=10000\relax}}}
 
 % Citations name authors by surname only, even when two authors share one
 % (Roth, Imbens, Lee), so one person never appears in two forms (2026-12-02).

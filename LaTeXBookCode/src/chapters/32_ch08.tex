@@ -45,8 +45,8 @@ Not every question an evaluator gets is about a program. Often the question is a
 The Blinder-Oaxaca decomposition\index{Blinder-Oaxaca decomposition} is the standard tool for this split, and it is old and well understood: \textcite{blinder1973wage} and \textcite{oaxaca1973male} introduced it for wage gaps in the early 1970s. A mean outcome differs between group $A$ and group $B$, and you want to split the difference. For each group, you can see the outcome, the characteristics, and (by regression) what each characteristic is worth in that group. If you knew what each group \emph{would} earn under one common set of returns, the leftover would be the structure term, mixed with whatever you did not measure. So fit a pooled regression to get that common return $\beta^\ast$, and write the gap as
 \[
 \underbrace{\bar Y_A-\bar Y_B}_{\text{total gap}}
-=\underbrace{(\bar X_A-\bar X_B)'\beta^\ast}_{\text{explained (endowments)}}
-+\underbrace{\bar X_A'(\beta_A-\beta^\ast)+\bar X_B'(\beta^\ast-\beta_B)}_{\text{unexplained (structure)}},
+={\underbrace{(\bar X_A-\bar X_B)'\beta^\ast}_{\text{explained (endowments)}}}
++{\underbrace{\bar X_A'(\beta_A-\beta^\ast)+\bar X_B'(\beta^\ast-\beta_B)}_{\text{unexplained (structure)}}},
 \]
 where $\bar Y$ and $\bar X$ are group means, $\beta_A$ and $\beta_B$ are returns within group $A$ and within group $B$, and $\beta^\ast$ is the reference return from a pooled regression \parencite{jann2008oaxaca}. The first term is the gap that would remain if both groups were paid by one set of rules but kept their own characteristics, and the second term is what is left once composition is netted out.\marginnote{The unexplained term is \emph{not} a discrimination estimate: it absorbs every wage-relevant thing you did not measure (school quality, field of study, unrecorded experience). Describe it as \enquote{the gap left after the controls I have,} and do not attach a label to it.}
 
@@ -71,7 +71,9 @@ Draft the claim sentence before the \texttt{oaxaca} call, and give it the shape 
 
 Community-contributed commands run this decomposition and turn it into a figure or a report table, and the box below collects them with their install lines.
 
-\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}},nobreak=false]
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
+\begin{kaobox}[frametitle={Existing tools: \texttt{oaxaca}, \texttt{coefplot}, and \texttt{estout}}]
 \interlinepenalty="FFFF % split the box only between items, never inside one
 \textbf{Use what exists:} Jann's three community-contributed commands on SSC run, draw, and table a Blinder-Oaxaca decomposition in one sitting:
 \begin{itemize}
@@ -81,6 +83,7 @@ Community-contributed commands run this decomposition and turn it into a figure 
 \end{itemize}
 When the outcome is not a mean, the family extends: \texttt{oaxaca\_rif} and \texttt{rifhdreg} (Rios-Avila) decompose \emph{distributional} statistics (a median, a 90/10 ratio) via recentered influence functions, a device that turns a quantile or ratio into a per-person variable an ordinary regression can then decompose. \texttt{mvdcmp} (Powers, Yoshioka, Yun) handles nonlinear models like logit and probit. Reach for those when the gap you care about is in the tails, not the average.
 \end{kaobox}
+\end{figure}
 
 \begin{figure*}[htbp]
 \centering
@@ -89,14 +92,18 @@ When the outcome is not a mean, the family extends: \texttt{oaxaca\_rif} and \te
 \label{fig:ch08-oaxaca}
 \end{figure*}
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-10).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{A working DiD kit for when you need a causal claim}\label{sec:did}
+\let\FloatBarrier\kaoFBsave
 Sometimes a comparison is not enough, even one decomposed characteristic by characteristic, and the question is causal: did this policy \emph{cause} this change, net of what would have happened anyway? For that question, we teach one causal method end to end, difference-in-differences\index{difference-in-differences} (DiD), which we regard as the best first choice because policy rollouts so often supply its ingredients: some units change, others do not, and the timing separates them. In this section, you build a rollout whose true effect you know, watch a one-line two-way fixed-effects regression miss it, recover it with \texttt{csdid}, and show the event-study plot before quoting the headline number. That sequence is your answer when a board member asks how you know the change came from the program.
 
 DiD compares the before-and-after change in treated units with the before-and-after change in untreated units, so that trends common to both groups cancel out. In the simplest case, with two groups and two periods, the DiD estimate is one subtraction of two subtractions:
 \[
 \widehat{\text{DiD}}
-=\underbrace{\big(\bar y^{\,T}_{\text{post}}-\bar y^{\,T}_{\text{pre}}\big)}_{\text{treated change}}
--\underbrace{\big(\bar y^{\,C}_{\text{post}}-\bar y^{\,C}_{\text{pre}}\big)}_{\text{control change}},
+={\underbrace{\big(\bar y^{\,T}_{\text{post}}-\bar y^{\,T}_{\text{pre}}\big)}_{\text{treated change}}}
+-{\underbrace{\big(\bar y^{\,C}_{\text{post}}-\bar y^{\,C}_{\text{pre}}\big)}_{\text{control change}}},
 \]
 where $\bar y^{\,T}$ and $\bar y^{\,C}$ are mean outcomes in treated and control groups, and subscripts mark pre-policy and post-policy periods. If the two groups would have moved together without the policy, the change in the control group estimates the change that would have occurred in the treated group, and subtracting it nets that change out.
 
@@ -216,13 +223,13 @@ Run the sense check on the pair: the estimator that keeps its comparison group c
 \label{tab:did-compare}
 {\footnotesize
 \begin{tabular}{lccc}
-\hline
+\toprule
 Estimator & Estimate & Std.\ err. & vs.\ truth \\
-\hline
+\midrule
 True ATT (by construction) & 4.83 & n/a & n/a \\
 Naive TWFE (\texttt{reghdfe}) & 3.40 & 0.24 & $-1.43$ \\
 Callaway-Sant'Anna (\texttt{csdid}) & 4.62 & 0.28 & $-0.21$ \\
-\hline
+\bottomrule
 \end{tabular}
 }
 \end{table*}
@@ -235,7 +242,7 @@ Plot relative time on the $x$-axis (negative values are pre-treatment) and estim
 
 \subsection{Reading an event study's pre-trend before its headline}
 When you report the aggregated number alone, you hide the shape of the effect, and the credibility of the causal claim depends on that shape. Aggregating \texttt{csdid} by time since treatment, rather than into one number, gives the event study\index{event study}, which we always plot before quoting the headline:
-\par\needspace{6\baselineskip}
+\par
 {\footnotesize
 \begin{verbatim}
 csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
@@ -255,7 +262,7 @@ In \texttt{csdid} 2.0, \texttt{csdid\_plot} draws a quick look and takes no styl
 
 The same estimate then dresses differently for each room. The board gets one sentence in program units: \enquote{the policy raised the outcome by about five units on average, and the effect grew the longer a site had it.} The funder's paragraph keeps that sentence and adds the design in miniature: staggered rollout, comparisons only with never-treated sites, pre-period estimates near zero with the pretest result stated, and the 95~percent interval. The technical appendix keeps everything the other two dropped: the event-study figure, the cohort-by-period estimates, the estimator choice, and the robustness ledger of the next subsection. Each version leaves things out on purpose, which beats diluting one paragraph three ways. The board sentence omits the interval because the board's decision does not turn on it, and the appendix omits the headline sentence because its reader is checking the work and has no decision to make.
 
-Whatever the estimator, an estimate is only as credible as its comparison group. The STAAR example in Appendix~\ref{app:walkthroughs} makes it concrete: a math \enquote{gain} of nearly seven points falls to under two once the baseline reaches back to the pre-pandemic years (2018 to 2022) instead of starting at the 2021 to 2022 pandemic trough.
+Whatever the estimator, an estimate is only as credible as its comparison group. The STAAR example in Appendix~\ref{app:walkthroughs} makes it concrete: a math \enquote{gain} of nearly seven points falls to under two once the baseline widens from the 2021 to 2022 pandemic trough to 2018 through 2022, which adds the pre-pandemic years.
 
 Beyond DiD, an evaluator meets a few adjacent designs, all of which run in Stata. A sharp eligibility cutoff, such as services open only to families below an income line, invites regression discontinuity\index{regression discontinuity} (\texttt{rdrobust}\index{rdrobust@\texttt{rdrobust}}). One treated state or site invites synthetic control\index{synthetic control} (\texttt{synth}\index{synth@\texttt{synth}}), which builds the comparison from a weighted blend of untreated units. Its best-known application compares California after its 1988 tobacco-control program with a blend of states that had no such program, and \textcite{abadie2021synth} reviews when the method works. With a few treated units, synthetic DiD (\texttt{sdid}) applies the same weighting inside a DiD. A single site with no comparison site invites interrupted time series (\texttt{itsa}), which projects the site's own pre-change trend forward. One clinic that added text reminders in month~25, with three years of monthly no-show rates, is the typical case. We stop at DiD by choice, and leave the rest to the quick-reference toolbox of Appendix~\ref{app:causal} and to two specialist texts, Cunningham's \emph{Causal Inference: The Mixtape} and Huntington-Klein's \emph{The Effect}.\marginnote{We cover one design in depth because few applied evaluators have time to work through a chapter for every design.} Figure~\ref{fig:ch08-viz-design} routes each situation to its Stata command, so you can find the right command before reading the manual.
 
@@ -293,7 +300,6 @@ Every comparison in this chapter, causal or descriptive, rests on a choice that 
 
 The \texttt{peerpick}\index{peerpick@\texttt{peerpick}} command keeps the three apart, so you can state each one and vary it one at a time. Install it alongside the other tools. Its example data come with it:\marginnote{Part~(f) of \texttt{ch08\_did.do} runs every \texttt{peerpick}, \texttt{peermatch}, and \texttt{roisim} call in this chapter, including the ones the text quotes without printing, and checks each number reported here. It works in a scratch folder, \texttt{ch08\_peerpick}, in Stata's temporary directory, so the example files are not written to \texttt{code/}.}
 \par
-\needspace{5\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
@@ -303,7 +309,6 @@ net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
 }
 The \texttt{net get} line copies the example data, an example do-file, three test do-files, and an HTML simulator into the current folder. The numbers in this section come from \texttt{peerpick} 0.1.2 (9~November 2026) and the example file released with it. The repository has no release tags, so these lines install the current version, and a later release may print different numbers. The example file contains all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2023 release) and four features of the 2019--23 American Community Survey. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the ten nearest by Mahalanobis distance:
 \par
-\needspace{4\baselineskip}
 {\footnotesize
 \begin{verbatim}
 use tx_counties, clear
@@ -344,7 +349,6 @@ net install peermatch, ///
 }
 The mechanics are quickest to see on the built-in \texttt{auto} data, treating one car as the \enquote{treated} unit and asking which others most resemble it on mileage, price, and weight:
 \par
-\needspace{8\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse auto, clear
@@ -388,7 +392,6 @@ Start a cost-effectiveness or return-on-investment (ROI)\index{return on investm
 \subsection{A worked ROI example, from a point estimate to a distribution}
 Now suppose the policy in the DiD example is a job-training program that we want to price. Assume the effect we just estimated translates to an annual earnings gain per participant, that the program costs a fixed amount per seat, and that the gain persists for several years but is discounted back to today. Here, ROI is net discounted benefits divided by costs. The benefit-cost ratio instead divides gross benefits by costs. To report the ROI with its uncertainty, you draw each uncertain input from a distribution ten thousand times and report the spread:
 \par
-\needspace{10\baselineskip}
 {\footnotesize
 \begin{verbatim}
 clear
@@ -487,7 +490,7 @@ The command reports a median ROI of about 1.48, in line with the hand-coded medi
 \end{figure*}
 
 \section{Subgroups without fishing}\label{sec:prereg}
-Search enough subgroups and one will turn up statistically significant by chance. You guard against that by deciding what to test before you see the data, so a reader can tell a planned subgroup from one you went looking for after the fact. We pre-register\index{pre-registration} the primary outcomes, the covariates, and the planned subgroup analyses in a timestamped, version-controlled document in the project repository,\marginnote{A git commit is a timestamp only you can vouch for. For a stamp a skeptic will accept, register the plan externally: OSF (\texttt{osf.io}) takes a full analysis plan and freezes it, while AsPredicted asks nine short questions and suits a lean evaluation shop that would otherwise register nothing.} and we label anything discovered afterward as exploratory rather than confirmatory. This is the same commitment device that Chapter~\ref{ch:embedded} recommended against political pressure, now pointed at our own analytic temptations.
+Search enough subgroups and one will turn up statistically significant by chance. You guard against that by deciding what to test before you see the data, so a reader can tell a planned subgroup from one you went looking for after the fact. We pre-register\index{pre-registered analysis plan} the primary outcomes, the covariates, and the planned subgroup analyses in a timestamped, version-controlled document in the project repository,\marginnote{A git commit is a timestamp only you can vouch for. For a stamp a skeptic will accept, register the plan externally: OSF (\texttt{osf.io}) takes a full analysis plan and freezes it, while AsPredicted asks nine short questions and suits a lean evaluation shop that would otherwise register nothing.} and we label anything discovered afterward as exploratory rather than confirmatory. This is the same commitment device that Chapter~\ref{ch:embedded} recommended against political pressure, now pointed at our own analytic temptations.
 
 In an embedded shop, the plan is usually a memo, not a registry filing, and a page suffices: the claim sentence from Section~\ref{sec:comparisons} with its blanks still visible, the primary outcome and the units it is measured in, the comparison group and why you chose it, the two or three subgroups with the reason each is worth testing, and the date. Send it to the program director before the outcome data arrive and keep the sent copy.\marginnote{A dated memo in two inboxes is a commitment a skeptical reader can check, and it costs an afternoon where a registry filing can stall for weeks. The registry remains the stronger stamp when the stakes warrant it; the memo is the version a lean shop will actually write.} Together with the robustness ledger of Section~\ref{ch08-sc-ledger}, the memo lets an evaluator say, with documents rather than assurances, that the finding was not fished.
 
@@ -512,7 +515,6 @@ gen double b_shr = rel*b + (1-rel)*`B'
 }
 The run reports a pooled effect of 4.28 and $\hat\tau^2 = 0.44$. The table below, in which the do-file formats \texttt{b}, \texttt{se}, and \texttt{b\_shr} as \texttt{\%6.2f} and \texttt{rel} as \texttt{\%5.2f}, shows the lesson row by row:
 \par
-\needspace{13\baselineskip}
 {\footnotesize
 \begin{verbatim}
 . list grp n b se rel b_shr, noobs abbrev(10)
@@ -543,7 +545,7 @@ When you want the data to \emph{find} the subgroups rather than test the ones yo
   \item \emph{Try it on your own data.} Pick a policy with staggered adoption in a panel of your own, build a cohort variable that records each unit's adoption period, and run \texttt{csdid} with \texttt{estat simple} (in Stata~18 and later, the official \texttt{xthdidregress} with \texttt{estat aggregation} is an alternative). Then apply the sense check: compare the aggregated effect with the direction and rough size a program director would expect, and where the two disagree, hunt for the merge or units error before you trust the number.
   \item Rerun the companion do-file \texttt{ch08\_did.do} unchanged and confirm that the naive \texttt{reghdfe} coefficient returns 3.40 and the \texttt{csdid} aggregate returns 4.62 against the true ATT of 4.83. Then change \texttt{set seed 20260704} in part~(a) to a new seed, and change \texttt{local freeze 1} near the top of the file to \texttt{local freeze 0}. The freeze checks stop the file whenever a result differs from the number printed in this chapter, and setting the local to 0 skips them. Rerun the file and report how far each estimate falls from the truth.
   \item \emph{Predict, then check.} Before you run anything, write down whether the naive two-way fixed-effects estimate will fall above or below the true ATT when the built-in effect \emph{grows} over time. Then run the regression and confirm the sign of the gap you predicted.
-  \item \emph{Break the never-treated coding.} After the simulation block builds the panel, recode the never-treated units' cohort from zero to a period inside the panel with \texttt{replace cohort = 7 if cohort == 0}. Rerun the \texttt{csdid} call and \texttt{estat simple}, read the printed warning, and watch the distance between the aggregate and 4.83 grow without the clean comparison group. A value past the last period, such as 13, changes nothing, because units with such a value remain never treated within the panel. Restore the zero with \texttt{replace cohort = 0 if cohort == 7} and confirm an estimate of 4.62 again.
+  \item \emph{Break the never-treated coding.} After the simulation block builds the panel, recode the never-treated units' cohort from zero to a period inside the panel with \mbox{\texttt{replace cohort = 7 if cohort == 0}}. Rerun the \texttt{csdid} call and \texttt{estat simple}, read the printed warning, and watch the distance between the aggregate and 4.83 grow without the clean comparison group. A value past the last period, such as 13, changes nothing, because units with such a value remain never treated within the panel. Restore the zero with \texttt{replace cohort = 0 if cohort == 7} and confirm an estimate of 4.62 again.
   \item Rerun the ROI Monte Carlo with the earnings gain drawn from \texttt{rnormal(3000, 900)}, then predict whether widening that gain's standard deviation to 1500 will move the median ROI or mainly fatten the loss tail below the tenth percentile. Rerun and check your prediction against the output of \texttt{summarize roi, detail}. If you make the change in \texttt{ch08\_did.do} rather than in the printed block, also set \texttt{local freeze 0} near the top of the file, as in exercise~2, so the file runs past the ROI checks.
   \item {\raggedright\emph{One line against the long way.} Install \texttt{roisim} and rerun the worked ROI with \texttt{\mbox{effect(3000)} \mbox{se(900)} \mbox{costlow(3800)} \mbox{costhigh(4600)} \mbox{discountrange(0.02 0.07)} \mbox{horizonrange(3 5)} \mbox{seed(20260706)}}. Confirm that \texttt{r(p50)} comes out near the hand-coded median of 1.47 and read the printed tornado sweep. Then say in one sentence which input a board should argue about first and why the discount rate is not it.\par}
   \item \emph{Start the ledger.} For exercise 1, keep a robustness ledger with one row per \texttt{csdid} variant (date, specification, N, estimate, standard error, why run, kept or dropped). Run at least three variants: an alternative comparison group, a dropped cohort, and a placebo outcome. Write the board version of the ledger's findings in one sentence, and an appendix footnote of one line for the dropped variant.

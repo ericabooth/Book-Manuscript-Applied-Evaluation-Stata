@@ -170,8 +170,8 @@ preserve
         ytitle("Number of cells", size(small)) ///
         title("Re-identification exposure: quasi-id cell sizes", ///
             size(medium)) ///
-        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right. The tall spike at small k is the unique and near-unique records.", ///
-            size(vsmall)) ///
+        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right." ///
+            "The tall spike at small k is the unique and near-unique records.", size(small)) ///
         graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
     graph export "$figures/ch14_kdist.png", replace width(2400)
 restore

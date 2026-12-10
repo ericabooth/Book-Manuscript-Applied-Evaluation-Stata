@@ -285,7 +285,7 @@
       \field{labeltitlesource}{title}
       \field{journaltitle}{Science}
       \field{number}{6671}
-      \field{title}{Prediction-powered inference}
+      \field{title}{Prediction-Powered Inference}
       \field{volume}{382}
       \field{year}{2023}
       \field{pages}{669\bibrangedash 674}
@@ -688,7 +688,7 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{Statistical Software Components S459828, Boston College Department of Economics}
-      \field{note}{Version 1.0.0 written 2011; available from SSC}
+      \field{note}{Version 1.0.0, written in 2011 and posted to SSC in 2026}
       \field{title}{{USEPACKAGE}: Stata module to find, verify, and install the user-written packages (and data) a do-file needs}
       \field{year}{2026}
     \endentry
@@ -2211,7 +2211,7 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{note}{Pre-print under review, Far Harbor LLC; replication materials at \url{https://github.com/ericabooth/BetaBinomialPaperMaterials}}
-      \field{title}{Rethinking ``Signal-to-Noise'': A Coherent Beta-Binomial Reliability Formulation for Assessing Quality Measures}
+      \field{title}{Rethinking \enquote{Signal-to-Noise}: A Coherent Beta-Binomial Reliability Formulation for Assessing Quality Measures}
       \field{year}{2026}
       \verb{urlraw}
       \verb https://github.com/ericabooth/BetaBinomialPaperMaterials
@@ -2569,7 +2569,7 @@
       \field{labeltitlesource}{title}
       \field{journaltitle}{Proceedings of the National Academy of Sciences}
       \field{number}{30}
-      \field{title}{{ChatGPT} outperforms crowd workers for text-annotation tasks}
+      \field{title}{{ChatGPT} Outperforms Crowd Workers for Text-Annotation Tasks}
       \field{volume}{120}
       \field{year}{2023}
       \field{pages}{e2305016120}
@@ -3400,7 +3400,7 @@
       \field{labeltitlesource}{title}
       \field{journaltitle}{The Stata Journal}
       \field{number}{1}
-      \field{title}{Creating {HTML} or {Markdown} Documents from within {Stata} using \texttt{webdoc}}
+      \field{title}{Creating {HTML} or {Markdown} Documents from within {Stata} Using \texttt{webdoc}}
       \field{volume}{17}
       \field{year}{2017}
       \field{pages}{3\bibrangedash 38}
@@ -4319,7 +4319,7 @@
       \field{labeltitlesource}{title}
       \field{journaltitle}{Methods in Ecology and Evolution}
       \field{number}{2}
-      \field{title}{A General and Simple Method for Obtaining {R2} from Generalized Linear Mixed-Effects Models}
+      \field{title}{A General and Simple Method for Obtaining {$R^{2}$} from Generalized Linear Mixed-Effects Models}
       \field{volume}{4}
       \field{year}{2013}
       \field{pages}{133\bibrangedash 142}
@@ -4464,7 +4464,7 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{Federal Register 74(15): 4685--4686}
+      \field{howpublished}{Federal Register 74.15, pp. 4685--4686}
       \field{title}{Transparency and Open Government: Memorandum for the Heads of Executive Departments and Agencies}
       \field{year}{2009}
       \verb{urlraw}
@@ -4772,7 +4772,7 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Education for Students Placed at Risk}
-      \field{number}{1-2}
+      \field{number}{1--2}
       \field{title}{Conceptualizing Research--Practice Partnerships as Joint Work at Boundaries}
       \field{volume}{20}
       \field{year}{2015}
@@ -5709,7 +5709,7 @@
       \field{labeltitlesource}{title}
       \field{journaltitle}{International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems}
       \field{number}{5}
-      \field{title}{k-anonymity: A Model for Protecting Privacy}
+      \field{title}{{$k$}-Anonymity: A Model for Protecting Privacy}
       \field{volume}{10}
       \field{year}{2002}
       \field{pages}{557\bibrangedash 570}
@@ -5745,7 +5745,7 @@
       \field{labeltitlesource}{title}
       \field{number}{NIST AI 100-1}
       \field{title}{Artificial Intelligence Risk Management Framework (AI RMF 1.0)}
-      \field{type}{NIST Trustworthy and Responsible AI}
+      \field{type}{Report}
       \field{year}{2023}
       \verb{doi}
       \verb 10.6028/NIST.AI.100-1
@@ -5778,7 +5778,7 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Stata Journal}
+      \field{journaltitle}{The Stata Journal}
       \field{number}{4}
       \field{title}{Lee (2009) Treatment-Effect Bounds for Nonrandom Sample Selection}
       \field{volume}{14}
@@ -6372,9 +6372,6 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{title}{The Dual {LLM} Pattern for Building AI Assistants That Can Resist Prompt Injection}
-      \field{urlday}{6}
-      \field{urlmonth}{7}
-      \field{urlyear}{2026}
       \field{year}{2023}
       \field{urldateera}{ce}
       \verb{urlraw}
@@ -6497,9 +6494,14 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{W3C Recommendation}
-      \field{note}{\url{https://www.w3.org/TR/WCAG21/}}
       \field{title}{Web Content Accessibility Guidelines ({WCAG}) 2.1}
       \field{year}{2018}
+      \verb{urlraw}
+      \verb https://www.w3.org/TR/WCAG21/
+      \endverb
+      \verb{url}
+      \verb https://www.w3.org/TR/WCAG21/
+      \endverb
     \endentry
     \entry{xie2015dynamic}{book}{}
       \name{author}{1}{}{%

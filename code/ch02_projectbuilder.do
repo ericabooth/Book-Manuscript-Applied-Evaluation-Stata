@@ -179,7 +179,7 @@ display as result "Method B after 2nd drop: raw = " r(nraw)
 *
 * The generated 300_labels.do exports an Excel codebook with descsave. Its
 * commented-out srctag/srcfind block, once you switch it on, tags each
-* variable with the raw file it came from, so a year from now you can answer
+* variable with the raw-data folder it came from, so a year from now you can answer
 * "where did this number come from?" without opening a spreadsheet.
 
 cd "`home'"

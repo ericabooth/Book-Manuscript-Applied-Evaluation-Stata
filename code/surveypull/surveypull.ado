@@ -1,4 +1,4 @@
-*! version 1.0.0  Eric A. Booth  28jul2026
+*! version 1.0.1  Eric A. Booth  10dec2026
 *! surveypull: platform-aware survey downloads built on webapi (REDCap live; Qualtrics dry-run)
 program define surveypull, rclass
     version 16.0
@@ -17,7 +17,12 @@ program define surveypull, rclass
         return local cmd `"`cmd'"'
         if "`dryrun'" != "" {
             di as txt "surveypull (dry run): the call it would make:"
-            di as res `"  `cmd'"'
+            di as res `"  webapi post using "`url'", ///"'
+            if `"`saving'"' == "" di as res `"      body("`body'")"'
+            else {
+                di as res `"      body("`body'") ///"'
+                di as res `"      saving("`saving'"`=cond("`replace'"!="",", replace","")')"'
+            }
             exit
         }
         capture which webapi
@@ -42,14 +47,21 @@ program define surveypull, rclass
         return local cmd3 `"`c3'"'
         di as txt "surveypull (Qualtrics is a three-step export;" ///
             " dry run prints the exact calls):"
+        * the calls are printed through two locals so that no line runs past
+        * 80 characters and wraps mid-word; r(cmd1)-r(cmd3) hold them in full
+        di as txt "  0. define the two locals the calls use:"
+        di as res `"     local base "https://`datacenter'.qualtrics.com/API/v3/surveys/`survey'""'
+        di as res `"     local base "\`base'/export-responses""'
+        di as res `"     local hdr "X-API-TOKEN:`token'""'
         di as txt "  1. request the export:"
-        di as res `"     `c1'"'
+        di as res `"     webapi post using "\`base'", body({"format":"csv"}) headers(\`hdr')"'
         di as txt "  2. poll until percentComplete = 100, using the progressId step 1 returns:"
-        di as res `"     `c2'"'
+        di as res `"     webapi get using "\`base'/{progressId}", headers(\`hdr')"'
         di as txt "  3. download the finished file, using the fileId step 2 returns:"
-        di as res `"     `c3'"'
-        di as txt "surveypull runs steps for you once Stata-side zip download" ///
-            " lands in webapi; today it hands you the calls."
+        di as res `"     shell curl -OJ -H "\`hdr'" "\`base'/{fileId}/file""'
+        di as txt "     (the download is a zip file)"
+        di as txt "surveypull will run these steps once webapi can download a zip file;"
+        di as txt "for now it prints the calls for you to run."
         if "`dryrun'" == "" di as txt "(nothing was sent: Qualtrics support is dry-run only in this version)"
     }
 end

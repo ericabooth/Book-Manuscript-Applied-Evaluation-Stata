@@ -21,7 +21,7 @@ version 16
 clear all
 set more off
 
-* Everything lands in a temporary folder, so nothing is written into code/.
+* Every output goes to a temporary folder, so nothing is written into code/.
 * c(tmpdir) ends with a separator on macOS, so trim it before joining a name.
 local code "`c(pwd)'"
 local tmp "`c(tmpdir)'"

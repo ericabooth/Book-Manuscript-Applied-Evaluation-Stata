@@ -1,4 +1,4 @@
-\chapter{Harvesting data when there is no API}\label{ch:noapi}
+\chapter[Harvesting data when there is no API]{Harvesting data\newline when there is no API}\label{ch:noapi}
 
 The data you need are right there on the state's website, in the very report you want, published as eighty-four separate files behind individual download buttons, with one button per district per year. The agency offers no API, so we write a script to request all of the files, keep a record of what was downloaded, cache the raw copies in \texttt{\$raw/}, and check the results before analysis.
 
@@ -22,7 +22,7 @@ For the files this chapter targets, the legal exposure is smaller than evaluator
 \textcite{krotov2020legality} sort the legal theories raised against scrapers (terms-of-use breach, copyright, trespass, the Computer Fraud and Abuse Act). \textcite{luscombe2022scraping} walk social scientists through the technical, legal, and ethical hurdles in order, and both papers reach similar conclusions. Government files posted for the public to download fall at the low-risk end of the spectrum, while scraping personal data, or scraping a commercial site against the site's terms, falls at the high-risk end. We suggest you sort your own pulls along this spectrum (Table~\ref{tab:ch04-viz-risk}). An agency's public accountability files are fair to script, a login-walled portal is a question for the data-sharing agreement, and anything touching individuals' pages is a different method that needs a different review.\marginnote[-9mm]{For pulls beyond public accountability files, a one-paragraph memo to counsel before the loop runs costs less than the same conversation afterward.}
 
 \begin{table*}[htbp]
-\centering
+\centering\footnotesize
 \caption[Which channel for which source]{Triage table for scripted pulls. Read down to the row that matches what you are
 about to script, then across to the channel for that source. Risk rises
 as the source moves from files posted for the public to pages about
@@ -53,6 +53,8 @@ Between the walk and the combine, spend ten minutes on a triage read of the down
 \subsection{When column names change between years}\label{sec:ch04-combine}
 Stacking the files is harder than downloading them. The rename map and stacking call below are small enough to run on two vintages of the \texttt{auto} data and are set up the same way as the call that harmonizes thirteen years of report cards. TAPR element names change across years, so a column called one thing in 2015 is renamed or split by 2020. A naive append then strands renamed measures in separate variables full of missing values or, worse, stacks redefined variables into one column. We suggest you keep a master reference of element names and a rename map that the \texttt{combineall}\index{combineall@\texttt{combineall}} command in the next box applies vintage by vintage, so the panel is harmonized by an explicit map instead of by accident. The renaming is the part of a multi-year panel that people underestimate. Write the rename decisions in a plain CSV, and someone who was not there when you built the panel can replicate it. The download loop writes one file per vintage into a \texttt{raw/} tree, and the combine step reads them from there. The harmonizer stacks those files into a single panel and, for each variable the map renames, records the original name, file, and vintage in that variable's own Stata characteristics.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{combineall}]
 \textbf{Integrated command:} \texttt{combineall}. Since 2011 the first author has used this engine to combine all files in a directory (append, merge, joinby, or convert-only), and for this book we added a vintage-aware harmonization layer. Point \texttt{combineall} at the \texttt{raw/} tree filled by your download loop, and the command stacks these files into the panel this chapter promised. Install the command with \texttt{ssc install}:
 \par
@@ -63,6 +65,7 @@ ssc install combineall
 }
 With the \texttt{cmethod(append)} option, the command also handles the combine half. Once you supply a map, the command reads the four-digit year in each filename (the \texttt{year()} option sets where in the filename it looks) and writes that year into a \texttt{year} variable, and the files then sort and stack in vintage order. The \texttt{map()} option takes a small CSV with one row per rename (\texttt{oldname,newname,firstyear,lastyear}). The command applies each rename to the vintages its row names before the append. A rename is enough when only a measure's name changed and its meaning stayed the same. A measure split into separate categories needs a substantive rule for combining or comparing those categories, because renaming alone cannot establish equivalence. Last, a \texttt{varname[source]} characteristic on each variable the map renames records the old name, file, and year of each renamed vintage. Characteristics are per-variable text tags that Stata stores with a dataset (\texttt{help char}), and you can read provenance back out of the built \texttt{.dta}. To help you verify the stack, \texttt{combineall} writes a harmonization table (which variables are present in which years) and reports \texttt{r(n\_files)}, \texttt{r(years)}, and \texttt{r(n\_missing)} for a quick sanity check. Keep your map CSV outside the folder named in the \texttt{directory()} option, or \texttt{combineall} treats the map as an input file. The 2011 engine appends with \texttt{force}, and a variable stored as a string in one vintage and as a number in another is therefore coerced to missing in the mismatched vintage with no error. Read the harmonization table before you trust the stack.
 \end{kaobox}
+\end{figure}
 
 A two-vintage sketch shows the pattern, and the full TAPR walk repeats it at scale. The first block builds the inputs from the \texttt{auto} data: a \texttt{cars/} folder with two files, one per year, in which the 2020 file renames \texttt{price} to \texttt{price\_usd}, and a one-row map that records this rename by mapping \texttt{price\_usd} back to \texttt{price}. The folder contains only these two files, because \texttt{combineall} stacks every CSV it finds in the folder. The map needs its header row, because \texttt{combineall} finds the four columns by name. The block also creates the \texttt{built/} folder, because \texttt{combineall} saves the panel there but does not create the folder:
 \par
@@ -92,12 +95,12 @@ char list price[source]
 tabulate year
 \end{verbatim}
 }
-When the call finishes, the harmonization table confirms that \texttt{price} is present in both vintages rather than split across two columns, \texttt{tabulate year} shows the two years stacked (74 rows each from the \texttt{auto} data), and \texttt{char list price[source]} reports \texttt{price\_usd (cars\_2020.csv, 2020)}, the old name, file, and year of the renamed vintage. Variables the map does not rename, such as \texttt{mpg}, get no \texttt{[source]} characteristic. For the full TAPR panel the map is longer and the walk fills \texttt{raw/} first, but the call is the same: point \texttt{combineall} at the tree, hand it the rename map, and read the table. The harmonization table does for the stack what the year-by-year column count did in the triage read. A variable present in twelve vintages and absent in one is either a real gap or a rename the map missed. Read the table with that question in mind, and add each rename to the map once you confirm it. The companion do-file \texttt{ch04\_combineall.do} runs both blocks and Exercise~6 in a temporary folder.
+When the call finishes, the harmonization table confirms that \texttt{price} is present in both vintages rather than split across two columns, \texttt{tabulate year} shows the two years stacked (74 rows each from the \texttt{auto} data), and \texttt{char list price[source]} reports \texttt{price\_usd (cars\_2020.csv, 2020)}, the old name, file, and year of the renamed vintage. Variables the map does not rename, such as \texttt{mpg}, get no \texttt{[source]} characteristic. For the full TAPR panel the map is longer and the walk fills \texttt{raw/} first, but the call is the same: point \texttt{combineall} at the tree, hand it the rename map, and read the table. The harmonization table does for the stack what the year-by-year column count did in the triage read. A variable present in twelve vintages and absent in one is either a real gap or a rename the map missed. Read the table with that question in mind, and add each rename to the map once you confirm it. The companion do-file \texttt{ch04\_combineall.do} runs both blocks and Exercise~\ref{ex:ch04-thirdvintage} in a temporary folder.
 
 We have packaged the download half of the job as well. The next box points you to our TAPR downloader, which fills the \texttt{raw/} tree and spares you the work of writing a form parser.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{TEA-TAPR-download}]
-\textbf{Existing tool:} the authors' TAPR downloader (Python, no browser) parses the agency form, discovers categories dynamically, and organizes multi-year output with resumability. A companion downloader handles TEA Summary-of-Finances workbooks. Both are hosted on the authors' GitHub, and the Stata code to merge the flat files via the scraped reference sheet pairs with \texttt{combineall}.
+\textbf{Integrated tool:} our TAPR downloader (Python, no browser) parses the agency form, discovers categories dynamically, and organizes multi-year output so that an interrupted run can resume. A companion downloader handles TEA Summary-of-Finances workbooks. Both are on our GitHub, along with the Stata code that uses the scraped reference sheet to combine the downloaded flat files with \texttt{combineall}.
 \end{kaobox}
 
 \section{Downloading the County Health Rankings file from its web address}\label{sec:chr}
@@ -182,21 +185,21 @@ In a small county, a handful of deaths can also move the measure a long way. The
 Table~\ref{tab:chr} lists the five highest-need Texas counties, which are the five labeled in Figure~\ref{fig:chr}. Anyone who has looked at a map of Texas poverty will recognize these places. They are small, rural, majority-Hispanic or historically underserved counties\marginnote{Brooks and Duval lie in the South Texas brush country, Zavala in the Winter Garden, Cochran on the High Plains, and Red River on the northeast border.} where child poverty runs from 27 to 47~percent, compared with 19~percent statewide, and premature death runs from 1.7 to 2.2 times the state rate. A foundation can take this list to local partners and ask how deep the need runs, which services are missing, and who could deliver more. The index is not an estimate of where a grant would have the largest effect.
 
 \begin{table*}[htbp]
-\centering
+\centering\footnotesize
 \caption[Five highest-need Texas counties]{The five highest-need Texas counties by a simple need index (the mean of the premature-death and child-poverty \emph{z}-scores), from the County Health Rankings 2024 analytic file. \enquote{Years lost} is years of life lost before age~75 per 100{,}000. The statewide figures are 7{,}875 years, 19.2~percent child poverty, and 20.3~percent uninsured. Rows follow the need-index order, and the five counties are the ones labeled in Figure~\ref{fig:chr}. The county rows come from the \texttt{list} output, and the Texas row from the state row of the same file. Built by \texttt{ch04\_chr.do}.}
 \label{tab:chr}
 \begin{tabular}{lrrr}
-\hline
+\toprule
 County & Years lost & Child pov.\ (\%) & Uninsured (\%) \\
-\hline
+\midrule
 Brooks    & 15{,}149 & 47.1 & 21.1 \\
 Zavala    & 13{,}737 & 41.9 & 20.4 \\
 Duval     & 14{,}316 & 38.7 & 23.3 \\
 Red River & 17{,}342 & 27.3 & 18.2 \\
 Cochran   & 13{,}493 & 38.6 & 28.6 \\
-\hline
+\midrule
 Texas     &  7{,}875 & 19.2 & 20.3 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -264,7 +267,7 @@ Much of an evaluator's data never comes from a server at all. It arrives as a fo
 
 One call replaces an afternoon of opening files by hand. Point \texttt{convertanything} at the top of the drop with the \texttt{recursive} option, name a clean output folder with the \texttt{saving()} option, and the command rebuilds the same subfolder tree in \texttt{.dta} format, converting every file it recognizes. Other options tune the pass: \texttt{allsheets} splits workbooks into one dataset per worksheet, \texttt{cleannames} makes variable names Stata-legal and lowercase, \texttt{destring} converts text-coded numbers back to numbers, \texttt{compress} shrinks files, and \texttt{extension()} restricts the pass to the formats you trust. Because \texttt{convertanything} mirrors the source folder tree instead of flattening it, the path of each converted dataset still records its provenance (which year, which agency folder).
 
-The mirrored tree is also where the triage read happens for a shared-drive drop. Sort \texttt{\_converted} by file size and open the outliers first. A worksheet that arrived empty converts to an empty dataset without complaint, and a workbook whose header row slid down a line yields variables named for spreadsheet column letters, with the real headers trapped in observation 1. Spend ten minutes with the smallest and strangest files before any harmonizing. If they pass, go on to the harmonization in Chapter~\ref{ch:panels}. If one fails, go back to the partner with a specific filename rather than a vague complaint.\marginnote{If your partner drops three more files next month, a rerun of this call on the tree converts the new files into the existing layout with no new code, which is the rerun habit of the download loop applied to a folder instead of a site.}
+The mirrored tree is also where the triage read happens for a shared-drive drop. Sort \texttt{\_converted} by file size and open the outliers first. A worksheet with only blank cells converts to an empty dataset without complaint, and a workbook with a title line above its header row yields variables named for the title and for spreadsheet column letters, with the real headers trapped in observation 1. Spend ten minutes with the smallest and strangest files before any harmonizing. If they pass, go on to the harmonization in Chapter~\ref{ch:panels}. If one fails, go back to the partner with a specific filename rather than a vague complaint.\marginnote{If your partner drops three more files next month, a rerun of this call on the tree converts the new files into the existing layout with no new code, which is the rerun habit of the download loop applied to a folder instead of a site.}
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{convertanything}]
 \textbf{Integrated command:} \texttt{convertanything}. This command converts one file, or a whole directory tree of mixed formats, into clean \texttt{.dta} files in one pass. The companion do-file \texttt{ch04\_convert.do} builds a small practice drop in \texttt{\$raw/partner\_drop}: a CSV whose dollar amounts are stored as text, a workbook with two worksheets, and a \texttt{.dta} file. It then runs the call below, so you can see the result before a partner's files arrive. To type the call yourself, run \texttt{ch04\_convert.do} once first, in the same Stata session, because the call reads the drop the do-file builds. Run without \texttt{00\_control.do}, the do-file puts the drop in a folder in Stata's temporary directory and prints the folder's name. Then install the package from SSC and convert the drop:
@@ -281,7 +284,7 @@ convertanything using "$raw/partner_drop", recursive ///
 Every \texttt{.csv}, \texttt{.xlsx}, and \texttt{.dta} under \texttt{partner\_drop/} comes out as a cleaned dataset under \texttt{\_converted/}, in the same subfolders, ready for the harmonization step of Chapter~\ref{ch:panels}.
 \end{kaobox}
 
-The one family of formats that \texttt{convertanything} does not read is R's own. If a partner works in R and hands you an \texttt{.Rdata} or \texttt{.rds} file, save it in \texttt{\$raw}, and the \texttt{importr}\index{importr@\texttt{importr}} command reads it into Stata\marginnote{The \texttt{importr} command prefers a local R installation and calls \texttt{Rscript} with the \texttt{haven} package. Without R, \texttt{importr} falls back to Stata's Python link, with \texttt{pyreadr} to read the R file and \texttt{pyreadstat} to write the \texttt{.dta} file. Either R or Python on the machine is enough.}. An R-shop collaborator then stays inside the replicable pipeline without a manual export through CSV. Such an export is one more place where values can change without notice. When R is installed, \texttt{ch04\_convert.do} also writes a five-row practice file, \texttt{\$raw/partner\_model\_frame.Rdata}, and runs the same call. As with the drop, run the do-file once in the same session before you type the call:
+The one family of formats that \texttt{convertanything} does not read is R's own. If a partner works in R and hands you an \texttt{.Rdata} or \texttt{.rds} file, save it in \texttt{\$raw}, and the \texttt{importr}\index{importr@\texttt{importr}} command reads it into Stata\marginnote{The \texttt{importr} command prefers a local R installation and calls \texttt{Rscript} with the \texttt{haven} package. Without R, \texttt{importr} falls back to Stata's Python link, with \texttt{pyreadr} to read the R file and \texttt{pyreadstat} to write the \texttt{.dta} file. Either R or Python with both packages is enough.}. An R-shop collaborator then stays inside the replicable pipeline without a manual export through CSV. Such an export is one more place where values can change without notice. When R is installed, \texttt{ch04\_convert.do} also writes a five-row practice file, \texttt{\$raw/partner\_model\_frame.Rdata}, and runs the same call. As with the drop, run the do-file once in the same session before you type the call:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -312,7 +315,7 @@ A hand-written, documented import is the counterpoint to \texttt{convertanything
 
 One shared-drive problem remains that no format converter solves: two files describe the same people but share no common ID to merge on. The box below lists existing linkage tools for this job, so you can reach for them before writing your own.
 
-\begin{kaobox}[frametitle=Existing tools: probabilistic linkage with \texttt{dtalink} and \texttt{matchit}]
+\begin{kaobox}[frametitle=Existing tools: probabilistic linkage with \texttt{dtalink} and \texttt{matchit}, nobreak=false]
 \textbf{Use what exists:} probabilistic record linkage\index{record linkage} is well served on SSC. The method scores candidate record pairs by how closely fields such as name and birthdate agree, so it does not need an exact key. The \texttt{dtalink} command (Kranker) implements probabilistic linkage and deduplication with weights you set, and its \texttt{calcweights} option recommends revised weights from a first run. The \texttt{matchit} command (Raffo) handles fuzzy string matching between files. Neither command estimates the Fellegi-Sunter match and non-match probabilities from unlabeled data with the EM algorithm, as R's \texttt{fastLink} does \parencite{enamorado2019linkage}. At this writing, that estimation step is the main gap in Stata's linkage toolkit. Even so, search SSC before building a custom matcher, and Chapter~\ref{ch:panels} points to both commands again where it links records.
 \end{kaobox}
 
@@ -320,7 +323,7 @@ One shared-drive problem remains that no format converter solves: two files desc
 
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
-  \item \emph{Try it on your own data.} Pick one flat file your
+  \item\label{ex:ch04-ownfile} \emph{Try it on your own data.} Pick one flat file your
     agency posts at a stable web address, and write a do-file that
     downloads it with \texttt{copy} and reads it with
     \texttt{import delimited}, splitting the vintage year and the address into local macros
@@ -350,7 +353,7 @@ One shared-drive problem remains that no format converter solves: two files desc
     for one indicator block, keep the columns you need, and rename the spreadsheet column letters to meaningful variable names. Document your assumed row
     geometry in a comment at the top of your do-file so that the next
     analyst can replicate the import.
-  \item \emph{Add a third vintage to the \texttt{combineall} sketch.} After
+  \item\label{ex:ch04-thirdvintage} \emph{Add a third vintage to the \texttt{combineall} sketch.} After
     running both blocks of Section~\ref{sec:ch04-combine}, load the
     \texttt{auto} data again, rename \texttt{price} to \texttt{price\_usd}
     and \texttt{mpg} to \texttt{mpg\_city}, and export the result as
@@ -364,7 +367,7 @@ One shared-drive problem remains that no format converter solves: two files desc
     \texttt{price} and \texttt{mpg} each appear in all three years, and from
     \texttt{char list mpg[source]} that \texttt{mpg} records its 2021 origin.
   \item \emph{Give a loop a manifest.} Extend your do-file from
-    Exercise~1 to pull the same source for three years, with a polite pause (\texttt{sleep}) between requests. Save files into \texttt{\$raw/} and write one
+    Exercise~\ref{ex:ch04-ownfile} to pull the same source for three years, with a polite pause (\texttt{sleep}) between requests. Save files into \texttt{\$raw/} and write one
     row per file (URL, filename, status, size, date) to a manifest
     CSV as each download completes. Then delete one file, mark its
     row \texttt{pending}, and rerun. Confirm that the loop re-fetches

@@ -59,7 +59,7 @@ coefplot, keep(explained:grade explained:ttl_exp explained:tenure ///
     title("What explains the White-Black wage gap?", size(medsmall)) ///
     subtitle("Endowment (explained) contribution of each characteristic", size(small)) ///
     xtitle("Log-wage points (negative = widens the gap)", size(small)) ///
-    note("nlsw88; twofold Blinder-Oaxaca, pooled reference (oaxaca, Jann 2008).", size(vsmall)) ///
+    note("nlsw88; twofold Blinder-Oaxaca, pooled reference (oaxaca, Jann 2008).", size(small)) ///
     graphregion(color(white)) ysize(3.2) xsize(5.4)
 graph export "$figures/ch08_oaxaca.png", replace width(2400)
 

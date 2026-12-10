@@ -71,7 +71,7 @@ assert _N == 2
 describe
 
 *--- 3. An R data frame from a partner, read with importr ---------------------*
-* Rscript writes the file in $raw; the file name carries no path, so the R
+* Rscript writes the file in $raw; the file name contains no path, so the R
 * command works the same on every operating system.
 capture erase "$raw/partner_model_frame.Rdata"
 local start "`c(pwd)'"

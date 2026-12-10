@@ -1,4 +1,4 @@
-*! version 1.0.0  Eric A. Booth  28jul2026
+*! version 1.0.1  Eric A. Booth  10dec2026
 *! rawsweep: manifest of an intake folder, with a PII flag per file
 program define rawsweep, rclass
     version 16.0
@@ -67,7 +67,7 @@ program define rawsweep, rclass
         as res %12.0fc r(max) as txt " bytes"
     quietly count if bytes == 0
     if r(N) > 0 di as txt "  " as res r(N) as txt " zero-byte file(s):" ///
-        " failed downloads wearing success flags"
+        " likely failed downloads"
     if "`pii'" != "" {
         di as txt "  files with likely PII in the first `sample' rows: " ///
             as res `totflag'

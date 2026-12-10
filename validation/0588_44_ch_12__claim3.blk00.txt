@@ -1,0 +1,8 @@
+* set once per delivery, at the top of the build:
+global version "v1.3"
+
+* stamp the report footer at build time:
+webdoc put <hr>
+webdoc put Version $version, built $S_DATE.
+webdoc put Rebuild: git checkout $version, then
+webdoc put run 600_report.do.

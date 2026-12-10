@@ -10,7 +10,7 @@
 *
 * PREREQUISITES
 *   1. Run ch04_chr.do first (it downloads CHR 2024 and saves the Texas file
-*      in $clean; code/clean/chr2024_tx.dta ships with the repository).
+*      in $clean; code/clean/chr2024_tx.dta is in the repository).
 *   2. Install sparkta2 once (public repo, install verified 2026-11-10):
 *        net install sparkta2, ///
 *          from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
@@ -31,7 +31,7 @@ capture mkdir "`OUT'"
 use "$clean/chr2024_tx.dta", clear
 assert _N == 254
 destring fips, replace            // sparkta2 pads a numeric id to 5 digits
-isid fips                         // one row per county; duplicates overwrite
+isid fips                         // one row per county; a duplicate breaks the map
 * The legend title and the hover-table rows take the variable labels.
 label variable uninsured "Uninsured (%)"
 label variable childpov  "Children in poverty (%)"

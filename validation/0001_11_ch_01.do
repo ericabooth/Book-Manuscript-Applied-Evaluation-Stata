@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0001: 11_ch_01
-* Book: LaTeXBookCode/src/chapters/11_ch01.tex, line 83 (Chapter 1)
+* Book: LaTeXBookCode/src/chapters/11_ch01.tex, line 85 (Chapter 1)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -46,6 +46,8 @@ log close vblock
 * for the start of a path the book shortens. Rule lines (---, +--+) are not
 * compared, nor is the book's "(output omitted)" marker. A printed r(#);
 * line is checked against the return code.
+* A printed line that is one number, such as 24, must match a whole number
+* in the log: 124 or 24.5 does not count as a match.
 * A date and time such as 26 Nov 2026 08:15:28 matches any date and time,
 * because it records when the book's run happened.
 * On releases before Stata 19, a printed line with no digits that is not in
@@ -71,6 +73,22 @@ string scalar _vold(string scalar s)
     string scalar t
     t = ustrregexra(strlower(s), "\bcoefficient\b", "coef.")
     return(ustrregexra(t, "\bho:", "h0:"))
+}
+real scalar _vnum(string scalar hay, string scalar n)
+{
+    real scalar p, q, k
+    string scalar b, a
+    k = strlen(n)
+    q = 0
+    p = strpos(hay, n)
+    while (p > 0) {
+        b = (q + p > 1 ? substr(hay, q + p - 1, 1) : " ")
+        a = substr(hay, q + p + k, 1)
+        if (!ustrregexm(b, "[0-9.-]") & !ustrregexm(a, "^[0-9]$") & !(a == "." & ustrregexm(substr(hay, q + p + k + 1, 1), "^[0-9]$"))) return(1)
+        q = q + p
+        p = strpos(substr(hay, q + 1, .), n)
+    }
+    return(0)
 }
 void _vcompare(string scalar logf, string scalar expf, real scalar rc, real scalar ci)
 {
@@ -117,7 +135,8 @@ void _vcompare(string scalar logf, string scalar expf, real scalar rc, real scal
         }
         nchk++
         if (older) n = _vold(n)
-        ok = anyof(N, n) | strpos(all, n) > 0
+        if (ustrregexm(n, "^[-+]?[0-9][0-9,]*([.][0-9]+)?%?$")) ok = anyof(N, n) | _vnum(all, n)
+        else ok = anyof(N, n) | strpos(all, n) > 0
         if (!ok & strpos(n, ".../")) {
             pc = tokens(subinstr(n, ".../", char(1)), char(1))
             pc = select(pc, pc :!= char(1))

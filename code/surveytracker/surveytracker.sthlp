@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  08dec2026}{...}
+{* *! version 1.0.2  10dec2026}{...}
 {title:Title}
 
 {p2colset 5 22 24 2}{...}
@@ -19,7 +19,7 @@ December respondents saw is recoverable only if the launch pull saved it.
 {cmd:surveytracker} snapshots the data in memory {hline 2} variable names,
 variable labels, value-label names and text, types, formats {hline 2} as one
 block of rows tagged {opt wave()}, appended to {it:trackerfile} (created on
-first use).  {helpb cxchangelog} diffs the waves when the next one lands.
+first use).  {helpb cxchangelog} diffs the waves when the next wave arrives.
 
 {pstd}
 A snapshot is a record, not a draft: re-logging an existing wave is refused

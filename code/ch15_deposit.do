@@ -3,7 +3,7 @@
 * Writes a deposit of an nlsw88 extract with -datadeposit-: the data as csv,
 * .dta, and .rds; a codebook; and setup scripts for Stata, R, and Python.
 * Then checks the deposit, and shows how a second version records its parent.
-* Shipped data (sysuse nlsw88). No key, no external data.
+* Data installed with Stata (sysuse nlsw88). No key, no external data.
 * Needs: datadeposit (see 01_install.do). R is optional: without it the .rds
 * copy is skipped and a note says so.
 * Globals: none needed. Run it from code/ (or after 00_control.do). It works

@@ -110,8 +110,8 @@ twoway (function y = x, range(0 `pmax') lcolor(gs10) lpattern(dash)) ///
         1 "No shrinkage (y = x)") rows(1) size(small)                ///
         position(6) region(lstyle(none)))                            ///
     note("Simulated: 50 sites, caseloads 5-500 (most small)," ///
-        " true rates centered at 0.20. Dotted line: grand mean.",    ///
-        size(vsmall))                                                ///
+        "true rates centered at 0.20. Red short-dashed line: grand mean.", ///
+        size(small))                                                ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
 graph export "$figures/ch07_shrink.png", replace width(2400)
 
@@ -158,7 +158,7 @@ power twomeans 50 (52 53 54), sd(10) n(100(20)500)                   ///
             size(small)) rows(1) size(small) position(6)             ///
             region(lstyle(none)))                                    ///
         note("Two-sample means test, sd = 10, alpha = 0.05." ///
-            " Vertical line: budgeted N = 300.", size(vsmall))       ///
+            "Vertical line: budgeted N = 300.", size(small))       ///
         graphregion(margin(l=2 r=6)) ysize(4.6) xsize(6.4))
 graph export "$figures/ch07_power.png", replace width(2400)
 

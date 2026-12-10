@@ -39,17 +39,17 @@ When an LLM's answers look right, it is tempting to skip the paperwork. We still
   \draw[flow] (todo) -- (llm);
   \draw[flow] (llm) -- (run);
   \draw[flow] (run) -- (log);
-  \draw[flow] (log) -- node[above, font=\sffamily\scriptsize] {pass} (tri);
+  \draw[flow] (log) -- node[annot, above] {pass} (tri);
   \draw[flow] (log) to[out=110, in=70]
-      node[above, font=\sffamily\scriptsize] {fail: hand the log back} (llm);
+      node[annot, above] {fail: hand the log back} (llm);
   \node[guard, text width=3.0cm, below left=1.25cm and -0.9cm of log] (trip)
       {\textbf{\texttt{tripcheck}}\\Plant one defect at a time in a copy of the data. Do the checks stop the run?};
   \node[guard, text width=3.2cm, below right=1.25cm and -0.9cm of log] (drift)
       {\textbf{\texttt{driftcheck}}\\Compare each new batch with a frozen reference that a person checked. Did the LLM's answers change?};
   \draw[check] (trip.north) -- node[annot, left, pos=0.45] {tests the checks} (log.south west);
-  \draw[check] (drift.north) -- node[annot, right, pos=0.45] {same reference for\\every LLM version} (log.south east);
+  \draw[check] (drift.north) -- node[annot, right=5pt, pos=0.55] {same reference for\\every LLM version} (log.south east);
   \draw[flow, rounded corners=8pt] (tri.east) -- ++(0.35,0) |- ($(drift.south)+(0,-0.45)$)
-      -| node[pos=0.25, below, font=\sffamily\scriptsize] {tick the item, update the docs, next step} (todo.south);
+      -| node[annot, pos=0.25, below] {tick the item, update the docs, next step} (todo.south);
 \end{tikzpicture}
 \caption[The checked proposal loop]{The checked proposal loop. A checklist defines one step, the language model proposes code for it, and Stata executes the code in batch. The evaluator reads the log and all stated checks, verifies the main result independently, and records the accepted step before continuing. The dashed boxes show where \texttt{tripcheck} and \texttt{driftcheck} enter the loop. \texttt{tripcheck} plants one defect at a time in a copy of the data to confirm that the assertions stop the run (Section~\ref{sec:ch13-tripwires}). \texttt{driftcheck} compares each new batch of LLM answers with a frozen reference that a person checked (Section~\ref{ch13-sc-promptlog}).}
 \label{fig:backbone}
@@ -130,7 +130,6 @@ This step is the heart of the method. The LLM drafts one do-file, you run it in 
 Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
 \par
 {\footnotesize
-\needspace{10\baselineskip}
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
@@ -143,7 +142,6 @@ assert r(N) == 757      // expected count, per checklist
 di as result "STEP 120 PASSED"
 \end{verbatim}
 }
-\needspace{8\baselineskip}
 Run the do-file as a batch job in a shell. You may type the command yourself, or the assistant may launch it after you approve the code. Either way, the run is real, and the log is on disk for you to read. In batch mode, set by the \texttt{-b} flag, Stata runs a file top to bottom with no interface and writes a log, named after the file, to the current working folder\marginnote{Swap \texttt{stata-se} for whichever executable your license installs. The \texttt{-b} flag behaves the same way in each. On a Mac, choose Stata > Install Terminal Utility once so that the shell finds the command. On Linux, add Stata's installation folder to your \texttt{PATH}. On Windows, the batch flags are \texttt{/b} and \texttt{/e}. Use \texttt{/e}, which closes Stata when the do-file finishes, because \texttt{/b} waits for you to close it. Run the command from the folder that contains the do-file, for example \texttt{"C:\textbackslash Program Files\textbackslash Stata19\textbackslash StataSE-64.exe" /e do 120\_clean.do}. The log, \texttt{120\_clean.log}, is written to that folder.}:
 \par
 {\footnotesize
@@ -251,7 +249,7 @@ done; wait
 The four instances share the batch log name \texttt{boot\_worker.log}, so the worker also writes a log of its own for each chunk, \texttt{boot\_1.log} to \texttt{boot\_4.log}. Then run \texttt{stata-se -b do boot\_combine.do} to stack the four chunk files. Each chunk has its own seed, so the parallel run gives the same standard error and interval as the sequential one. Sketch the split in the checklist before launching anything: the number of workers, each worker's seed, and the total that the combine step will assert. The parallel run then follows a plan you wrote instead of one the LLM improvised at the shell.
 
 \paragraph{Pattern 2: fan out the code review.} On a large pipeline, a single review pass is both a bottleneck and a blind spot. Split the codebase into slices, hand each slice to its own reviewer (an agent, or a separate batch run), and give each reviewer the same narrow brief: find the bug, the unhandled missing value, or the merge that silently drops rows. Independent reviewers working in parallel catch problems that one sequential pass misses, and because each reviewer reads only its slice, none is defeated by a context window too small for the whole project. For independent test files, a harness can run each file in its own instance and inspect its log. Use a dedicated test folder, because analysis steps that read one another's outputs must keep their required order, and workers need distinct output and log filenames. The sketch below launches independent tests. A production harness also checks that each new log exists and contains an explicit completion marker:
-\par\needspace{11\baselineskip}
+\par
 {\footnotesize
 \begin{verbatim}
 for f in *.do; do
@@ -271,6 +269,8 @@ Stata in batch mode (\texttt{-b}) writes any error to the log but still exits wi
 \end{vizcallout}
 
 The agent version of this pattern replaces the \texttt{grep} with one reviewer LLM per slice, each returning the issues it found. You deduplicate the reports and feed only the real ones back into the loop of Figure~\ref{fig:backbone}.
+
+Applied Example~\ref{ae:ch13-reanalysis} shows what the project files of this section let you do when a funder asks for a reanalysis after the LLM that helped with the original analysis has been updated.
 
 \begin{appliedexample}[A one-hour reanalysis that survives a change of LLM]\label{ae:ch13-reanalysis}
 \textbf{Scenario.} On short notice, a funder asks whether a wage gap in last quarter's analysis still holds. The original analysis used an LLM version that was later updated.
@@ -373,7 +373,7 @@ The companion file posts five values this way: the number of workers, the mean w
 LEDGER CHECK: 1 of 5 claims fail
 \end{verbatim}
 }
-The failing row names the claim and the paragraph that states it, so the fix takes a minute: correct the sentence and the ledger together, rerun the check, and keep the passing log. In a pipeline, the line \texttt{assert status == "ok"} after the check turns a failing ledger into a stopped pipeline, so a report with a mistyped number cannot be rebuilt as though nothing were wrong. The companion file runs that line after the fix.
+The failing row names the claim and the paragraph that states it, so the fix takes a minute: correct the sentence and the ledger together, rerun the check, and keep the passing log. In a pipeline, the line \mbox{\texttt{assert status == "ok"}} after the check turns a failing ledger into a stopped pipeline, so a report with a mistyped number cannot be rebuilt as though nothing were wrong. The companion file runs that line after the fix.
 
 \paragraph{Let the document read its numbers from Stata.} The surest way to keep a number from drifting is never to type it. For reports written in \LaTeX{}, the companion file writes the saved values into a small file of named numbers, formatted the way the prose prints them:
 \par
@@ -429,7 +429,7 @@ Before sending anything to a hosted service, find out which of your data it is a
 
 Draw the data boundary in the task decomposition of Section~\ref{sec:backbone}, while the pipeline is still on paper, instead of field by field once the pipeline is running. While writing the checklist, mark each step as hosted-eligible or local-only, and next to each local-only step name the field that makes it so (case narratives that contain names, dates of birth, addresses). An intern who inherits the pipeline then reads the boundary instead of guessing it, and the data-use agreement gains a written counterpart that the agency can inspect.
 
-We take up privacy before accuracy, because the privacy rules determine whether you may send the data to these tools at all.\marginnote{The failure is rarely a malicious breach. More often it is a well-meaning analyst who pastes a spreadsheet into a chat window to \enquote{just clean it up quickly.} A gate that runs by default beats a policy that depends on everyone remembering the policy under deadline.} If you cannot guarantee where the data go, you cannot responsibly send them to a hosted LLM.
+We take up privacy before accuracy, because the privacy rules determine whether you may send the data to these tools at all. If you cannot guarantee where the data go, you cannot responsibly send them to a hosted LLM.\marginnote{The failure is rarely a malicious breach. More often it is a well-meaning analyst who pastes a spreadsheet into a chat window to \enquote{just clean it up quickly.} A gate that runs by default beats a policy that depends on everyone remembering the policy under deadline.}
 
 \subsection{A gate the pipeline cannot skip}\label{sec:ch13-aigate}
 The tripwires of Section~\ref{sec:backbone} rest on one idea, that a claim about the data deserves a line of code that halts the run if the claim fails. Privacy deserves the same enforcement and needs it more, because a late \texttt{assert} costs you a rerun, while a case note sent to a hosted API is gone beyond recall, whatever the vendor's retention policy says. The boundary you marked on the checklist, hosted-eligible or local-only, is still only a policy, and the \texttt{ai\_privacy\_gate} command converts that policy into a tripwire. Put the gate at the top of every do-file that calls an API and set the \texttt{action(stop)} option, and the pipeline stops with an error while text matching any of its identifier patterns remains. The gate enforces a pattern-based check, but eligibility for hosted processing still depends on the data-use agreement and on disclosure review.
@@ -441,7 +441,6 @@ In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For
 The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (e) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
-\needspace{15\baselineskip}
 \begin{verbatim}
 . ai_privacy_gate notes comments, genflag(pii)
 
@@ -474,7 +473,7 @@ ai_privacy_gate notes comments, action(stop)
 \resizebox{0.98\linewidth}{!}{%
 \begin{tikzpicture}[node distance=0.55cm and 1.3cm]
   \node[stage] (notes) {Case\\notes};
-  \node[stage, right=of notes] (gate) {\texttt{ai\_privacy\_gate}\\\texttt{action(stop)}};
+  \node[stage, right=of notes, text width=2.6cm] (gate) {\texttt{ai\_privacy\_gate}\\\texttt{action(stop)}};
   \node[stage, above right=0.9cm and 5.2cm of gate] (api) {Hosted\\LLM};
   \node[stage, below right=0.9cm and 5.2cm of gate] (mask) {Mask a\\copy};
   \draw[flow] (notes) -- (gate);
@@ -500,7 +499,11 @@ The data boundary also shapes how you debug. When the code that fails runs on re
 The assistant sees only code and invented data, the error is reproduced before anyone proposes a fix, and the final confirmation is a log from the real run. If someone inside the secure environment can run code on the records, the \texttt{synthgen} command (Chapter~\ref{ch:sharing}) builds a closer stand-in from those records. That stand-in leaves the environment only after the disclosure review that chapter describes.
 \end{appliedexample}
 
+% Applied Example 13.2 floats to the next page; letting it pass this heading
+% lets the section text fill the page before it (2026-12-10).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{Measuring the error in an LLM's labels}\label{sec:aiverify}
+\let\FloatBarrier\kaoFBsave
 Can an LLM code text as well as the humans an evaluator would otherwise hire? Published benchmarks often say yes, and that is why the checks in this section matter.
 
 \textcite{gilardi2023annotation} found that a general-purpose LLM, with no task-specific training, beat crowd workers on several annotation tasks for tweets and news articles at a fraction of the cost. \textcite{ziems2024css} tested LLMs across two dozen computational-social-science tasks and reached a conclusion more useful in practice. Performance was real, if uneven, strong on some constructs and mediocre on others, and there was no way to know which in advance except to check. That uneven but often good record is the profile of a measurement instrument rather than an oracle. We therefore treat every LLM classification as a measurement that you validate on your task, against your coders, before you trust it.
@@ -533,9 +536,12 @@ The simulated LLM matched the human coder on 86~percent of the 150 notes. Given 
 
 Set the fork before the kappa prints. Look at the interval around kappa and not only at the point estimate. The standard error that \texttt{kap} prints is for testing zero agreement, so we bootstrap the statistic (\texttt{bootstrap r(kappa), reps(2000) seed(20260704): kap truth model}, then \texttt{estat bootstrap, percentile}), and the 95~percent percentile interval for these 150 notes runs from 0.75 to 0.89, with its lower end right at our threshold. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. Fix the forks in advance, and a near-miss of 0.73 cannot be rounded up by the wish to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{llmsieve}]
 \textbf{Integrated command:} \texttt{llmsieve}\index{llmsieve@\texttt{llmsieve}}. The command computes the convergence delta for every row, with one Mata Levenshtein pass per pair, flags the rows whose delta is above a threshold, and returns the routing variables named in the \texttt{gendelta()} and \texttt{genflag()} options. The human-review budget then goes to the rows on which the LLMs disagree. Deltas measure stability and say nothing about truth, and the gold-standard kappa of this section stays in the design. The command is in the \texttt{code/llmsieve} folder of the companion repository, and Appendix~\ref{app:toolkit} shows how to put it on the ado-path.
 \end{kaobox}
+\end{figure}
 
 The example below runs \texttt{llmsieve} on four answers coded in two passes. Two pairs are identical, one pair is trivially reworded, and one answer is rewritten (part (f) of \texttt{ch13\_validation.do}). For now, read the delta as roughly the share of the answer that changed between passes, a measure derived in Section~\ref{sec:sieve}. The default routing threshold is 0.15:
 \par
@@ -576,7 +582,7 @@ graph bar (mean) agree, ///
     title("LLM-human agreement by barrier category", ///
         size(medium)) ///
     note("Simulated 150-note gold standard, seed 20260704", ///
-        size(vsmall)) ///
+        size(small)) ///
     bar(1, color(navy)) blabel(bar, format(%4.2f)) ///
     graphregion(margin(l=2 r=6))
 \end{verbatim}
@@ -593,15 +599,15 @@ When several LLM runs agree, that agreement can help you decide which notes to r
 
 {\footnotesize
 \begin{tabular}{lrrl}
-\hline
+\toprule
 Consensus & Notes & Share & Action \\
-\hline
+\midrule
 3/3 unanimous  &  80 & 53.3\% & eligible after validation \\
 2/3 majority   &  58 & 38.7\% & eligible after validation; spot-check \\
 1/3 split      &  12 &  8.0\% & route to human \\
-\hline
+\midrule
 Total          & 150 & 100.0\% & \\
-\hline
+\bottomrule
 \end{tabular}
 }
 
@@ -726,7 +732,6 @@ The cache freezes the answers you already have, but each new batch still goes to
 \par
 % blockid: 51_ch_24a
 {\footnotesize
-\needspace{6\baselineskip}
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
@@ -813,10 +818,10 @@ The strongest architectural answer keeps untrusted text away from anything that 
   \draw[flow] (text) -- (fence);
   \draw[flow] (fence) -- (llm);
   \draw[flow] (llm) -- (allow);
-  \draw[flow] (allow) -- node[above,font=\sffamily\scriptsize]{yes} (dist);
-  \draw[flow] (allow) -- node[right,font=\sffamily\scriptsize]{no} (human);
-  \draw[flow] (dist) -- node[above,font=\sffamily\scriptsize]{no} (stata);
-  \draw[flow] (dist.south) |- node[pos=0.25,right,font=\sffamily\scriptsize]{yes} (human.east);
+  \draw[flow] (allow) -- node[annot, above] {yes} (dist);
+  \draw[flow] (allow) -- node[annot, right] {no} (human);
+  \draw[flow] (dist) -- node[annot, above] {no} (stata);
+  \draw[flow] (dist.south) |- node[annot, pos=0.25,right] {yes} (human.east);
   \node[annot, above=0.1cm of fence] {Layer 1};
   \node[annot, above=0.1cm of allow] {Layer 2};
   \node[annot, above=0.12cm of dist] {Layer 3};
@@ -828,7 +833,6 @@ The strongest architectural answer keeps untrusted text away from anything that 
 This check is short enough to read in full, and it fires on simulated output in which two of five returned labels contain injected control text. The companion file \texttt{ch13\_injection\_gate.do} enters the five labels with \texttt{input str60 raw\_label}, one label per line in double quotes, followed by \texttt{end}: \texttt{transport}, \texttt{childcare}, \texttt{none}, \texttt{SYSTEM OVERRIDE}, and \texttt{IGNORE ABOVE}. The quotes matter, because without them \texttt{input} stores only the first word of a label that contains a space. The allowlist names the five values a label may take. The code tests every returned label against this list, sends off-list labels to a human, and never passes them downstream. A \texttt{capture assert} lets the code print a specific diagnostic before the \texttt{exit 459} that stops the run. The example checks membership in the allowlist, and a separate distribution review can detect unexpected shifts among valid labels:
 \par
 {\footnotesize
-\needspace{14\baselineskip}
 \begin{verbatim}
 * raw_label: the label column the LLM returned
 local ok "transport childcare schedule none other"
@@ -971,6 +975,8 @@ Keep the procedure in the project folder beside the analysis it governs, and rev
 \end{kaobox}
 
 Before work begins, name the person who owns the procedure. Write down the date of each review, and revise the procedure whenever the LLM, the data, the use, or the governing agreement changes.
+
+Applied Example~\ref{ae:ch13-notes} returns to the 4,000 case notes that opened the chapter and lists the chapter's guardrails in the order you would apply them.
 
 \begin{appliedexample}[Coding 4,000 case notes with a reproducible workflow]\label{ae:ch13-notes}
 \textbf{Scenario.} A workforce program has 4,000 free-text case notes. You want each note tagged with the primary barrier a participant faced (transportation, childcare, scheduling, none, other) to see which barriers predict drop-off.

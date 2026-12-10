@@ -86,7 +86,7 @@ di "PANEL_ROWS=" r(N)
 twoway line avg_wkly_wage tq, lcolor(navy) lwidth(medthin) ///
     by(county, ///
         title("Private-sector weekly wage, six Texas counties, 2019q1-2024q4", size(medium)) ///
-        note("Source: BLS QCEW quarterly area CSVs (public). All panels share one y-scale.", size(vsmall)) ///
+        note("Source: BLS QCEW quarterly area CSVs (public). All panels share one y-scale.", size(small)) ///
         legend(off) graphregion(margin(l=2 r=6)) rows(2)) ///
     ytitle("") xtitle("") ///
     ylabel(, nogrid labsize(vsmall) angle(0)) ///

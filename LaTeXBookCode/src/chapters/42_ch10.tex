@@ -46,9 +46,9 @@ The second difference is \emph{who reads the result}. When \texttt{googlesheets}
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lllll}
-\hline
+\toprule
 Tool & Layer & Renders & Net at view & Best for \\
-\hline
+\midrule
 \texttt{webapi}      & Ingest    & (data in)      & n/a  & JSON APIs feeding the suite (Ch.\,\ref{ch:apis}) \\
 \texttt{googlesheets}& Ingest    & (data I/O)     & live & Live Google Sheets as source or surface (Ch.\,\ref{ch:sheets}) \\
 \texttt{googlechart} & Chart     & Online (Google)& yes  & Web embeds, filter dropdowns, US-state geo, bubble-with-Play \\
@@ -56,7 +56,7 @@ Tool & Layer & Renders & Net at view & Best for \\
 \texttt{statashiny}  & Container & Online (JS)    & yes  & Single-file dashboards: sliders, search, cards (Ch.\,\ref{ch:portals}) \\
 \texttt{dashboardbuilder} & Container & Offline (SVG) & no & KPI tiles, tabs, benchmark selector (Ch.\,\ref{ch:portals}) \\
 \texttt{webdoc2}     & Container & Offline (BS-5) & styling & The report/portal shell that embeds the above (Ch.\,\ref{ch:portals}) \\
-\hline
+\bottomrule
 \end{tabular}
 }
 \end{table*}
@@ -69,7 +69,6 @@ A portfolio of forty sites produces forty trend charts, a stack no one reads. A 
 \subsection{A spark wall from public wage data}\label{sec:sparkwall}
 Native Stata can draw a related compact display, small multiples\index{small multiples}\marginnote{Small multiples are a wall of tiny panels with axes stripped to almost nothing, which leaves only the shape to read.}. A regional workforce board targets its programs county by county, so it wants to know whether the wage recovery after 2020 looked the same across its labor markets or whether some counties bounced back while others stalled. Six separate wage charts would take six page-turns, while a spark wall puts all six side by side and shows any divergence at a glance.
 
-\enlargethispage{2\baselineskip}
 We build the wall from the BLS files introduced in Chapter~\ref{ch:apis} and assemble the county-quarter panel promised there. The loop makes one \texttt{import delimited} call per county-quarter, across six Texas counties and twenty-four quarters. The Quarterly Census of Employment and Wages posts one CSV per county-year-quarter at a stable URL, and from each CSV we keep the total private-sector line (ownership code~5, industry code~10):
 \par
 {\footnotesize
@@ -115,7 +114,7 @@ graph export "$figures/ch10_sparkwall.png", ///
     replace width(2400)
 \end{verbatim}
 }
-The panel is real data, not simulated: 144 attempted downloads with one row kept per county-quarter. Before you trust any figure built from live URLs, check it against something you already know. This wall passes that check. Every county climbs across the window, and the first-quarter spike followed by a dip repeats in all six panels (faintly in El Paso), the sawtooth that annual bonuses leave in quarterly wage data.\marginnote{Wage levels show in the axis ranges. Travis, Dallas, and Harris, the tech-and-corporate markets, top out near \$2{,}000 a week, while El Paso peaks near \$910 and Bexar near \$1{,}300.} A board member scanning the wall takes in the whole portfolio at once: wages rose in all six counties on the same seasonal rhythm, and the gap between them remained. These are nominal wages, so part of the climb is inflation.
+The panel is real data, not simulated: 144 attempted downloads with one row kept per county-quarter. Before you trust any figure built from live URLs, check it against something you already know. This wall passes that check. Every county climbs across the window, and all six panels repeat the same sawtooth, a seasonal spike (usually in the first quarter) followed by a dip, faintest in El Paso. Annual bonuses leave that pattern in quarterly wage data.\marginnote{Wage levels show in the axis ranges. Travis, Dallas, and Harris, the tech-and-corporate markets, top out near \$2{,}000 a week, while El Paso peaks near \$910 and Bexar near \$1{,}300.} A board member scanning the wall takes in the whole portfolio at once: wages rose in all six counties on the same seasonal rhythm, and the gap between them remained. These are nominal wages, so part of the climb is inflation.
 
 \begin{figure*}[htbp]
 \centering
@@ -169,14 +168,14 @@ sparkta2 uninsured, id(fips) name(cname)        ///
     export("`OUT'/01_county_uninsured.html")
 \end{verbatim}
 }
-First, the command joins your data to the map. The \texttt{id(fips)} option names the variable that matches each row to a county boundary, and the \texttt{name(cname)} option names the variable that contains the label a reader sees on hover. The \texttt{isid} line before the command confirms that the file has one row per county, which matters because a second row for the same county would silently replace the first.\marginnote{\texttt{sparkta2} pads a numeric \texttt{id()} to five digits, so a FIPS code stored as a number still matches. If your identifier is a string, keep its leading zeros, the habit Chapter~\ref{ch:apis} taught for merges.} Second, it sets how values become colors. The \texttt{classes(jenks)} option groups the counties at natural breaks in the data instead of by the default quantiles, and the legend prints the cut values, so a reader can see what each shade means. The legend title comes from the variable label, which is why we label \texttt{uninsured} first. Third, it adds what the reader can do on the page: \texttt{search} adds a box that finds a county by name, \texttt{tooltipvars()} adds child poverty and premature death to the hover table, and \texttt{download datatable} adds an Export menu with the picture and the underlying rows. The hover table names those two rows by their variable labels, so we label them too; without the two lines it shows the labels the CHR import left, such as \enquote{Children in Poverty raw value}.
+First, the command joins your data to the map. The \texttt{id(fips)} option names the variable that matches each row to a county boundary, and the \texttt{name(cname)} option names the variable that contains the label a reader sees on hover. The \texttt{isid} line before the command confirms that the file has one row per county. That check matters because \texttt{sparkta2} writes a page from a file with two rows for the same county without an error, and the browser then fails to draw the map.\marginnote{\texttt{sparkta2} pads a numeric \texttt{id()} to five digits, so a FIPS code stored as a number still matches. If your identifier is a string, keep its leading zeros, the habit Chapter~\ref{ch:apis} taught for merges.} Second, it sets how values become colors. The \texttt{classes(jenks)} option groups the counties at natural breaks in the data instead of by the default quantiles, and the legend prints the cut values, so a reader can see what each shade means. The legend title comes from the variable label, which is why we label \texttt{uninsured} first. Third, it adds what the reader can do on the page: \texttt{search} adds a box that finds a county by name, \texttt{tooltipvars()} adds child poverty and premature death to the hover table, and \texttt{download datatable} adds an Export menu with the picture and the underlying rows. The hover table names those two rows by their variable labels, so we label them too; without the two lines it shows the labels the CHR import left, such as \enquote{Children in Poverty raw value}.
 
 The \texttt{offline} option writes the drawing code into the HTML file, so the page works offline. Without this option, the page fetches D3 from a public server each time it opens, and like an online chart it goes blank behind a firewall. For an air-gapped agency, include \texttt{offline}, and open the file with your network turned off before you send it.
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_sp2_county.png}
-\caption[A sparkta2 county choropleth]{Uninsured rate in the 254 Texas counties, County Health Rankings 2024, drawn as a \texttt{type(choropleth)} map with the command printed above. The darkest counties lie along the Rio Grande, in far West Texas, and in the Panhandle. Darker is higher, and the legend shows the seven natural-breaks classes. In the browser, readers hover over a county for its values, type a name in the search box, zoom, and export the picture or the data. Built by \texttt{ch10\_sparkta2.do}.}
+\caption[A \texttt{sparkta2} county choropleth]{Uninsured rate in the 254 Texas counties, County Health Rankings 2024, drawn as a \texttt{type(choropleth)} map with the command printed above. The two darkest shades cluster along the Rio Grande, in far West Texas, and in the Panhandle. Darker is higher, and the legend gives the cut values of the seven classes. In the browser, readers hover over a county for its values, type a name in the search box, zoom, and export the picture or the data. Built by \texttt{ch10\_sparkta2.do}.}
 \label{fig:sp2-county}
 \end{figure*}
 
@@ -196,6 +195,8 @@ The \texttt{googlechart} command turns a Stata dataset into one interactive HTML
 
 Because the chart is written by a do-file, it stays inside the replicable pipeline. The interactive graphic rebuilds when the data update. A dashboard assembled by hand in a design tool drifts out of date and cannot be rebuilt this way, which is why we write even polished, publication-style graphics in code.\marginnote{To test an \enquote{interactive} deliverable, ask whether you could rebuild last quarter's version from the code and data alone. If the answer is \enquote{only by re-clicking through a design tool,} the deliverable is not yet in the pipeline.}
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{googlechart}]
 \textbf{Integrated command:} \texttt{googlechart}, the \emph{online} chart tool of the suite (Table~\ref{tab:suite-matrix}). Given any dataset, \texttt{googlechart} writes one interactive HTML page (column, bar, line, area, combo, pie, donut, scatter, animated bubble, geo, timeline, searchable table, histogram, and diverging stacked bar), with filter dropdowns, color schemes, and an optional data/PNG download menu. Writing the file requires no API key and no network, and the browser fetches Google's drawing code only when a reader opens the page.\marginnote{Requirements: \texttt{googlechart} needs Stata~17 or later and calls no Python, so there is no other environment to set up.} The package is on SSC and installs with one line:
 \par
@@ -205,6 +206,7 @@ ssc install googlechart
 \end{verbatim}
 }
 \end{kaobox}
+\end{figure}
 
 \subsection{How one command writes an interactive page}\label{sec:gc-how}
 That \texttt{googlechart} writes a page without an API key or a network, yet the page needs the network to display, sounds like a contradiction until you see what happens when you run the command. \texttt{googlechart} calls no web service. It writes one text file in three parts: your data, embedded as JSON (the labeled-box text format of Chapter~\ref{ch:apis}); a small block of styling; and, at the bottom of the file, the package's own JavaScript, which passes both to the chart library and calls its drawing function. Nothing is fetched while Stata runs, so building the page takes no API key, login, or network call. The one thing the file does not contain is Google's chart-drawing library itself, which Google's terms of service do not allow you to bundle into your own file, so the page links out to Google's copy. The reader's browser follows that link when the page opens, which is what \enquote{needs network at view time} means: the file builds offline but draws online.\marginnote{This mechanism puts \texttt{googlechart} in the online cell of Table~\ref{tab:suite-matrix}. The file contains your data and logic, and only the drawing library, fetched on opening, is Google's. If a reader's network blocks \texttt{gstatic.com}, the page goes blank, a failure that the offline \texttt{sparkta2} avoids.}
@@ -231,12 +233,12 @@ googlechart uninsured, name(geo_code) type(geo)  ///
     export("`OUT'/01_geo_uninsured.html")
 \end{verbatim}
 }
-The map shows the fifty states plus DC instead of the world because of the options \texttt{georegion(\allowbreak"US")} and \texttt{georesolution(\allowbreak"us-states")}. The \texttt{scheme(blues)} option sets the color ramp, in which the darkest state has the highest uninsured rate. The \texttt{download datatable} options add two things a client asks for the moment they see the map: a menu to export the picture as an image, and a \enquote{view data} panel that shows and downloads the numbers behind it. In Figure~\ref{fig:gc-geo}, Texas is the darkest state at about nineteen percent uninsured, a cluster of southern and mountain-west states trails it, and the northeast is palest.
+The map shows the fifty states plus DC instead of the world because of the options \texttt{georegion(\allowbreak"US")} and \texttt{georesolution(\allowbreak"us-states")}. The \texttt{scheme(blues)} option sets the color ramp, in which the darkest state has the highest uninsured rate. The \texttt{download datatable} options add two things a client asks for the moment they see the map: a menu to export the picture as an image, and a \enquote{view data} panel that shows and downloads the numbers behind it. In Figure~\ref{fig:gc-geo}, Texas is the darkest state at about nineteen percent uninsured, a cluster of southern and mountain-west states trails it, and Massachusetts is palest, with much of the Northeast and the upper Midwest close behind.
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_gc_geo.png}
-\caption[A googlechart US-state choropleth]{Uninsured rate by state, from the CHR 2025 state extract, drawn as a \texttt{type(geo)} choropleth with the command printed above. Texas is the darkest state, and darker means higher, with a legend running from 2.9 to 18.8~percent. In the browser, hovering over a state shows its exact value. The \texttt{geo} type of \texttt{googlechart} stops at the state level, and a Texas county map needs \texttt{sparkta2} (Section~\ref{sec:sparkta2}). Built by \texttt{ch10\_googlechart.do}.}
+\caption[A \texttt{googlechart} US-state choropleth]{Uninsured rate by state, from the CHR 2025 state extract, drawn as a \texttt{type(geo)} choropleth with the command printed above. Texas is the darkest state, and darker means higher, with a legend running from 2.9 to 18.8~percent. In the browser, hovering over a state shows its exact value. The \texttt{geo} type of \texttt{googlechart} stops at the state level, and a Texas county map needs \texttt{sparkta2} (Section~\ref{sec:sparkta2}). Built by \texttt{ch10\_googlechart.do}.}
 \label{fig:gc-geo}
 \end{figure*}
 
@@ -274,7 +276,7 @@ Read the roles one at a time, because \texttt{type(bubble)} uses more of them th
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_gc_bubble.png}
-\caption[A googlechart animated bubble]{Child poverty against premature death by state, drawn as a \texttt{type(bubble)} chart with \texttt{time(year)} and shown at one frame. Circles are states, sized by rurality and colored by an uninsured rate of ten percent or more. In the browser, a Play button moves all fifty states and DC from 2016 to 2025, and here we print the opening frame. Only 2024 and 2025 use observed CHR releases, while earlier frames are simulated for the demonstration and do not document a historical trajectory. Built by \texttt{ch10\_googlechart.do}.}
+\caption[A \texttt{googlechart} animated bubble]{Child poverty against premature death by state, drawn as a \texttt{type(bubble)} chart with \texttt{time(year)} and shown at one frame. Circles are states, sized by rurality and colored by an uninsured rate of ten percent or more. In the browser, a Play button moves all fifty states and DC from 2016 to 2025, and here we print the opening frame. Only 2024 and 2025 use observed CHR releases, while earlier frames are simulated for the demonstration and do not document a historical trajectory. Built by \texttt{ch10\_googlechart.do}.}
 \label{fig:gc-bubble}
 \end{figure*}
 
@@ -305,14 +307,13 @@ Figure~\ref{fig:gc-table} shows the intended use.\marginnote[-10mm]{Column choic
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_gc_table.png}
-\caption[A googlechart searchable table]{State measures from the County Health Rankings, drawn as \texttt{type(table)} output with \texttt{tablesearch} and \texttt{tableheadersticky}. The table shows all 51 rows (fifty states plus DC) on three pages, with the state name and seven measures. The search box at the top filters as the reader types, and the sticky header keeps column names in view. Columns past \texttt{obesity} scroll into view to the right, and a click on a column header sorts by that column. The columns come from \texttt{tooltipvars()} instead of a varlist, which is the one syntax quirk of the table type. Built by \texttt{ch10\_googlechart.do}.}
+\caption[A \texttt{googlechart} searchable table]{State measures from the County Health Rankings, drawn as \texttt{type(table)} output with \texttt{tablesearch} and \texttt{tableheadersticky}. The table shows all 51 rows (fifty states plus DC) on three pages, with the state name and seven measures. The search box at the top filters as the reader types, and the sticky header keeps column names in view. Columns past \texttt{obesity} scroll into view to the right, and a click on a column header sorts by that column. The columns come from \texttt{tooltipvars()} instead of a varlist, which is the one syntax quirk of the table type. Built by \texttt{ch10\_googlechart.do}.}
 \label{fig:gc-table}
 \end{figure*}
 
 \subsection{Worked example 4: a diverging stacked bar}\label{sec:gc-divbar}
 The last type is the one survey work needs most and general tools handle worst, the diverging stacked bar\index{diverging stacked bar} for Likert data. Chapter~\ref{ch:graphs} built this chart by hand for Likert\index{Likert scale} items and explained why centering the neutral response on zero lets a reader see the balance of opinion (Section~\ref{sec:likert-div}). The \texttt{type(divbar)} option draws a similar layout in one command and makes it interactive. It needs two roles, \texttt{name()} for the question and \texttt{level()} for the response category, plus \texttt{levelorder()} to fix the stack order and \texttt{centerlevel()} to name the level split across zero. The data have one row per statement and response, with the statement in \texttt{q}, the response in \texttt{response}, and the percentage in \texttt{share}. Just before the listing, the do-file clears memory and enters these rows with \texttt{input}, so run those lines first, in the session that defined \texttt{OUT}:
 \par
-\needspace{15\baselineskip}
 {\footnotesize
 \begin{verbatim}
 local lv "Strongly disagree|Disagree|Neutral"
@@ -335,7 +336,7 @@ The data are the three illustrative policy statements drawn in Chapter~\ref{ch:g
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch10_gc_divbar.png}
-\caption[A googlechart diverging stacked bar]{Illustrative Likert responses to three policy statements, drawn as a \texttt{type(divbar)} chart in the Pew style. The \texttt{centerlevel(Neutral)} option marks the split. The two disagree levels are sign-flipped to the left of zero, the agree levels run to the right, and the neutral share is split half on either side, which lets readers compare the balance of opinion item by item. The underlying numbers are synthetic and shown only for shape. Built by \texttt{ch10\_googlechart.do}.}
+\caption[A \texttt{googlechart} diverging stacked bar]{Illustrative Likert responses to three policy statements, drawn as a \texttt{type(divbar)} chart in the Pew style. The \texttt{centerlevel(Neutral)} option marks the split. The two disagree levels are sign-flipped to the left of zero, the agree levels run to the right, and the neutral share is split half on either side, which lets readers compare the balance of opinion item by item. The underlying numbers are synthetic and shown only for shape. Built by \texttt{ch10\_googlechart.do}.}
 \label{fig:gc-divbar}
 \end{figure*}
 
@@ -393,13 +394,13 @@ We suggest you match medium to audience and venue, and prefer the simplest form 
 \label{tab:interactive-choice}
 {\footnotesize
 \begin{tabular}{@{}llllp{6.0cm}@{}}
-\hline
+\toprule
 Form & Audience & Venue & Update & Failure mode \\
-\hline
+\midrule
 Static & Skimmer & Print, PDF, slide & Rerun do-file & Unreadable, misleading, or stale chart \\
 Interactive & Explorer & Web page, portal & Rebuild HTML & Blanks behind a firewall \\
 Animated & Watcher & Screen, talk & Re-render frames & Motion adds no signal \\
-\hline
+\bottomrule
 \end{tabular}
 }
 \end{table*}
@@ -430,9 +431,9 @@ First, pick a palette that people with color vision deficiency can read. The fie
   {\phantom{\rule{1.6em}{0.9ex}}}}%
 \footnotesize
 \begin{tabular}{lll}
-\hline
+\toprule
 Swatch & Name & Hex \\
-\hline
+\midrule
 \cudswatch{cudBlack}      & Black          & \texttt{000000} \\
 \cudswatch{cudOrange}     & Orange         & \texttt{E69F00} \\
 \cudswatch{cudSky}        & Sky blue       & \texttt{56B4E9} \\
@@ -441,7 +442,7 @@ Swatch & Name & Hex \\
 \cudswatch{cudBlue}       & Blue           & \texttt{0072B2} \\
 \cudswatch{cudVermillion} & Vermillion     & \texttt{D55E00} \\
 \cudswatch{cudPurple}     & Reddish purple & \texttt{CC79A7} \\
-\hline
+\bottomrule
 \end{tabular}}
 \end{table*}
 
@@ -473,6 +474,8 @@ That handover works best when you settle the refresh calendar at delivery, while
 
 If the trigger is a calendar date, consider taking the rerun out of human memory and handing it to a scheduler. The scheduler that pulled survey responses every morning in Chapter~\ref{ch:surveys} can run chart builds as well. A \texttt{cron} line on macOS or Linux, or a Task Scheduler job on Windows, runs your do-file in batch on the expected posting date, writes rebuilt pages, and leaves a dated log. The named person's job then shrinks from remembering the rerun to reading the log and clicking through the refreshed pages, ten minutes on a known morning instead of a reminder that competes with other work for attention. Keep a person in this last step rather than automating it away. A scheduler can rebuild a page, but only a person notices that a county's wage series suddenly halved because the source revised its history. Without that check, the scheduler will publish a bad revision as reliably as a good one.
 
+Applied Example~\ref{ae:ch10-threedeliv} applies the chapter's tools to one request from a workforce board, which wants the same county wage data as a printed brief and as a portal on its website.
+
 \begin{appliedexample}[One dataset used for a brief and a portal]\label{ae:ch10-threedeliv}
 \textbf{Scenario.} The workforce board wants county wage findings delivered as a one-page printed brief and as an exploratory portal on the agency website.
 
@@ -485,7 +488,7 @@ If the trigger is a calendar date, consider taking the rerun out of human memory
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
 \begin{enumerate}
 \item \emph{Try it on your own data.} Take a dataset you already report on that has one outcome measured over time for several sites. Build a spark wall with the \texttt{twoway line} command and the \texttt{by()} option, strip the axes as in Section~\ref{sec:sparkwall}, and confirm that every site's panel drew by checking the panel count against your number of sites.
-\item Add two Texas counties to the \texttt{counties} local and rerun \mbox{\texttt{ch10\_}}\allowbreak\texttt{smallmult.do}. Report whether the panels for the added counties repeat the first-quarter bonus spike of the original six.
+\item Open \mbox{\texttt{ch10\_smallmult.do}}, add two Texas counties to its \texttt{counties} local, and rerun it. Report whether the panels for the added counties repeat the first-quarter bonus spike of the original six.
 \item Before you run the loop, predict how many of the 144 QCEW downloads in Section~\ref{sec:sparkwall} will succeed for your county set. Rerun the loop, compare \texttt{\_N} with your prediction, and explain any gap by recent quarters that have not yet posted.
 \item Break the FIPS loop on purpose. Drop the \texttt{capture} prefix and the \texttt{if \_rc continue} guard, rerun the download over a range that includes an unposted quarter, and confirm the loop now aborts on the first missing file instead of skipping it.
 \item Rerun \mbox{\texttt{ch10\_}}\allowbreak\texttt{googlechart.do} to rebuild the \texttt{type(geo)} choropleth, open the resulting HTML with your network turned off, and confirm the map is blank. Next, replace the \texttt{scheme(blues)} option with \texttt{scheme(rdbu)} and describe how the new color ramp changes which states read as extreme.

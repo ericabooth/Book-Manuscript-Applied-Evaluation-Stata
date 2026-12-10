@@ -5,8 +5,8 @@
 * API or key), cleans the label row and the munged variable names, keeps Texas
 * counties, and builds (a) a premature-death vs child-poverty scatter and
 * (b) a five-highest-need-counties table.
-* The repository ships the 2024 file it downloaded (code/raw/chr2024.csv).
-* When $raw has no chr`yr'.csv, the file copies that shipped copy into $raw
+* The repository includes the 2024 file it downloaded (code/raw/chr2024.csv).
+* When $raw has no chr`yr'.csv, the file copies that included copy into $raw
 * if it exists, and downloads from the URL only when neither copy exists (for
 * example, after you set yr to 2025). Run from code/, $raw is code/raw itself.
 *==============================================================================*
@@ -22,12 +22,12 @@ if "$figures" == "" global figures "$root/figures"
 foreach f in raw clean figures {
     capture mkdir "${`f'}"
 }
-* where the shipped copy of the CHR file sits: code/raw
+* the folder with the repository's copy of the CHR file: code/raw
 local shipped "`c(pwd)'/raw"
 if "$code" != "" local shipped "$code/raw"
 
 *--- 1. Download: one stable per-year URL, one -copy- -------------------------*
-* The vintage lives in one macro: change 2024 to 2025 here and everything
+* One macro sets the vintage: change 2024 to 2025 here and everything
 * below (URL, cached file, saved data, figure title) follows.
 local yr   2024
 local site "https://www.countyhealthrankings.org"
@@ -68,7 +68,7 @@ destring yrslost childpov uninsured, replace
 describe yrslost childpov uninsured
 
 *--- 4. Keep Texas: grab the state row's official values, then counties only ---*
-* CHR ships national and state rows too (county FIPS "000"); use the Texas
+* The CHR file also has national and state rows (county FIPS "000"); use the Texas
 * state row for the figure's reference lines instead of recomputing a mean.
 summarize yrslost if state=="TX" & name=="Texas"
 local tx_yrslost = r(mean)
@@ -119,7 +119,7 @@ scatter yrslost childpov, ///
     title("Premature death vs child poverty, Texas counties, CHR `yr' release", ///
         size(medium)) ///
     note("Source: County Health Rankings `yr' analytic file. Dashed lines mark the official statewide values.", ///
-        size(vsmall)) ///
+        size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch04_chr_scatter.png", replace width(2400)
 di "FIGURE_SAVED"

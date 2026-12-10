@@ -66,7 +66,7 @@ twoway connected enroll_m year, ///
     ytitle("Students enrolled (millions)", size(small)) ///
     title("Texas public school enrollment, 2015-2022", ///
         size(medium)) ///
-    note("`src'", size(vsmall)) ///
+    note("`src'", size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(5.4)
 graph export "$figures/ch03_ccd_enrollment.png", ///
     replace width(2400)

@@ -86,6 +86,9 @@ file write `fh' "\hline\hline" _n
 file open `fb' using "`body'", read text
 file read `fb' line
 while r(eof) == 0 {
+    * typeset a negative coefficient with a minus sign, not a hyphen
+    local line = ustrregexra(`"`line'"', "(&\s*)-([0-9.])", ///
+        "\$1" + char(92) + char(92) + "textminus{}\$2")
     file write `fh' `"`line'"' _n
     file read `fb' line
 }

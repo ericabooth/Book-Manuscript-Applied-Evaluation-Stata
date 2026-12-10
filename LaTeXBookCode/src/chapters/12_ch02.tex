@@ -31,12 +31,15 @@ Software engineers face the same problem whenever they inherit a codebase, and \
   \node[stage, below=0.9cm of q, text width=2.6cm] (read) {compare outputs with the report};
   \node[substep, right=0.6cm of read, text width=2.6cm, align=center] (trust)
     {if they match,\\read the code};
+  \node[substep, left=0.6cm of read, text width=2.6cm, align=center] (differ)
+    {if they differ, compare\\inputs and decisions};
   \draw[flow] (inherit) -- (run);
   \draw[flow] (run) -- (q);
   \draw[flow] (q) -- node[annot,above]{no} (fix);
   \draw[flow] (fix.north) |- (run.east);
   \draw[flow] (q) -- node[annot,right]{yes} (read);
   \draw[flow] (read) -- (trust);
+  \draw[flow] (read) -- (differ);
 \end{tikzpicture}
 \caption[The handoff test]{The handoff test, informed by \textcite{pilgrim2023code}: after inspecting the control file, a successor runs a working copy of the inherited pipeline and compares the rebuilt outputs with the archived report. If execution fails, investigate paths, installations, and versions. If the numbers differ, compare the inputs and analysis decisions as well.}
 \label{fig:ch02-viz-handoff}
@@ -65,14 +68,14 @@ When you install packages from a rerunnable file, you ensure everyone gets the s
 
 Computational scientists have tested this risk directly. In a challenge to rerun decade-old analysis code, described by \textcite{perkel2020code}, participants found that obsolete dependencies and vanished package versions, more than the authors' own logic, were what broke the reruns, and some pipelines could not be revived at all. For an evaluator, the language version you already pin with \texttt{version} is only half the environment. The community-contributed commands your results lean on are the other half, and they drift on their authors' schedules rather than yours.
 
-We suggest you freeze the toolchain inside your project, the same way you freeze the language with \texttt{version}. Copy the files of every package your pipeline calls into a folder under your project root\marginnote{Stata installs packages into the PLUS directory. The \texttt{adopath} command lists where PLUS is, and \texttt{ado describe} lists the files that a package installed. Copy all of these files, because a package is a set of files and not a single file. The \texttt{gtools} package, for instance, installs separate \texttt{.ado} files for the subcommands, plus a Mata library (\texttt{.mlib}) and compiled plugins (\texttt{.plugin}). If you stash only \texttt{gtools.ado}, Stata will not recognize \texttt{gcollapse}.}, and add an \texttt{adopath ++} line to your control file. This line puts your project's \texttt{ado} folder in front of the machine's shared install in Stata's search path:
+We suggest you freeze the toolchain inside your project, the same way you freeze the language with \texttt{version}. Copy the files of every package your pipeline calls into a folder under your project root\marginnote{Stata installs packages into the PLUS directory. The \texttt{adopath} command lists where PLUS is, and \texttt{ado describe} lists the files that a package installed. Copy all of these files, because a package is a set of files and not a single file. The \texttt{gtools} package, for instance, installs separate \texttt{.ado} files for the subcommands, plus a Mata library (\texttt{.mlib}) and compiled plugins (\texttt{.plugin}). If you stash only \texttt{gtools.ado}, Stata will not recognize \texttt{gcollapse}.}, and add an \mbox{\texttt{adopath ++}} line to your control file. This line puts your project's \texttt{ado} folder in front of the machine's shared install in Stata's search path:
 \par
 {\footnotesize
 \begin{verbatim}
 adopath ++ "$root/ado"   // project ados win first
 \end{verbatim}
 }
-With that line, the project folder comes first in the list of folders that Stata searches, in order, whenever it looks up a command name. Stata finds the stashed copy first, and the machine's own installations stay available after it.\marginnote{You may see \texttt{sysdir set PLUS} suggested for this. Use it knowingly: it \emph{replaces} the machine's package directory on the path rather than adding a layer in front of it, so every community-contributed command you did not stash stops being found. The \texttt{adopath ++} command gives you project-first precedence without that cost.} Now the \texttt{reghdfe} that runs is the version you tested against, not the one SSC happens to serve the day a reviewer reruns your code. You now treat the project's dependencies the way you treat the downloads in \texttt{raw/} (Section~\ref{sec:folders}): each file is written once, can be read many times, and is never silently updated. Recording exact version numbers in a short text note beside the stashed \texttt{.ado} files turns the freeze into something a successor can audit rather than merely trust. Re-freeze only at a project milestone: refresh the installed copies, re-copy the files into the stash, rerun the pipeline, and note the date and reason. Never re-freeze mid-analysis, where a moved number could have two explanations.\marginnote{\texttt{ado update, update} updates every installed package to its latest version. It replaces the older one-word \texttt{adoupdate}.}
+With that line, the project folder comes first in the list of folders that Stata searches, in order, whenever it looks up a command name. Stata finds the stashed copy first, and the machine's own installations stay available after it.\marginnote{You may see \texttt{sysdir set PLUS} suggested for this. Use it knowingly: it \emph{replaces} the machine's package directory on the path rather than adding a layer in front of it, so every community-contributed command you did not stash stops being found. The \mbox{\texttt{adopath ++}} command gives you project-first precedence without that cost.} Now the \texttt{reghdfe} that runs is the version you tested against, not the one SSC happens to serve the day a reviewer reruns your code. You now treat the project's dependencies the way you treat the downloads in \texttt{raw/} (Section~\ref{sec:folders}): each file is written once, can be read many times, and is never silently updated. Recording exact version numbers in a short text note beside the stashed \texttt{.ado} files turns the freeze into something a successor can audit rather than merely trust. Re-freeze only at a project milestone: refresh the installed copies, re-copy the files into the stash, rerun the pipeline, and note the date and reason. Never re-freeze mid-analysis, where a moved number could have two explanations.\marginnote{\texttt{ado update, update} updates every package installed in PLUS to its latest version and leaves the copies in your project's \texttt{ado} folder alone. It replaces the older one-word \texttt{adoupdate}.}
 
 Freezing files is the low-ceremony cousin of version control, a habit that software teams reach for sooner. \marginnote{\textcite{bryan2018version} makes the case to statisticians in plain language: Git and a hosting service such as GitHub turn a project's history into a navigable record of what changed, when, and why, so a team can see the state of the code that produced last quarter's figure rather than guess at it.}An evaluation shop does not need the full workflow to capture most of the benefit. Even committing the control file, the numbered do-files, and the version note at each milestone gives the team a labeled snapshot to return to when a client asks why a number moved, and it also makes the frozen \texttt{ado} folder something the whole team shares rather than one analyst's local copy. Pinning versions and tracking history are the same instinct, applied to the toolchain and to the timeline, and a team can adopt them one at a time.
 
@@ -164,7 +167,7 @@ Build a loop small before you build it wide, because you meet the awkward case w
 \begin{figure*}[htbp]
 \centering
 \begin{tikzpicture}[node distance=0.35cm]
-  \node[substep, text width=3.2cm] (c) {\texttt{00\_control.do}\\\scriptsize sets \$root, \$clean, \dots};
+  \node[substep, text width=3.2cm] (c) {\texttt{00\_control.do}\\\scriptsize sets \texttt{\$root}, \texttt{\$clean}, \dots};
   \node[stage, below=of c, text width=2.6cm] (i) {\texttt{100\_ingest}};
   \node[stage, below=0.3cm of i, text width=2.6cm] (cl) {\texttt{200\_clean}};
   \node[stage, below=0.3cm of cl, text width=2.6cm] (a) {\texttt{300\_analyze}};
@@ -174,7 +177,7 @@ Build a loop small before you build it wide, because you meet the awkward case w
   \draw[flow] (cl) -- (a);
   \draw[flow] (a) -- (r) node[midway, right, font=\sffamily\scriptsize] {\;\dots};
 \end{tikzpicture}
-\caption[The numbered pipeline]{The numbered pipeline. The control file sets the paths and then runs the stages in order. Numbering by hundreds leaves room to insert a \texttt{150\_} step later without renaming the other files.}
+\caption[The numbered pipeline]{The numbered pipeline. The control file sets the paths and then runs the stages in order. Numbering by hundreds leaves room to insert a \texttt{250\_} step later without renaming the other files.}
 \label{fig:numbered}
 \end{figure*}
 
@@ -216,8 +219,8 @@ You may have \emph{nothing yet}, which is the most common case at kickoff: the p
 \draw[flow] (c1) -- (o1);
 \draw[flow] (c2) -- (o2);
 \draw[flow] (c3) -- (o3);
-\node[io, text width=4.6cm] (rb) at (12.2,-3.8) {then, on every refresh:\\\texttt{projectbuilder \textit{name}, rebuild}};
-\draw[flow, dashed] (o3.south) -- (rb.north);
+\node[io, text width=4.6cm] (rb) at (11.7,-3.8) {then, on every refresh:\\\texttt{projectbuilder \textit{name}, rebuild}};
+\draw[flow, dashed] (o3.south) -- (o3.south |- rb.north);
 \draw[dashed, line width=0.9pt, draw=aeRule] (o1.east) -- ++(0.35,0) |- (o2.east);
 \draw[flow, dashed] (o2.east) -- ++(0.35,0) |- (rb.east);
 \node[annot, text width=4.6cm, align=center] at (6.4,-3.8) {every path ends in the same tree and the same refresh call};
@@ -239,7 +242,7 @@ projectbuilder CountyBudgets,                 ///
 \end{verbatim}
 }
 The first argument names the project, and it becomes the root folder name. The \texttt{data()} option does the heavy lifting here: point it at a file or a folder, and the command copies what it finds into \texttt{01\_raw/}, the write-once raw-data folder of Section~\ref{sec:folders}. The rest of the options are metadata, and you should fill them in while you still remember the answers.\marginnote{The text you give the \texttt{description()} option is stamped into the header of the generated control file and into the documentation page. The \texttt{outcomes()} and \texttt{over()} options name no more than ten variables apiece for the generated profiler, \texttt{400\_data\_profiler.do}, which skips names missing from the analytic file. The \texttt{publicfacing()} option takes \texttt{yes}, \texttt{no}, or \texttt{unsure} and records your sharing stance where colleagues will find it. Type \texttt{help projectbuilder} for other options.} The command reports progress while running and closes with a summary block. We ran the SSC release for the output below, with its two optional companions, \texttt{convertanything} and \texttt{combineall}, installed (\texttt{01\_install.do} installs both). We shortened full paths to \texttt{.../}, and left out the file-by-file messages of the two optional companions as well as the closing list of next steps:
-\par\needspace{8\baselineskip}
+\par
 {\scriptsize
 \begin{verbatim}
 projectbuilder: scaffolding .../CountyBudgets
@@ -306,7 +309,7 @@ Two more options write the documentation a partner needs before you hand the pro
 \begin{kaobox}[frametitle=Package Integration: \texttt{projectbuilder},nobreak=false]
 \textbf{Integrated command:} \texttt{projectbuilder}. These options make the command generate a project's documentation rather than just a place to put it, and both still produce a plainer output when the underlying tool is not installed.
 
-\textbf{A codebook written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records which raw file it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
+\textbf{A codebook written by the pipeline.} Add the \texttt{descsave} option to the call, and the generated \texttt{300\_labels.do} includes a codebook-export step, which writes a \texttt{.dta} and an \texttt{.xlsx} file describing every variable whenever that stage runs. The same file also contains a commented-out lineage block ready for you to switch on: uncomment its \texttt{srctag}\index{srctag@\texttt{srctag}} line and each variable records the raw-data folder it came from, so \enquote{Where did this number come from?} still has an answer a year later (Chapter~\ref{ch:panels}).
 
 \par\noindent\begin{minipage}{\linewidth}%
 \rule{0pt}{15pt}\textbf{A documentation website.} Add the \texttt{builddocs} option, and the command renders \texttt{\_documentation/website/index.html} with \texttt{webdoc2}\index{webdoc2@\texttt{webdoc2}}, the report tool of Chapter~\ref{ch:portals}. Without the option, the page is plain instead of styled. Installing \texttt{webdoc2} takes Ben Jann's \texttt{webdoc} and one \texttt{net install} line. The \texttt{net get} line is optional: it copies \texttt{header.html}, the editable style template, which \texttt{net install} skips because it is an ancillary file:
@@ -334,14 +337,14 @@ When your do-file dies on a teammate's laptop, the phrase you hear back covers f
 \label{tab:ch02-worksonmine}
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
-\hline
+\toprule
 Failure & Hidden assumption & How it announces itself & What this chapter does about it \\
-\hline
+\midrule
 Hard-coded path & The path is written as \texttt{/Users/me/\dots} & A loud path error naming a folder that machine does not have & Set one \texttt{\$root} in the control file and derive every other path from it (Section~\ref{sec:control}) \\
 Uninstalled package & The command is already there & An unrecognized-command error naming the missing piece & Name every package in a rerunnable install file behind a \texttt{capture which} guard (Section~\ref{sec:ch02-install}) \\
 Unpinned version & Today's package equals last year's & Nothing: the run is clean and a number quietly differs & Freeze the \texttt{.ado} files, put them first on the \texttt{adopath}, and pin \texttt{version} (Section~\ref{sec:ch02-pinning}) \\
 Undocumented manual step & \enquote{I just fixed that cell by hand} & Nothing, until a successor cannot rebuild the result & Keep every step in code, with no calculator work in Excel (Section~\ref{sec:ch02-excel}) \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -370,7 +373,7 @@ The cost is a few lines per do-file. They pay off the first time a client asks w
 A log records what the code did, but not what you decided, what surprised you, or what you still owe. Those belong in the tracking spine\index{tracking spine}: one small external file, usually a CSV or a modest Excel sheet the pipeline can append to. It has one row per decision, finding, anomaly, or bug, and columns for the date, the pipeline stage, the item, the decision or finding, the evidence file that backs it, and a status of open or closed. When the cleaning step reveals duplicate IDs and you decide to keep the latest record per person, you record that decision in a spine row, dated and pointing to the log that shows the duplicates. The code applies the decision, the log proves the code ran, and the spine is the only place the decision itself is written down.
 
 Appending a row takes a few lines. The \texttt{file open} command with \texttt{append} creates the file when it is missing, so the same fragment works on day one and day two hundred. The first two lines check whether the spine exists yet, and the column names are written only when it does not, so the file opens in Excel with one labeled header row.\marginnote{Without the header row, the file opens in Excel as six unlabeled columns, and a successor has to guess which column is the evidence file.}
-\par\needspace{8\baselineskip}
+\par
 {\footnotesize
 \begin{verbatim}
 capture confirm file "$output/spine.csv"
@@ -412,19 +415,19 @@ To build that benchmark, we created a two-million-row file by expanding \texttt{
 
 \begin{table*}[htbp]
 \footnotesize
-\caption[Native and community timings on two million rows]{Seconds per run (mean of 5) on a 2{,}001{,}186-row file, native versus community-contributed commands, in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. Speedup is native $\div$ community, and a value below 1 would mean native was faster. The regression rows fit the same model, \texttt{wage} on \texttt{hours} and \texttt{ttl\_exp} with 200{,}000 group fixed effects, and the do-file asserts that all three commands return the same coefficient. The last column is the call we would make on a file this size, which is not always the call the speedup column implies.}
+\caption[Native and community timings on two million rows]{Seconds per run (mean of 5) on a 2{,}001{,}186-row file, native versus community-contributed commands, in StataNow/MP~19.5 on an Apple-silicon Mac held to one processor core, as in Stata/SE. Speedup is native $\div$ community, computed from the unrounded means, so it can differ slightly from the ratio of the two printed times; a value below 1 would mean native was faster. The regression rows fit the same model, \texttt{wage} on \texttt{hours} and \texttt{ttl\_exp} with 200{,}000 group fixed effects, and the do-file asserts that all three commands return the same coefficient. The last column is the call we would make on a file this size, which is not always the call the speedup column implies.}
 \label{tab:bench}
 \noindent\begin{tabular}{@{}lrrrp{6.2cm}@{}}
-\hline
+\toprule
 Operation & Native & Community & Speedup & What we would run on this file \\
-\hline
+\midrule
 \texttt{collapse} vs \texttt{gcollapse}, 38 groups        & 0.18 & 0.16 & 1.2$\times$ & Either one. The difference is two hundredths of a second, which no one waits on. \\
 \texttt{collapse} vs \texttt{gcollapse}, 200{,}000 groups & 0.25 & 0.16 & 1.6$\times$ & Either one. Raising the group count 5{,}000-fold costs native Stata less than a tenth of a second. \\
 \texttt{egen} vs \texttt{gegen} mean, 38 groups           & 1.18 & 0.09 & 12.8$\times$ & \texttt{gegen}. It saves about a second per call, and a cleaning file calls this dozens of times. \\
 \texttt{egen} vs \texttt{gegen} mean, 200{,}000 groups    & 1.75 & 0.10 & 17.0$\times$ & \texttt{gegen}, for the same reason, and the saving grows as the groups multiply. \\
 \texttt{areg} vs \texttt{reghdfe}, 200{,}000 FE           & 2.98 & 0.94 & 3.2$\times$ & \texttt{reghdfe} if the model is refit often; \texttt{areg} for a single fit. \\
 \texttt{xtreg, fe} vs \texttt{reghdfe}, 200{,}000 FE      & 5.05 & 0.94 & 5.4$\times$ & The same; \texttt{xtreg, fe} also gives you the panel statistics \texttt{xtreg} reports. \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 

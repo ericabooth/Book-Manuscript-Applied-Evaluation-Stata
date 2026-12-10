@@ -1,5 +1,5 @@
 # Local stand-in for the book's schematic api.example.org endpoints.
-# It answers only when the request carries what the printed call claims to
+# It answers only when the request contains what the printed call claims to
 # send (the bearer token, the query parameters), and logs every request.
 import json, sys, threading, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -48,6 +48,19 @@ class H(BaseHTTPRequestHandler):
             f.write(json.dumps({"path": u.path, "query": q, "bearer_ok": auth == f"Bearer {TOKEN}",
                                 "answered": ok}) + "\n")
         self._send(200 if ok else 400, obj if ok else {"error": "request did not match"})
+
+    def do_POST(self):
+        # /v1/blsquota answers the way the BLS API does once an address has
+        # used its daily keyless requests: a 200 reply with no series in it.
+        u = urllib.parse.urlparse(self.path)
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        ok = u.path == "/v1/blsquota"
+        with open(LOG, "a") as f:
+            f.write(json.dumps({"path": u.path, "method": "POST", "answered": ok}) + "\n")
+        self._send(200 if ok else 400, {"status": "REQUEST_NOT_PROCESSED", "message": [
+            "Request could not be serviced, as the daily threshold for total number "
+            "of requests allocated to the user has been reached."], "Results": {}}
+            if ok else {"error": "request did not match"})
 
     def log_message(self, *a):
         pass

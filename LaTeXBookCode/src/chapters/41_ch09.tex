@@ -99,7 +99,6 @@ Cox's community-contributed command \texttt{catplot}\index{catplot@\texttt{catpl
 
 For a research and evaluation team, \texttt{statplot} does two jobs. The first is showing who is in the data, the question every partner meeting opens with. The \texttt{summarize} command answers this question in a table formatted for the analyst and not for the room. Pointed at the indicator variables of a cleaned extract, one \texttt{statplot} call draws the answer as a chart that a program team reads in seconds. The \texttt{percent} option multiplies 0/1 means by 100 to give percentages, and the \texttt{sort} and \texttt{descending} options put the largest bar first:
 \par
-\needspace{9\baselineskip}
 {\footnotesize
 \begin{verbatim}
 sysuse nlsw88, clear
@@ -122,7 +121,6 @@ Figure~\ref{fig:statplot-snapshot} works as a graphical \texttt{summarize} for t
 
 When the snapshot goes into a report, template order replaces discovery order, and the same \texttt{statplot} call handles the switch. List the variables in template order to fix the layout. The \texttt{headings()} option then inserts a bold section row above each block of bars, a section-title idiom that \texttt{statplot} shares with \texttt{coefplot}.\marginnote{With the \texttt{headings()} or \texttt{ci} option, \texttt{statplot} draws with \texttt{twoway} instead of \texttt{graph hbar}, so the value axis is $x$ and the \texttt{xtitle()} option titles it. In the plain calls above, the \texttt{ytitle()} option titles the value axis. The related \texttt{groups()} option brackets a span of bars with a side label instead of inserting a row.} The \texttt{frame()} option keeps the numbers reusable by handing back the dataset behind the graph, with one row per bar:
 \par
-\needspace{8\baselineskip}
 {\footnotesize
 \begin{verbatim}
 statplot married never_married south smsa c_city ///
@@ -189,7 +187,6 @@ The last exhibit in this section is the diverging bar for a Likert item, the fam
 
 Stata has no built-in diverging bar, but you can draw one with the \texttt{twoway rbar} command, which draws a bar between any two values you supply. The work lies in computing these two values. We start from a small dataset with one row per item and response level and the percent of respondents in \texttt{share}, and we use illustrative numbers for three statements about state policy. Within an item, the first segment starts at minus the sum of the two disagree shares and half the neutral share, and each later segment starts where the previous one ended. The do-file \texttt{ch09\_graphs.do} types the data in with \texttt{input} and saves them as \texttt{ch09\_likert\_input.dta} in the \texttt{clean} folder, so after you run it, the block below starts by loading that file:
 \par
-\needspace{15\baselineskip}
 {\footnotesize
 \begin{verbatim}
 use "$clean/ch09_likert_input", clear
@@ -211,9 +208,9 @@ twoway ///
   xlabel(-80 "80" -40 "40" 0 "0" 40 "40" 80 "80")
 \end{verbatim}
 }
-The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops.\marginnote[-15mm]{The listing leaves out the colors, the legend labels, the axis titles and range, and the bar width to keep the logic visible, so its legend shows five \texttt{lo/hi} keys. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.} With \texttt{yscale(reverse)}, item~1 appears at the top, in the order the items are numbered. The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}
+The \texttt{assert} line checks the layout before anything is drawn: if the neutral segment does not run equally far on each side of zero, the edges are wrong and the do-file stops. With \texttt{yscale(reverse)}, item~1 appears at the top, in the order the items are numbered. The \texttt{xlabel()} option relabels the negative side with positive numbers, so the reader sees \enquote{40 percent disagree} and not \enquote{minus 40.}\marginnote{The listing leaves out the colors, the legend labels, the axis titles and range, and the bar width to keep the logic visible, so its legend shows five \texttt{lo/hi} keys. The full command in \texttt{ch09\_graphs.do} adds a brown-to-green palette that stays distinct for colorblind readers and a muted gray for neutral responses.}
 
-\begin{figure*}[htbp]
+\begin{figure*}[tbp]
 \centering
 \includegraphics[width=\linewidth]{ch09_likert.png}
 \caption[A diverging Likert bar in native Stata]{Three illustrative survey items drawn as diverging bars with \texttt{twoway rbar}. The affordability item is furthest left, with 64~percent disagreeing and 20~percent agreeing. Disagreement extends left of the center line, agreement extends right, and the neutral share is split evenly across the line. The data are illustrative and do not come from a real poll. Built by \texttt{ch09\_graphs.do}.}
@@ -271,14 +268,13 @@ Draw estimates with a reference line at zero and label the units of each outcome
 
 
 \subsection{Render one figure three ways}\label{ch09-sc-renders}
-The estimates behind a coefficient plot usually go to a board slide, the written report, and a technical appendix, and one figure rarely serves all three audiences. We plan three renders of that one figure, from the same code, instead of three separate figures. The slide render keeps only the headline outcome, doubles the marker and label sizes, and puts the message in the title, because a slide has no caption. The report render is Figure~\ref{fig:coefplot} as printed, with the full caption. The appendix render drops the \texttt{keep(union)} option and the fixed \texttt{xlabel()} ticks and shows all the coefficients so that analysts can audit the controls. Working from a single do-file keeps the three renders in step: hold the varying options in locals,\marginnote{For example, set \texttt{local marks "msize(large)"} in the slide render and leave the local empty in the other two.} loop over the renders, and export \texttt{coef\_slide.png}, \texttt{coef\_report.png}, and \texttt{coef\_appendix.png} in one run. When the regression reruns, all three files regenerate together, so the deck cannot present last quarter's estimate beside this quarter's report without anyone noticing.
+The estimates behind a coefficient plot usually go to a board slide, the written report, and a technical appendix, and one figure rarely serves all three audiences. Part (b2) of \texttt{ch09\_graphs.do} makes three renders of that one figure from the same code, instead of three separate figures. The slide render keeps only the headline outcome, doubles the marker and label sizes, and puts the message in the title, because a slide has no caption. The report render is Figure~\ref{fig:coefplot} as printed, with the full caption. The appendix render drops the \texttt{keep(union)} option and the fixed \texttt{xlabel()} ticks and shows all the coefficients so that analysts can audit the controls. Working from a single do-file keeps the three renders in step: hold the varying options in locals,\marginnote{For example, set \texttt{local marks "msize(large)"} in the slide render and leave the local empty in the other two.} loop over the renders, and export \texttt{coef\_slide.png}, \texttt{coef\_report.png}, and \texttt{coef\_appendix.png} in one run. When the regression reruns, all three files regenerate together, so the deck cannot present last quarter's estimate beside this quarter's report without anyone noticing.
 
 \section{Trends with a story line}
 A program officer looking at a trend asks \emph{Did the line move after we acted?}, and we draw the trend graph to answer that question. A run chart\index{run chart} of the metric over time, with an annotated reference line at the date of the policy change (\texttt{xline()}\index{xline()@\texttt{xline()}}), shows the intervention and its aftermath in one frame.\sidenote{If your x-axis is a Stata date variable, give the \texttt{xline()} option a date and not a raw integer. The value must be on the axis scale, or the line appears in the wrong place. Label the line with a \texttt{text()} annotation so readers know what the line marks. In the code below, \texttt{tm(2023m1)} returns the monthly-date value for January 2023, and \texttt{format \%tm} makes the axis print month labels.} The control charts\index{control chart} from the survey-monitoring section (Section~\ref{sec:monitor}), with running lines and limit bands that flag unusual weeks, can do the same job here. Used to communicate rather than to raise alarms, they show stakeholders what normal variation looks like and where a program departed from it.
 
 Figure~\ref{fig:runchart} draws this chart on a simulated series, so that the shift is unambiguous and the code is yours to reuse. The series is 36 months of a monthly service metric, average days to placement in a workforce program, generated as noise around a flat baseline, with a step improvement of four days starting in the go-live month of a new intake process. The \texttt{xline()} option marks the go-live month, and a \texttt{text()} annotation names the new process:
 \par
-\needspace{14\baselineskip}
 {\footnotesize
 \begin{verbatim}
 clear
@@ -292,7 +288,7 @@ twoway (connected days month, mcolor(navy) ///
         lcolor(navy)), ///
     xline(`=tm(2024m7)', lpattern(dash) lcolor(maroon)) ///
     text(22 `=tm(2024m7)' "new intake process", ///
-        placement(e) size(small) color(maroon)) ///
+        placement(e) margin(l=1) size(small) color(maroon)) ///
     ytitle("Avg. days to placement")
 \end{verbatim}
 }
@@ -313,18 +309,18 @@ A chart headed for a recurring dashboard needs one extra check at the sketch sta
 Recurring or one-off, a well-built trend graph can tell a story responsibly, provided the caption says what the comparison can and cannot show. A run chart shows that the line moved, but by itself it cannot show that the program moved it, because anything else that changed in the go-live month is confounded with the intervention. Put the intervention on the timeline and a nontechnical audience can see the argument for themselves. Table~\ref{tab:runsummary} then sets the before-and-after averages beside the chart, so the four-day claim rests on a number.
 
 \begin{table*}[htbp]
-\centering
+\centering\footnotesize
 \caption[Before and after the intervention]{Mean of the simulated placement metric before and after go-live, the numbers behind Figure~\ref{fig:runchart}. Built by \texttt{ch09\_graphs.do}.}
 \label{tab:runsummary}
 \begin{tabular}{lcc}
-\hline
+\toprule
 Period & Months & Mean days \\
-\hline
+\midrule
 Before go-live & 18 & 22.5 \\
 After go-live  & 18 & 18.2 \\
-\hline
+\midrule
 Difference     &    & $-4.3$ \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 

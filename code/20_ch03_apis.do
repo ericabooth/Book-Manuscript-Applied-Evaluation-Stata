@@ -62,7 +62,7 @@ graph hbar (asis) avg_wkly_wage, ///
         size(small)) ///
     title("Private-sector weekly wage, Texas metros, 2023 Q1", ///
         size(medium)) ///
-    note("`src'", size(vsmall)) ///
+    note("`src'", size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
 graph export "$figures/ch03_qcew_wages.png", ///
     replace width(2400)

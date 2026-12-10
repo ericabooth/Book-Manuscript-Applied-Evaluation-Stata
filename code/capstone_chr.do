@@ -73,7 +73,7 @@ preserve
         ytitle("Premature death" "(YPLL per 100,000)", size(small)) ///
         xtitle("County child-poverty rate (%), 5-point bins", size(small)) ///
         title("Higher-poverty counties lose more years of life", size(medsmall)) ///
-        note("County Health Rankings 2024. Bins with <10 counties dropped.", size(vsmall)) ///
+        note("County Health Rankings 2024. Bins with <10 counties dropped.", size(small)) ///
         graphregion(color(white)) ysize(3.4) xsize(5.2)
     graph export "cap_ypll_poverty.png", replace width(2400)
 restore

@@ -1,4 +1,4 @@
-*! version 1.0.1  Eric A. Booth  08dec2026
+*! version 1.0.2  Eric A. Booth  10dec2026
 *! surveytracker: launch-day metadata snapshot, one wave per block, appended to a running tracker
 program define surveytracker, rclass
     version 16.0
@@ -68,7 +68,7 @@ program define surveytracker, rclass
 
     di as txt "surveytracker: logged " as res `nv' as txt " variable(s) as wave " ///
         as res `"`wave'"' as txt " in " as res `"`using'"'
-    di as txt "diff waves with {bf:cxchangelog} when the next one lands."
+    di as txt "diff waves with {bf:cxchangelog} when the next wave arrives."
     return scalar vars = `nv'
     return local wave `"`wave'"'
 end

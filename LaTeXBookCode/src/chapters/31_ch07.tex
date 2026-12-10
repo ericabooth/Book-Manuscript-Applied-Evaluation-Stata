@@ -12,9 +12,9 @@ A skeptical program officer will ask whether the scale holds together, whether t
 \label{tab:ch07-viz-map}
 {\footnotesize
 \begin{tabular}{p{2.3cm}p{4.7cm}p{2.4cm}}
-\hline
+\toprule
 Safeguard & The question it answers & Stata tool \\
-\hline
+\midrule
 Reliable scales & Do these items measure one thing? & \texttt{alpha}, \texttt{factor} \\
 Survey weights & Do respondents stand in for the population? & \texttt{svyset}, \texttt{svy:} \\
 Rate shrinkage & Is a small site's rate real or an accident of its size? & \texttt{rateshrink} \\
@@ -22,7 +22,7 @@ Study power & Could the study find the effect at all? & \texttt{power} \\
 Conformal bands & Where will the \emph{next} case land? & \texttt{conformalpred} \\
 Label correction & Is a rate built on imperfect labels biased? & \texttt{summarize}, \texttt{correlate} \\
 Variance split & How much of the spread is the site vs.\ the person? & \texttt{mixed}, \texttt{hlmr2} \\
-\hline
+\bottomrule
 \end{tabular}
 }
 \end{table*}
@@ -121,12 +121,12 @@ The two estimates are not close. The unweighted mean is 0.4229 and the design-ba
 \label{tab:weights}
 {\footnotesize
 \begin{tabular}{lccc}
-\hline
+\toprule
 Measure & Unweighted & Weighted & Gap \\
-\hline
+\midrule
 High blood pressure (share) & 0.4229 & 0.3687 & $-0.054$ \\
 Age (years)                 & 47.56  & 42.24  & $-5.33$ \\
-\hline
+\bottomrule
 \end{tabular}
 }
 \end{table*}
@@ -171,7 +171,6 @@ gen pshrunk = (y + M*pbar)/(n + M)
 }
 On this draw, the grand mean is 0.195 and the prior sample size $M$ is 32.4\marginnote{A prior sample size $M$ of 32.4 means the estimator treats each site as if it came with an extra 32 cases pinned at the grand mean.}. When we sort the sites by how far they moved, the extreme cases show the mechanism:
 \par
-\needspace{16\baselineskip}
 {\footnotesize
 \begin{verbatim}
 gen move    = pshrunk - praw
@@ -243,7 +242,7 @@ rateshrink, success(y) denominator(n) ///
 }
 The header prints the fitted prior ($\alpha=24.4$, $\beta=89.1$), a prior sample size of 113.5 (far above the first draw's, because the moment estimate is noisy when most sites are small), and the most-moved site, a raw rate of 0.000 pulled to 0.206\marginnote{A raw rate of 0.000 pulled to 0.206 is the same kind of hard lift that shrinkage gave Site~26's zero-out-of-seven rate earlier in the chapter.}. The \texttt{rel()} column reports each site's reliability as $n/(n+\alpha+\beta)$. On this draw the mean reliability is 0.48, so, averaged across these mostly small sites, the fit puts a little under half the weight on a site's own rate.
 
-The reliability column is this section's shrinkage weight under another name. In a pre-print, \textcite{field2026betabin} show that a unit's Beta-binomial reliability equals the empirical-Bayes weight placed on its own data. The fraction $n/(n+M)$ that determines how far a site is pulled toward the mean \emph{is} that site's reliability:
+The reliability column is this section's shrinkage weight under another name. In a preprint, \textcite{field2026betabin} show that a unit's Beta-binomial reliability equals the empirical-Bayes weight placed on its own data. The fraction $n/(n+M)$ that determines how far a site is pulled toward the mean \emph{is} that site's reliability:
 \begin{equation}
   \operatorname{rel}_i
     \;=\; \frac{n_i}{n_i + \alpha + \beta}
@@ -252,7 +251,7 @@ The reliability column is this section's shrinkage weight under another name. In
   \qquad M = \alpha + \beta,
   \label{eq:ch07-viz-relid}
 \end{equation}
-with $\alpha$ and $\beta$ the two parameters of the fitted Beta prior (their sum is the prior sample size $M$) and $w_i$ the shrinkage weight in Equation~\eqref{eq:ch07-viz-shrink}. If the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight. It is not a probability that the site rate is correct. The authors of the pre-print present the identity as a more coherent alternative to the Adams signal-to-noise reliability, the between-site proportion of total variance long used for healthcare quality measures. Readers who know the empirical-Bayes work of \textcite{efron1975data} and Stein's paradox will find the identity unsurprising. Pulling a small site toward the mean and discounting its unreliable rate are the same adjustment.\marginnote{The \texttt{rel()} option of \texttt{rateshrink} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy. If the sites vary too much to identify a prior at all, the command says so and falls back to a uniform prior. The \texttt{rateshrink} command does not support covariate-adjusted shrinkage, so if covariates matter, fit a multilevel model instead.}
+with $\alpha$ and $\beta$ the two parameters of the fitted Beta prior (their sum is the prior sample size $M$) and $w_i$ the shrinkage weight in Equation~\eqref{eq:ch07-viz-shrink}. If the fitted weight is 0.5, the adjusted estimate gives equal weight to the site rate and the prior mean. Reliability here names that model-based weight. It is not a probability that the site rate is correct. The authors of the preprint present the identity as a more coherent alternative to the Adams signal-to-noise reliability, the between-site proportion of total variance long used for healthcare quality measures. Readers who know the empirical-Bayes work of \textcite{efron1975data} and Stein's paradox will find the identity unsurprising. Pulling a small site toward the mean and discounting its unreliable rate are the same adjustment.\marginnote{The \texttt{rel()} option of \texttt{rateshrink} is defined for the Beta-binomial model only. The prior is estimated by moments from the same sites being shrunk, so with fewer than about ten sites it is noisy. If the sites vary too much to identify a prior at all, the command says so and falls back to a uniform prior. The \texttt{rateshrink} command does not support covariate-adjusted shrinkage, so if covariates matter, fit a multilevel model instead.}
 
 For site~26, a program officer needs one sentence: \enquote{seven cases cannot tell us whether this site differs from average, so we pull it toward the average until it has more data.} That sentence gives the officer more to act on than a bare \enquote{its rate is 0.160}, and it also points to the dashboard's next step. Publish the shrunken rates with reliability in the next column, and hold any site out of the bottom-five list until its reliability clears an agreed floor, say 0.5. Negotiate that floor with the program team before the first dashboard goes out, not after a site protests its ranking. A site that stays near the bottom after shrinkage, with a caseload in the hundreds, is worth a phone call, because its position reflects real data and not a thin denominator.
 
@@ -270,7 +269,7 @@ power twomeans 50 (52 53 54), sd(10) n(300) ///
 \end{verbatim}
 }
 The table fixes the sample size at the budget and lists power for three candidate effects:
-\par\needspace{12\baselineskip}
+\par
 {\footnotesize
 \begin{verbatim}
 Estimated power for a two-sample means test
@@ -299,7 +298,7 @@ power twomeans 50 (52 53 54), sd(10) n(100(20)500) ///
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch07_power.png}
-\caption[Power curves and the budget line]{Power to detect a two-, three-, or four-point gain (control mean 50, sd~10, $\alpha=0.05$) as total sample size grows. The horizontal dashed line marks the 0.80 convention, and the vertical line marks the budgeted $N=300$. At the vertical line, the four-point curve clears 0.80, the three-point curve is just below, and the two-point curve is far under. Built by \texttt{ch07\_trust.do}, which adds the titles, legend, note, and line styling.}
+\caption[Power curves and the budget line]{Power to detect a two-, three-, or four-point gain (control mean 50, sd~10, $\alpha=0.05$) as total sample size grows. The horizontal dashed line marks the 0.80 convention, and the vertical line marks the budgeted $N=300$. At the vertical line, the four-point curve clears 0.80, the three-point curve falls short at about 0.74, and the two-point curve is far under, at about 0.41. Built by \texttt{ch07\_trust.do}, which adds the titles, legend, note, and line styling.}
 \label{fig:power}
 \end{figure*}
 
@@ -358,7 +357,7 @@ where $\hat f$ is the point predictor fit on the training half, $\mathcal{C}$ is
 \draw[flow, dashed] (fitp) -- (fitA);
 \draw[flow, dashed] (quant) -- (quantA);
 \node[annot, below=4mm of fitA.south, text width=7.6cm] (guar)
-  {the fitted predictor sets the center; calibration residuals set the width. Coverage requires exchangeable new cases and the adjusted quantile};
+  {The fitted predictor sets the center; calibration residuals set the width. Coverage requires exchangeable new cases and the adjusted quantile.};
 \end{tikzpicture}
 \caption[The split-conformal recipe]{The split-conformal recipe. We fit the predictor on one subset and use absolute prediction errors in a separate calibration subset to choose $Q$, and every new prediction then uses that $\pm Q$. The equation in the text gives the strip in symbols.}
 \label{fig:ch07-viz-recipe}
@@ -394,7 +393,11 @@ The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package a
 \label{fig:ch07-conformal}
 \end{figure*}
 
-\begin{kaobox}[frametitle=Package Integration: \texttt{conformalpred},nobreak=false]
+% Floats so that the text above fills the page when the box does not fit in
+% the space left (2026-12-10).
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
+\begin{kaobox}[frametitle=Package Integration: \texttt{conformalpred}]
 \textbf{Integrated command:} \texttt{conformalpred} builds split-conformal prediction intervals for \texttt{regress} or \texttt{poisson} fits. The command splits the sample into training and calibration halves and writes lower and upper bounds for every observation. Install \texttt{conformalpred} from the book's public repository:
 \par
 {\footnotesize
@@ -406,6 +409,7 @@ net install conformalpred, ///
 }
 Pass the estimation command in the \texttt{command()} option and set the miscoverage rate in the \texttt{alpha()} option (\texttt{alpha(0.1)} targets 90~percent coverage).
 \end{kaobox}
+\end{figure}
 
 With the same seed, one call produces the same distribution-free 90~percent band around each predicted wage:
 \par
@@ -423,7 +427,7 @@ Conformal bands give an embedded evaluator a prediction interval to quote beside
 \section{Correcting an estimate built on imperfect labels}\label{sec:ppi}
 Many evaluation measures start as labels that a person or a process assigned, such as a keyword rule flagging case notes that mention transportation, a screening instrument, a team of coders working through a backlog, or a language model classifying free text (Chapter~\ref{ch:ai}). Validation does not make every label right. If the labeling process makes more false positives than false negatives, or the reverse, a prevalence estimated from the labels is biased. Here we measure the bias on a small, randomly drawn subset of carefully labeled notes and correct the estimate for it, with an interval that reflects how small this subset is. The code is part (f) of \texttt{ch07\_trust.do}.
 
-The problem is easy to state with numbers. Suppose transportation is the primary barrier for 30~percent of a caseload. The labeling process detects 70~percent of true transportation notes and marks 5~percent of other notes as transportation. In a sample of 5{,}000 notes, the machine-label prevalence will be about 24.5~percent. The estimate understates transportation need by about one-fifth, and with 5{,}000 labels its confidence interval is narrow around the wrong value.
+The problem is easy to state with numbers. Suppose transportation is the primary barrier for 30~percent of a caseload. The labeling process detects 70~percent of true transportation notes and marks 5~percent of other notes as transportation. In a sample of 5{,}000 notes, the expected machine-label prevalence is $0.30 \times 0.70 + 0.70 \times 0.05$, or 24.5~percent, and the simulated run below gives 23.4~percent. The estimate understates transportation need by about one-fifth, and with 5{,}000 labels its confidence interval is narrow around the wrong value.
 
 The repair uses a gold standard, a random subset of notes labeled by careful human coders, which may be the same subset you already drew to validate the labels. \textcite{angelopoulos2023ppi} call the method prediction-powered inference. It estimates on \emph{all} the machine labels, measures the human-minus-machine gap on the gold subset, and adds that gap back, with a standard error that includes the extra uncertainty from the gold subset. Written for a prevalence, the corrected estimate is
 \[
@@ -437,11 +441,10 @@ The estimated standard error is
 \[
 \widehat{\text{se}}
 \;=\;
-\sqrt{\tfrac{\widehat{V}_{\text{ML}}}{N} + \tfrac{\widehat{V}_{\text{gap}}}{n} + \tfrac{2\widehat C}{N}}.
+\sqrt{\dfrac{\widehat{V}_{\text{ML}}}{N} + \dfrac{\widehat{V}_{\text{gap}}}{n} + \dfrac{2\widehat C}{N}}\,.
 \]
 The gold notes are part of the full set, so the machine mean and the correction are dependent. The covariance term accounts for that overlap. Here $\widehat C$ is the sample covariance of the machine labels and the human-minus-machine differences on the gold notes. The code below includes this covariance and treats the notes as an independent and identically distributed sample from a larger population. Estimating the prevalence of the fixed caseload instead requires a finite-population variance, so decide which population your interval refers to before you report it:
 \par
-\needspace{16\baselineskip}
 {\footnotesize
 \begin{verbatim}
 quietly summarize ml                   // all machine labels
@@ -560,7 +563,7 @@ Applied Example~\ref{ae:ch07-scorecard} runs the chapter's safeguards through on
 \begin{enumerate}
   \item \emph{Try it on your own data.} Pick a multi-item scale you already collect, run \texttt{alpha} with the \texttt{item} option, and read the item-rest correlations. Flag every item below 0.30, and use the \enquote{alpha if item dropped} column to check whether dropping the worst item raises the whole-scale alpha.
   \item Rerun the NHANES~II example in \texttt{ch07\_trust.do}. Before you run the weighted line, predict aloud whether \texttt{svy: mean highbp} will be higher or lower than the unweighted 0.4229. Then run it and compare your prediction with the 0.3687 the chapter reports.
-  \item \emph{Feed the estimator bad input.} In the beta-binomial block, add a line just before \texttt{gen praw} that sets the caseload of one site to a negative number, such as \texttt{replace n = -5 in 1}. Rerun the block and confirm that \texttt{pshrunk} becomes nonsensical. Then add an \texttt{assert n > 0} tripwire after that line, so the do-file stops on bad input before the estimator runs.
+  \item \emph{Feed the estimator bad input.} In the beta-binomial block, add a line just before \texttt{gen praw} that sets the caseload of one site to a negative number, such as \texttt{replace n = -5 in 1}. Rerun the block and confirm that \texttt{pshrunk} becomes nonsensical. Then add an \mbox{\texttt{assert n > 0}} tripwire after that line, so the do-file stops on bad input before the estimator runs.
   \item Using \texttt{power twomeans} with the chapter's control mean of 50 and \texttt{sd(10)}, find the smallest total sample size at which power for the three-point effect reaches 0.80, and report whether it falls above or below the budgeted $N=300$.
   \item Simulate one five-person site with three successes, add this site to the 50 simulated sites, and compare its raw rate of 0.60 with its shrunken rate. In one sentence, explain why empirical Bayes pulls it so far toward the grand mean of 0.195.
   \item Run \texttt{rateshrink} with the \texttt{rel()} option on the fresh 50-site draw, and confirm the reliability identity by hand. For the site with the largest shrinkage, check that its reliability equals $n/(n+\alpha+\beta)$, using the $\alpha$ and $\beta$ in the header. In one sentence, explain why a site pulled halfway to the grand mean has a reliability near 0.5.

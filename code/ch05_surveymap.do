@@ -39,7 +39,7 @@ surveymap, branch(employed) out("followup_journal.tsv") replace
 assert r(K_items) == 8
 assert r(N)       == 900
 assert r(N_gates) == 1
-* every respondent lands in exactly one of answered/declined/not shown
+* every respondent is counted in exactly one of answered/declined/not shown
 assert r(N_unbalanced) == 0
 
 * ---- the box's sequence, as printed: scan, draw, band, export --------------
@@ -70,7 +70,7 @@ assert abs(`pct' - 50.8) < .05 & abs(`rt' - 88.9) < .05
 surveymap band, saving("ch05_surveymap_band.png") replace
 
 * the flow map: structure rather than length.  Four columns is what fits a
-* printed page and stays legible; the browser page carries the whole thing.
+* printed page and stays legible; the browser page shows the whole map.
 preserve
     keep consent employed wage hh_income
     quietly surveymap, branch(employed) out("short_journal.tsv") replace

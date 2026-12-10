@@ -70,7 +70,7 @@ twoway (line rate week, sort lcolor(navy))                       ///
        (scatter rate week if alarm,                              ///
             mcolor(cranberry) msize(medium)),                    ///
     by(site, note("") title("Weekly response rate by site"       ///
-        " (simulated)", size(medium))                            ///
+        "(simulated)", size(medium))                            ///
         legend(off) rows(2) graphregion(margin(l=2 r=6)))        ///
     yline(`cl', lp(dash) lcolor(gs8))                            ///
     yline(`lcl', lp(dot) lcolor(maroon) lwidth(medthick))        ///

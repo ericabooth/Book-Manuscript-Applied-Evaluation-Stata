@@ -27,7 +27,7 @@
 *   the packages are installed (statashiny, webdoc, webdoc2; see
 *   01_install.do and Appendix C); a webdoc2 document is built with
 *   -webdoc2 file.do-, not -do-. Part D is a sketch, not one continuous
-*   example: before each panel, load an analytic file that holds the
+*   example: before each panel, load an analytic file that contains the
 *   variables that panel names. The scaffolding section at the bottom, Part
 *   E, needs no packages and no network: it builds the portal skeleton and a
 *   stamped README so you can see the shape of the deliverable before the
@@ -248,7 +248,7 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
 if 0 {   // DISPLAY-ONLY: full-suite orchestration
 
     * The four listings of the chapter's capstone, line for line. Before each
-    * chart, load the analytic file that holds its variables (the chapter says
+    * chart, load the analytic file that contains its variables (the chapter says
     * so): the CDC extract pulled in stage 1 has no uninsured or completion rates.
     * A live team sheet (Ch11, needs OAuth, Appendix A) can replace stage 1:
     *   googlesheets import using "$SS", sheet("CHR states 2025") firstrow clear

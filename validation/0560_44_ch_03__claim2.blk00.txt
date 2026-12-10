@@ -1,0 +1,14 @@
+wdinit quickstart, replace
+wputh1 Quickstart
+wput   Generated from a 14-line do-file by webdoc2.
+wputh2 Run a regression and show it inline
+wd
+sysuse auto, clear
+regress price mpg weight
+wdclose
+wputh2 Same regression, collapsed by default
+button
+sysuse auto, clear
+regress price mpg weight foreign
+buttonclose
+webdoc close

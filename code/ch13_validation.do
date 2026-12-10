@@ -119,7 +119,7 @@ graph bar (mean) agree, over(truth, label(labsize(small))) ///
     title("LLM-human agreement by barrier category", ///
         size(medium)) ///
     note("Simulated 150-note gold standard, seed 20260704", ///
-        size(vsmall)) ///
+        size(small)) ///
     bar(1, color(navy)) blabel(bar, format(%4.2f)) ///
     graphregion(margin(l=2 r=6))
 graph export "$figures/ch13_agreement.png", replace width(2400)

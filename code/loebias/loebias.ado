@@ -1,4 +1,4 @@
-*! version 1.0.0  Eric A. Booth  29jul2026
+*! version 1.0.1  Eric A. Booth  10dec2026
 *! loebias: level-of-effort sensitivity: does the estimate stabilize as later attempts arrive?
 program define loebias, rclass
     version 16.0
@@ -55,13 +55,16 @@ program define loebias, rclass
         di as txt "last-step change: " as res %6.2f `chgpp' as txt " `unit'" ///
             cond(`stable', " (stable at threshold `threshold')", ///
                            " {bf:(still moving at threshold `threshold')}")
-        if `stable' di as txt "late, reluctant respondents look like earlier ones" ///
-            " on this outcome; the estimate has settled."
-        else di as txt "the estimate is still drifting as reluctant respondents" ///
-            " arrive: treat the final number as provisional and pair this" ///
-            " with a frame comparison."
-        di as txt "assumes late responders resemble nonresponders, which holds" ///
-            " better for reluctance than unreachability."
+        if `stable' {
+            di as txt "late, reluctant respondents look like earlier ones on this outcome;"
+            di as txt "the estimate has settled."
+        }
+        else {
+            di as txt "the estimate is still drifting as reluctant respondents arrive:"
+            di as txt "treat the final number as provisional and pair this with a frame comparison."
+        }
+        di as txt "assumes late responders resemble nonresponders, which holds better"
+        di as txt "for reluctance than unreachability."
     }
 
     if "`graph'" != "" | "`graphname'" != "" {

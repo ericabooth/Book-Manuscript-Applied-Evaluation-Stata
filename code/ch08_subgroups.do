@@ -20,7 +20,7 @@ gen byte treat = runiform() < .5
 gen true_fx = 2.0 + 0.9*grp
 gen y = 50 + true_fx*treat + 2*(grp==1) - 1*(grp==4) + rnormal(0, 10)
 
-* the six estimates go to a temporary file, so nothing lands in code/
+* the six estimates go to a temporary file, so nothing is written to code/
 tempname h
 tempfile subfx
 postfile `h' grp n b se using "`subfx'", replace
@@ -54,7 +54,7 @@ format rel %5.2f
 display "pooled effect = " %5.2f `B' "   between-group variance tau2 = " %5.2f `tau2'
 list grp n b se rel b_shr, noobs abbrev(10)
 
-* every shrunken estimate sits between its raw estimate and the pool
+* every shrunken estimate is between its raw estimate and the pool
 quietly gen byte ok = (b_shr - b)*(b_shr - `B') <= 1e-9
 assert ok == 1
 * reliability rises with subgroup size

@@ -63,7 +63,7 @@ foreach pkg in statashiny convertanything ///
 * do-file calls. Set all_ssc to 1 to run that loop as printed.
 local all_ssc 0
 if `all_ssc' {
-foreach pkg in webapi googlechart statashiny          ///
+foreach pkg in webapi googlechart statashiny            ///
     projectbuilder combineall convertanything           ///
     datadictionary reshapehelper statplot srctag        ///
     surveymap nearmrg validemail writeinput             ///

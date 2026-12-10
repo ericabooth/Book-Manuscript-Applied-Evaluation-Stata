@@ -4,6 +4,8 @@
 * Builds the seven chapter exhibits from data every Stata user has:
 *   (a) ch09_ink.png       data-ink before/after via graph combine (nlsw88)
 *   (b) ch09_coefplot.png  coefficient plot, one panel per outcome (nlsw88)
+*  (b2) coef_slide.png, coef_report.png, coef_appendix.png: the (b) figure
+*       rendered for a slide, the report, and an appendix in one loop
 *   (c) ch09_runchart.png  run chart with an xline at go-live    (SIMULATED)
 *   (4) ch09_statplot.png  ranked occupations with 95% CIs        (nlsw88)
 *   (5) ch09_statplot2.png one-call indicator snapshot            (nlsw88)
@@ -78,13 +80,69 @@ foreach y in wage hours ttl_exp {
         msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
         title("`t`i''", size(medium)) name(p`i', replace) nodraw
 }
-graph combine p1 p2 p3, rows(1) iscale(*1.5) ///
-    title("Union gap by outcome, NLSW 1988", size(medium)) ///
+graph combine p1 p2 p3, rows(1) iscale(*1.35) ///
+    title("Union gap by outcome, NLSW 1988", size(large)) ///
     note("Points are OLS estimates of the union coefficient; caps are 95% CIs." ///
-        " Controls: age, college, South. Each panel has its own scale.", size(small)) ///
-    graphregion(margin(l=2 r=6)) ysize(2.6) xsize(7.2)
+        "Controls: age, college, South. Each panel has its own scale.", size(medsmall)) ///
+    graphregion(margin(l=2 r=6)) ysize(3.0) xsize(7.2)
 graph export "$figures/ch09_coefplot.png", replace width(2400)
 di "COEFPLOT_OK"
+
+*--- (b2) One figure, three renders -------------------------------------------*
+* The estimates from (b) for a board slide, the report, and a technical
+* appendix. Locals hold the options that differ, and one loop exports
+* coef_slide.png, coef_report.png, and coef_appendix.png, so a rerun of the
+* regressions regenerates all three together. The slide keeps the headline
+* outcome, doubles the marker and label sizes, and puts the message in the
+* title. The report render repeats (b) option for option. The appendix drops
+* keep(union) and the fixed ticks so that analysts can audit the controls.
+estimates restore m_wage
+local msg : display %4.2f _b[union]
+foreach r in slide report appendix {
+    local outs  "wage hours ttl_exp"
+    local keep  `"keep(union) coeflabels(union = "Union member")"'
+    local ticks 1
+    local marks ""
+    local big   ""
+    local ttl   "Union gap by outcome, NLSW 1988"
+    local tsz   "large"
+    local isc   "*1.35"
+    local nt    `"note("Points are OLS estimates of the union coefficient; caps are 95% CIs." "Controls: age, college, South. Each panel has its own scale.", size(medsmall))"'
+    local shape "ysize(3.0) xsize(7.2)"
+    if "`r'" == "slide" {
+        local outs  "wage"
+        local marks "msize(*2)"
+        local big   "xlabel(, labsize(*2)) ylabel(, labsize(*2))"
+        local ttl   "Union members earn \$`msg' more per hour"
+        local tsz   "large"
+        local isc   "1"
+        local nt    ""
+        local shape "ysize(4.5) xsize(8)"
+    }
+    if "`r'" == "appendix" {
+        local keep  ""
+        local ticks 0
+        local ttl   "Union gap by outcome, all coefficients, NLSW 1988"
+        local nt    `"note("Points are OLS estimates; caps are 95% CIs. Every coefficient, the constant included.", size(medsmall))"'
+    }
+    local i 0
+    local panels ""
+    foreach y of local outs {
+        local ++i
+        local xl ""
+        if `ticks' local xl "xlabel(`x`i'')"
+        coefplot m_`y', `keep' ///
+            xline(0, lpattern(dash) lcolor(gs8)) `xl' `big' ///
+            msymbol(D) mcolor(navy) `marks' ciopts(recast(rcap) lcolor(navy)) ///
+            title("`t`i''", size(medium)) name(`r'`i', replace) nodraw
+        local panels "`panels' `r'`i'"
+    }
+    graph combine `panels', rows(1) iscale(`isc') ///
+        title("`ttl'", size(`tsz')) `nt' ///
+        graphregion(margin(l=2 r=6)) `shape' name(coef_`r', replace)
+    graph export "$figures/coef_`r'.png", replace width(2400)
+}
+di "RENDERS_OK"
 
 *--- (c) Run chart with an intervention line (SIMULATED) ----------------------*
 * A simulated monthly service metric with a step improvement at go-live.
@@ -99,13 +157,13 @@ replace days = days - 4 if _n >= 19      // step at go-live (2024m7)
 twoway (connected days month, mcolor(navy) lcolor(navy)), ///
     xline(`=tm(2024m7)', lpattern(dash) lcolor(maroon)) ///
     text(22 `=tm(2024m7)' "new intake process", ///
-        placement(e) size(small) color(maroon)) ///
+        placement(e) margin(l=1) size(small) color(maroon)) ///
     ytitle("Avg. days to placement", size(small)) ///
     xtitle("") xlabel(, labsize(small)) ///
     title("Days to placement, monthly (simulated)", ///
         size(medium)) ///
     note("Dashed line marks go-live of a new intake process.", ///
-        size(vsmall)) ///
+        size(small)) ///
     graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
 graph export "$figures/ch09_runchart.png", replace width(2400)
 di "RUNCHART_OK"
@@ -127,7 +185,7 @@ di "DIFF        = " %4.1f `post' - `pre'
 sysuse nlsw88, clear
 statplot wage, over(occupation) ci sort descending wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)") ///
-    note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(vsmall))
+    note("NLSW88 extract; bars are means, whiskers 95% CIs.", size(small))
 graph export "$figures/ch09_statplot.png", replace width(2400)
 * plotted numbers for the caption (top, bottom, and the widest-CI category)
 statplot wage, over(occupation) ci sort descending listdata

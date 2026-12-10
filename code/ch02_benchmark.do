@@ -35,14 +35,14 @@ local today : display %tdCY-N-D date("$S_DATE", "DMY")
 capture log close bench
 log using "$output/ch02_benchmark_`today'.log", name(bench) replace text
 
-*--- Build a 2-million-row file from a shipped dataset ------------------------*
+*--- Build a 2-million-row file from a dataset installed with Stata -----------*
 sysuse nlsw88, clear
 expand 891                       // 2,246 x 891 = 2,001,186 rows
 gen long gid = mod(_n, 200000)   // a 200,000-group identifier
 di as txt "Rows in memory: " as res %12.0fc _N
 
 *--- Benchmarks 1-2: collapse vs gcollapse at 38 and 200k groups ---------------*
-* preserve/restore sits OUTSIDE the timers, so we time only the command.
+* preserve/restore runs OUTSIDE the timers, so we time only the command.
 timer clear
 forvalues i = 1/5 {
     preserve

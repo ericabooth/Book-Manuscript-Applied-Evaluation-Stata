@@ -36,14 +36,14 @@ clear all
 set more off
 
 *--- Paths --------------------------------------------------------------------*
-* DATA points at the ./data folder shipped with this do-file. OUT is where the
+* DATA points at the ./data folder that comes with this do-file. OUT is where the
 * HTML files land. Edit these two lines if you move the file. (The chapter
 * prints them at the top of its first listing.)
 local DATA "`c(pwd)'/data"
 local OUT  "`c(pwd)'/googlechart_charts"
 capture mkdir "`OUT'"
 
-* Reproducible alternative to the shipped extract: CHR posts the analytic file
+* Reproducible alternative to the included extract: CHR posts the analytic file
 * at a stable per-year URL, and -import delimited- reads a URL directly. Keep
 * the state-summary rows (5-digit FIPS ending in 000), then rename to match.
 *   import delimited using ///
@@ -225,7 +225,7 @@ di "DONE"
 *------------------------------------------------------------------------------*
 * WHERE THESE GO NEXT (the suite pipeline):
 *   - Ch.11 (googlesheets): pull the CHR feed live from a shared Google Sheet
-*     instead of the shipped CSV, or push the ranked table back to a sheet.
+*     instead of the included CSV, or push the ranked table back to a sheet.
 *   - Ch.12 (statashiny / webdoc2): wrap these six HTML files into ONE offline
 *     report or GitHub-Pages portal with wdiframe / an iframe, so a reader
 *     clicks between the geo map, the bubble, and the searchable table in a

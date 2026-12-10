@@ -23,10 +23,10 @@ We suggest you fill client-facing cells with Stata's stored results or with chec
 \subsection{Pin the deliverable spec down first}\label{sec:ch11-spec}
 The numbers come from code, but you settle the rest of the deliverable with the client in a short specification before any code runs. In the meeting where the client asks for \enquote{a dashboard,} settle the following and record the decisions where both sides can see them: the tabs the workbook will contain, the columns on each tab with units spelled out, the update cadence\marginnote{Cadence shapes the build, since a weekly Monday-morning refresh is built differently from an on-demand one.}, and the editing boundary. State the boundary plainly: the do-file writes every cell that contains a number, and the team edits the annotation columns and note tabs around them. A written spec also lets program staff catch a missing field before you have built anything.
 
-\section{Formatted Excel from \texttt{collect} and \texttt{putexcel}}
+\section{Formatted tables from \texttt{esttab} and \texttt{putexcel}}
 Once the spec is agreed, the deliverables you dread rebuilding, such as balance tables, regression appendices, and standing summaries, become outputs of Stata code that you regenerate on command. The do-file in this section estimates a model once and writes both a \LaTeX{} table for the manuscript and an Excel tab for a program manager, so the funder's appendix and the manager's workbook come from the same estimates.
 
-Stata's \texttt{collect}\index{collect@\texttt{collect}} and \texttt{putexcel}\index{putexcel@\texttt{putexcel}} commands write formatted tables straight to a workbook,\marginnote{As a rough division of labor, the \texttt{putexcel} command writes values and formatting cell by cell. The \texttt{collect} command (Stata~17 or later) builds styled table objects that you lay out once and export to Excel, Word, or \LaTeX{}. We use the \texttt{collect} command when the same table must go out in several formats.} so recurring deliverables come from code instead of being assembled by hand. The \enquote{Monday morning update,} a short workbook of key program metrics a steering committee expects weekly, is a deliverable of this kind. Once a do-file rebuilds it from the current data with one command, the update can go out on schedule every week at almost no cost to you.
+Stata's \texttt{putexcel}\index{putexcel@\texttt{putexcel}} command writes formatted tables straight to a workbook,\marginnote{As a rough division of labor, the \texttt{putexcel} command writes values and formatting cell by cell. The \texttt{collect} command (Stata~17 or later) builds styled table objects that you lay out once and export to Excel, Word, or \LaTeX{}. We use the \texttt{collect} command when the same table must go out in several formats.}\index{collect@\texttt{collect}} so recurring deliverables come from code instead of being assembled by hand. The \enquote{Monday morning update,} a short workbook of key program metrics a steering committee expects weekly, is a deliverable of this kind. Once a do-file rebuilds it from the current data with one command, the update can go out on schedule every week at almost no cost to you.
 
 The case for one source is clearest when you must deliver the same numbers to three audiences at once: a funder who wants a \LaTeX{} appendix table, a program manager who wants an Excel tab, and a whole team that wants a live Google Sheet. Type the numbers into three artifacts by hand, and the first upstream change to an estimate leaves them out of step, with a shared Sheet that no longer matches the analysis behind it. If your do-file runs the estimation once and writes each format from the stored results, you can check every artifact against those results. Rebuild and send the artifacts together so that nobody mistakes an old attachment for the new output. Figure~\ref{fig:ch11-viz-fanout} traces this fan-out, with one estimation step feeding three writers and every audience reading the stored coefficients of one run.
 
@@ -40,7 +40,7 @@ The choice among the three formats depends on whether the audience needs the lat
 \node[annot, below=1mm of est] {stored: \texttt{\_b[]}, \texttt{e()}, \texttt{r()}};
 \node[stage, right=16mm of est, yshift=15mm] (tex) {\LaTeX{} table\\ \texttt{esttab}};
 \node[stage, right=16mm of est] (xl) {Excel tab\\ \texttt{putexcel}};
-\node[stage, right=16mm of est, yshift=-15mm] (gs) {Google Sheet\\ \texttt{googlesheets}};
+\node[stage, right=16mm of est, yshift=-15mm, text width=1.8cm] (gs) {Google Sheet\\ \texttt{googlesheets}};
 \node[io, right=9mm of tex] (funder) {funder\\appendix};
 \node[io, right=9mm of xl] (mgr) {program\\manager};
 \node[io, right=9mm of gs] (team) {whole\\team, live};
@@ -162,7 +162,7 @@ net install googlesheets, ///
 Appendix~\ref{app:setup} covers the one-time OAuth setup. If you only need to read a link-shared Sheet, the credential-free import of Chapter~\ref{ch:surveys} needs no sign-in. All commands in the workflow below are collected in \texttt{ch11\_googlesheets.do}. If the global \texttt{SS} is not set, the file prints a message and stops. Once \texttt{SS} names a Sheet you can edit and you have signed in, the file runs end to end. Without the sign-in, its \texttt{ping} line stops with the client-file error that Section~\ref{sec:ch11-gs-failures} describes.
 \end{kaobox}
 
-A \emph{Sheet ID} is the string of about forty characters in a Google Sheets URL between \texttt{/d/} and \texttt{/edit}. The ID names the workbook the way a file path names a file, and every command below takes the ID (or the whole URL), either after \texttt{using} or in the \texttt{spreadsheet()} option. A \emph{tab} is one sheet inside the workbook, named in the \texttt{sheet()} option (in \texttt{title()} when you add or delete a tab), and tab names are case-sensitive. \emph{OAuth}\index{OAuth} is the one-time browser sign-in that lets Stata act as you\marginnote{We prefer OAuth to the alternatives because you never paste a password into code and never have to share each Sheet with a robot account.}. With that sign-in done once per machine (Appendix~\ref{app:setup}), every line in this section runs unchanged. Figure~\ref{fig:ch11-viz-sheeturl} maps the vocabulary onto the URL a teammate pastes in chat.
+A \emph{Sheet ID} is the string of about forty characters in a Google Sheets URL between \texttt{/d/} and \texttt{/edit}. The ID names the workbook the way a file path names a file, and every command below takes the ID (or the whole URL), either after \texttt{using} or in the \texttt{spreadsheet()} option. A \emph{tab} is one sheet inside the workbook, named in the \texttt{sheet()} option (in \texttt{title()} when you add or delete a tab). Type each tab name exactly as the browser shows it, because \texttt{deletesheet}, \texttt{format}, and \texttt{addchart} find a tab only when the case matches. \emph{OAuth}\index{OAuth} is the one-time browser sign-in that lets Stata act as you\marginnote{We prefer OAuth to the alternatives because you never paste a password into code and never have to share each Sheet with a robot account.}. With that sign-in done once per machine (Appendix~\ref{app:setup}), every line in this section runs unchanged. Figure~\ref{fig:ch11-viz-sheeturl} maps the vocabulary onto the URL a teammate pastes in chat.
 
 \begin{figure*}[htbp]
 \centering
@@ -208,7 +208,7 @@ googlesheets addsheet, spreadsheet("$SS") ///
     title("CHR states 2025")
 \end{verbatim}
 }
-Now export the dataset in one bulk write. Sending the whole dataset in a single call rather than a row-by-row loop keeps you under the per-minute API quota\index{API quota}, and the \texttt{firstrow(variables)} option writes the variable names as the header row:
+Now export the dataset in one bulk write. Sending the whole dataset in a single call rather than a row-by-row loop keeps you under the per-minute API quota\index{API (application programming interface)!quota}, and the \texttt{firstrow(variables)} option writes the variable names as the header row:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -284,16 +284,16 @@ A correlation table that a client would otherwise ask you to retype arrives in t
 \begin{table*}[htbp]
 \centering
 \footnotesize
-\caption[Choosing among put's writing modes]{Choosing a \texttt{put} argument. The deciding question is whether the cell should stay live. Use \texttt{formula()} when the cell must recompute against cells the team edits, and \texttt{value()} or \texttt{matrix()} when the run produced a fixed number or block.}
+\caption[Choosing among the \texttt{put} writing modes]{Choosing a \texttt{put} argument. The deciding question is whether the cell should stay live. Use \texttt{formula()} when the cell must recompute against cells the team edits, and \texttt{value()} or \texttt{matrix()} when the run produced a fixed number or block.}
 \label{tab:ch11-viz-put}
 \begin{tabular}{@{}llp{8.6cm}@{}}
-\hline
+\toprule
 \texttt{put} & Live in browser? & Reach for it when \\
-\hline
+\midrule
 \texttt{value()}   & No (frozen)  & the figure is final this run \\
 \texttt{formula()} & Yes (Sheets recomputes) & it must track cells the team edits \\
 \texttt{matrix()}  & No (frozen)  & a whole table (e.g.\ \texttt{r(C)}) arrives at once \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table*}
 
@@ -390,7 +390,7 @@ A shared Sheet suits a team that wants one place to find the latest approved sum
 \begin{tikzpicture}[node distance=4mm and 9mm, font=\footnotesize]
 \node[io] (est) {one stored estimate\\\texttt{\_b[hours]}, \texttt{e(N)}};
 \node[stage, above right=3mm and 13mm of est] (pe) {\texttt{putexcel}};
-\node[stage, below right=3mm and 13mm of est] (gs) {\texttt{googlesheets}};
+\node[stage, below right=3mm and 13mm of est, text width=1.8cm] (gs) {\texttt{googlesheets}};
 \node[io, right=11mm of pe] (wb) {Excel workbook\\\texttt{summary.xlsx}};
 \node[io, right=11mm of gs] (sheet) {live Google Sheet\\the shared tab};
 \draw[flow] (est) -- (pe);
@@ -411,7 +411,7 @@ A shared Sheet suits a team that wants one place to find the latest approved sum
 The live Sheet puts two of this chapter's arguments in tension. Section~\ref{sec:ch11-rationale} argued that people use findings that reach them where they already work, and for such users nothing is closer than a shared tab the team already opens from a bookmark, with none of the friction of an attachment. Yet the openness of the Sheet invites helpful colleagues to fix numbers by hand, and hand-edited cells reintroduce the risk \textcite{panko1998errors} documents. So the discipline that protects the emailed workbook must protect the live Sheet as well. The fix is the editing boundary from the deliverable spec. The do-file writes the computed cells, and the team edits the notes and flags around them. If the refresh writes the summary block from \texttt{\_b[]} and \texttt{r()} and reads no cell someone might have retyped, you can check the Sheet against the computed summary, and the boundary object of Section~\ref{sec:ch11-rationale} stays trustworthy for both sides. After each rebuild, check the numbers in the Sheet and confirm that the team's editing permissions still match that boundary.
 
 \section{Toolkits program teams keep using}\label{sec:teamtoolkit}
-A program team may also need a tool it can keep using after the evaluator moves on. The enrollment tracker below is one such tool, refreshed by the evaluator's do-file.\marginnote[-25mm]{A blunt test of embedded work asks whether, a year after you leave, the artifact is still in weekly use or is a PDF left in an inbox. Tools that the team can edit and rerun on its own stay in use, and reports that only you could regenerate do not.}
+A program team may also need a tool it can keep using after the evaluator moves on. The enrollment tracker of Applied Example~\ref{ae:ch11-tracker} is one such tool, refreshed by the evaluator's do-file.\marginnote[-25mm]{A blunt test of embedded work asks whether, a year after you leave, the artifact is still in weekly use or is a PDF left in an inbox. Tools that the team can edit and rerun on its own stay in use, and reports that only you could regenerate do not.}
 
 \index{datadictionary@\texttt{datadictionary}}%
 \begin{appliedexample}[An enrollment tracker the field team keeps]\label{ae:ch11-tracker}
@@ -474,13 +474,19 @@ For both the earnings workbook and the enrollment tracker, the handoff includes 
 
 \paragraph{Where this leaves you.} You can generate Excel tabs and report tables from stored results, refresh a shared Google Sheet from the same do-file, and help a program team maintain a tracker. Settle the structure with the client before building it, check each export against the numbers it came from, and have a colleague rehearse a refresh before handoff. Chapter~\ref{ch:portals} extends this work to reports and portals that readers can open in a browser.
 
+% Applied Example 11.1 floats to the top of the page this heading starts on, so
+% it already precedes the heading. Skipping the section float barrier here
+% keeps the barrier from breaking the page twice and leaving the exercises on
+% a page of their own (2026-12-10).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section*{Exercises}\addcontentsline{toc}{section}{Exercises}
+\let\FloatBarrier\kaoFBsave
 \begin{enumerate}
-\item \emph{Try it on your own data.} Take a dataset you already report on, estimate one model with \texttt{regress}, store it with \texttt{eststo}, and write an Excel tab with \texttt{putexcel} where each number comes from \texttt{\_b[]} or \texttt{e()} rather than the keyboard. Open the workbook and confirm that no client-facing cell was typed by hand.
+\item\label{ex:ch11-ownfile} \emph{Try it on your own data.} Take a dataset you already report on, estimate one model with \texttt{regress}, store it with \texttt{eststo}, and write an Excel tab with \texttt{putexcel} where each number comes from \texttt{\_b[]} or \texttt{e()} rather than the keyboard. Open the workbook and confirm that no client-facing cell was typed by hand.
 \item Change the simulation seed, rerun \texttt{ch11\_tables.do}, and recompile the report that includes its output. Confirm that the coefficients change while the surrounding prose still compiles, which shows that nobody typed the table by hand.
 \item In \texttt{ch11\_googlesheets.do}, add a \texttt{formula()} call beside the \texttt{value()} call in \texttt{N3} that computes the same mean from the uninsured column in the Sheet, for example \texttt{cell(O3) formula("=ROUND(AVERAGE(H2:H52),1)")}. Edit an uninsured rate in column~H in the browser, and confirm that \texttt{O3} updates while \texttt{N3} stays as written.
-\item Break the read-back check on purpose. Change the \texttt{assert \_N == 51} line to expect \texttt{52} rows, rerun the import step, and confirm the do-file stops with an assertion error rather than passing silently.
-\item Predict the mean uninsured rate of the CHR states file, as reported by \texttt{summarize}. Then run the \texttt{quietly summarize uninsured} step, type \texttt{display r(mean)}, and compare your guess with the result before the do-file writes the mean to cell~N3.
+\item Break the read-back check on purpose. Change the \texttt{assert \_N~==~51} line to expect \texttt{52} rows, rerun the import step, and confirm the do-file stops with an assertion error rather than passing silently.
+\item Predict the mean uninsured rate of the CHR states file, as reported by \texttt{summarize}. Then run the \texttt{quietly summarize uninsured} step, type \texttt{display r(mean)}, and compare your guess with the result before the do-file writes the mean to cell~\texttt{N3}.
 \item \emph{Reproduce the class of error behind a contested policy finding.} In the summary block, type one number into a cell by hand instead of writing it from \texttt{r()}. Then change the upstream data and rerun every step except the one for that cell. Confirm that the typed cell now disagrees with the code-written cells, and compare this outcome with the range error \textcite{herndon2014debt} found in the Reinhart-Rogoff workbook. In both, the table gives no sign that a number no longer matches its data.
-\item Run the next-quarter test on the workbook from Exercise~1. Have a colleague rerun your do-file and data on their machine, and compare the two workbooks cell by cell. Missing formats, stale numbers, or broken paths mark dependencies on you. Move each one into your code and rerun until the workbooks match.
+\item Run the next-quarter test on the workbook from Exercise~\ref{ex:ch11-ownfile}. Have a colleague rerun your do-file and data on their machine, and compare the two workbooks cell by cell. Missing formats, stale numbers, or broken paths mark dependencies on you. Move each one into your code and rerun until the workbooks match.
 \end{enumerate}

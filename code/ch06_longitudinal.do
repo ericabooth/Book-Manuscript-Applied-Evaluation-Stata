@@ -1,11 +1,11 @@
 *==============================================================================*
 * ch06_longitudinal.do  --  Chapter 6: longitudinal data you can trust
 * Builds three things the chapter needs from real/simulated data:
-*   (1) xtset / xtdescribe on the shipped nlswork panel  (verbatim excerpt)
+*   (1) xtset / xtdescribe on the nlswork panel (webuse) (verbatim excerpt)
 *   (2) a wage-quartile transition matrix                (real numbers -> table)
 *   (3) percent-missing-by-variable bar chart, ~200 obs  (ch06_missmap.png)
 *   (4) a tiny fuzzy-merge demo: soundex + birth-year blocking on two
-*       simulated rosters, with an honest note that Jaro-Winkler lives in SSC.
+*       simulated rosters, with a note that Jaro-Winkler needs an SSC package.
 *   (5) the attrition-on-observables check (leavers vs stayers at entry)
 *   (6) the nearest-date join with nearmrg (ssc install nearmrg)
 *   (7) Exercise 2: which panel commands need the time variable
@@ -21,7 +21,7 @@ if "$figures" == "" global figures "$root/figures"
 capture mkdir "$figures"
 * The rosters, the spells file, and the plain chart are saved in a scratch
 * folder, ch06_longitudinal, in Stata's temporary directory (type
-* -display c(tmpdir)- to see where that is), so nothing lands in code/.
+* -display c(tmpdir)- to see where that is), so nothing is written to code/.
 * The file returns to the starting folder at the end.  Parts 4 and 6 start
 * with their own setup lines, which change to the same scratch folder, so a
 * reader can run just those lines to follow the chapter.
@@ -36,9 +36,9 @@ set seed 20260704
 set linesize 80                 // the width the chapter's output blocks use
 
 *=============================================================================*
-* (1) A shipped panel: xtset and xtdescribe                                    *
+* (1) A panel from Stata's website: xtset and xtdescribe                       *
 *=============================================================================*
-* nlswork ships with Stata: young women followed across survey years, the
+* nlswork loads from Stata's website (webuse): young women followed across survey years, the
 * textbook panel. -xtset- declares the panel (id) and time (year) dimensions;
 * -xtdescribe- reports its shape and how balanced it is.
 webuse nlswork, clear
@@ -119,11 +119,9 @@ graph hbar (mean) pctmiss, ///
         "by variable", size(medium)) ///
     subtitle("nlswork panel, 200 sampled rows", ///
         size(small)) ///
-    note("A 200-row sample (seed 20260704). The gaps" ///
-        "concentrate in union and wks_ue; the other" ///
-        "variables are complete or nearly so, so" ///
-        "casewise deletion would drop rows mostly" ///
-        "because of those two.", size(vsmall)) ///
+    note("A 200-row sample (seed 20260704). The gaps concentrate in union and wks_ue, so casewise" ///
+        "deletion would drop rows mostly because of those two; the others are complete or nearly so.", ///
+        size(small)) ///
     graphregion(margin(l=2 r=4)) ///
     ysize(4.2) xsize(7.2)
 graph export "$figures/ch06_missmap.png", ///
