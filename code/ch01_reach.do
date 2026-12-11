@@ -35,8 +35,8 @@ replace site = "Delta"    in 3
 replace site = "Elm"      in 4
 replace site = "Fork"     in 5
 
-* Each site committed to a target rural share matched to its catchment (some
-* sit in more rural regions and promised more). Observed share is the target
+* Each site committed to a target rural share matched to its catchment (sites
+* in more rural regions committed to more). Observed share is the target
 * plus site-level noise; with this seed two sites clear the bar and three fall
 * short (Fork by 10 points, Cedar by 3, Bluff by 1).
 gen target = .

@@ -362,7 +362,7 @@ The reply contains ten user records, each with a nested address like the one-per
   +---------------------------------------+
 \end{verbatim}
 }
-You supplied a URL and got variables back without writing a parser. When you plan a project, you can now choose a data source because it answers the evaluation question, rather than passing over it because the reply format looked like a programming project. After import, inspect the identifier and the nested fields you plan to use, because flattening a reply does not guarantee that its rows match your intended unit of analysis.
+You supplied a URL and got variables back without writing a parser. When you plan a project, you can now choose a data source because it answers the evaluation question, rather than passing over it because the reply format looked like a programming project. After import, inspect the identifier and the nested fields you plan to use, because flattening a reply does not ensure that its rows match your intended unit of analysis.
 
 The same pattern reaches real data. The CDC publishes national mortality counts through a JSON endpoint on \texttt{data.cdc.gov}, with one record per state, year, and cause of death, and you can read it without an API key. Requesting every record would waste your time and the server's, so this call narrows the reply with \texttt{params()}, the option that builds the filters into the request itself. You write the filters as \texttt{field=value} pairs and separate multiple pairs with the pipe character (\texttt{|}). \texttt{webapi} then translates the pairs into a query string, the part after the question mark that the caption of Figure~\ref{fig:ch03-viz-anatomy} describes, and handles the encoding of spaces and punctuation that URLs demand, so you never assemble a URL by hand:
 \par
@@ -417,7 +417,7 @@ webapi get using "https://api.example.org/v1/search", ///
 }
 Each element of the list at the end of that path becomes one observation. When an element contains a nested object rather than a plain value, \texttt{webapi} writes each inner field as its own variable, which is where the \texttt{addresscity} column in the practice example came from. To avoid guessing, look up the field name in the endpoint's documentation. When the documentation is thin, run the call once with no \texttt{records()} at all. \texttt{webapi} then treats the whole reply as the list, and even a one-observation result shows you the field names in the path.\marginnote{\texttt{webapi} needs Stata~16 or later and a \texttt{python3} on your system path (\texttt{python} on Windows). The command calls this interpreter through the shell and does not use Stata's Python integration, so you test readiness with \mbox{\texttt{shell python3 -{}-version}} instead of \texttt{python query}.}
 
-These examples give you templates for sources that publish nested JSON records as well as flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you promise numbers from it.
+These examples give you templates for sources that publish nested JSON records as well as flat tables. An unfamiliar source still takes time, though. On a short deadline, check how its records are structured, how it authenticates, and how it pages results before you commit to delivering numbers from it.
 
 Before you take \texttt{webapi} to a state data portal, we want to warn you about one Stata-specific trap with \$-prefixed query parameters.
 
