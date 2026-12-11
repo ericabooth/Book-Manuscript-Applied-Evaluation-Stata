@@ -8,7 +8,7 @@
 \title[Applied Program Evaluation Using Stata]{Applied Program Evaluation \\ Using Stata}
 \subtitle{A Practical Workflow from Data to Deliverables}
 
-\author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth\\[0.2em]{\normalsize\ph{affiliation}} \and Elizabeth Teas\\[0.2em]{\normalsize\ph{affiliation}}}
+\author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth \and Elizabeth Teas}
 
 \date{}
 
@@ -16,24 +16,23 @@
 \extratitle{\vspace*{2.6in}\begin{center}\fontsize{26}{32}\selectfont Applied Program Evaluation\par Using Stata\par\end{center}}
 
 % Press logo and city at the foot of the title page.
-\publishers{\vspace{1.2in}\includegraphics[width=1.3in]{aep-stacked-ink-1200.png}\\[0.6em]{\sffamily\small \ph{City}, Texas}}
+\publishers{\vspace{1.2in}\includegraphics[width=1.3in]{aep-stacked-ink-1200.png}\\[0.6em]{\sffamily\small Austin, Texas}}
 
 % Copyright page (back of the title page).
 \lowertitleback{\footnotesize\setlength{\parskip}{0.7em}\raggedright
-Copyright \copyright\ \ph{2027} Eric A. Booth and Elizabeth Teas. All rights reserved. \ph{or the open license chosen for the text, such as CC BY-NC-SA 4.0}
+Copyright \copyright\ 2027 Eric A. Booth and Elizabeth Teas. The text and figures of this book are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0). You may copy and adapt them for noncommercial purposes if you credit the authors and share adaptations under the same license. The license is at \url{https://creativecommons.org/licenses/by-nc-sa/4.0/}.
 
-First edition. Version \ph{1.0}, \ph{month} \ph{2027}.
+First edition. Version 1.0, January 2027.
 
-Published by Applied Evidence Press, \ph{street or PO box address}, \ph{City}, Texas \ph{ZIP}, United States. \ph{appliedevidencepress.org}
+Published by Applied Evidence Press, Austin, Texas, United States. appliedevidencepress.org
 
-The free PDF of this book, the companion code and data, and a list of corrections are at \ph{companion site address}. The code in the companion repository is released under the MIT License.
+The free PDF of this book, the companion code and data, and a list of corrections are at \url{https://github.com/ericabooth/Book-Manuscript-Applied-Evaluation-Stata}. The code in the companion repository is released under the MIT License.
 
-Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 on \ph{date}. Built from tag \ph{v1.0}. Printed on demand; the last page gives the print date and place.
+Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 in December 2026. Built from tag v1.0. Printed on demand; the last page gives the print date and place.
 
-ISBN \ph{978-x-xxxxxx-xx-x} (paperback)\\
-ISBN \ph{978-x-xxxxxx-xx-x} (PDF or ebook edition, if one is published)\\
+ISBN 979-8-234-33243-1 (paperback)\\
 Library of Congress Control Number: \ph{2027xxxxxx}\\
-DOI: \ph{10.5281/zenodo.xxxxxxx}
+DOI: 10.5281/zenodo.25078576
 
 Stata and Mata are registered trademarks of StataCorp LLC, and StataNow is a trademark of StataCorp LLC. Other company and product names may be trademarks of their owners. Applied Evidence Press and the authors are not affiliated with, sponsored by, or endorsed by StataCorp LLC.
 
@@ -126,12 +125,12 @@ the research-shop tool-builder & code the rest of the team will reuse & \ref{ch:
 
 \paragraph{Conventions.} Stata code and output are set in a monospaced font. In printed output, a line that begins with a period (\texttt{. regress wage tenure}) is a command typed at the Stata prompt, and the lines below it are what Stata printed. Code without the leading period is a do-file excerpt that you can copy into your own do-file, and a line that ends in \texttt{///} continues on the next line. Command, variable, option, and file names in the text use the same font, as in \texttt{merge}, \texttt{wage}, and \texttt{00\_control.do}. Notes in the outer margin give definitions, sources, and asides that you can skip on a first reading.
 
-The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools on SSC or GitHub and gives the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
+The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools and says where to get it, usually with the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
 
 \medskip
 \begin{flushright}\itshape
 Eric A. Booth and Elizabeth Teas\\
-\ph{City}, Texas, \ph{month year}
+Austin, Texas, January 2027
 \end{flushright}
 
 \chapter*{Acknowledgments}

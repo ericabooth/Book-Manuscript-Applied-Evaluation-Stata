@@ -122,7 +122,7 @@ Even a one-file pull needs a triage read before any cleaning. Check that the byt
 
 Inspect the header before cleaning. The first imported observation contains machine-readable labels, which can make otherwise numeric columns import as strings. Stata also converts long header phrases such as \texttt{Premature Death raw value} into legal variable names. We check the imported types and names with the \texttt{describe} command, and only then drop the label observation and convert the measures:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . describe prematuredeathrawvalue childreninpovertyrawvalue
 

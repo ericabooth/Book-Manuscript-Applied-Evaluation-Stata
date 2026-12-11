@@ -382,7 +382,7 @@
 \title[Applied Program Evaluation Using Stata]{Applied Program Evaluation \\ Using Stata}
 \subtitle{A Practical Workflow from Data to Deliverables}
 
-\author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth\\[0.2em]{\normalsize\ph{affiliation}} \and Elizabeth Teas\\[0.2em]{\normalsize\ph{affiliation}}}
+\author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth \and Elizabeth Teas}
 
 \date{}
 
@@ -390,24 +390,23 @@
 \extratitle{\vspace*{2.6in}\begin{center}\fontsize{26}{32}\selectfont Applied Program Evaluation\par Using Stata\par\end{center}}
 
 % Press logo and city at the foot of the title page.
-\publishers{\vspace{1.2in}\includegraphics[width=1.3in]{aep-stacked-ink-1200.png}\\[0.6em]{\sffamily\small \ph{City}, Texas}}
+\publishers{\vspace{1.2in}\includegraphics[width=1.3in]{aep-stacked-ink-1200.png}\\[0.6em]{\sffamily\small Austin, Texas}}
 
 % Copyright page (back of the title page).
 \lowertitleback{\footnotesize\setlength{\parskip}{0.7em}\raggedright
-Copyright \copyright\ \ph{2027} Eric A. Booth and Elizabeth Teas. All rights reserved. \ph{or the open license chosen for the text, such as CC BY-NC-SA 4.0}
+Copyright \copyright\ 2027 Eric A. Booth and Elizabeth Teas. The text and figures of this book are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0). You may copy and adapt them for noncommercial purposes if you credit the authors and share adaptations under the same license. The license is at \url{https://creativecommons.org/licenses/by-nc-sa/4.0/}.
 
-First edition. Version \ph{1.0}, \ph{month} \ph{2027}.
+First edition. Version 1.0, January 2027.
 
-Published by Applied Evidence Press, \ph{street or PO box address}, \ph{City}, Texas \ph{ZIP}, United States. \ph{appliedevidencepress.org}
+Published by Applied Evidence Press, Austin, Texas, United States. appliedevidencepress.org
 
-The free PDF of this book, the companion code and data, and a list of corrections are at \ph{companion site address}. The code in the companion repository is released under the MIT License.
+The free PDF of this book, the companion code and data, and a list of corrections are at \url{https://github.com/ericabooth/Book-Manuscript-Applied-Evaluation-Stata}. The code in the companion repository is released under the MIT License.
 
-Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 on \ph{date}. Built from tag \ph{v1.0}. Printed on demand; the last page gives the print date and place.
+Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 in December 2026. Built from tag v1.0. Printed on demand; the last page gives the print date and place.
 
-ISBN \ph{978-x-xxxxxx-xx-x} (paperback)\\
-ISBN \ph{978-x-xxxxxx-xx-x} (PDF or ebook edition, if one is published)\\
+ISBN 979-8-234-33243-1 (paperback)\\
 Library of Congress Control Number: \ph{2027xxxxxx}\\
-DOI: \ph{10.5281/zenodo.xxxxxxx}
+DOI: 10.5281/zenodo.25078576
 
 Stata and Mata are registered trademarks of StataCorp LLC, and StataNow is a trademark of StataCorp LLC. Other company and product names may be trademarks of their owners. Applied Evidence Press and the authors are not affiliated with, sponsored by, or endorsed by StataCorp LLC.
 
@@ -500,12 +499,12 @@ the research-shop tool-builder & code the rest of the team will reuse & \ref{ch:
 
 \paragraph{Conventions.} Stata code and output are set in a monospaced font. In printed output, a line that begins with a period (\texttt{. regress wage tenure}) is a command typed at the Stata prompt, and the lines below it are what Stata printed. Code without the leading period is a do-file excerpt that you can copy into your own do-file, and a line that ends in \texttt{///} continues on the next line. Command, variable, option, and file names in the text use the same font, as in \texttt{merge}, \texttt{wage}, and \texttt{00\_control.do}. Notes in the outer margin give definitions, sources, and asides that you can skip on a first reading.
 
-The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools on SSC or GitHub and gives the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
+The book uses several kinds of boxed callouts. Each \emph{Applied Example} works one scenario end to end and is numbered within its chapter so that later text can point back to it. When a method or workflow comes with a guarantee, a \emph{What this depends on} box lists the few conditions the guarantee relies on, each paired with the symptom you will see if that condition fails. A \emph{Visualization to build} callout specifies a chart and the finding it has to show, and the same box style also flags a trap, such as a download that is silently truncated. A \emph{Package Integration} box names one of our tools and says where to get it, usually with the line that installs it, and an \emph{Existing tool} box points to a package by other authors.
 
 \medskip
 \begin{flushright}\itshape
 Eric A. Booth and Elizabeth Teas\\
-\ph{City}, Texas, \ph{month year}
+Austin, Texas, January 2027
 \end{flushright}
 
 \chapter*{Acknowledgments}
@@ -1063,7 +1062,7 @@ projectbuilder CountyBudgets,                 ///
 }
 The first argument names the project, and it becomes the root folder name. The \texttt{data()} option does most of the work in this call: when you point it at a file or a folder, the command copies what it finds into \texttt{01\_raw/}, the write-once raw-data folder of Section~\ref{sec:folders}. The rest of the options are metadata, and you should fill them in while you still remember the answers.\marginnote{The text you give the \texttt{description()} option is stamped into the header of the generated control file and into the documentation page. The \texttt{outcomes()} and \texttt{over()} options name no more than ten variables apiece for the generated profiler, \texttt{400\_data\_profiler.do}, which skips names missing from the analytic file. The \texttt{publicfacing()} option takes \texttt{yes}, \texttt{no}, or \texttt{unsure} and records your sharing stance where colleagues will find it. Type \texttt{help projectbuilder} for other options.} The command reports progress while running and closes with a summary block. We ran the SSC release for the output below, with its two optional companions, \texttt{convertanything} and \texttt{combineall}, installed (\texttt{01\_install.do} installs both). We shortened full paths to \texttt{.../}, and left out the file-by-file messages of the two optional companions as well as the closing list of next steps:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 projectbuilder: scaffolding .../CountyBudgets
 projectbuilder: copied 2 file(s) from drop into 01_raw/
@@ -1936,7 +1935,7 @@ Even a one-file pull needs a triage read before any cleaning. Check that the byt
 
 Inspect the header before cleaning. The first imported observation contains machine-readable labels, which can make otherwise numeric columns import as strings. Stata also converts long header phrases such as \texttt{Premature Death raw value} into legal variable names. We check the imported types and names with the \texttt{describe} command, and only then drop the label observation and convert the measures:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . describe prematuredeathrawvalue childreninpovertyrawvalue
 
@@ -2406,7 +2405,7 @@ Across waves, the same idea builds an instrument history: \texttt{surveytracker}
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveytracker} and \texttt{validemail}]
-\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} is on SSC.
+\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} installs from SSC (\texttt{ssc install validemail}).
 \end{kaobox}
 \end{figure}
 
@@ -2627,7 +2626,7 @@ A drifting series is evidence that reluctant respondents differ from earlier one
 \subsection{Telling refusals apart from questions the survey skipped}\label{sec:ch05-surveymap}
 A count of item nonresponse can combine people who refused an item with people the survey never asked. Suppose the six-month follow-up for a workforce program comes back and two items look badly answered: the hourly-wage item has answers from half the sample, and the household-income item from about two-thirds. The obvious reading is that income did better. The companion do-file \texttt{ch05\_demo\_inputs.do} simulates this follow-up and saves it as \texttt{followup.dta} in the current folder, and \texttt{ch05\_surveymap.do} runs the whole section. We load the file and start with Stata's missing-value summary:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . use followup.dta, clear
 
@@ -2660,7 +2659,7 @@ ssc install surveymap
 }
 After loading the survey, run the scan with the routing item (the question whose answers decide which questions follow) in the \texttt{branch()} option:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 use followup.dta, clear
 surveymap, branch(employed) out("followup_journal.tsv") replace
@@ -2675,7 +2674,7 @@ If the delivered file has columns that were never questions, such as timestamps,
 
 The \texttt{surveymap} command makes this split for every item in one run, working from the responses themselves because a usable questionnaire specification is rarely on hand. Point \texttt{surveymap} at the data in memory, and name the gate and the journal file that later views read. The command takes the columns in their current order as the questionnaire order and reorders nothing, so first put them in question order with the \texttt{order} command or an explicit \texttt{varlist}. Otherwise, an alphabetized file will produce a map of the alphabet:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . surveymap, branch(employed) out("followup_journal.tsv") replace
 surveymap: 8 items, 900 respondents, journal followup_journal.tsv
@@ -2707,7 +2706,7 @@ Read answered, declined, and not shown as mutually exclusive statuses, with the 
 
 The receipt and the flow map use different denominators. In Figure~\ref{fig:ch05-flow}, the branching question divides the sample into groups, and the flow map calculates the response percentage within the relevant group. Only 514 people were working, and only those 514 were asked about their wage. The receipt divides by the whole sample in scope. The first lines count the three inputs from the data in memory:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 * the inputs: wage answers, the sample, the employed lane
 quietly count if !missing(wage)
@@ -2844,7 +2843,7 @@ The round trip depends on two choices in the block above. First, the relabel fil
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator may rename a header, drop a column, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. The \texttt{do} command echoes each line of the relabel file, so the excerpt below omits those echoed commands and keeps the receipt they print:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear
 (7 vars, 180 obs)
@@ -2907,7 +2906,7 @@ We close where the chapter began, with the platform pull. The \texttt{surveypull
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveypull}]
 \textbf{Integrated command:} \texttt{surveypull}\index{surveypull@\texttt{surveypull}} handles the differences between platform APIs. For REDCap, the command builds and runs the single tokened POST through the \texttt{webapi} command and loads the records. A Qualtrics export is a sequence of request, poll, and download that ends in a zip file Stata cannot yet read directly, so for Qualtrics \texttt{surveypull} prints the three exact calls ready to run and says so in its output. The \texttt{dryrun} option prints the call without sending the request. Use a placeholder token for demonstrations and shared logs, because a dry run that prints a real token can expose the token just as a live call can.
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . surveypull redcap, url(https://redcap.youruni.edu/api/) ///
       token(YOURTOKEN) dryrun
@@ -3177,7 +3176,7 @@ ssc install mergemap
 }
 Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 mergemap build/                    // scan: executes nothing
 mergemap build/10_stack.do build/20_link.do build/30_analyze.do
@@ -3192,7 +3191,7 @@ A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{dra
 
 A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . mergemap build/
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
@@ -3233,7 +3232,7 @@ Counts come only from run mode, which executes the build with instrumentation wr
 
 The output below uses Stata's terms for the two sides of a merge. The \emph{master} is the dataset in memory when the merge runs (here, the roster), and the \emph{using} file is the file named after \texttt{using} (here, the earnings file). Rows can go unmatched in either file, so the coverage line from \texttt{mergemap} gives a figure for each side. Run mode also echoes each instrumented command and ends with a receipt that adds the row counts. The excerpt keeps the report lines for the two joins and the two filters, and \texttt{...} marks the lines left out.
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . mergemap run build/
 ...
@@ -3270,14 +3269,14 @@ The two filters do legitimate work, and they still deserve a read. The \texttt{d
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch06_mergemap_flow.png}
-\caption[The linking step drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside the boxes. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97~percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge to its right narrows the file to 1,967, with coverage of 82~percent of the master and the flagged line \texttt{!! 433 master-only dropped by keep(match)}. The figure draws one do-file of the three, and \texttt{mergemap} reported this choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}. The receipt above lists all twelve events. Built by \texttt{ch06\_mergemap.do}.}
+\caption[The linking step drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside the boxes. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97~percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge to its right narrows the file to 1,967, with coverage of 82~percent of the master and the flagged line \texttt{!! 433 master-only dropped by keep(match)}. The figure draws one do-file of the three, and \texttt{mergemap} reported this choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}. The receipt above lists all twelve events. The do-file runs the build twice, and the second run, drawn here, replaced the \texttt{analysis.dta} that the first run saved, so the box reads \enquote{[overwritten]}. Built by \texttt{ch06\_mergemap.do}.}
 \label{fig:ch06-mergemap}
 \end{figure*}
 
 \subsection{Keeping the map readable and putting it to use}
 Figure~\ref{fig:ch06-mergemap} is a chosen view of four events, because twelve events are not readable at page size. A real build has more than three files, and its full map can be enormous, so you have to choose a view. The package's README reports one pipeline used to test the package, in which 3,092 recorded events, 2,527 of them \texttt{keep} and \texttt{drop} statements, drew an HTML map 208,092 pixels tall. The journal and the receipt always keep every event, and you choose only what the drawing shows. Each option of \texttt{draw} leaves out one kind of event, and you can combine the options. The \texttt{draw} subcommand prints a line naming the hidden events. Copy this line into the caption whenever a map goes into a document, because readers of the document see a chosen view and not the full record. Two of the options and an \texttt{if} qualifier are shown below:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 mergemap draw, joinsonly        // no filters, no transforms
 mergemap draw, filesonly        // joins between named files only
@@ -3343,7 +3342,7 @@ The example is small enough to read in one sitting and shaped like the real thin
 
 The \texttt{projectbuilder} command organizes the project and ingests the folder (Chapter~\ref{ch:workshop} covers the rest):
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
@@ -3390,7 +3389,7 @@ The harmonization table is the receipt. All variables now have data in all years
 \subsection{Tag, sign, and hand the codebook to a person}
 The \texttt{combineall} stamp covers only the variable it renamed. The \texttt{hours} variable now records what it used to be called and which file the rename came from, but nothing yet states which agency, which vintage, or what to watch out for, and \texttt{wage} and \texttt{id} have no tags at all. The \texttt{srctag} command of Section~\ref{sec:lineage} adds all of that, and \texttt{srctag sign} stores a fingerprint of the data so that you can catch a tag that no longer matches the data it described. Before you tag, note that \texttt{combineall} wrote the harmonized panel to disk and put your previous dataset back in memory, so reload the panel, tag it, and save it, because the tags are stored inside the file:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
@@ -3402,7 +3401,7 @@ save, replace
 }
 Two \texttt{datadictionary} calls then convert the tagged file into documentation. The first call writes a codebook workbook that reviewers can open without Stata. Its \texttt{Variables} sheet lists each variable's source tag in a \texttt{srctag} column and its other lineage tags, the vintage among them, in a \texttt{chars} column. The second call writes a relabel file (here, \texttt{310\_relabel.do}), numbered into the project's pipeline, which restores all variable labels and lineage tags after the data make a round trip through a collaborator's R, Python, or Excel workflow (Sections~\ref{sec:datadictionary} and~\ref{sec:datadictionary-roundtrip}):
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
@@ -3412,7 +3411,7 @@ datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 \subsection{Correcting the record without touching the data}
 A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, so it should go through the same commands that wrote them. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag (twelve rows here), and the reviewer fixes the value column in the Data Editor or in code. The lines after \texttt{srcfind} set the four vintage rows (\texttt{source\_vintage} and \texttt{src\_vintage} for \texttt{wage} and \texttt{hours}) to 2019q1-2021q4 and then put the tagged panel back in memory:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * the reviewer's fix: the four vintage rows name the quarters
@@ -3438,7 +3437,7 @@ srctag apply: 2 tag(s) applied, 8 already current
 }
 This report separates changed tags from tags already current. Without the \texttt{replace} option, \texttt{srctag apply} would have changed nothing and listed the two changes. The note about skipped rows accounts for the remaining two. The \texttt{srctag} command stores each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to the \texttt{src\_vintage} rows need no separate step. The report ends with a reminder to re-sign the data. Re-signing takes one line, and three more save the file and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next round trip of the data:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 srctag sign
 save, replace
@@ -3480,7 +3479,7 @@ xtdescribe, patterns(0)
 }
 The \texttt{xtdescribe} output is a shape report for the panel, and reading it is the first thing you do with any new longitudinal file:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
   idcode:  1, 2, ..., 5159                                   n =       4711
     year:  68, 69, ..., 88                                   T =         15
@@ -4002,7 +4001,7 @@ alpha item1-item6, item
 }
 With the \texttt{item} option, \texttt{alpha} prints one diagnostic row per item in addition to the overall coefficient:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 Test scale = mean(unstandardized items)
 
@@ -4683,7 +4682,7 @@ reghdfe y treated, absorb(unit period) vce(cluster unit)
 }
 In one line, \texttt{reghdfe}\marginnote{\texttt{reghdfe} is a community-contributed command, installed by Chapter~\ref{ch:workshop}'s \texttt{01\_install.do}. The official \texttt{xtreg y treated i.period, fe vce(cluster unit)}, run after \texttt{xtset unit period}, returns the same coefficient and standard error on this panel. Since Stata~19, \texttt{xtreg y treated, fe absorb(period) vce(cluster unit)} absorbs the period effects instead of estimating a dummy for each and returns the same numbers.} fits the regression, \texttt{absorb(unit period)} soaks up the unit and period intercepts without printing hundreds of them, and \texttt{vce(cluster unit)} requests standard errors that let each unit's errors correlate across its own periods, the minimum standard for repeated observations on the same units. Here is the coefficient table that comes back, with the header omitted. The truth, remember, is 4.83:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
                                   (Std. err. adjusted for 60 clusters in unit)
 ------------------------------------------------------------------------------
@@ -8324,7 +8323,7 @@ tabulate collgrad industry if industry<=4
 }
 Stata prints the cross-tabulation:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
                  |                  Industry
 College graduate | Ag/Forest     Mining  Construct  Manufactu |     Total
@@ -8903,7 +8902,7 @@ datadeposit, to(nlsw88_deposit) authors("Evaluation team") replace ///
 }
 Stata answers with a short receipt (we have shortened the folder path), and the line to read first is the round-trip line:\marginnote{R writes the \texttt{.rds} copy, and \texttt{datadeposit} finds R on its own. On a machine without R, the deposit is still written. The receipt says the \texttt{.rds} file was skipped and how to add it, and R users rebuild the data from the csv instead.}
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 ------------------------------------------------------------------------
 datadeposit wrote .../nlsw88_deposit
@@ -9068,7 +9067,7 @@ Each row answers a question a replicator would otherwise have to email you about
 \pagelayout{wide}
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
-You will consult the appendices as the need arises. Turn to Appendix~\ref{app:setup} when an example will not run on your machine, and to Appendix~\ref{app:data} for the source of each dataset we use. Appendix~\ref{app:causal} summarizes causal designs beyond difference-in-differences, and Appendix~\ref{app:toolkit} lists each tool with the chapter that uses it. Appendices~\ref{app:walkthroughs} and~\ref{app:capstone} run the whole workflow on real files, for when you want to practice it from ingest to deliverable.}
+Turn to Appendix~\ref{app:setup} when an example will not run on your machine, and to Appendix~\ref{app:data} for the source of each dataset we use. Appendix~\ref{app:causal} summarizes causal designs beyond difference-in-differences, and Appendix~\ref{app:toolkit} lists each tool with the chapter that uses it. Appendices~\ref{app:walkthroughs} and~\ref{app:capstone} run the whole workflow on real files, for when you want to practice it from ingest to deliverable.}
 \addpart{Appendices}
 
 \pagelayout{margin}

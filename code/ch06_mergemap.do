@@ -4,6 +4,8 @@
 * percent.  -mergemap- reads the build and says which step actually did it.
 * Requires: mergemap 0.5.6 or later, from SSC:
 *   ssc install mergemap, replace
+* Version 0.5.8 (on GitHub) draws Figure 6.2 at the 2400 px print width;
+* earlier versions draw it at 1600 px.
 * Globals normally live in code/00_control.do; they are defined here only if
 * missing, so this file also runs on its own from the code/ folder.
 if "$figures" == "" global figures "`c(pwd)'/figures"
@@ -126,8 +128,15 @@ mergemap draw if class == "join" & n_out < n_in   // only joins that lost rows
 * The if is evaluated on the journal's own columns.  Drawing one do-file
 * keeps the boxes large enough to read on a printed page; the receipt and
 * the journal still hold all twelve events.
-mergemap draw journal.tsv if dofile == "20_link.do", export(png) ///
-    layout(horizontal) paths(base) saving("ch06_mergemap_flow") replace
+* width(2400) gives a print-resolution PNG; mergemap before 0.5.8 has no
+* width() and draws at its fixed 1600 px, so fall back to that.
+capture mergemap draw journal.tsv if dofile == "20_link.do", export(png) ///
+    layout(horizontal) paths(base) saving("ch06_mergemap_flow") replace ///
+    width(2400)
+if _rc {
+    mergemap draw journal.tsv if dofile == "20_link.do", export(png) ///
+        layout(horizontal) paths(base) saving("ch06_mergemap_flow") replace
+}
 
 * one join, drawn as two toy tables and the rows it pairs.  Name the journal:
 * -detail- falls back on the last one, and the run above moved that on.

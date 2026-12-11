@@ -164,7 +164,7 @@ reghdfe y treated, absorb(unit period) vce(cluster unit)
 }
 In one line, \texttt{reghdfe}\marginnote{\texttt{reghdfe} is a community-contributed command, installed by Chapter~\ref{ch:workshop}'s \texttt{01\_install.do}. The official \texttt{xtreg y treated i.period, fe vce(cluster unit)}, run after \texttt{xtset unit period}, returns the same coefficient and standard error on this panel. Since Stata~19, \texttt{xtreg y treated, fe absorb(period) vce(cluster unit)} absorbs the period effects instead of estimating a dummy for each and returns the same numbers.} fits the regression, \texttt{absorb(unit period)} soaks up the unit and period intercepts without printing hundreds of them, and \texttt{vce(cluster unit)} requests standard errors that let each unit's errors correlate across its own periods, the minimum standard for repeated observations on the same units. Here is the coefficient table that comes back, with the header omitted. The truth, remember, is 4.83:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
                                   (Std. err. adjusted for 60 clusters in unit)
 ------------------------------------------------------------------------------

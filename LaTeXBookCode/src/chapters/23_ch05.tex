@@ -206,7 +206,7 @@ Across waves, the same idea builds an instrument history: \texttt{surveytracker}
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveytracker} and \texttt{validemail}]
-\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} is on SSC.
+\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). The \texttt{surveytracker} command is in the companion repository's \texttt{code/} folder, and \texttt{validemail} installs from SSC (\texttt{ssc install validemail}).
 \end{kaobox}
 \end{figure}
 
@@ -427,7 +427,7 @@ A drifting series is evidence that reluctant respondents differ from earlier one
 \subsection{Telling refusals apart from questions the survey skipped}\label{sec:ch05-surveymap}
 A count of item nonresponse can combine people who refused an item with people the survey never asked. Suppose the six-month follow-up for a workforce program comes back and two items look badly answered: the hourly-wage item has answers from half the sample, and the household-income item from about two-thirds. The obvious reading is that income did better. The companion do-file \texttt{ch05\_demo\_inputs.do} simulates this follow-up and saves it as \texttt{followup.dta} in the current folder, and \texttt{ch05\_surveymap.do} runs the whole section. We load the file and start with Stata's missing-value summary:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . use followup.dta, clear
 
@@ -460,7 +460,7 @@ ssc install surveymap
 }
 After loading the survey, run the scan with the routing item (the question whose answers decide which questions follow) in the \texttt{branch()} option:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 use followup.dta, clear
 surveymap, branch(employed) out("followup_journal.tsv") replace
@@ -475,7 +475,7 @@ If the delivered file has columns that were never questions, such as timestamps,
 
 The \texttt{surveymap} command makes this split for every item in one run, working from the responses themselves because a usable questionnaire specification is rarely on hand. Point \texttt{surveymap} at the data in memory, and name the gate and the journal file that later views read. The command takes the columns in their current order as the questionnaire order and reorders nothing, so first put them in question order with the \texttt{order} command or an explicit \texttt{varlist}. Otherwise, an alphabetized file will produce a map of the alphabet:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . surveymap, branch(employed) out("followup_journal.tsv") replace
 surveymap: 8 items, 900 respondents, journal followup_journal.tsv
@@ -507,7 +507,7 @@ Read answered, declined, and not shown as mutually exclusive statuses, with the 
 
 The receipt and the flow map use different denominators. In Figure~\ref{fig:ch05-flow}, the branching question divides the sample into groups, and the flow map calculates the response percentage within the relevant group. Only 514 people were working, and only those 514 were asked about their wage. The receipt divides by the whole sample in scope. The first lines count the three inputs from the data in memory:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 * the inputs: wage answers, the sample, the employed lane
 quietly count if !missing(wage)
@@ -644,7 +644,7 @@ The round trip depends on two choices in the block above. First, the relabel fil
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator may rename a header, drop a column, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. The \texttt{do} command echoes each line of the relabel file, so the excerpt below omits those echoed commands and keeps the receipt they print:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . import delimited using staff_edited.csv, varnames(1) case(preserve) clear
 (7 vars, 180 obs)
@@ -707,7 +707,7 @@ We close where the chapter began, with the platform pull. The \texttt{surveypull
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveypull}]
 \textbf{Integrated command:} \texttt{surveypull}\index{surveypull@\texttt{surveypull}} handles the differences between platform APIs. For REDCap, the command builds and runs the single tokened POST through the \texttt{webapi} command and loads the records. A Qualtrics export is a sequence of request, poll, and download that ends in a zip file Stata cannot yet read directly, so for Qualtrics \texttt{surveypull} prints the three exact calls ready to run and says so in its output. The \texttt{dryrun} option prints the call without sending the request. Use a placeholder token for demonstrations and shared logs, because a dry run that prints a real token can expose the token just as a live call can.
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . surveypull redcap, url(https://redcap.youruni.edu/api/) ///
       token(YOURTOKEN) dryrun

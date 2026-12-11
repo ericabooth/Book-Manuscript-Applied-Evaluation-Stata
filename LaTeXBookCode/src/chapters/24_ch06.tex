@@ -240,7 +240,7 @@ ssc install mergemap
 }
 Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 mergemap build/                    // scan: executes nothing
 mergemap build/10_stack.do build/20_link.do build/30_analyze.do
@@ -255,7 +255,7 @@ A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{dra
 
 A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . mergemap build/
 mergemap: build/ is a folder; scanning 3 do-file(s) in name order
@@ -296,7 +296,7 @@ Counts come only from run mode, which executes the build with instrumentation wr
 
 The output below uses Stata's terms for the two sides of a merge. The \emph{master} is the dataset in memory when the merge runs (here, the roster), and the \emph{using} file is the file named after \texttt{using} (here, the earnings file). Rows can go unmatched in either file, so the coverage line from \texttt{mergemap} gives a figure for each side. Run mode also echoes each instrumented command and ends with a receipt that adds the row counts. The excerpt keeps the report lines for the two joins and the two filters, and \texttt{...} marks the lines left out.
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . mergemap run build/
 ...
@@ -333,14 +333,14 @@ The two filters do legitimate work, and they still deserve a read. The \texttt{d
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch06_mergemap_flow.png}
-\caption[The linking step drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside the boxes. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97~percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge to its right narrows the file to 1,967, with coverage of 82~percent of the master and the flagged line \texttt{!! 433 master-only dropped by keep(match)}. The figure draws one do-file of the three, and \texttt{mergemap} reported this choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}. The receipt above lists all twelve events. Built by \texttt{ch06\_mergemap.do}.}
+\caption[The linking step drawn from the run]{The linking do-file after \texttt{mergemap run}, drawn horizontally with the run's observed counts inside the boxes. The roster's 2,400 rows meet the earnings file at a 1:1 merge covering 97~percent of the master and every row of the using file, and 73 unmatched participants stay in the data because the call said \texttt{keep(1 3)}. The county merge to its right narrows the file to 1,967, with coverage of 82~percent of the master and the flagged line \texttt{!! 433 master-only dropped by keep(match)}. The figure draws one do-file of the three, and \texttt{mergemap} reported this choice as \enquote{hidden: 8 by the if; 4 of 12 events drawn}. The receipt above lists all twelve events. The do-file runs the build twice, and the second run, drawn here, replaced the \texttt{analysis.dta} that the first run saved, so the box reads \enquote{[overwritten]}. Built by \texttt{ch06\_mergemap.do}.}
 \label{fig:ch06-mergemap}
 \end{figure*}
 
 \subsection{Keeping the map readable and putting it to use}
 Figure~\ref{fig:ch06-mergemap} is a chosen view of four events, because twelve events are not readable at page size. A real build has more than three files, and its full map can be enormous, so you have to choose a view. The package's README reports one pipeline used to test the package, in which 3,092 recorded events, 2,527 of them \texttt{keep} and \texttt{drop} statements, drew an HTML map 208,092 pixels tall. The journal and the receipt always keep every event, and you choose only what the drawing shows. Each option of \texttt{draw} leaves out one kind of event, and you can combine the options. The \texttt{draw} subcommand prints a line naming the hidden events. Copy this line into the caption whenever a map goes into a document, because readers of the document see a chosen view and not the full record. Two of the options and an \texttt{if} qualifier are shown below:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 mergemap draw, joinsonly        // no filters, no transforms
 mergemap draw, filesonly        // joins between named files only
@@ -406,7 +406,7 @@ The example is small enough to read in one sitting and shaped like the real thin
 
 The \texttt{projectbuilder} command organizes the project and ingests the folder (Chapter~\ref{ch:workshop} covers the rest):
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
@@ -453,7 +453,7 @@ The harmonization table is the receipt. All variables now have data in all years
 \subsection{Tag, sign, and hand the codebook to a person}
 The \texttt{combineall} stamp covers only the variable it renamed. The \texttt{hours} variable now records what it used to be called and which file the rename came from, but nothing yet states which agency, which vintage, or what to watch out for, and \texttt{wage} and \texttt{id} have no tags at all. The \texttt{srctag} command of Section~\ref{sec:lineage} adds all of that, and \texttt{srctag sign} stores a fingerprint of the data so that you can catch a tag that no longer matches the data it described. Before you tag, note that \texttt{combineall} wrote the harmonized panel to disk and put your previous dataset back in memory, so reload the panel, tag it, and save it, because the tags are stored inside the file:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
@@ -465,7 +465,7 @@ save, replace
 }
 Two \texttt{datadictionary} calls then convert the tagged file into documentation. The first call writes a codebook workbook that reviewers can open without Stata. Its \texttt{Variables} sheet lists each variable's source tag in a \texttt{srctag} column and its other lineage tags, the vintage among them, in a \texttt{chars} column. The second call writes a relabel file (here, \texttt{310\_relabel.do}), numbered into the project's pipeline, which restores all variable labels and lineage tags after the data make a round trip through a collaborator's R, Python, or Excel workflow (Sections~\ref{sec:datadictionary} and~\ref{sec:datadictionary-roundtrip}):
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
@@ -475,7 +475,7 @@ datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 \subsection{Correcting the record without touching the data}
 A reviewer reads the codebook and notices the vintage is too coarse: each annual extract is cut from the agency's quarterly wage records, so \enquote{2019-2021} should read \enquote{2019q1-2021q4}, naming the quarters the files actually cover. The correction belongs in the tags, so it should go through the same commands that wrote them. The \texttt{saving()} option of \texttt{srcfind} exports every tag as an editable dataset, one row per variable per tag (twelve rows here), and the reviewer fixes the value column in the Data Editor or in code. The lines after \texttt{srcfind} set the four vintage rows (\texttt{source\_vintage} and \texttt{src\_vintage} for \texttt{wage} and \texttt{hours}) to 2019q1-2021q4 and then put the tagged panel back in memory:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * the reviewer's fix: the four vintage rows name the quarters
@@ -501,7 +501,7 @@ srctag apply: 2 tag(s) applied, 8 already current
 }
 This report separates changed tags from tags already current. Without the \texttt{replace} option, \texttt{srctag apply} would have changed nothing and listed the two changes. The note about skipped rows accounts for the remaining two. The \texttt{srctag} command stores each vintage twice, as \texttt{source\_vintage} and as the structured field \texttt{src\_vintage}, and the second copy always follows the first, so the reviewer's matching edits to the \texttt{src\_vintage} rows need no separate step. The report ends with a reminder to re-sign the data. Re-signing takes one line, and three more save the file and regenerate both documentation files, because a relabel file generated before the correction would restore the wrong vintage on the next round trip of the data:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 srctag sign
 save, replace
@@ -543,7 +543,7 @@ xtdescribe, patterns(0)
 }
 The \texttt{xtdescribe} output is a shape report for the panel, and reading it is the first thing you do with any new longitudinal file:
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
   idcode:  1, 2, ..., 5159                                   n =       4711
     year:  68, 69, ..., 88                                   T =         15
