@@ -71,13 +71,13 @@ graph combine p1 p2 p3, rows(1) iscale(*1.35) ///
         "Controls: age, college, South. Each panel has its own scale.", size(medsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(3.0) xsize(7.2)
 graph export "$figures/ch09_coefplot.png", replace width(2400)
-*--- (b2) One figure, three renders -------------------------------------------*
-* The estimates from (b) for a board slide, the report, and a technical
+*--- (g) One figure, three renders --------------------------------------------*
+* The estimates from (f) for a board slide, the report, and a technical
 * appendix. Locals hold the options that differ, and one loop exports
 * coef_slide.png, coef_report.png, and coef_appendix.png, so a rerun of the
 * regressions regenerates all three together. The slide keeps the headline
 * outcome, doubles the marker and label sizes, and puts the message in the
-* title. The report render repeats (b) option for option. The appendix drops
+* title. The report render repeats (f) option for option. The appendix drops
 * keep(union) and the fixed ticks so that analysts can audit the controls.
 estimates restore m_wage
 local msg : display %4.2f _b[union]

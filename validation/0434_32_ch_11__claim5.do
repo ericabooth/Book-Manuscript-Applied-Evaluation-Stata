@@ -3,7 +3,7 @@
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 314 (Chapter 8)
 * Claim: text: the typology cell (method(typology) strata(rucc border): same
 * rural-urban code and border status, four counties) gives 1.0 with an
-* interval that spans zero; the call as ch08_did.do part (f) runs it
+* interval that spans zero; the call as ch08_did.do part (e) runs it
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.

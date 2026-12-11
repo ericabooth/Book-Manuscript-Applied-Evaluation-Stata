@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0498: 42_ch_08
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 290 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 288 (Chapter 10)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -77,8 +77,7 @@ googlechart, type(table)                          ///
                 pct_rural)                         ///
     tablesearch tableheadersticky                 ///
     download datatable downloadpos(below) ///
-    title("2025 County Health Rankings:"          ///
-          "state measures (searchable)")           ///
+    title("2025 County Health Rankings: state measures (searchable)")  ///
     width(980) height(460) noopen                 ///
     export("`OUT'/05_table.html")
 

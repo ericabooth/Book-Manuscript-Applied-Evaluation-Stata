@@ -41,6 +41,9 @@ if "$clean" == "" global clean "$root/clean"
 if "$output" == "" global output "$root/output"
 capture mkdir "$clean"
 capture mkdir "$output"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch11_tables.do: folders in use: root=$root clean=$clean output=$output"
 
 version 16                     // written for Stata 16 or newer
 clear all

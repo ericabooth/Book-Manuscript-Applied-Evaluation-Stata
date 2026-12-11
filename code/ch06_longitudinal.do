@@ -1,13 +1,14 @@
 *==============================================================================*
 * ch06_longitudinal.do  --  Chapter 6: longitudinal data you can trust
-* Builds three things the chapter needs from real/simulated data:
-*   (1) xtset / xtdescribe on the nlswork panel (webuse) (verbatim excerpt)
-*   (2) a wage-quartile transition matrix                (real numbers -> table)
-*   (3) percent-missing-by-variable bar chart, ~200 obs  (ch06_missmap.png)
-*   (4) a tiny fuzzy-merge demo: soundex + birth-year blocking on two
+* Builds what the chapter needs from real and simulated data, in the order
+* the chapter prints it:
+*   (1) a tiny fuzzy-merge demo: soundex + birth-year blocking on two
 *       simulated rosters, with a note that Jaro-Winkler needs an SSC package.
-*   (5) the attrition-on-observables check (leavers vs stayers at entry)
-*   (6) the nearest-date join with nearmrg (ssc install nearmrg)
+*   (2) the nearest-date join with nearmrg (ssc install nearmrg)
+*   (3) xtset / xtdescribe on the nlswork panel (webuse) (verbatim excerpt)
+*   (4) the attrition-on-observables check (leavers vs stayers at entry)
+*   (5) a wage-quartile transition matrix                (real numbers -> table)
+*   (6) percent-missing-by-variable bar chart, ~200 obs  (ch06_missmap.png)
 *   (7) Exercise 2: which panel commands need the time variable
 *
 * Globals note: in the full project $root and $figures come from
@@ -19,10 +20,13 @@ version 16                     // written for Stata 16 or newer
 if "$root" == "" global root "`c(pwd)'"
 if "$figures" == "" global figures "$root/figures"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch06_longitudinal.do: folders in use: root=$root figures=$figures"
 * The rosters, the spells file, and the plain chart are saved in a scratch
 * folder, ch06_longitudinal, in Stata's temporary directory (type
 * -display c(tmpdir)- to see where that is), so nothing is written to code/.
-* The file returns to the starting folder at the end.  Parts 4 and 6 start
+* The file returns to the starting folder at the end.  Parts 1 and 2 start
 * with their own setup lines, which change to the same scratch folder, so a
 * reader can run just those lines to follow the chapter.
 local home "`c(pwd)'"
@@ -36,7 +40,127 @@ set seed 20260704
 set linesize 80                 // the width the chapter's output blocks use
 
 *=============================================================================*
-* (1) A panel from Stata's website: xtset and xtdescribe                       *
+* (1) Fuzzy merge: soundex + birth-year blocking on two tiny rosters           *
+*=============================================================================*
+* Two simulated files describe the same six people with no shared key: names
+* are entered inconsistently and one birth year is a typo. We block on birth
+* year and compare soundex codes within block. Soundex is built into Stata;
+* it collapses a surname to a phonetic code so "Smith" meets "Smyth".
+*
+* ---- 1a. setup: run from here through "save rosterB, replace" -------------
+* To follow the chapter, run these lines and then type its first block.  They
+* change to the scratch folder ch06_longitudinal in Stata's temporary
+* directory and save the two rosters there as rosterA and rosterB.
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+capture mkdir "`tmp'/ch06_longitudinal"
+cd "`tmp'/ch06_longitudinal"
+clear
+input str12 lname_a int byear
+"SMITH" 1975
+"JOHNSON" 1980
+"ZHANG" 1975
+"OBRIEN" 1988
+"GARCIA" 1990
+"NGUYEN" 1980
+end
+save rosterA, replace
+
+clear
+input str12 lname_b int byear
+"SMYTHE" 1975
+"JONSON" 1980
+"CHANG" 1975
+"O'BRIEN" 1988
+"GARSIA" 1990
+"WINGUYEN" 1981
+end
+save rosterB, replace
+
+* ---- 1b. the chapter's first block -----------------------------------------
+* Code roster A, then clean and code roster B (strip punctuation, uppercase,
+* then soundex). Block on birth year: -joinby- forms candidate pairs only
+* among rows that agree on byear, so we never compare people born in
+* different years. Then flag pairs whose soundex codes agree.
+use rosterA, clear
+gen id_a  = _n
+gen sdx_a = soundex(lname_a)
+save rosterA_sdx, replace
+use rosterB, clear
+gen id_b    = _n
+gen clean_b = upper(subinstr(lname_b, "'", "", .))
+gen sdx_b   = soundex(clean_b)
+joinby byear using rosterA_sdx        // block on birth year
+gen soundex_hit = (sdx_a == sdx_b)
+sort id_a id_b
+di "Candidate pairs after birth-year blocking: " _N
+list lname_a lname_b byear sdx_a sdx_b ///
+    soundex_hit, clean noobs
+
+* the three rows printed in the chapter: two recovered matches and the
+* missed link
+list lname_a lname_b byear sdx_a sdx_b soundex_hit       ///
+    if inlist(lname_a, "SMITH", "JOHNSON", "NGUYEN") &   ///
+       inlist(lname_b, "SMYTHE", "JONSON"), clean noobs abbreviate(11)
+
+* Accept a match when it survives both gates: same block AND same
+* soundex code. NGUYEN is never accepted: its partner's birth year is
+* a typo (1981 vs 1980), so blocking drops the true pair. That is
+* the honest cost of blocking on a field that can be mistyped.
+di "ACCEPTED matches (block AND soundex agree):"
+list lname_a lname_b byear if soundex_hit==1, ///
+    clean noobs
+
+*=============================================================================*
+* (2) Nearest-date join: attach each payment to the latest spell on or before *
+*=============================================================================*
+* Requires nearmrg (ssc install nearmrg). Two toy files: program spells (two
+* per person, one starting after the payment) and one payment per person.
+*
+* ---- 2a. setup: run from here through "drop p" -----------------------------
+* To follow the chapter, run these lines and then type the nearmrg block.
+* They change to the scratch folder ch06_longitudinal in Stata's temporary
+* directory, save the spells file there as spells, and leave the payment
+* file in memory.
+local tmp "`c(tmpdir)'"
+if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
+capture mkdir "`tmp'/ch06_longitudinal"
+cd "`tmp'/ch06_longitudinal"
+clear
+input id str9 s
+1 "05jan2026"
+1 "10jan2026"
+2 "02feb2026"
+2 "20mar2026"
+3 "11jun2026"
+3 "02jul2026"
+end
+gen startdate = date(s, "DMY")
+format startdate %td
+drop s
+save spells, replace
+
+clear
+input id str9 p
+1 "09jan2026"
+2 "24mar2026"
+3 "30jun2026"
+end
+gen paydate = date(p, "DMY")
+format paydate %td
+drop p
+
+* ---- 2b. the chapter's block, as printed ------------------------------------
+nearmrg id using spells, nearvar(paydate=startdate) ///
+    lower genmatch(spellstart) keep(match)
+format spellstart %td
+gen days = paydate - spellstart
+list id paydate spellstart days, noobs abbreviate(10)
+assert days == 4 in 1
+assert days == 19 in 3
+
+*=============================================================================*
+* (3) A panel from Stata's website: xtset and xtdescribe                       *
 *=============================================================================*
 * nlswork loads from Stata's website (webuse): young women followed across survey years, the
 * textbook panel. -xtset- declares the panel (id) and time (year) dimensions;
@@ -47,8 +171,35 @@ xtdescribe, patterns(0)         // the block printed in the chapter
 xtdescribe                      // with the pattern block the text describes
 
 *=============================================================================*
-* (2) Wage-quartile transition matrix                                          *
+* (4) Is attrition selective? Leavers vs stayers at their first observation   *
 *=============================================================================*
+webuse nlswork, clear
+bysort idcode (year): gen first  = (_n == 1)
+bysort idcode (year): gen leaver = (year[_N] < 88)
+ttest ln_wage if first & year == 68, by(leaver)   // 1.45 vs 1.43
+ttest grade   if first & year == 68, by(leaver)   // 11.9 vs 11.7 grades
+count if first & year == 68 & leaver              // 805 of 1,375 women
+assert r(N) == 805
+
+* A short record is not the same as leaving: three or fewer rows picks up
+* late entrants and women who are still present in the final wave.
+bysort idcode: gen T_i = _N
+gen short = (T_i <= 3)
+ttest ln_wage if first, by(short)                 // 1.55 vs 1.48
+count if first & short
+assert r(N) == 1529
+count if first & short & !leaver
+assert r(N) == 407
+count if first & short & year >= 80
+assert r(N) == 553
+
+*=============================================================================*
+* (5) Wage-quartile transition matrix                                          *
+*=============================================================================*
+* A fresh copy of the panel, declared as in part (3), so the matrix starts
+* from the data part (3) describes.
+webuse nlswork, clear
+xtset idcode year
 * Where do workers go? Cut log wage into quartiles of the POOLED observations
 * (all years together), then compare each worker's quartile now with her
 * quartile at her next recorded observation (which may be years later). The
@@ -66,7 +217,7 @@ xttrans wq
 assert r(n_trans) == `n_pairs'
 
 *=============================================================================*
-* (3) Missingness on 200 sampled observations                                 *
+* (6) Missingness on 200 sampled observations                                 *
 *=============================================================================*
 * misstable reports the pattern (which variables go missing together); a
 * sorted bar chart of percent missing per variable shows the magnitude at a
@@ -127,149 +278,6 @@ graph hbar (mean) pctmiss, ///
 graph export "$figures/ch06_missmap.png", ///
     replace width(2400)
 di "MISSMAP_SAVED"
-
-*=============================================================================*
-* (4) Fuzzy merge: soundex + birth-year blocking on two tiny rosters           *
-*=============================================================================*
-* Two simulated files describe the same six people with no shared key: names
-* are entered inconsistently and one birth year is a typo. We block on birth
-* year and compare soundex codes within block. Soundex is built into Stata;
-* it collapses a surname to a phonetic code so "Smith" meets "Smyth".
-*
-* ---- 4a. setup: run from here through "save rosterB, replace" -------------
-* To follow the chapter, run these lines and then type its first block.  They
-* change to the scratch folder ch06_longitudinal in Stata's temporary
-* directory and save the two rosters there as rosterA and rosterB.
-local tmp "`c(tmpdir)'"
-if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
-capture mkdir "`tmp'/ch06_longitudinal"
-cd "`tmp'/ch06_longitudinal"
-clear
-input str12 lname_a int byear
-"SMITH" 1975
-"JOHNSON" 1980
-"ZHANG" 1975
-"OBRIEN" 1988
-"GARCIA" 1990
-"NGUYEN" 1980
-end
-save rosterA, replace
-
-clear
-input str12 lname_b int byear
-"SMYTHE" 1975
-"JONSON" 1980
-"CHANG" 1975
-"O'BRIEN" 1988
-"GARSIA" 1990
-"WINGUYEN" 1981
-end
-save rosterB, replace
-
-* ---- 4b. the chapter's first block -----------------------------------------
-* Code roster A, then clean and code roster B (strip punctuation, uppercase,
-* then soundex). Block on birth year: -joinby- forms candidate pairs only
-* among rows that agree on byear, so we never compare people born in
-* different years. Then flag pairs whose soundex codes agree.
-use rosterA, clear
-gen id_a  = _n
-gen sdx_a = soundex(lname_a)
-save rosterA_sdx, replace
-use rosterB, clear
-gen id_b    = _n
-gen clean_b = upper(subinstr(lname_b, "'", "", .))
-gen sdx_b   = soundex(clean_b)
-joinby byear using rosterA_sdx        // block on birth year
-gen soundex_hit = (sdx_a == sdx_b)
-sort id_a id_b
-di "Candidate pairs after birth-year blocking: " _N
-list lname_a lname_b byear sdx_a sdx_b ///
-    soundex_hit, clean noobs
-
-* the three rows printed in the chapter: two recovered matches and the
-* missed link
-list lname_a lname_b byear sdx_a sdx_b soundex_hit       ///
-    if inlist(lname_a, "SMITH", "JOHNSON", "NGUYEN") &   ///
-       inlist(lname_b, "SMYTHE", "JONSON"), clean noobs abbreviate(11)
-
-* Accept a match when it survives both gates: same block AND same
-* soundex code. NGUYEN is never accepted: its partner's birth year is
-* a typo (1981 vs 1980), so blocking drops the true pair. That is
-* the honest cost of blocking on a field that can be mistyped.
-di "ACCEPTED matches (block AND soundex agree):"
-list lname_a lname_b byear if soundex_hit==1, ///
-    clean noobs
-
-*=============================================================================*
-* (5) Is attrition selective? Leavers vs stayers at their first observation   *
-*=============================================================================*
-webuse nlswork, clear
-bysort idcode (year): gen first  = (_n == 1)
-bysort idcode (year): gen leaver = (year[_N] < 88)
-ttest ln_wage if first & year == 68, by(leaver)   // 1.45 vs 1.43
-ttest grade   if first & year == 68, by(leaver)   // 11.9 vs 11.7 grades
-count if first & year == 68 & leaver              // 805 of 1,375 women
-assert r(N) == 805
-
-* A short record is not the same as leaving: three or fewer rows picks up
-* late entrants and women who are still present in the final wave.
-bysort idcode: gen T_i = _N
-gen short = (T_i <= 3)
-ttest ln_wage if first, by(short)                 // 1.55 vs 1.48
-count if first & short
-assert r(N) == 1529
-count if first & short & !leaver
-assert r(N) == 407
-count if first & short & year >= 80
-assert r(N) == 553
-
-*=============================================================================*
-* (6) Nearest-date join: attach each payment to the latest spell on or before *
-*=============================================================================*
-* Requires nearmrg (ssc install nearmrg). Two toy files: program spells (two
-* per person, one starting after the payment) and one payment per person.
-*
-* ---- 6a. setup: run from here through "drop p" -----------------------------
-* To follow the chapter, run these lines and then type the nearmrg block.
-* They change to the scratch folder ch06_longitudinal in Stata's temporary
-* directory, save the spells file there as spells, and leave the payment
-* file in memory.
-local tmp "`c(tmpdir)'"
-if inlist(substr("`tmp'", -1, 1), "/", "\") local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
-capture mkdir "`tmp'/ch06_longitudinal"
-cd "`tmp'/ch06_longitudinal"
-clear
-input id str9 s
-1 "05jan2026"
-1 "10jan2026"
-2 "02feb2026"
-2 "20mar2026"
-3 "11jun2026"
-3 "02jul2026"
-end
-gen startdate = date(s, "DMY")
-format startdate %td
-drop s
-save spells, replace
-
-clear
-input id str9 p
-1 "09jan2026"
-2 "24mar2026"
-3 "30jun2026"
-end
-gen paydate = date(p, "DMY")
-format paydate %td
-drop p
-
-* ---- 6b. the chapter's block, as printed ------------------------------------
-nearmrg id using spells, nearvar(paydate=startdate) ///
-    lower genmatch(spellstart) keep(match)
-format spellstart %td
-gen days = paydate - spellstart
-list id paydate spellstart days, noobs abbreviate(10)
-assert days == 4 in 1
-assert days == 19 in 3
 
 *=============================================================================*
 * (7) Exercise 2: which panel commands need the time variable                  *

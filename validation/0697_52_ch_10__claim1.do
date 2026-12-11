@@ -2,7 +2,7 @@
 * Validation script 0697: 52_ch_10__claim1
 * Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 308 (Chapter 14)
 * Claim: text: coarsening gives one 'other goods' column of 44 nongraduates
-* and 6 graduates (code: ch14_kanon.do part 5)
+* and 6 graduates (code: ch14_kanon.do part 6)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.

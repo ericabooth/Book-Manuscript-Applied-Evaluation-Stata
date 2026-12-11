@@ -6,16 +6,17 @@
 * primary + complementary small-cell suppression in a two-way table.
 * Also builds the cell-size histogram (ch14_kdist.png).
 *
-* Run it from the code/ folder. Parts 5, 7, and 8 put the repository's
-* copies of suppress, rawsweep, and synthgen first on the ado-path; without
-* those folders, the installed copies run.
+* The parts follow the order in which the chapter prints them. Run it from
+* the code/ folder. Parts 6, 7, and 8 put the repository's copies of
+* suppress, synthgen, and rawsweep first on the ado-path; without those
+* folders, the installed copies run.
 *
 * Prerequisites (once), from the authors' GitHub as 01_install.do does:
 *   local gh "https://raw.githubusercontent.com/ericabooth"
 *   foreach p in riskscan suppress synthgen {
 *       net install `p', from("`gh'/`p'-stata-public/main/") replace force
 *   }
-*   rawsweep is in code/rawsweep (part 7 puts that folder on the ado-path).
+*   rawsweep is in code/rawsweep (part 8 puts that folder on the ado-path).
 *
 * Globals: in the full project $figures comes from code/00_control.do. Defined
 * here only if missing so this file also runs standalone.
@@ -28,6 +29,9 @@ set seed 20260704   // no simulation here; fixed for reproducibility
 if "$root" == ""    global root "`c(pwd)'"
 if "$figures" == "" global figures "$root/figures"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch14_kanon.do: folders in use: root=$root figures=$figures"
 
 *--- 1. Load the stand-in and count people per quasi-identifier cell -----------*
 sysuse nlsw88, clear
@@ -70,7 +74,37 @@ assert r(cells) == 103 & r(k1) == 24 & r(below) == 87
 * The release gate of Exercise 6:
 if r(below) > 0 display "release held: " r(below) " records in thin cells"
 
-*--- 4. Coarsen industry to 3 groups, recount k=1 -----------------------------*
+*--- 4. Figure: distribution of cell sizes (one dot per cell) ------------------*
+* Plot how many CELLS have each size k. Truncate the long right tail at 30 so
+* the dangerous small-k region is readable; the note states the truncation.
+* First the command as the chapter prints it:
+preserve
+    bysort cell: keep if _n==1
+    gen kplot = min(k, 30)  // pool cells of 30+ at the right
+    histogram kplot, discrete frequency ///
+        xtitle("Cell size k")
+restore
+* Then the styled figure: the same histogram with a title, a note, colors,
+* fuller axis titles, and an x-axis label that marks the pooled bin as 30+.
+preserve
+    bysort cell: keep if _n==1        // one row per distinct cell
+    gen kplot = min(k, 30)
+    histogram kplot, discrete frequency ///
+        fcolor(navy%60) lcolor(navy) ///
+        xlabel(0(5)25 30 "30+", labsize(small)) ///
+        xtitle("Cell size k (people sharing the cell)", ///
+            size(small)) ///
+        ytitle("Number of cells", size(small)) ///
+        title("Re-identification exposure: quasi-id cell sizes", ///
+            size(medium)) ///
+        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right." ///
+            "The tall spike at small k is the unique and near-unique records.", size(small)) ///
+        graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
+    graph export "$figures/ch14_kdist.png", replace width(2400)
+restore
+di "FIGURE_SAVED"
+
+*--- 5. Coarsen industry to 3 groups, recount k=1 -----------------------------*
 * Goods = Ag/Mining/Construction/Manufacturing; Services = trade through
 * professional; Public = public administration.
 recode industry (1/4=1 "Goods") ///
@@ -84,7 +118,7 @@ di "K1_PEOPLE_COARSE = " r(N)
 quietly tabulate cell3
 di "DISTINCT_CELLS_COARSE = " r(r)
 
-*--- 5. Two-way table for the suppression example -----------------------------*
+*--- 6. Two-way table for the suppression example -----------------------------*
 * Restrict to the goods-producing sub-industries, where small cells appear:
 * college graduates in Mining and Construction are the thin cells a public
 * release must suppress. This is the table shown before/after in the text.
@@ -147,75 +181,8 @@ preserve
     tabulate collgrad goods2
 restore
 
-*--- 6. Figure: distribution of cell sizes (one dot per cell) ------------------*
-* Plot how many CELLS have each size k. Truncate the long right tail at 30 so
-* the dangerous small-k region is readable; the note states the truncation.
-* First the command as the chapter prints it:
-preserve
-    bysort cell: keep if _n==1
-    gen kplot = min(k, 30)  // pool cells of 30+ at the right
-    histogram kplot, discrete frequency ///
-        xtitle("Cell size k")
-restore
-* Then the styled figure: the same histogram with a title, a note, colors,
-* fuller axis titles, and an x-axis label that marks the pooled bin as 30+.
-preserve
-    bysort cell: keep if _n==1        // one row per distinct cell
-    gen kplot = min(k, 30)
-    histogram kplot, discrete frequency ///
-        fcolor(navy%60) lcolor(navy) ///
-        xlabel(0(5)25 30 "30+", labsize(small)) ///
-        xtitle("Cell size k (people sharing the cell)", ///
-            size(small)) ///
-        ytitle("Number of cells", size(small)) ///
-        title("Re-identification exposure: quasi-id cell sizes", ///
-            size(medium)) ///
-        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right." ///
-            "The tall spike at small k is the unique and near-unique records.", size(small)) ///
-        graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
-    graph export "$figures/ch14_kdist.png", replace width(2400)
-restore
-di "FIGURE_SAVED"
-
-di "DONE"
-
 *==============================================================================*
-*--- 7. rawsweep demo: manifest of a simulated intake folder, PII flagged
-*==============================================================================*
-adopath ++ "`c(pwd)'/rawsweep"
-* Build the folder under c(tmpdir) and run the command from there, so the
-* printed call, directory("raw/intake"), is the one that runs.
-local here "`c(pwd)'"
-quietly cd "`c(tmpdir)'"
-capture mkdir "raw"
-capture mkdir "raw/intake"
-local dir "raw/intake"
-foreach f in referrals.csv notes.csv failed.csv {
-    capture erase "`dir'/`f'"
-}
-file open h using "`dir'/referrals.tmp", write replace
-file write h "id,site,score" _n "1,3,12" _n "2,5,9" _n
-file close h
-file open h using "`dir'/notes.tmp", write replace
-file write h "id,note" _n `"1,"call 512-555-0173 re: schedule""' _n
-file close h
-* file write ends lines with CR LF on Windows; Unix line ends keep the byte
-* counts the same as in the book on every system
-foreach f in referrals notes {
-    filefilter "`dir'/`f'.tmp" "`dir'/`f'.csv", from(\W) to(\U) replace
-    erase "`dir'/`f'.tmp"
-}
-file open h using "`dir'/failed.csv", write replace
-file close h
-rawsweep, directory("raw/intake") pii clear
-assert r(files) == 3
-assert r(flagged) == 1
-quietly cd "`here'"
-di "RAWSWEEP_DEMO_OK"
-
-
-*==============================================================================*
-*--- 8. Synthetic stand-in with synthgen: same quasi-identifiers plus wage,
+*--- 7. Synthetic stand-in with synthgen: same quasi-identifiers plus wage,
 *     rank-preserving copula draw, and fidelity and source-match diagnostics.
 *     Numbers frozen in the chapter prose.
 *==============================================================================*
@@ -254,3 +221,40 @@ di "SYNTHGEN source matches: unique = " `sg_unique_matches' ///
    "  source frequency 1-4 = " `sg_rare_matches'
 frame drop sg_source_cells
 di "SYNTHGEN_DEMO_OK"
+
+*==============================================================================*
+*--- 8. rawsweep demo: manifest of a simulated intake folder, PII flagged
+*==============================================================================*
+adopath ++ "`c(pwd)'/rawsweep"
+* Build the folder under c(tmpdir) and run the command from there, so the
+* printed call, directory("raw/intake"), is the one that runs.
+local here "`c(pwd)'"
+quietly cd "`c(tmpdir)'"
+capture mkdir "raw"
+capture mkdir "raw/intake"
+local dir "raw/intake"
+foreach f in referrals.csv notes.csv failed.csv {
+    capture erase "`dir'/`f'"
+}
+file open h using "`dir'/referrals.tmp", write replace
+file write h "id,site,score" _n "1,3,12" _n "2,5,9" _n
+file close h
+file open h using "`dir'/notes.tmp", write replace
+file write h "id,note" _n `"1,"call 512-555-0173 re: schedule""' _n
+file close h
+* file write ends lines with CR LF on Windows; Unix line ends keep the byte
+* counts the same as in the book on every system
+foreach f in referrals notes {
+    filefilter "`dir'/`f'.tmp" "`dir'/`f'.csv", from(\W) to(\U) replace
+    erase "`dir'/`f'.tmp"
+}
+file open h using "`dir'/failed.csv", write replace
+file close h
+rawsweep, directory("raw/intake") pii clear
+assert r(files) == 3
+assert r(flagged) == 1
+quietly cd "`here'"
+di "RAWSWEEP_DEMO_OK"
+
+
+di "DONE"

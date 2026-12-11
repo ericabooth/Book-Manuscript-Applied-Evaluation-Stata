@@ -19,6 +19,9 @@ if "$output" == "" | "$figures" == "" {
 }
 capture mkdir "$output"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch02_benchmark.do: folders in use: root=$root output=$output figures=$figures"
 
 clear all
 set more off

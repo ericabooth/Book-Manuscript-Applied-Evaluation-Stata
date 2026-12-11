@@ -56,7 +56,7 @@ input str12 lname_b int byear
 end
 save rosterB, replace
 
-* ---- 4b. the chapter's first block -----------------------------------------
+* ---- 1b. the chapter's first block -----------------------------------------
 * Code roster A, then clean and code roster B (strip punctuation, uppercase,
 * then soundex). Block on birth year: -joinby- forms candidate pairs only
 * among rows that agree on byear, so we never compare people born in

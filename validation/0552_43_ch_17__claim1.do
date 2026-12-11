@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0552: 43_ch_17__claim1
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 371 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 374 (Chapter 11)
 * Claim: prose claim (audit 2026-12-05): applied example: offline sparkta2
 * HTML draws with no external scripts
 * Run with _runall.do or run_all.sh, which start this file in a new empty

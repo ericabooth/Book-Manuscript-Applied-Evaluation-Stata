@@ -78,12 +78,10 @@ googlechart child_poverty premature_death,       ///
     sizevar(pct_rural) time(year) type(bubble)    ///
     tooltipvars(uninsured)                         ///
     download datatable downloadpos(below) ///
-    title("Child poverty vs premature death"      ///
-          "(press Play: 2016 to 2025)")            ///
-    note("2024-2025 actual CHR releases;"         ///
-         "2016-2023 simulated to demo Play.")     ///
+    title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
     width(920) height(560) noopen                 ///
-    export("`OUT'/04_bubble.html")
+    export("`OUT'/04_bubble.html")                ///
+    note("2024-2025 actual CHR releases; 2016-2023 simulated to demo Play.")
 
 * ==================== Checks on what the text says =================
 mata: st_local("x", strofreal(sum(strpos(cat(st_local("OUT") + "/04_bubble.html"), `""xlabel":"","ylabel":"""') :> 0)))

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0502: 42_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 319 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 316 (Chapter 10)
 * Claim: text: the RGB triplet 230 159 0 is the same color as E69F00
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

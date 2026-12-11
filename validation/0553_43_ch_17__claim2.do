@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0553: 43_ch_17__claim2
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 371 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 374 (Chapter 11)
 * Claim: prose claim (audit 2026-12-05): applied example as corrected:
 * datadictionary saves the dictionary as a dataset with saving()
 * Run with _runall.do or run_all.sh, which start this file in a new empty

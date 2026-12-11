@@ -5,11 +5,14 @@
 *   (b) estimate a dose-only model and a model with controls,
 *   (c) write the LaTeX table body with -esttab- (plain \hline rules, no
 *       booktabs) and wrap it in the tabular the book reads with \input, and
-*   (d) write the same estimates to an Excel tab with -putexcel-.
+*   (d) write the same estimates to an Excel tab with -putexcel-, and
+*   (e) for comparison, build the table with the official -etable-
+*       (Stata 17 or later; skipped on older releases).
 * The earnings data are SIMULATED with seed 20260704 (labeled so in text).
 * Needs: estout (esttab and eststo), which 01_install.do installs.
 * Run it from code/, or after 00_control.do. Writes clean/ch11_earnings.dta,
-* and output/ch11_wage_body.tex, ch11_wage_table.tex, and summary.xlsx.
+* and output/ch11_wage_body.tex, ch11_wage_table.tex, summary.xlsx, and
+* (Stata 17 or later) ch11_etable.tex.
 *==============================================================================*
 * Paths: in the full project these come from code/00_control.do. They are
 * defined here (only if missing) so this file also runs standalone.
@@ -18,6 +21,9 @@ if "$clean" == "" global clean "$root/clean"
 if "$output" == "" global output "$root/output"
 capture mkdir "$clean"
 capture mkdir "$output"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch11_tables.do: folders in use: root=$root clean=$clean output=$output"
 
 version 16                     // written for Stata 16 or newer
 clear all
@@ -112,5 +118,18 @@ putexcel A3 = "Training hours ($ per qtr each)"
 putexcel B3 = (_b[hours])
 putexcel A4 = "Participants" B4 = (e(N))
 putexcel save
+
+*--- (e) For comparison: the official -etable- (Stata 17 or later) ----------*
+* etable builds a similar table straight from the stored estimates m1 and
+* m2, with no community-contributed package. The chapter uses esttab for
+* the book's table; this file writes the etable version beside it so you can
+* compare the two.
+if c(stata_version) >= 17 {
+    version 17: etable, estimates(m1 m2)                          ///
+        cstat(_r_b, nformat(%9.1f)) cstat(_r_se, nformat(%9.1f))  ///
+        mstat(r2, nformat(%9.3f))                                 ///
+        export("$output/ch11_etable.tex", tableonly replace)
+}
+else display as text "(e) skipped: etable needs Stata 17 or later"
 
 di "DONE"

@@ -26,6 +26,9 @@ set more off
 * $clean comes from code/00_control.do in the full project; it is set here
 * only if missing, so this file also runs standalone from code/.
 if "$clean" == "" global clean "`c(pwd)'/clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch10_sparkta2.do: folders in use: clean=$clean"
 local OUT "`c(pwd)'/sparkta2_charts"
 capture mkdir "`OUT'"
 use "$clean/chr2024_tx.dta", clear

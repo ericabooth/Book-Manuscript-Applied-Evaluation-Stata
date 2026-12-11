@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0500: 42_ch_09
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 319 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 316 (Chapter 10)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -93,10 +93,8 @@ googlechart share, name(q) level(response)        ///
     levelorder("`lv'")                            ///
     centerlevel(Neutral)                           ///
     download datatable downloadpos(below) ///
-    title("Texans on state policy"                ///
-          "(illustrative survey data)")            ///
-    subtitle("Diverging stacked bar;"             ///
-             "disagree left of zero, agree right") ///
+    title("Texans on state policy (illustrative survey data)")        ///
+    subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
     width(1040) height(420) noopen                ///
     export("`OUT'/06_divbar.html")
 

@@ -15,6 +15,9 @@ if "$clean" == "" | "$figures" == "" {
 }
 capture mkdir "$clean"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch03_educationdata.do: folders in use: root=$root clean=$clean figures=$figures"
 
 *--- One-time installs (no key needed; libjson is a dependency) ---------------*
 capture which educationdata
@@ -44,9 +47,10 @@ tab year
 
 *--- Collapse the district panel to one state-year series ---------------------*
 collapse (sum) enrollment (count) n_dist=enrollment, by(year) fast
-gen enroll_m = enrollment/1e6
 format enrollment %12.0fc
 list year enrollment n_dist, clean noobs abbreviate(10)
+* enrollment in millions, the y axis of the figure below
+gen enroll_m = enrollment/1e6
 
 *--- Save the analysis-ready series -------------------------------------------*
 save "$clean/ccd_tx_state_enrollment.dta", replace

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0549: 43_ch_16__claim2
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 363 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 366 (Chapter 11)
 * Claim: do-file section 8: the tab is there, so both imports run
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

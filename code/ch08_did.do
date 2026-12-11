@@ -1,17 +1,20 @@
 *==============================================================================*
 * ch08_did.do  --  Chapter 8: from differences to defensible claims
-* (a) SIMULATED staggered adoption: 60 units, 12 periods, cohorts at t=5,9
+* The parts follow the order in which the chapter prints them:
+* (a) Cut-score flip demo. (b) Median-split margin note.
+* (c) SIMULATED staggered adoption: 60 units, 12 periods, cohorts at t=5,9
 *     plus a never-treated group; dynamic effect growing 2 -> 9 (t=5 cohort).
 *     Naive TWFE (reghdfe) vs Callaway-Sant'Anna (csdid) against a KNOWN truth.
-* (b) Event-study figure from csdid (pre-trend read).
-* (c) ROI Monte Carlo -> tornado horizontal-bar chart.
-* (d) Cut-score flip demo. (e) Median-split margin note.
-* (f) Every peerpick, peermatch, and roisim call the chapter prints or quotes,
-*     in a scratch folder in Stata's temporary directory.
-* Parts (a) to (d) are SIMULATED with seed 20260704 and labeled simulated in
-* the text. Parts (e) and (f) use real data (nlsw88, auto, grunfeld, and
-* peerpick's Texas county file).
-* Runs on Stata 16 or newer. Part (a) also checks the official commands the
+* (d) Event-study figure from csdid (pre-trend read).
+* (e) Every peerpick and peermatch call the chapter prints or quotes, in a
+*     scratch folder in Stata's temporary directory.
+* (f) ROI Monte Carlo -> tornado horizontal-bar chart.
+* (g) The same ROI Monte Carlo as one roisim call.
+* Parts (a), (c), (d), and (f) are SIMULATED with seed 20260704 and labeled
+* simulated in the text. Parts (b) and (e) use real data (nlsw88, auto,
+* grunfeld, and peerpick's Texas county file); part (g) simulates with
+* roisim's own seed() option.
+* Runs on Stata 16 or newer. Part (c) also checks the official commands the
 * chapter's notes cite, on the releases that have them: xtdidregress needs
 * Stata 17, estat bdecomp and xthdidregress need Stata 18, and xtreg, fe
 * absorb() needs Stata 19.
@@ -30,6 +33,9 @@ if "$figures" == "" global figures "$root/figures"
 capture mkdir "$raw"
 capture mkdir "$clean"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch08_did.do: folders in use: root=$root raw=$raw clean=$clean figures=$figures"
 
 version 16
 clear all
@@ -42,7 +48,56 @@ set more off
 * one part of the file without this line, the checks still run.
 local freeze 1
 
-*--- (a) Simulate a staggered rollout with a KNOWN truth ----------------------*
+*==============================================================================*
+* (a) Cut-score flip demo: two parallel forms, reliability .85, cut at p60.
+*     Printed in ch08 "The cut score: analyze the score, report the label".
+*==============================================================================*
+clear
+set seed 20260704
+set obs 5000
+gen true  = rnormal(0, 1)
+gen formA = true + rnormal(0, sqrt(1/.85 - 1))
+gen formB = true + rnormal(0, sqrt(1/.85 - 1))
+corr formA formB
+_pctile formA, p(60)
+scalar cut = r(r1)
+gen byte profA = formA >= cut
+gen byte profB = formB >= cut
+count if profA != profB
+* freeze: the chapter prints 876 of 5,000
+if "`freeze'" != "0" {
+    assert r(N) == 876
+}
+gen dist = abs(formA - cut)
+gen byte flip = profA != profB
+summarize flip if dist < .5
+summarize flip if dist >= 1.5
+di "CUTSCORE_FLIP_OK"
+
+*==============================================================================*
+* (b) Margin note in the cut-score section: a median split of hourly wages
+*     on nlsw88, R-squared on schooling (raw wage, split, log wage).
+*==============================================================================*
+sysuse nlsw88, clear
+quietly regress wage grade
+local r2_raw = e(r2)
+quietly summarize wage, detail
+gen byte above = wage > r(p50)
+quietly regress above grade
+local r2_split = e(r2)
+gen lnwage = ln(wage)
+quietly regress lnwage grade
+local r2_log = e(r2)
+di "R2 raw = " %5.3f `r2_raw' "  split = " %5.3f `r2_split' ///
+   "  log = " %5.3f `r2_log' "  split cost vs log = " %4.1f 100*(1 - `r2_split'/`r2_log') "%"
+* freeze: the margin note prints 0.106, 0.158, and 8.7 percent
+if "`freeze'" != "0" {
+    assert abs(`r2_raw' - 0.106) < 0.0005 & abs(`r2_split' - 0.158) < 0.0005
+    assert abs(100*(1 - `r2_split'/`r2_log') - 8.7) < 0.05
+}
+di "MEDIANSPLIT_OK"
+
+*--- (c) Simulate a staggered rollout with a KNOWN truth ----------------------*
 * 60 units, 12 periods. Cohort 1 (units 1-20) adopts at t=5; cohort 2
 * (units 21-40) adopts at t=9; units 41-60 are never treated (cohort 0).
 * The treatment effect is dynamic: 2 in the first exposed period, +1 each
@@ -77,13 +132,13 @@ di "true ATT = " %5.3f true_att
 
 save "$clean/ch08_panel.dta", replace
 
-*--- (a) Naive two-way fixed-effects: one dummy, one number (biased) ----------*
+*--- (c) Naive two-way fixed-effects: one dummy, one number (biased) ----------*
 di "---NAIVE TWFE (reghdfe)---"
 reghdfe y treated, absorb(unit period) vce(cluster unit)
 scalar twfe_b  = _b[treated]
 scalar twfe_se = _se[treated]
 
-*--- (a) Callaway-Sant'Anna: clean comparison group, then aggregate -----------*
+*--- (c) Callaway-Sant'Anna: clean comparison group, then aggregate -----------*
 di "---CSDID SIMPLE AGGREGATION---"
 csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
     nevertreated base_period(varying) analytical pointwise
@@ -102,7 +157,7 @@ di "true ATT  = " %5.3f true_att
 di "TWFE      = " %5.3f twfe_b  "  (se " %4.3f twfe_se ")"
 di "csdid     = " %5.3f cs_b    "  (se " %4.3f cs_se ")"
 
-*--- (a) The same numbers from official Stata ---------------------------------*
+*--- (c) The same numbers from official Stata ---------------------------------*
 * The chapter's notes say official commands reproduce both estimates: xtreg
 * with period dummies, or with absorb(period) since Stata 19, gives the naive
 * 3.40; in Stata 18 and later, estat bdecomp splits it into its 2x2
@@ -148,7 +203,7 @@ if c(stata_version) >= 18 {
     drop _did_cohort
 }
 
-*--- (b) Event study: aggregate by time since treatment, plot -----------------*
+*--- (d) Event study: aggregate by time since treatment, plot -----------------*
 di "---CSDID EVENT AGGREGATION---"
 csdid y, ivar(unit) time(period) gvar(cohort) method(dr) ///
     nevertreated base_period(varying) analytical pointwise
@@ -184,160 +239,11 @@ graph export "$figures/ch08_event.png", replace width(2400)
 restore
 di "FIGURE_EVENT_SAVED"
 
-*--- (c) ROI Monte Carlo -----------------------------------------------------*
-* Price the training program: annual per-participant earnings gain, per-seat
-* cost, a persistence horizon of 3-5 years, and a discount rate 2-7%. Draw
-* each input 10,000 times and summarize the resulting ROI distribution.
-clear
-set seed 20260704
-local reps 10000
-set obs `reps'
-gen roi = .
-forvalues i = 1/`reps' {
-    local gain  = rnormal(3000, 900)    // annual $ gain
-    local cost  = rnormal(4200, 400)    // $ per seat
-    local years = 3 + int(3*runiform()) // 3-5 yr persistence
-    local disc  = 0.02 + 0.05*runiform()
-    local pv = 0
-    forvalues t = 1/`years' {
-        local pv = `pv' + `gain'/(1+`disc')^`t'
-    }
-    quietly replace roi = (`pv'-`cost')/`cost' in `i'
-}
-di "---ROI DISTRIBUTION---"
-summarize roi, detail
-* freeze: the chapter prints median 1.47, p10 0.40, p90 2.86
-if "`freeze'" != "0" {
-    assert abs(r(p50) - 1.47) < 0.005 & abs(r(p10) - 0.40) < 0.005
-    assert abs(r(p90) - 2.86) < 0.005
-}
-
-*--- (c) Tornado: one-at-a-time sensitivity, low/high swing per input ---------*
-* Center each input; move ONE input to its low/high plausible bound with the
-* others held at center; record the ROI swing (high ROI - low ROI).
-* Centers: gain 3000, cost 4200, years 4, disc 0.045.
-clear
-capture program drop roi_at
-program define roi_at, rclass
-    args gain cost years disc
-    local pv = 0
-    local yr = round(`years')
-    forvalues t = 1/`yr' {
-        local pv = `pv' + `gain'/(1+`disc')^`t'
-    }
-    return scalar roi = (`pv' - `cost')/`cost'
-end
-
-* plausible low/high bounds per input (roughly the 10th/90th pct of each draw)
-* gain:  1850 .. 4150   cost: 3690 .. 4710   years: 3 .. 5   disc: .025 .. .065
-roi_at 1850 4200 4 0.045
-scalar gain_lo = r(roi)
-roi_at 4150 4200 4 0.045
-scalar gain_hi = r(roi)
-roi_at 3000 3690 4 0.045
-scalar cost_hi = r(roi)
-roi_at 3000 4710 4 0.045
-scalar cost_lo = r(roi)
-roi_at 3000 4200 3 0.045
-scalar yr_lo = r(roi)
-roi_at 3000 4200 5 0.045
-scalar yr_hi = r(roi)
-roi_at 3000 4200 4 0.025
-scalar disc_hi = r(roi)
-roi_at 3000 4200 4 0.065
-scalar disc_lo = r(roi)
-
-clear
-set obs 4
-gen str18 input = ""
-gen swing = .
-replace input = "Earnings gain"       in 1
-replace swing = abs(gain_hi - gain_lo) in 1
-replace input = "Persistence (yrs)"    in 2
-replace swing = abs(yr_hi - yr_lo)     in 2
-replace input = "Per-seat cost"        in 3
-replace swing = abs(cost_hi - cost_lo) in 3
-replace input = "Discount rate"        in 4
-replace swing = abs(disc_hi - disc_lo) in 4
-gsort -swing
-di "---TORNADO SWINGS (ROI range per input)---"
-list input swing, noobs
-* the chapter's two graph commands start from this file
-save "$clean/ch08_tornado_swings", replace
-
-use "$clean/ch08_tornado_swings", clear
-* the plain chart as printed in the chapter (not exported)
-graph hbar (asis) swing, over(input, sort(1) descending) ///
-    title("Tornado: what moves the ROI")
-* the version in the book, with the bar color, value labels, axis title,
-* note, and sizing, exported as the chapter's figure
-graph hbar (asis) swing, over(input, sort(1) descending               ///
-        label(labsize(small)))                                        ///
-    bar(1, color(navy)) blabel(bar, format(%4.2f))                    ///
-    ytitle("Swing in ROI (low bound to high bound)", size(small))     ///
-    title("Tornado: what moves the ROI", size(medium))               ///
-    note("Simulated: each input alone swept low to high, others at" ///
-        "center. Longer bar = input the debate should focus on.",   ///
-        size(small))                                                 ///
-    graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
-graph export "$figures/ch08_tornado.png", replace width(2400)
-di "FIGURE_TORNADO_SAVED"
-
-
 *==============================================================================*
-* (d) Cut-score flip demo: two parallel forms, reliability .85, cut at p60.
-*     Printed in ch08 "The cut score: analyze the score, report the label".
-*==============================================================================*
-clear
-set seed 20260704
-set obs 5000
-gen true  = rnormal(0, 1)
-gen formA = true + rnormal(0, sqrt(1/.85 - 1))
-gen formB = true + rnormal(0, sqrt(1/.85 - 1))
-corr formA formB
-_pctile formA, p(60)
-scalar cut = r(r1)
-gen byte profA = formA >= cut
-gen byte profB = formB >= cut
-count if profA != profB
-* freeze: the chapter prints 876 of 5,000
-if "`freeze'" != "0" {
-    assert r(N) == 876
-}
-gen dist = abs(formA - cut)
-gen byte flip = profA != profB
-summarize flip if dist < .5
-summarize flip if dist >= 1.5
-di "CUTSCORE_FLIP_OK"
-
-*==============================================================================*
-* (e) Margin note in the cut-score section: a median split of hourly wages
-*     on nlsw88, R-squared on schooling (raw wage, split, log wage).
-*==============================================================================*
-sysuse nlsw88, clear
-quietly regress wage grade
-local r2_raw = e(r2)
-quietly summarize wage, detail
-gen byte above = wage > r(p50)
-quietly regress above grade
-local r2_split = e(r2)
-gen lnwage = ln(wage)
-quietly regress lnwage grade
-local r2_log = e(r2)
-di "R2 raw = " %5.3f `r2_raw' "  split = " %5.3f `r2_split' ///
-   "  log = " %5.3f `r2_log' "  split cost vs log = " %4.1f 100*(1 - `r2_split'/`r2_log') "%"
-* freeze: the margin note prints 0.106, 0.158, and 8.7 percent
-if "`freeze'" != "0" {
-    assert abs(`r2_raw' - 0.106) < 0.0005 & abs(`r2_split' - 0.158) < 0.0005
-    assert abs(100*(1 - `r2_split'/`r2_log') - 8.7) < 0.05
-}
-di "MEDIANSPLIT_OK"
-
-*==============================================================================*
-* (f) Comparison pools, policy twins, and roisim: every peerpick, peermatch,
-*     and roisim call that Chapter 8 prints or quotes, in the order of the
-*     text, with freeze checks on the numbers the text reports. 01_install.do
-*     installs the three commands. Real data.
+* (e) Comparison pools and policy twins: every peerpick and peermatch call
+*     that Chapter 8 prints or quotes, in the order of the text, with freeze
+*     checks on the numbers the text reports. 01_install.do installs these
+*     two commands and roisim (part (g)). Real data.
 *     This part works in a scratch folder, ch08_peerpick, in Stata's
 *     temporary directory (type -display c(tmpdir)- to see where that is).
 *     net get copies peerpick's example files there (tx_counties.dta, two
@@ -561,7 +467,113 @@ if "`freeze'" != "0" {
     }
 }
 
-* roisim: the ROI Monte Carlo of part (c) as one command
+* back to the folder the file started in
+cd "`home'"
+
+*--- (f) ROI Monte Carlo -----------------------------------------------------*
+* Price the training program: annual per-participant earnings gain, per-seat
+* cost, a persistence horizon of 3-5 years, and a discount rate 2-7%. Draw
+* each input 10,000 times and summarize the resulting ROI distribution.
+clear
+set seed 20260704
+local reps 10000
+set obs `reps'
+gen roi = .
+forvalues i = 1/`reps' {
+    local gain  = rnormal(3000, 900)    // annual $ gain
+    local cost  = rnormal(4200, 400)    // $ per seat
+    local years = 3 + int(3*runiform()) // 3-5 yr persistence
+    local disc  = 0.02 + 0.05*runiform()
+    local pv = 0
+    forvalues t = 1/`years' {
+        local pv = `pv' + `gain'/(1+`disc')^`t'
+    }
+    quietly replace roi = (`pv'-`cost')/`cost' in `i'
+}
+di "---ROI DISTRIBUTION---"
+summarize roi, detail
+* freeze: the chapter prints median 1.47, p10 0.40, p90 2.86
+if "`freeze'" != "0" {
+    assert abs(r(p50) - 1.47) < 0.005 & abs(r(p10) - 0.40) < 0.005
+    assert abs(r(p90) - 2.86) < 0.005
+}
+
+*--- (f) Tornado: one-at-a-time sensitivity, low/high swing per input ---------*
+* Center each input; move ONE input to its low/high plausible bound with the
+* others held at center; record the ROI swing (high ROI - low ROI).
+* Centers: gain 3000, cost 4200, years 4, disc 0.045.
+clear
+capture program drop roi_at
+program define roi_at, rclass
+    args gain cost years disc
+    local pv = 0
+    local yr = round(`years')
+    forvalues t = 1/`yr' {
+        local pv = `pv' + `gain'/(1+`disc')^`t'
+    }
+    return scalar roi = (`pv' - `cost')/`cost'
+end
+
+* plausible low/high bounds per input (roughly the 10th/90th pct of each draw)
+* gain:  1850 .. 4150   cost: 3690 .. 4710   years: 3 .. 5   disc: .025 .. .065
+roi_at 1850 4200 4 0.045
+scalar gain_lo = r(roi)
+roi_at 4150 4200 4 0.045
+scalar gain_hi = r(roi)
+roi_at 3000 3690 4 0.045
+scalar cost_hi = r(roi)
+roi_at 3000 4710 4 0.045
+scalar cost_lo = r(roi)
+roi_at 3000 4200 3 0.045
+scalar yr_lo = r(roi)
+roi_at 3000 4200 5 0.045
+scalar yr_hi = r(roi)
+roi_at 3000 4200 4 0.025
+scalar disc_hi = r(roi)
+roi_at 3000 4200 4 0.065
+scalar disc_lo = r(roi)
+
+clear
+set obs 4
+gen str18 input = ""
+gen swing = .
+replace input = "Earnings gain"       in 1
+replace swing = abs(gain_hi - gain_lo) in 1
+replace input = "Persistence (yrs)"    in 2
+replace swing = abs(yr_hi - yr_lo)     in 2
+replace input = "Per-seat cost"        in 3
+replace swing = abs(cost_hi - cost_lo) in 3
+replace input = "Discount rate"        in 4
+replace swing = abs(disc_hi - disc_lo) in 4
+gsort -swing
+di "---TORNADO SWINGS (ROI range per input)---"
+list input swing, noobs
+* the chapter's two graph commands start from this file
+save "$clean/ch08_tornado_swings", replace
+
+use "$clean/ch08_tornado_swings", clear
+* the plain chart as printed in the chapter (not exported)
+graph hbar (asis) swing, over(input, sort(1) descending) ///
+    title("Tornado: what moves the ROI")
+* the version in the book, with the bar color, value labels, axis title,
+* note, and sizing, exported as the chapter's figure
+graph hbar (asis) swing, over(input, sort(1) descending               ///
+        label(labsize(small)))                                        ///
+    bar(1, color(navy)) blabel(bar, format(%4.2f))                    ///
+    ytitle("Swing in ROI (low bound to high bound)", size(small))     ///
+    title("Tornado: what moves the ROI", size(medium))               ///
+    note("Simulated: each input alone swept low to high, others at" ///
+        "center. Longer bar = input the debate should focus on.",   ///
+        size(small))                                                 ///
+    graphregion(margin(l=2 r=6)) ysize(3.6) xsize(7.2)
+graph export "$figures/ch08_tornado.png", replace width(2400)
+di "FIGURE_TORNADO_SAVED"
+
+
+*==============================================================================*
+* (g) roisim: the ROI Monte Carlo of part (f) as one command. The version
+*     check at the start of part (e) covers roisim too.
+*==============================================================================*
 roisim, effect(3000) se(900)      ///
     costlow(3800) costhigh(4600)  ///
     discountrange(0.02 0.07)      ///
@@ -589,8 +601,5 @@ if "`freeze'" != "0" {
     assert abs(r(p50) - 1.47) < 0.02 & r(reps) == 10000
 }
 
-* back to the folder the file started in
-cd "`home'"
 di "PEERS_ROISIM_OK"
-
 di "DONE"

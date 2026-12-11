@@ -132,14 +132,12 @@ googlechart child_poverty premature_death,       ///
     sizevar(pct_rural) time(year) type(bubble)    ///
     tooltipvars(uninsured)                         ///
     download datatable downloadpos(below) ///
-    title("Child poverty vs premature death"      ///
-          "(press Play: 2016 to 2025)")            ///
-    note("2024-2025 actual CHR releases;"         ///
-         "2016-2023 simulated to demo Play.")     ///
+    title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
     xlabel("Children in poverty (%)")             ///
     ylabel("Premature death (YPLL per 100,000)")  ///
     width(920) height(560) noopen                 ///
-    export("`OUT'/04_bubble.html")
+    export("`OUT'/04_bubble.html")                ///
+    note("2024-2025 actual CHR releases; 2016-2023 simulated to demo Play.")
 
 
 *==============================================================================*
@@ -159,8 +157,7 @@ googlechart, type(table)                          ///
                 pct_rural)                         ///
     tablesearch tableheadersticky                 ///
     download datatable downloadpos(below) ///
-    title("2025 County Health Rankings:"          ///
-          "state measures (searchable)")           ///
+    title("2025 County Health Rankings: state measures (searchable)")  ///
     width(980) height(460) noopen                 ///
     export("`OUT'/05_table.html")
 
@@ -202,10 +199,8 @@ googlechart share, name(q) level(response)        ///
     levelorder("`lv'")                            ///
     centerlevel(Neutral)                           ///
     download datatable downloadpos(below) ///
-    title("Texans on state policy"                ///
-          "(illustrative survey data)")            ///
-    subtitle("Diverging stacked bar;"             ///
-             "disagree left of zero, agree right") ///
+    title("Texans on state policy (illustrative survey data)")        ///
+    subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
     width(1040) height(420) noopen                ///
     export("`OUT'/06_divbar.html")
 restore

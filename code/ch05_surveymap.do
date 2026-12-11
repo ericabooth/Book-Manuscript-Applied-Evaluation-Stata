@@ -8,6 +8,9 @@
 * in a temporary folder and returns to the starting folder at the end.
 if "$figures" == "" global figures "`c(pwd)'/figures"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch05_surveymap.do: folders in use: figures=$figures"
 clear all
 set varabbrev off
 version 16.0
@@ -31,7 +34,14 @@ do "`code'/ch05_demo_inputs.do"
 use followup.dta, clear
 misstable summarize wage hh_income
 
-* ---- 2. the decomposition -------------------------------------------------
+* ---- 2. the box's sequence, as printed: scan, draw, band, export -----------
+use followup.dta, clear
+surveymap, branch(employed) out("followup_journal.tsv") replace
+surveymap draw                       // the flow map, in your browser
+surveymap band, saving("bands.png")  // one column per item, any length
+surveymap export, saving("tracker.xlsx") replace
+
+* ---- 3. the decomposition -------------------------------------------------
 * branch() names the gate; surveymap reads routing from the responses.
 surveymap, branch(employed) out("followup_journal.tsv") replace
 
@@ -42,14 +52,7 @@ assert r(N_gates) == 1
 * every respondent is counted in exactly one of answered/declined/not shown
 assert r(N_unbalanced) == 0
 
-* ---- the box's sequence, as printed: scan, draw, band, export --------------
-use followup.dta, clear
-surveymap, branch(employed) out("followup_journal.tsv") replace
-surveymap draw                       // the flow map, in your browser
-surveymap band, saving("bands.png")  // one column per item, any length
-surveymap export, saving("tracker.xlsx") replace
-
-* ---- two denominators: the receipt's and a flow-map lane's -----------------
+* ---- 4. two denominators: the receipt's and a flow-map lane's --------------
 * the inputs: wage answers, the sample, the employed lane
 quietly count if !missing(wage)
 local n_answered = r(N)
@@ -65,7 +68,7 @@ display "wage: " %4.1f `pct' "% of the sample, " %4.1f `rt' "% of the employed"
 assert abs(`pct' - 50.8) < .05 & abs(`rt' - 88.9) < .05
 
 
-* ---- 3. the two figures ----------------------------------------------------
+* ---- 5. the two figures ----------------------------------------------------
 * the band chart: one column per item, any instrument length, one page
 surveymap band, saving("ch05_surveymap_band.png") replace
 
@@ -88,7 +91,7 @@ restore
 copy "ch05_surveymap_band.png" "$figures/ch05_surveymap_band.png", replace
 copy "ch05_surveymap_flow.png" "$figures/ch05_surveymap_flow.png", replace
 
-* ---- a delivered file with id, sampling, admin, and verbatim columns -------
+* ---- 6. a delivered file with id, sampling, admin, and verbatim columns ----
 * (after the figures, because this scan writes its own journal). The follow-up
 * file has an identifier, resp_id, but none of the other columns, so the
 * printed block adds a stand-in for each of those.

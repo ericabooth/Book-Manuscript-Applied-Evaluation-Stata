@@ -21,6 +21,9 @@ if "$clean" == "" global clean "$root/clean"
 if "$figures" == "" global figures "$root/figures"
 capture mkdir "$clean"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch07_trust.do: folders in use: root=$root clean=$clean figures=$figures"
 
 version 16
 clear all

@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0641: 51_ch_17__claim2
 * Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 527 (Chapter 13)
-* Claim: text: with the rngstate restore after the bootstrap, part (b) gives
+* Claim: text: with the rngstate restore after the bootstrap, part (e) gives
 * the table
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

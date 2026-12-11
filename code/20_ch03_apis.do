@@ -16,6 +16,9 @@ if "$clean" == "" | "$figures" == "" {
 }
 capture mkdir "$clean"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "20_ch03_apis.do: folders in use: root=$root clean=$clean figures=$figures"
 
 *--- Download total private employment & wages for five Texas metro counties --*
 * QCEW area files are one CSV per county-quarter. Loop the counties, keep the

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0503: 42_ch_09__claim3
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 319 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 316 (Chapter 10)
 * Claim: text: before Stata 19 a hex color prints a note and draws the default
 * color; from 19 on it draws the hex color
 * Run with _runall.do or run_all.sh, which start this file in a new empty

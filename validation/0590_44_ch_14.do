@@ -126,6 +126,9 @@ list cname yrslost childpov uninsured in 1/5, clean noobs
 save "$clean/chr`yr'_tx.dta", replace
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch12_portal.do: folders in use: clean=$clean figures=$figures"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
 global charts "$portal/charts"               // statashiny/googlechart HTML
@@ -133,10 +136,22 @@ capture mkdir "$charts"
 global data    "$portal/data"                // inlined json the charts read
 capture mkdir "$data"
 global version "v1.3"                         // bump per delivery (see Sec. versioning)
-import delimited using "$BOOKROOT/code/data/chr_states_2025.csv", varnames(1) clear
+clear
+set seed 12
+set obs 400
+gen byte site = 1 + mod(_n - 1, 4)
+label define site 1 "Urban North" 2 "Urban South" 3 "Rural East" 4 "Rural West"
+label values site site
+gen byte completed = runiform() < cond(site <= 2, .7, .5)
+label var completed "Completed the program (0/1)"
+save "$clean/sites.dta", replace
+capture mkdir "`c(pwd)'/data"
+copy "$BOOKROOT/code/data/chr_states_2025.csv" "`c(pwd)'/data/chr_states_2025.csv", replace
 
 * ==================== The block as printed =========================
 * 2a. CHART online: googlechart interactive page
+import delimited using ///
+    "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlechart uninsured, name(geo_code) type(geo) ///
     georegion("US") georesolution("us-states") ///
     scheme(blues) download datatable ///
@@ -148,6 +163,7 @@ use "$VALDIR/clean/chr2024_tx.dta", clear
 destring fips, replace
 gen county = cname
 gen completed = uninsured
+* (load your county file first: fips, county, completed)
 sparkta2 completed, id(fips) name(county) ///
     type(choropleth) scheme(blues) ///
     offline noopen ///

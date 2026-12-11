@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0259: 24_ch_01__reader_path
 * Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 19 (Chapter 6)
-* Variant: text: run the lines of part 4 through save rosterB; they change to
+* Variant: text: run the lines of part 1 through save rosterB; they change to
 * the scratch folder ch06_longitudinal in Stata's temporary directory and save
 * the rosters there, so 'use rosterA, clear' works
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -35,7 +35,7 @@ sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
 * -- setup for this block
-* ---- 4a. setup: run from here through "save rosterB, replace" -------------
+* ---- 1a. setup: run from here through "save rosterB, replace" -------------
 * To follow the chapter, run these lines and then type its first block.  They
 * change to the scratch folder ch06_longitudinal in Stata's temporary
 * directory and save the two rosters there as rosterA and rosterB.

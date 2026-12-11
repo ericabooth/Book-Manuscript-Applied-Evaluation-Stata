@@ -21,6 +21,9 @@ set more off
 * so this file also runs on its own from the code/ folder.
 if "$figures" == "" global figures "`c(pwd)'/figures"
 capture mkdir "$figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch08_oaxaca.do: folders in use: figures=$figures"
 
 *--- 1. Build two clean groups and the outcome -------------------------------*
 sysuse nlsw88, clear

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0550: 43_ch_16__claim3
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 363 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 366 (Chapter 11)
 * Claim: text: with no Form Responses 1 tab both Form imports stop with an
 * error
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -62,6 +62,9 @@ global SS "`gssheet'"
 * the County Health Rankings file the first block reads from data/
 capture mkdir "$VALDIR/data"
 copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv", replace
+* no Sheet yet? create one and point $SS at its ID:
+*   googlesheets create, title("Stata Ch11 Test")
+*   global SS "`r(id)'"
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")

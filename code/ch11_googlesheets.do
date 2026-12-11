@@ -39,6 +39,9 @@ if `"$SS"' == "YOUR_SHEET_ID_OR_URL" {
     display as text "  can edit (and sign in once) to run this file."
     exit
 }
+* A global keeps its value for the whole Stata session, so an old or
+* mistyped ID set earlier is still in SS. If the ping below fails, set SS
+* again (or create a fresh Sheet as above) before you rerun.
 
 *--- Load the CHR state extract (the same file googlechart charts in Ch10) ----*
 import delimited using "`c(pwd)'/data/chr_states_2025.csv", ///

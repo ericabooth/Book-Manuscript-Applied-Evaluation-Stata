@@ -19,6 +19,9 @@ if "$root"    == "" global root    "`c(pwd)'"
 if "$raw"     == "" global raw     "$root/raw"
 if "$clean"   == "" global clean   "$root/clean"
 if "$figures" == "" global figures "$root/figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch04_chr.do: folders in use: root=$root raw=$raw clean=$clean code=$code figures=$figures"
 foreach f in raw clean figures {
     capture mkdir "${`f'}"
 }

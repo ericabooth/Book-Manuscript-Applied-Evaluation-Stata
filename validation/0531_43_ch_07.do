@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0531: 43_ch_07
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 215 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 218 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -61,10 +61,13 @@ global SS "`gssheet'"
 * the County Health Rankings file the first block reads from data/
 capture mkdir "$VALDIR/data"
 copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv", replace
+* no Sheet yet? create one and point $SS at its ID:
+*   googlesheets create, title("Stata Ch11 Test")
+*   global SS "`r(id)'"
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")
-* -- earlier block 43_ch_06 (43_ch11.tex:205)
+* -- earlier block 43_ch_06 (43_ch11.tex:208)
 capture googlesheets deletesheet, spreadsheet("$SS") ///
     title("CHR states 2025")
 googlesheets addsheet, spreadsheet("$SS") ///

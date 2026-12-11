@@ -9,6 +9,9 @@
 * Globals normally live in code/00_control.do; they are defined here only if
 * missing, so this file also runs on its own from the code/ folder.
 if "$figures" == "" global figures "`c(pwd)'/figures"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch06_mergemap.do: folders in use: figures=$figures"
 * the file works in a scratch folder and returns here at the end
 local home "`c(pwd)'"
 capture mkdir "$figures"

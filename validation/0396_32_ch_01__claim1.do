@@ -2,7 +2,7 @@
 * Validation script 0396: 32_ch_01__claim1
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 25 (Chapter 8)
 * Claim: margin note: median split of wages R2 0.106 -> 0.158; on log wages
-* the split costs 8.7 percent (code: ch08_did.do part (e))
+* the split costs 8.7 percent (code: ch08_did.do part (b))
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.

@@ -20,18 +20,18 @@
 *   -do- the webdoc lines write nothing; save the listing as its own
 *   do-file and build it with -webdoc do- to get report.html.
 *
-*   Parts B to D hold the chapter's other listings, line for line, inside
-*   `if 0 { ... }' blocks, so this file never opens a browser tab (the
-*   statashiny -open- option does) and never needs the analytic files the
-*   capstone sketch names. The listings of Parts B and C run as printed once
-*   the packages are installed (statashiny, webdoc, webdoc2; see
-*   01_install.do and Appendix C); a webdoc2 document is built with
-*   -webdoc2 file.do-, not -do-. Part D is a sketch, not one continuous
-*   example: before each panel, load an analytic file that contains the
-*   variables that panel names. The scaffolding section at the bottom, Part
-*   E, needs no packages and no network: it builds the portal skeleton and a
-*   stamped README so you can see the shape of the deliverable before the
-*   tools fill it in.
+*   Parts B to E hold the chapter's other listings, line for line and in
+*   the order the chapter prints them, inside `if 0 { ... }' blocks, so this
+*   file never opens a browser tab (the statashiny -open- option does) and
+*   never needs the analytic files the capstone sketch names. The listings
+*   of Parts B to D run as printed once the packages are installed
+*   (statashiny, webdoc, webdoc2; see 01_install.do and Appendix C); a
+*   webdoc2 document is built with -webdoc2 file.do-, not -do-. Part E is a
+*   sketch, not one continuous example: before each panel, load an analytic
+*   file that contains the variables that panel names. The scaffolding
+*   section at the bottom, Part F, needs no packages and no network: it
+*   builds the portal skeleton and a stamped README so you can see the shape
+*   of the deliverable before the tools fill it in.
 *
 *   WHERE THE FILES GO: the file works in a scratch folder under Stata's
 *   temporary folder, ch12_portal, and returns to the starting folder at the
@@ -41,7 +41,7 @@
 *
 * HOW TO USE
 *   Read top to bottom for the pipeline. To scaffold a real portal folder,
-*   copy the Paths section and the SCAFFOLD section (Part E) into your own
+*   copy the Paths section and the SCAFFOLD section (Part F) into your own
 *   build do-file.
 *==============================================================================*
 
@@ -62,6 +62,9 @@ quietly cd "`work'"
 * $clean normally comes from code/00_control.do; set here only if missing.
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch12_portal.do: folders in use: clean=$clean figures=$figures"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
 global charts "$portal/charts"               // statashiny/googlechart HTML
@@ -125,7 +128,57 @@ assert _rc != 0                 // under -do-, webdoc wrote nothing
 
 
 ********************************************************************************
-* PART B -- statashiny: an interactive dashboard with no server (DISPLAY-ONLY)
+* PART B -- webdoc2: a Bootstrap-5 report shell (DISPLAY-ONLY)
+*   webdoc2 wraps Ben Jann's -webdoc-. wdinit opens (and injects the BS5
+*   header), wputh1/wput write narrative, wd...wdclose logs a code block,
+*   button...buttonclose makes a collapsible one, and `webdoc close' writes
+*   the html. Build a webdoc2 file with -webdoc2 file.do-, not -do-. wdimg / wdiframe are the core embed commands: they
+*   pull the suite's charts and dashboards into ONE page.
+*   Needs the webdoc2 package (Ch12). Save a listing as its own do-file
+*   and build it with -webdoc2 name.do-; under -do- it writes nothing.
+*   Live example: https://ericabooth.github.io/Webdoc2_Example_Site/
+********************************************************************************
+if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
+
+    * --- quickstart (adapted from the package README) ---
+    wdinit quickstart, replace
+    wputh1 Quickstart
+    wput   Generated from a 14-line do-file by webdoc2.
+    wputh2 Run a regression and show it inline
+    wd
+    sysuse auto, clear
+    regress price mpg weight
+    wdclose
+    wputh2 Same regression, collapsed by default
+    button
+    sysuse auto, clear
+    regress price mpg weight foreign
+    buttonclose
+    webdoc close
+
+    * --- the embed commands that wrap the suite into one page ---
+    * wdimg embeds a static image (an exported Stata graph);
+    * wdiframe embeds a whole interactive html (the statashiny
+    * dashboard, a googlechart page, or a sparkta2 map) inside
+    * a framed panel.
+    global portal "`c(pwd)'/site-portal"
+    capture mkdir "$portal"
+    capture mkdir "$portal/charts"
+    copy "$figures/ch10_sparkwall.png" ///
+        "$portal/charts/sparkwall.png", replace
+    wdinit "$portal/report", replace
+    wputh1 Q3 Site Outcomes
+    wput   Enrollment and completion from the analytic file.
+    wdimg  "charts/sparkwall.png", ///
+        caption("Weekly wage by county")
+    wdiframe "charts/dashboard.html", ///
+        height(640)
+
+}   // end DISPLAY-ONLY webdoc2
+
+
+********************************************************************************
+* PART C -- statashiny: an interactive dashboard with no server (DISPLAY-ONLY)
 *   Workflow is always three moves: init -> add elements -> build.
 *   Each element is keyed by an ID; `output()' places a widget, `input()'
 *   places a control. `build export()' writes one self-contained .html.
@@ -177,51 +230,11 @@ if 0 {   // DISPLAY-ONLY: requires -statashiny-
 
 
 ********************************************************************************
-* PART C -- webdoc2: a Bootstrap-5 report shell (DISPLAY-ONLY)
-*   webdoc2 wraps Ben Jann's -webdoc-. wdinit opens (and injects the BS5
-*   header), wputh1/wput write narrative, wd...wdclose logs a code block,
-*   button...buttonclose makes a collapsible one, and `webdoc close' writes
-*   the html. Build a webdoc2 file with -webdoc2 file.do-, not -do-. wdimg / wdiframe are the core embed commands: they
-*   pull the charts and dashboards above into ONE page.
-*   Needs the webdoc2 package (Ch12). Save a listing as its own do-file
-*   and build it with -webdoc2 name.do-; under -do- it writes nothing.
-*   Live example: https://ericabooth.github.io/Webdoc2_Example_Site/
+* PART D -- the footer stamp of the versioning section (DISPLAY-ONLY)
+*   The webdoc put lines go inside a webdoc or webdoc2 document, before
+*   -webdoc close-; on their own they have no open document to write to.
 ********************************************************************************
-if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
-
-    * --- quickstart (adapted from the package README) ---
-    wdinit quickstart, replace
-    wputh1 Quickstart
-    wput   Generated from a 14-line do-file by webdoc2.
-    wputh2 Run a regression and show it inline
-    wd
-    sysuse auto, clear
-    regress price mpg weight
-    wdclose
-    wputh2 Same regression, collapsed by default
-    button
-    sysuse auto, clear
-    regress price mpg weight foreign
-    buttonclose
-    webdoc close
-
-    * --- the embed commands that wrap the suite into one page ---
-    * wdimg embeds a static image (an exported Stata graph);
-    * wdiframe embeds a whole interactive html (the statashiny
-    * dashboard, a googlechart page, or a sparkta2 map) inside
-    * a framed panel.
-    global portal "`c(pwd)'/site-portal"
-    capture mkdir "$portal"
-    capture mkdir "$portal/charts"
-    copy "$figures/ch10_sparkwall.png" ///
-        "$portal/charts/sparkwall.png", replace
-    wdinit "$portal/report", replace
-    wputh1 Q3 Site Outcomes
-    wput   Enrollment and completion from the analytic file.
-    wdimg  "charts/sparkwall.png", ///
-        caption("Weekly wage by county")
-    wdiframe "charts/dashboard.html", ///
-        height(640)
+if 0 {   // DISPLAY-ONLY: belongs inside a webdoc or webdoc2 document
 
     * --- the footer stamp (versioning section) ---
     * These lines go inside a webdoc document, before -webdoc close-.
@@ -235,11 +248,11 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
     webdoc put run 600_report.do.
     webdoc close
 
-}   // end DISPLAY-ONLY webdoc2
+}   // end DISPLAY-ONLY footer stamp
 
 
 ********************************************************************************
-* PART D -- THE CAPSTONE: one evaluation, one folder (DISPLAY-ONLY sketch)
+* PART E -- THE CAPSTONE: one evaluation, one folder (DISPLAY-ONLY sketch)
 *   The whole suite in sequence. Each step names the chapter that teaches it.
 *   Guarded because it needs the whole suite installed and (for the live
 *   ones) network + OAuth. webapi/googlesheets/googlechart/statashiny/webdoc2
@@ -259,6 +272,8 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
         params("year=2017|cause_name=All causes") clear
 
     * 2a. CHART online: googlechart interactive page
+    import delimited using ///
+        "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
     googlechart uninsured, name(geo_code) type(geo) ///
         georegion("US") georesolution("us-states") ///
         scheme(blues) download datatable ///
@@ -266,12 +281,14 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
         noopen export("$charts/geo_uninsured.html")
 
     * 2b. CHART offline: sparkta2 county map
+    * (load your county file first: fips, county, completed)
     sparkta2 completed, id(fips) name(county) ///
         type(choropleth) scheme(blues) ///
         offline noopen ///
         export("$charts/county_map.html")
 
     * 3. INTERACTIVE: statashiny drill-down dashboard
+    use "$clean/sites.dta", clear
     statashiny, title("Site Outcomes") replace
     statashiny cards, output(val) ///
         label("Completion") suffix("%")
@@ -309,7 +326,7 @@ if 0 {   // DISPLAY-ONLY: full-suite orchestration
 
 
 ********************************************************************************
-* PART E -- SCAFFOLD (TESTABLE: no packages, no network)
+* PART F -- SCAFFOLD (TESTABLE: no packages, no network)
 *   Builds the empty portal skeleton and a stamped README + landing page, so
 *   the folder's shape exists before the tools above fill it. This is the only
 *   part that actually runs.

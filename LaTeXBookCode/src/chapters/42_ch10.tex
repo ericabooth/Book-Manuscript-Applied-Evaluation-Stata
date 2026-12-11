@@ -233,7 +233,7 @@ googlechart uninsured, name(geo_code) type(geo)  ///
     export("`OUT'/01_geo_uninsured.html")
 \end{verbatim}
 }
-The map shows the fifty states plus DC instead of the world because of the options \texttt{georegion(\allowbreak"US")} and \texttt{georesolution(\allowbreak"us-states")}. The \texttt{scheme(blues)} option sets the color ramp, in which the darkest state has the highest uninsured rate. The \texttt{download datatable} options add two things a client asks for the moment they see the map: a menu to export the picture as an image, and a \enquote{view data} panel that shows and downloads the numbers behind it. In Figure~\ref{fig:gc-geo}, Texas is the darkest state at about nineteen percent uninsured, a cluster of southern and mountain-west states trails it, and Massachusetts is palest, with much of the Northeast and the upper Midwest close behind.
+The map shows the fifty states instead of the world because of the options \texttt{georegion(\allowbreak"US")} and \texttt{georesolution(\allowbreak"us-states")}. DC is in the data and in the \enquote{view data} panel, but its area is too small to see on a map of the whole country. The \texttt{scheme(blues)} option sets the color ramp, in which the darkest state has the highest uninsured rate. The \texttt{download datatable} options add two things a client asks for the moment they see the map: a menu to export the picture as an image, and a \enquote{view data} panel that shows and downloads the numbers behind it. In Figure~\ref{fig:gc-geo}, Texas is the darkest state at about nineteen percent uninsured, a cluster of southern and mountain-west states trails it, and Massachusetts is palest, with much of the Northeast and the upper Midwest close behind.
 
 \begin{figure*}[htbp]
 \centering
@@ -261,17 +261,15 @@ googlechart child_poverty premature_death,       ///
     sizevar(pct_rural) time(year) type(bubble)    ///
     tooltipvars(uninsured)                         ///
     download datatable downloadpos(below) ///
-    title("Child poverty vs premature death"      ///
-          "(press Play: 2016 to 2025)")            ///
-    note("2024-2025 actual CHR releases;"         ///
-         "2016-2023 simulated to demo Play.")     ///
+    title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
     xlabel("Children in poverty (%)")             ///
     ylabel("Premature death (YPLL per 100,000)")  ///
     width(920) height(560) noopen                 ///
-    export("`OUT'/04_bubble.html")
+    export("`OUT'/04_bubble.html")                ///
+    note("2024-2025 actual CHR releases; 2016-2023 simulated to demo Play.")
 \end{verbatim}
 }
-Read the roles one at a time, because \texttt{type(bubble)} uses more of them than any other type. The two variables in the varlist are the x and y axes (poverty and premature death). \texttt{name(usps)} labels each bubble with its state postal code. \texttt{over(highunins)} colors the bubbles by group, so the high-uninsured states stand out. \texttt{sizevar(pct\_rural)} scales each circle by rurality. And \texttt{time(year)} adds the Play button and the year slider. The \texttt{xlabel()} and \texttt{ylabel()} options title the two axes, which otherwise print without titles. A title or note given as two quoted strings prints as one line, with a space between the strings. Figure~\ref{fig:gc-bubble} shows the result.
+Read the roles one at a time, because \texttt{type(bubble)} uses more of them than any other type. The two variables in the varlist are the x and y axes (poverty and premature death). \texttt{name(usps)} labels each bubble with its state postal code. \texttt{over(highunins)} colors the bubbles by group, so the high-uninsured states stand out. \texttt{sizevar(pct\_rural)} scales each circle by rurality. And \texttt{time(year)} adds the Play button and the year slider. The \texttt{xlabel()} and \texttt{ylabel()} options title the two axes, which otherwise print without titles. Figure~\ref{fig:gc-bubble} shows the result.
 
 \begin{figure*}[htbp]
 \centering
@@ -280,10 +278,10 @@ Read the roles one at a time, because \texttt{type(bubble)} uses more of them th
 \label{fig:gc-bubble}
 \end{figure*}
 
-Use this animation to learn the controls, and draw no conclusion about a decade of state trends. Only the 2024 and 2025 observations come from CHR releases, and the earlier years were simulated to demonstrate movement through time. Keep this limitation in the visible chart note and in any exported image. When you adapt the example, replace the simulated rows with comparable observed releases, and check whether changes in variable definitions or reference periods could create apparent movement. If readers need a comparison more than a demonstration of the Play control, a static pair of observed years may be more informative.
+Use this animation to learn the controls, and draw no conclusion about a decade of state trends. Only the 2024 and 2025 observations come from CHR releases; the earlier years were simulated. Keep this limitation in the visible chart note and in any exported image. When you adapt the example, replace the simulated rows with comparable observed releases, and check whether changes in variable definitions or reference periods could create apparent movement. If readers need a comparison more than the Play control, a static pair of observed years may be more informative.
 
 \subsection{Worked example 3: a searchable table}\label{sec:gc-table}
-Another frequent request is \enquote{let me find my own row,} and the searchable table answers it. The table type, \texttt{type(table)}, is the only type that usually takes \emph{no} varlist. You list the columns in the \texttt{tooltipvars()} option, and the \texttt{tablesearch} option adds a search box. The header row stays visible as the reader scrolls. Earlier versions needed the \texttt{tableheadersticky} option for this fixed header, and \texttt{googlechart} still accepts it:
+Another frequent request is \enquote{let me find my own row,} and the searchable table answers it. The table type, \texttt{type(table)}, is the only type that usually takes \emph{no} varlist: you list the columns in \texttt{tooltipvars()}, and \texttt{tablesearch} adds a search box. The header row stays visible as the reader scrolls. Older versions needed \texttt{tableheadersticky} for that, and \texttt{googlechart} still accepts it:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -296,13 +294,12 @@ googlechart, type(table)                          ///
                 pct_rural)                         ///
     tablesearch tableheadersticky                 ///
     download datatable downloadpos(below) ///
-    title("2025 County Health Rankings:"          ///
-          "state measures (searchable)")           ///
+    title("2025 County Health Rankings: state measures (searchable)")  ///
     width(980) height(460) noopen                 ///
     export("`OUT'/05_table.html")
 \end{verbatim}
 }
-Figure~\ref{fig:gc-table} shows the intended use.\marginnote[-10mm]{Column choice is the planning decision. Lead the \texttt{tooltipvars()} list with the identifier the reader will search on and the two or three measures they came for. If a table opens on eight columns of equal weight, the reader has to do the triage the builder skipped.} A client opens the page, types their state name in the search box, and reads their own row without a spreadsheet, or clicks a column header to sort every state by that measure. Readers find their numbers without help from you, which is what the accessible principle asks for. Because the do-file writes the page, the table also refreshes when the CHR data do.
+Figure~\ref{fig:gc-table} shows the intended use.\marginnote{Column choice is the planning decision. Lead the \texttt{tooltipvars()} list with the identifier the reader will search on and the two or three measures they came for. If a table opens on eight columns of equal weight, the reader has to do the triage the builder skipped.} A client opens the page, types their state name in the search box, and reads their own row without a spreadsheet, or clicks a column header to sort every state by that measure. Readers find their numbers without help from you, which is what the accessible principle asks for. Because the do-file writes the page, the table also refreshes when the CHR data do.
 
 \begin{figure*}[htbp]
 \centering
@@ -323,10 +320,8 @@ googlechart share, name(q) level(response)        ///
     levelorder("`lv'")                            ///
     centerlevel(Neutral)                           ///
     download datatable downloadpos(below) ///
-    title("Texans on state policy"                ///
-          "(illustrative survey data)")            ///
-    subtitle("Diverging stacked bar;"             ///
-             "disagree left of zero, agree right") ///
+    title("Texans on state policy (illustrative survey data)")        ///
+    subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
     width(1040) height(420) noopen                ///
     export("`OUT'/06_divbar.html")
 \end{verbatim}
@@ -352,7 +347,7 @@ A reader skimming a printed report or a slide wants a clean static figure, while
 \subsection{Which narrative structure for a board versus an explorer}\label{ch10-sec:structures}
 The choice of form follows from a decision about who steers, you or the reader. Name the structure you are building, and the venue it belongs in, before you write any chart code. \textcite{segel2010narrative} studied dozens of narrative graphics and asked who held the controls in each. Their answer was a spectrum. At the author-driven end, the maker fixes the message. At the reader-driven end, readers take the controls and find their own path. Every interactive feature you add moves the deliverable toward the reader-driven end.
 
-We take the working vocabulary of this chapter from the middle of their spectrum. The \emph{martini-glass} walks readers down the author's path first and then opens into free exploration, while the \emph{drill-down story} opens on a general view and lets readers pick cases to expand.\marginnote[-5mm]{The third \textcite{segel2010narrative} structure, the \emph{interactive slideshow}, keeps the author's ordering across steps while allowing interaction inside each one. It fits a talk someone walks through better than a web page readers use on their own.} Figure~\ref{fig:ch10-viz-spectrum} shows where the author-driven slide and these structures fall on the spectrum, each paired with the venue it fits, and turns the design choice into a utilization-focused question: who will act on this finding, and how much of the drill-down should they own?
+We take the working vocabulary of this chapter from the middle of their spectrum.\marginnote[-5mm]{The third \textcite{segel2010narrative} structure, the \emph{interactive slideshow}, keeps the author's ordering across steps while allowing interaction inside each one. It fits a talk someone walks through better than a web page readers use on their own.} The \emph{martini-glass} walks readers down the author's path first and then opens into free exploration, while the \emph{drill-down story} opens on a general view and lets readers pick cases to expand. Figure~\ref{fig:ch10-viz-spectrum} shows where the author-driven slide and these structures fall on the spectrum, each paired with the venue it fits, and turns the design choice into a utilization-focused question: who will act on this finding, and how much of the drill-down should they own?
 
 \begin{figure*}[htbp]
 \centering

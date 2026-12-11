@@ -64,6 +64,9 @@ capture mkdir "$VALDIR/data"
 copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv", replace
 
 * ==================== The block as printed =========================
+* no Sheet yet? create one and point $SS at its ID:
+*   googlesheets create, title("Stata Ch11 Test")
+*   global SS "`r(id)'"
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")

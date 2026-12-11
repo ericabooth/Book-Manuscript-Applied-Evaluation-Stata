@@ -18,6 +18,9 @@ if "$figures" == "" {
     global figures "$root/figures"
     capture mkdir "$figures"
 }
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch01_reach.do: folders in use: root=$root figures=$figures"
 
 *--- 1. Audit a new export: the compact codebook -----------------------------*
 sysuse nlsw88, clear

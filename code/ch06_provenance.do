@@ -2,7 +2,9 @@
 * Three yearly wage files arrive in three formats, one column renamed
 * midstream.  The workflow: scaffold, stack and harmonize, tag, document,
 * let a reviewer correct the metadata, fold the corrections back, and
-* prove the panel answers the provenance question.
+* prove the panel answers the provenance question.  The parts follow the
+* order in which the chapter prints them: 1 the two short examples of the
+* chapter's earlier sections, then 2 to 8 the worked example.
 * Requires: projectbuilder, convertanything, combineall, srctag/srcfind,
 * datadictionary (all from SSC; see 01_install.do).
 clear all
@@ -11,7 +13,37 @@ version 16.0
 * the file works in a scratch folder and returns here at the end
 local home "`c(pwd)'"
 
-* ---- 0. setup: three annual releases, three formats, one renamed column -----
+* ---- 1. The two short examples printed first in the chapter ---------------
+* 1a. Section "Where did this number come from?": stamp two variables at
+*     import, then answer the provenance question.
+clear
+set obs 5
+generate q_wage  = 1000 * _n
+generate q_hours = 40
+srctag q_wage q_hours, source(TWC wage file) vintage(2026q2)
+srcfind TWC
+assert r(n) == 2
+
+* 1b. Section "Checking changes in extract structure": the rulebook on a
+*     clean 200-row extract runs silently; one illegal status code stops it.
+clear
+set seed 20261205
+set obs 100
+generate long id = _n
+expand 2
+bysort id: generate int year = 2023 + _n
+generate byte status = 1 + floor(3 * runiform())
+generate double wage = round(20000 + 30000 * runiform())
+* --- the rulebook: stop with a message on bad data ---
+confirm numeric variable id year status wage
+isid id year
+assert inlist(status, 1, 2, 3)
+assert wage > 0 & wage < 500000 if !missing(wage)
+replace status = 7 in 15
+capture noisily assert inlist(status, 1, 2, 3)
+assert _rc == 9
+
+* ---- 2. setup: three annual releases, three formats, one renamed column -----
 * Run this part to follow the chapter.  It changes to a scratch folder in
 * Stata's temporary directory (so nothing is written to the book tree), simulates
 * the three releases in drop/, and writes the rename map renames.csv.
@@ -43,7 +75,7 @@ file write `mh' "oldname,newname,firstyear,lastyear" _n
 file write `mh' "hrs_weekly,hours,2021,2021" _n
 file close `mh'
 
-* ---- 1. ORGANIZE: one command builds the project ----------------------------
+* ---- 3. ORGANIZE: one command builds the project ----------------------------
 * The first run makes the call the chapter prints.  A plain call on a folder
 * that already exists stops with error 602, so a rerun uses the rebuild
 * option, as the chapter says to do; rebuild also converts the raw files
@@ -70,7 +102,7 @@ use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 count if missing(hours)
 assert r(N) == 40                     // 2021's rows lost their hours
 
-* ---- 2. COMBINE, this time harmonized ---------------------------------------
+* ---- 4. COMBINE, this time harmonized ---------------------------------------
 * One edit fixes it: rerun the stack with the rename map.  combineall
 * extracts the year from each filename, applies the windowed rename, and
 * stamps each renamed variable's origin in char[source].
@@ -86,19 +118,19 @@ confirm variable year
 local s : char hours[source]
 assert strpos(`"`s'"', "hrs_weekly") > 0    // combineall documented the rename
 
-* ---- 3. TAG: add what the stamps lack, then sign ----------------------------
+* ---- 5. TAG: add what the stamps lack, then sign ----------------------------
 srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
 srctag id, source(assigned at intake) notes(stable across years)
 srctag year, source(derived by combineall from the filenames)
 srctag sign
 save, replace
 
-* ---- 4. DOCUMENT: a codebook for people, a relabel file for the data --------
+* ---- 6. DOCUMENT: a codebook for people, a relabel file for the data --------
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 confirm file "TWCwages/_documentation/TWCwages_codebook.xlsx"
 
-* ---- 5. HUMAN REVIEW: a reviewer corrects the metadata itself ---------------
+* ---- 7. HUMAN REVIEW: a reviewer corrects the metadata itself ---------------
 * Export the tags, one row per variable per tag ...
 srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * ... the reviewer fixes a wrong vintage in that file.  srctag keeps
@@ -122,7 +154,7 @@ save, replace
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 
-* ---- 6. ANSWER: the panel explains itself -----------------------------------
+* ---- 8. ANSWER: the panel explains itself -----------------------------------
 srcfind TWC
 assert r(n) == 2
 local vv : char wage[source_vintage]
@@ -136,36 +168,6 @@ assert r(match) == 1
 * analysis-ready: declare the panel
 xtset id year
 assert "`r(panelvar)'" == "id"
-
-* ---- 7. The two short examples printed earlier in the chapter ---------------
-* (a) Section "Where did this number come from?": stamp two variables at
-*     import, then answer the provenance question.
-clear
-set obs 5
-generate q_wage  = 1000 * _n
-generate q_hours = 40
-srctag q_wage q_hours, source(TWC wage file) vintage(2026q2)
-srcfind TWC
-assert r(n) == 2
-
-* (b) Section "Checking changes in extract structure": the rulebook on a
-*     clean 200-row extract runs silently; one illegal status code stops it.
-clear
-set seed 20261205
-set obs 100
-generate long id = _n
-expand 2
-bysort id: generate int year = 2023 + _n
-generate byte status = 1 + floor(3 * runiform())
-generate double wage = round(20000 + 30000 * runiform())
-* --- the rulebook: stop with a message on bad data ---
-confirm numeric variable id year status wage
-isid id year
-assert inlist(status, 1, 2, 3)
-assert wage > 0 & wage < 500000 if !missing(wage)
-replace status = 7 in 15
-capture noisily assert inlist(status, 1, 2, 3)
-assert _rc == 9
 
 * back to the folder the file started in
 cd "`home'"

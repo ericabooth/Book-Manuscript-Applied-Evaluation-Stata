@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0264: 24_ch_03__reader_path
 * Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 108 (Chapter 6)
-* Variant: text: run the lines of part 6 through drop p; they change to the
+* Variant: text: run the lines of part 2 through drop p; they change to the
 * scratch folder, save spells there, and leave the payment file in memory
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -37,7 +37,7 @@ sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
 * -- setup for this block
-* ---- 6a. setup: run from here through "drop p" -----------------------------
+* ---- 2a. setup: run from here through "drop p" -----------------------------
 * To follow the chapter, run these lines and then type the nearmrg block.
 * They change to the scratch folder ch06_longitudinal in Stata's temporary
 * directory, save the spells file there as spells, and leave the payment

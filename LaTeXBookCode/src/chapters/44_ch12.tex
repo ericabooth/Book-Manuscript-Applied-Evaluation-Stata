@@ -36,7 +36,7 @@ When the data change, you rerun the do-file to bring the report up to date. For 
 The test here is the utilization-focused standard of \textcite{patton2008utilization}, introduced in Chapter~\ref{ch:embedded}, which asks that deliverables be built to be used. A quarterly report that a program director can reopen, trust, and act on the day it arrives meets this standard. A report fails it if its prose drifts away from its numbers or if it stops working when the evaluator's server is decommissioned, even when the analysis underneath is sound.
 
 \subsection{The shape of a \texttt{webdoc} do-file}
-Reruns are easier to trust once you have seen the file behind the report, so we show the mechanics once here. A \texttt{webdoc} do-file is an ordinary do-file with a few extra \texttt{webdoc} commands that mark which parts become prose, printed code, and embedded results. You open the document with the \texttt{webdoc init} command, add headings and paragraphs with \texttt{webdoc put} lines, and run analysis inside \texttt{webdoc stlog} blocks, so both the commands and their output are written into the page. You add a figure with the \texttt{webdoc graph} command and end the document with \texttt{webdoc close}. To build the report, type \texttt{webdoc do} followed by the filename. Under a plain \texttt{do} command, the \texttt{webdoc} commands write nothing. The skeleton below is the smallest report that still contains all four parts: narrative, printed code, captured result, and figure. It reads an analytic file, \texttt{\$clean/sites.dta}, with one row per participant, a labeled \texttt{site} variable, and a 0/1 \texttt{completed} variable. In your own report, your analytic file and its variables take their place. To run the skeleton as printed, first run \texttt{ch12\_portal.do}. Its Part~A writes a small simulated \texttt{sites.dta} of this shape, with 400 participants in four sites, and then runs the skeleton.\marginnote{We keep code lines under about sixty-six characters, because short lines are readable in narrow editors and stay inside the margins of printed and rendered pages.}
+Reruns are easier to trust once you have seen the file behind the report, so we show the mechanics once here. A \texttt{webdoc} do-file is an ordinary do-file with a few extra \texttt{webdoc} commands that mark which parts become prose, printed code, and embedded results. You open the document with the \texttt{webdoc init} command, add headings and paragraphs with \texttt{webdoc put} lines, and run analysis inside \texttt{webdoc stlog} blocks, so both the commands and their output are written into the page. You add a figure with the \texttt{webdoc graph} command and end the document with \texttt{webdoc close}. Save the skeleton below in a do-file of its own, such as \texttt{report.do}, and build the report by typing \texttt{webdoc do report.do}. Under a plain \texttt{do} command, the \texttt{webdoc} commands write nothing. The skeleton below is the smallest report that still contains all four parts: narrative, printed code, captured result, and figure. It reads an analytic file, \texttt{\$clean/sites.dta}, with one row per participant, a labeled \texttt{site} variable, and a 0/1 \texttt{completed} variable. In your own report, your analytic file and its variables take their place. To run the skeleton as printed, first run \texttt{ch12\_portal.do}. Its Part~A writes a small simulated \texttt{sites.dta} of this shape, with 400 participants in four sites, and then runs the skeleton.\marginnote{We keep code lines under about sixty-six characters, because short lines are readable in narrow editors and stay inside the margins of printed and rendered pages.}
 \par
 {\footnotesize
 \begin{verbatim}
@@ -442,7 +442,7 @@ To see what the standard asks for, read one full stamp as a sentence. A self-des
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[node distance=0.35cm]
   \node[stage, text width=11.5cm, minimum height=0.9cm, align=left, font=\sffamily\scriptsize] (bar)
-    {\texttt{Version 1.3, built 6 Jul 2026}~$\mid$~\texttt{commit a1b9c02}~$\mid$~\texttt{CHR 2025, pulled 12 Mar}~$\mid$~\texttt{git checkout v1.3; run 600\_report.do}};
+    {\texttt{Version 1.3, built 6 Jul 2026}~$\mid$~\texttt{commit a1b9c02}~$\mid$~\texttt{CHR 2025, pulled 12 Mar}~$\mid$~\texttt{git checkout v1.3, then run 600\_report.do.}};
   \node[substep, below=1.1cm of bar.west, anchor=north west, text width=2.5cm] (n1)
     {\textbf{version + date}\\\scriptsize which cut?};
   \node[substep, right=0.35cm of n1, text width=2.5cm] (n2)
@@ -505,7 +505,7 @@ We connect the tools by saving each step's output where the next step reads it. 
 \label{fig:suiteflow}
 \end{figure*}
 
-The blocks that follow are not one continuous executable example, because the later panels use uninsured-rate and site-completion variables that the CDC mortality extract does not have. In your build, load the appropriate analytic file before each panel and check its variable names. The companion do-file documents which stages are implemented and which are placeholders. The sketch writes the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time, and begins by pulling data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
+The blocks that follow are a sketch of the workflow, not one example to run from top to bottom: each stage needs its own data, and the CDC mortality extract pulled in the first stage has no uninsured or completion rates. So each chart stage begins by loading the file it draws from: the CHR state extract for the online map, your own county file for the offline map, and the site file built earlier in this chapter for the dashboard. The companion do-file documents which stages are implemented and which are placeholders. The sketch writes the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time, and begins by pulling data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -520,6 +520,8 @@ With data in memory, the two chart tools write their HTML into the portal's \tex
 {\footnotesize
 \begin{verbatim}
 * 2a. CHART online: googlechart interactive page
+import delimited using ///
+    "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlechart uninsured, name(geo_code) type(geo) ///
     georegion("US") georesolution("us-states") ///
     scheme(blues) download datatable ///
@@ -527,6 +529,7 @@ googlechart uninsured, name(geo_code) type(geo) ///
     noopen export("$charts/geo_uninsured.html")
 
 * 2b. CHART offline: sparkta2 county map
+* (load your county file first: fips, county, completed)
 sparkta2 completed, id(fips) name(county) ///
     type(choropleth) scheme(blues) ///
     offline noopen ///
@@ -538,6 +541,7 @@ Next comes the interactive dashboard, built with the init, add, build workflow o
 {\footnotesize
 \begin{verbatim}
 * 3. INTERACTIVE: statashiny drill-down dashboard
+use "$clean/sites.dta", clear
 statashiny, title("Site Outcomes") replace
 statashiny cards, output(val) ///
     label("Completion") suffix("%")

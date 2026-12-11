@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0595: 44_ch_16__claim2
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 555 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 559 (Chapter 12)
 * Claim: text: the portal index carries the version and the build date from
 * $S_DATE
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -44,9 +44,12 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_16 (44_ch12.tex:555)
+* -- earlier block 44_ch_16 (44_ch12.tex:559)
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch12_portal.do: folders in use: clean=$clean figures=$figures"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
 global charts "$portal/charts"               // statashiny/googlechart HTML

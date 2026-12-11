@@ -444,7 +444,7 @@ The gate recognizes six classes of formatted text: Social Security numbers, phon
 
 In the pipeline of Figure~\ref{fig:ch13-aigate}, flagged text stops the run. For eligible text, mask a \emph{copy}, rerun the gate on the masked copy, inspect indirect identifiers, and send this reviewed copy and nothing else. Unmasked originals stay in the approved environment.
 
-The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (e) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
+The gate runs below on a dozen simulated case notes, nine of them seeded with the kinds of leaks found in real batches\marginnote{The seeded leaks are a Social Security number recorded at intake, callback phone numbers, two email addresses (one in a second \texttt{comments} variable), a birth date, a street address, and two tagged record numbers.} (part (a) of \texttt{ch13\_validation.do}, the do-file behind this chapter's simulated runs, builds the file):
 \par
 {\footnotesize
 \begin{verbatim}
@@ -520,7 +520,7 @@ Raw agreement overstates LLM performance, because two raters will match on some 
 \[
 \kappa \;=\; \frac{p_o - p_e}{1 - p_e},
 \]
-where $p_o$ is the observed share of records on which the LLM and the human agree, and $p_e$ is the share of records on which they would be expected to agree by chance alone, given the raters' category frequencies. The denominator is the room left above chance. A value of $\kappa=1$ means perfect agreement, and $\kappa=0$ means no better than luck. To show the calculation, we take a simulated gold standard of 150 case notes hand-coded into five barrier categories, run a simulated LLM that copies the human label 85~percent of the time (part (a) of \texttt{ch13\_validation.do} builds both variables), and compare the two sets of labels with \texttt{kap}\index{kap@\texttt{kap}}:
+where $p_o$ is the observed share of records on which the LLM and the human agree, and $p_e$ is the share of records on which they would be expected to agree by chance alone, given the raters' category frequencies. The denominator is the room left above chance. A value of $\kappa=1$ means perfect agreement, and $\kappa=0$ means no better than luck. To show the calculation, we take a simulated gold standard of 150 case notes hand-coded into five barrier categories, run a simulated LLM that copies the human label 85~percent of the time (part (b) of \texttt{ch13\_validation.do} builds both variables), and compare the two sets of labels with \texttt{kap}\index{kap@\texttt{kap}}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -549,7 +549,7 @@ Set the fork before the kappa prints. Look at the interval around kappa and not 
 \end{kaobox}
 \end{figure}
 
-The example below runs \texttt{llmsieve} on four answers coded in two passes. Two pairs are identical, one pair is trivially reworded, and one answer is rewritten (part (f) of \texttt{ch13\_validation.do}). For now, read the delta as roughly the share of the answer that changed between passes, a measure derived in Section~\ref{sec:sieve}. The default routing threshold is 0.15:
+The example below runs \texttt{llmsieve} on four answers coded in two passes. Two pairs are identical, one pair is trivially reworded, and one answer is rewritten (part (c) of \texttt{ch13\_validation.do}). For now, read the delta as roughly the share of the answer that changed between passes, a measure derived in Section~\ref{sec:sieve}. The default routing threshold is 0.15:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -601,7 +601,7 @@ graph bar (mean) agree, ///
 A reviewer has no way to weigh \enquote{the LLM said so} but can weigh a measured error rate, and validation is the step that produces one. With that rate in hand, an AI-coded variable can go into a paper like any other measure. Without it, the variable is not ready to publish.
 
 \subsection{Using disagreement across LLMs to find the hard cases}\label{sec:consensus}
-When several LLM runs agree, that agreement can help you decide which notes to review first. It is not a probability that the label is right, and it does not replace human labels. We run three simulated classifiers on the same 150 notes (part (b) of \texttt{ch13\_validation.do})\marginnote{Marginal accuracies of the three classifiers in this simulation are about 85, 80, and 78~percent.} and count, note by note, how many classifiers support the modal category. Part (b) continues the random-number stream of part (a). The \texttt{seed()} option of the kappa bootstrap above resets that stream, so part (a) saves \texttt{c(rngstate)} before the bootstrap and restores it afterward. Without that restore, the counts differ from the table. Tabulating this count gives the triage table:
+When several LLM runs agree, that agreement can help you decide which notes to review first. It is not a probability that the label is right, and it does not replace human labels. We run three simulated classifiers on the same 150 notes (part (e) of \texttt{ch13\_validation.do})\marginnote{Marginal accuracies of the three classifiers in this simulation are about 85, 80, and 78~percent.} and count, note by note, how many classifiers support the modal category. Part (e) continues the random-number stream of part (b). The \texttt{seed()} option of the kappa bootstrap above resets that stream, so part (b) saves \texttt{c(rngstate)} before the bootstrap and restores it afterward. Without that restore, the counts differ from the table. Tabulating this count gives the triage table:
 
 {\footnotesize
 \begin{tabular}{lrrl}
@@ -925,7 +925,7 @@ Define the action for each side of the 0.80 line while designing the audit. At o
 \textbf{Integrated command:} \texttt{faircheck}\index{faircheck@\texttt{faircheck}}. In one call, the command audits a 0/1 prediction against observed outcomes by group. Output includes selection rates, the four-fifths parity ratio with its flag, equalized-odds ingredients (true- and false-positive rates, TPR and FPR), precision, and the largest cross-group gaps. The command is in the \texttt{code/faircheck} folder of the companion repository, and Appendix~\ref{app:toolkit} shows how to put it on the ado-path.
 \end{kaobox}
 
-The simulation above asked who is \emph{selected}. Add one line so that true need is also generated from the same risk score (\texttt{gen byte need = runiform() < risk}), and \texttt{faircheck} adds the error-rate view (part (g) of \texttt{ch13\_validation.do}):
+The simulation above asked who is \emph{selected}. Add one line so that true need is also generated from the same risk score (\texttt{gen byte need = runiform() < risk}), and \texttt{faircheck} adds the error-rate view (part (h) of \texttt{ch13\_validation.do}):
 \par
 {\footnotesize
 \begin{verbatim}

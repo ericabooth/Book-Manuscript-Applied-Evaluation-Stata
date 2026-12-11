@@ -11,6 +11,9 @@
 * missing, so this file also runs on its own from the code/ folder.
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch03_bls_unemployment.do: folders in use: clean=$clean"
 
 version 16
 set varabbrev off

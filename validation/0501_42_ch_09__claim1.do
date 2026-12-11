@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0501: 42_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 319 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 316 (Chapter 10)
 * Claim: text: hex color in double quotes with a leading # (Stata 19 and
 * later)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

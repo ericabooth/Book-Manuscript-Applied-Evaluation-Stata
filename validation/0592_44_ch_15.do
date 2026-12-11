@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0592: 44_ch_15
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 540 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 543 (Chapter 12)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -45,6 +45,9 @@ foreach f in raw clean output figures {
 * -- setup for this block
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch12_portal.do: folders in use: clean=$clean figures=$figures"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
 global charts "$portal/charts"               // statashiny/googlechart HTML
@@ -67,6 +70,7 @@ replace completed = 100*completed
 
 * ==================== The block as printed =========================
 * 3. INTERACTIVE: statashiny drill-down dashboard
+use "$clean/sites.dta", clear
 statashiny, title("Site Outcomes") replace
 statashiny cards, output(val) ///
     label("Completion") suffix("%")

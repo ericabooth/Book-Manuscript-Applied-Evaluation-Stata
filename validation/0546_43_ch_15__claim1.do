@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0546: 43_ch_15__claim1
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 349 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 352 (Chapter 11)
 * Claim: prose claim (audit 2026-12-05): exercise 4: expecting 52 rows stops
 * with an assertion error (CSV stands in for the read-back)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

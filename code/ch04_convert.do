@@ -25,6 +25,9 @@ if "$raw" == "" {
     }
     global raw "`tmp'/ch04_convert_raw"
 }
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch04_convert.do: folders in use: raw=$raw"
 
 *--- 1. The practice drop: three formats, two subfolders ----------------------*
 capture mkdir "$raw"

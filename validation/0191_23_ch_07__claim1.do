@@ -1,9 +1,9 @@
 * ----------------------------------------------------------------------------
 * Validation script 0191: 23_ch_07__claim1
 * Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 133 (Chapter 5)
-* Claim: text: the figure is built by ch05_monitoring.do; part (g) skips the
-* template until KEY is replaced; part (u) runs the undummy lines; part (x)
-* prints the Qualtrics sequence; parts (n) and (l) print the nonresponse and
+* Claim: text: the figure is built by ch05_monitoring.do; part (a) skips the
+* template until KEY is replaced; part (b) runs the undummy lines; part (j)
+* prints the Qualtrics sequence; parts (h) and (i) print the nonresponse and
 * loebias excerpts
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

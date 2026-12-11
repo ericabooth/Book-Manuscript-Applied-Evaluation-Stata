@@ -15,7 +15,7 @@ Every major platform exposes an API\index{API (application programming interface
 
 Before you script the full download, rehearse it on two respondents you can identify on the platform's dashboard. Pull only their records and check the export against the screen. Disagreements between export and dashboard cluster in multi-select fields, timestamps, and text with accented characters. We suggest you spend ten minutes on the two known cases so that you can settle the export options while the stakes are still low.
 
-The shortest working example needs no platform API. If a Google Form's response sheet is shared so that anyone with the link can view it, two commands read it into memory. The block is a template: replace \texttt{KEY} with the sheet's ID, the long string between \texttt{/d/} and \texttt{/edit} in its address (Chapter~\ref{ch:sheets} shows where to find it). The \texttt{gid=0} part selects the first tab. The same two lines appear in part~(g) of \texttt{ch05\_monitoring.do}, which skips them until you replace \texttt{KEY}:
+The shortest working example needs no platform API. If a Google Form's response sheet is shared so that anyone with the link can view it, two commands read it into memory. The block is a template: replace \texttt{KEY} with the sheet's ID, the long string between \texttt{/d/} and \texttt{/edit} in its address (Chapter~\ref{ch:sheets} shows where to find it). The \texttt{gid=0} part selects the first tab. The same two lines appear in part~(a) of \texttt{ch05\_monitoring.do}, which skips them until you replace \texttt{KEY}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -40,7 +40,7 @@ net install undummy, ///
     from("`gh'/undummy-stata-public/main/") replace force
 \end{verbatim}
 }
-The \texttt{undummy} command is the inverse of \texttt{tabulate, generate()}. On the classic \texttt{auto} data the round trip is one split and one recombine, and part~(u) of \texttt{ch05\_monitoring.do} runs the same lines:
+The \texttt{undummy} command is the inverse of \texttt{tabulate, generate()}. On the classic \texttt{auto} data the round trip is one split and one recombine, and part~(b) of \texttt{ch05\_monitoring.do} runs the same lines:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -370,7 +370,7 @@ The survey describes \enquote{our respondents}, but funders quote the findings a
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{nonresponse}]
-\textbf{Integrated command:} \texttt{nonresponse}\index{nonresponse@\texttt{nonresponse}} runs on a sampling frame that includes a 0/1 response flag, tabulates respondent and frame shares for categories in which you trust the frame, and prints the response model (a logit of answering). With the \texttt{generate()} option, \texttt{nonresponse} rakes responders to the frame margins \parencite{deming1940raking} and stops with an error message if a category has no responders to rake. Our excerpt uses a simulated frame of 2{,}000 in which younger members answer less (part (n) of \texttt{ch05\_monitoring.do}), and the \texttt{nomodel} option suppresses the logit to keep the excerpt short:
+\textbf{Integrated command:} \texttt{nonresponse}\index{nonresponse@\texttt{nonresponse}} runs on a sampling frame that includes a 0/1 response flag, tabulates respondent and frame shares for categories in which you trust the frame, and prints the response model (a logit of answering). With the \texttt{generate()} option, \texttt{nonresponse} rakes responders to the frame margins \parencite{deming1940raking} and stops with an error message if a category has no responders to rake. Our excerpt uses a simulated frame of 2{,}000 in which younger members answer less (part (h) of \texttt{ch05\_monitoring.do}), and the \texttt{nomodel} option suppresses the logit to keep the excerpt short:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -399,7 +399,7 @@ In the example above, weights move respondent shares toward the frame shares for
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{loebias}]
-\textbf{Integrated command:} \texttt{loebias}\index{loebias@\texttt{loebias}} adds contact-attempt levels in turn to a cumulative estimate and reports whether the series is stable. Respondents who needed the most calls are the closest available stand-ins for the people who never answered. The command requires a recorded attempts variable with at least three levels, because the order of arrival does not measure effort. The example uses 900 simulated responses in which hard-to-reach respondents differ (part (l) of \texttt{ch05\_monitoring.do}):
+\textbf{Integrated command:} \texttt{loebias}\index{loebias@\texttt{loebias}} adds contact-attempt levels in turn to a cumulative estimate and reports whether the series is stable. Respondents who needed the most calls are the closest available stand-ins for the people who never answered. The command requires a recorded attempts variable with at least three levels, because the order of arrival does not measure effort. The example uses 900 simulated responses in which hard-to-reach respondents differ (part (i) of \texttt{ch05\_monitoring.do}):
 \par
 {\footnotesize
 \begin{verbatim}
@@ -717,7 +717,7 @@ surveypull (dry run): the call it would make:
       body("token=YOURTOKEN&content=record&format=csv")
 \end{verbatim}
 }
-The command is in the \texttt{code/} folder of the companion repository, and part (x) of \texttt{ch05\_monitoring.do} prints the Qualtrics sequence as well.
+The command is in the \texttt{code/} folder of the companion repository, and part (j) of \texttt{ch05\_monitoring.do} prints the Qualtrics sequence as well.
 \end{kaobox}
 \end{figure}
 

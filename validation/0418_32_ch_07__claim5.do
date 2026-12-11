@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0418: 32_ch_07__claim5
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 199 (Chapter 8)
-* Claim: exercise 2, second half: new seed in part (a), freeze set to 0, the
+* Claim: exercise 2, second half: new seed in part (c), freeze set to 0, the
 * file runs to the end and reports new estimates against the same truth
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

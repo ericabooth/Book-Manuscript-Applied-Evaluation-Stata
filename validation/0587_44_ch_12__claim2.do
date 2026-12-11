@@ -46,6 +46,9 @@ foreach f in raw clean output figures {
 * -- setup for this block
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
+* Globals keep their values for the whole Stata session, so show the
+* folders in use: if one points at an older copy of the project, reset it.
+display as text "ch12_portal.do: folders in use: clean=$clean figures=$figures"
 global portal "`c(pwd)'/site-portal"         // the one folder the client owns
 capture mkdir "$portal"
 global charts "$portal/charts"               // statashiny/googlechart HTML

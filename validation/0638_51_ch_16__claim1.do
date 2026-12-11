@@ -115,7 +115,7 @@ _return restore _vblock
 
 * ==================== Checks on what the text says =================
 confirm file "$figures/ch13_agreement.png"
-* part (e): five notes go into the gate run whose asserts print AIGATE_LIMIT_TESTS_PASSED
+* part (a): five notes go into the gate run whose asserts print AIGATE_LIMIT_TESTS_PASSED
 mata: L = strtrim(cat("ch13_validation.do"))
 mata: e = select(1::rows(L), L :== "ai_privacy_gate notes, genflag(pattern_hit) noreport"); e = e[rows(e)]
 mata: s = select(1::rows(L), L :== "input str244 notes"); s = select(s, s :< e); s = s[rows(s)]
