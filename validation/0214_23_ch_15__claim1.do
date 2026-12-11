@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0214: 23_ch_15__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 432 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 433 (Chapter 5)
 * Claim: text: run codebook wage hh_income to learn the file's convention
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

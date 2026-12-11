@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0245: 23_ch_25__after_three_wave
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 637 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 638 (Chapter 5)
 * Variant: text: the codebook gets its own name, so it does not replace the
 * three-wave workbook of the figure (its Changes sheet keeps six rows)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -39,7 +39,7 @@ ssc install surveymap, replace
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_24 (23_ch05.tex:611)
+* -- earlier block 23_ch_24 (23_ch05.tex:612)
 do "$BOOKROOT/code/ch05_demo_inputs.do"
 local w "staff_survey_w1.dta staff_survey_w2.dta staff_survey_w3.dta"
 datadictionary, files("`w'") wavenames("2019 2021 2023")      ///

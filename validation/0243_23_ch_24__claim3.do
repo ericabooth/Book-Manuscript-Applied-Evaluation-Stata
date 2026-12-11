@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0243: 23_ch_24__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 611 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 612 (Chapter 5)
 * Claim: text: the three demo waves come from the package's own test battery
 * (read from GitHub when the script runs), and ch05_demo_inputs.do writes them
 * Run with _runall.do or run_all.sh, which start this file in a new empty

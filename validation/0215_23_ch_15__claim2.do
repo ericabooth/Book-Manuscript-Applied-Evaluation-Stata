@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0215: 23_ch_15__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 432 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 433 (Chapter 5)
 * Claim: text: ch05_surveymap.do runs the whole section and builds the band
 * and flow figures
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0233: 23_ch_22__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 582 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 583 (Chapter 5)
 * Claim: text: ch05_demo_inputs.do repeats the package test file's data step
 * (same two workbooks)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

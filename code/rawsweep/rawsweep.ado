@@ -1,4 +1,4 @@
-*! version 1.0.1  Eric A. Booth  10dec2026
+*! version 1.0.2  Eric A. Booth  11dec2026
 *! rawsweep: manifest of an intake folder, with a PII flag per file
 program define rawsweep, rclass
     version 16.0
@@ -71,8 +71,10 @@ program define rawsweep, rclass
     if "`pii'" != "" {
         di as txt "  files with likely PII in the first `sample' rows: " ///
             as res `totflag'
-        if `totflag' > 0 di as txt "  route those through the privacy gate" ///
-            " before anything else touches them."
+        if `totflag' > 0 {
+            di as txt "  route those through the privacy gate"
+            di as txt "  before anything else touches them."
+        }
     }
 
     if `"`saving'"' != "" {

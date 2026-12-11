@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0241: 23_ch_24__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 611 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 612 (Chapter 5)
 * Claim: text: on a stitched panel, wave(wave) still writes a per-wave row
 * with per-wave missingness, a variable absent from a wave reads as 100
 * percent missing, and changed is left blank

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0220: 23_ch_17__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 465 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 466 (Chapter 5)
 * Claim: text: surveymap demo, a 600-person survey with a working skip pattern
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

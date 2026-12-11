@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0252: 23_ch_27__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 696 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 697 (Chapter 5)
 * Claim: text: validemail installs from SSC (ssc install validemail); describe
 * checks it is there without installing
 * Run with _runall.do or run_all.sh, which start this file in a new empty

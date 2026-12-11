@@ -1,4 +1,4 @@
-*! version 1.0.1  Eric A. Booth  10dec2026
+*! version 1.0.2  Eric A. Booth  11dec2026
 *! loebias: level-of-effort sensitivity: does the estimate stabilize as later attempts arrive?
 program define loebias, rclass
     version 16.0
@@ -61,7 +61,8 @@ program define loebias, rclass
         }
         else {
             di as txt "the estimate is still drifting as reluctant respondents arrive:"
-            di as txt "treat the final number as provisional and pair this with a frame comparison."
+            di as txt "treat the final number as provisional and pair it with"
+            di as txt "a frame comparison."
         }
         di as txt "assumes late responders resemble nonresponders, which holds better"
         di as txt "for reluctance than unreachability."

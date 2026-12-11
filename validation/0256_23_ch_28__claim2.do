@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0256: 23_ch_28__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 712 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 713 (Chapter 5)
 * Claim: text: for Qualtrics surveypull prints the three calls (request, poll,
 * download) and says so; the export ends in a zip file
 * Run with _runall.do or run_all.sh, which start this file in a new empty

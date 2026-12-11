@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  29jul2026}{...}
+{* *! version 1.0.2  11dec2026}{...}
 {title:Title}
 
 {p2colset 5 16 18 2}{...}

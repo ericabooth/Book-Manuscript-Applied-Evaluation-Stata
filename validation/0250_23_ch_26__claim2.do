@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0250: 23_ch_26__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 649 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 650 (Chapter 5)
 * Claim: text: a column the collaborator renamed or dropped is skipped instead
 * of being matched to the wrong variable (run with varabbrev on, Stata's
 * default)
@@ -40,7 +40,7 @@ ssc install surveymap, replace
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_25 (23_ch05.tex:637)
+* -- earlier block 23_ch_25 (23_ch05.tex:638)
 do "$BOOKROOT/code/ch05_demo_inputs.do"
 use staff, clear
 datadictionary, excel(staff_extract_codebook) ///

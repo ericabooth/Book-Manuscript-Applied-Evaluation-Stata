@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0221: 23_ch_17__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 465 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 466 (Chapter 5)
 * Claim: text: the command supports pweights and then reports weighted counts
 * beside the unweighted ones
 * Run with _runall.do or run_all.sh, which start this file in a new empty

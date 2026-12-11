@@ -401,7 +401,7 @@ In the example above, weights move respondent shares toward the frame shares for
 \begin{kaobox}[frametitle=Package Integration: \texttt{loebias}]
 \textbf{Integrated command:} \texttt{loebias}\index{loebias@\texttt{loebias}} adds contact-attempt levels in turn to a cumulative estimate and reports whether the series is stable. Respondents who needed the most calls are the closest available stand-ins for the people who never answered. The command requires a recorded attempts variable with at least three levels, because the order of arrival does not measure effort. The example uses 900 simulated responses in which hard-to-reach respondents differ (part (l) of \texttt{ch05\_monitoring.do}):
 \par
-{\codesmall
+{\footnotesize
 \begin{verbatim}
 . loebias engaged, attempts(attempts)
 
@@ -415,7 +415,8 @@ Level-of-effort check: cumulative estimate of engaged by attempts
 ----------------------------------------------
 last-step change:  -3.63 pp (still moving at threshold .5)
 the estimate is still drifting as reluctant respondents arrive:
-treat the final number as provisional and pair this with a frame comparison.
+treat the final number as provisional and pair it with
+a frame comparison.
 assumes late responders resemble nonresponders, which holds better
 for reluctance than unreachability.
 \end{verbatim}

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0223: 23_ch_17__claim5
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 465 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 466 (Chapter 5)
 * Claim: text: a refusal stored as 98 or 99 looks like an answer and inflates
 * response rates unless named
 * Run with _runall.do or run_all.sh, which start this file in a new empty
