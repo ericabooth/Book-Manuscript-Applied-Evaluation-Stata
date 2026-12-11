@@ -74,7 +74,11 @@ surveymap band, saving("ch05_surveymap_band.png") replace
 preserve
     keep consent employed wage hh_income
     quietly surveymap, branch(employed) out("short_journal.tsv") replace
-    surveymap draw, export(png) saving("ch05_surveymap_flow") replace
+    * width(3000) gives a print-resolution PNG; surveymap before 0.8.7 has
+    * no width() and draws at its fixed 2000 px, so fall back to that.
+    capture surveymap draw, export(png) saving("ch05_surveymap_flow") replace ///
+        width(3000)
+    if _rc surveymap draw, export(png) saving("ch05_surveymap_flow") replace
 restore
 
 * the browser page keeps every item and every number on hover
