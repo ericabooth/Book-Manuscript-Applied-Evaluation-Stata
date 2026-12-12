@@ -1,7 +1,7 @@
 # rateshrink
 
 Empirical-Bayes shrinkage for noisy small-denominator rates in Stata.
-Current version: 0.1.3.
+Current version: 0.2.0.
 
 Rates computed on tiny denominators are wild by construction. A single
 failure at a five-person clinic can drop it to the bottom of a ranking that
@@ -22,7 +22,12 @@ exact precision-weighted blend of the unit's raw rate and the grand mean),
 and `ci(#)` adds equal-tailed posterior interval variables. With
 `type(ebbeta)`, `rel(newvar)` also generates each unit's Beta-binomial
 reliability, n/(n + alpha + beta), which is the weight the posterior mean
-places on the unit's own data. After running, the command prints the estimated
+places on the unit's own data. Three more `type(ebbeta)` options follow
+the published methods paper (Field et al. 2026, below): `adams(newvar)`
+writes the Adams (2009) signal-to-noise reliability for comparison,
+`threshold(#)` with `pbelow(newvar)` writes each unit's posterior
+probability that its true rate is below a benchmark, and `minrel(#)`
+reports the caseload a unit needs to reach a target reliability. After running, the command prints the estimated
 prior and a one-line summary of the largest move and which unit moved
 most.
 
@@ -80,6 +85,10 @@ rateshrink, success(events) denominator(pyears) generate(rshrunk) type(ebgamma)
 | `r(mean)`      | prior mean (the shrinkage target)              |
 | `r(maxmove)`   | max \|raw - shrunken\| across units            |
 | `r(meanrel)`   | mean Beta-binomial reliability (with `rel()`)  |
+| `r(meanadams)` | mean Adams (2009) reliability (with `adams()`) |
+| `r(threshold)` | the `threshold()` rate (with `pbelow()`)       |
+| `r(minrel)`    | target reliability (with `minrel()`)           |
+| `r(minn)`      | caseload that reaches `r(minrel)`              |
 | `r(type)`      | shrinkage model used (`ebbeta` or `ebgamma`)   |
 | `r(maxunit)`   | label of the unit that moved most              |
 | `r(generate)`  | name of the generated variable                 |
@@ -90,8 +99,9 @@ The prior is estimated from the same data being shrunk, so with very few
 units (under about 10) the prior itself is noisy. Weights and
 covariate-adjusted (regression-based) shrinkage are not supported in this
 version; for known structure, shrink within groups using `if`, or fit a
-multilevel model. `rel()` is defined for the Beta-binomial model only;
-combining it with `type(ebgamma)` exits with error 198.
+multilevel model. `rel()`, `adams()`, `threshold()` with `pbelow()`, and
+`minrel()` are defined for the Beta-binomial model only; combining any of
+them with `type(ebgamma)` exits with error 198.
 
 ## Testing
 
@@ -113,6 +123,15 @@ tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink
 
 ## Changelog
 
+- 0.2.0 (2026-12-11): three new options from the published methods paper,
+  so the middle digit of the version moves.
+  `adams(newvar)` writes the Adams (2009) signal-to-noise reliability, so
+  you can see where it departs from `rel()` (small units, and rates near 0
+  or 1). `threshold(#)` with `pbelow(newvar)` writes each unit's posterior
+  probability that its true rate is below `#`. `minrel(#)` reports the
+  caseload at which reliability reaches `#`, in `r(minn)`. Results of
+  earlier options are unchanged. Test 13 checks the three options against
+  their formulas and tests each new input check.
 - 0.1.3 (2026-12-09): `rel()` may not reuse the `generate()` name or its
   `_lb` and `_ub` names; before, the command stopped partway and left the
   `generate()` variable behind. Results are unchanged. The test battery
@@ -134,16 +153,18 @@ tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink
 
 ## References
 
-Field, S., Dong, F., Booth, E., Hastings, P., and Malone, P. (2026,
-pre-print under review). "Rethinking 'Signal-To-Noise': A Coherent
-Beta-Binomial Reliability Formulation for Assessing Quality Measures."
-Far Harbor, LLC. Replication materials:
+Field, S., Malone, P., Dong, F., Booth, E., and Hastings, P. (2026).
+"Rethinking 'signal-to-noise': a coherent beta-binomial reliability
+formulation for assessing quality measures." *Health Services and Outcomes
+Research Methodology*. <https://doi.org/10.1007/s10742-026-00403-x>.
+Replication materials:
 <https://github.com/ericabooth/BetaBinomialPaperMaterials>. The paper
 shows that its CTT-coherent reliability statistic for a unit with
 denominator n equals the empirical-Bayes shrinkage factor
 n/(n + alpha + beta) under the Beta-binomial model (the quantity
 `rel()` reports), and argues it is a more stable alternative to the
-Adams (2009) signal-to-noise approach used in provider profiling.
+Adams (2009) signal-to-noise approach used in provider profiling
+(`adams()` computes the Adams version for comparison).
 
 ## License
 

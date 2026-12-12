@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.3  2026-12-09}{...}
+{* *! version 0.2.0  2026-12-11}{...}
 {viewerjumpto "Syntax" "rateshrink##syntax"}{...}
 {viewerjumpto "Description" "rateshrink##description"}{...}
 {viewerjumpto "Options" "rateshrink##options"}{...}
@@ -35,6 +35,10 @@
 {synopt :{opt ci(#)}}also generate {it:newvar}{cmd:_lb} and {it:newvar}{cmd:_ub}, the {it:#}% equal-tailed posterior interval{p_end}
 {synopt :{opth id(varname)}}unit identifier used to label the most-moved unit in the summary line{p_end}
 {synopt :{opth rel(newvar)}}also generate each unit's Beta-binomial reliability, {it:n}/({it:n} + alpha + beta); {cmd:type(ebbeta)} only{p_end}
+{synopt :{opth adams(newvar)}}also generate the Adams (2009) signal-to-noise reliability, for comparison; {cmd:type(ebbeta)} only{p_end}
+{synopt :{opt thr:eshold(#)}}a rate between 0 and 1; use with {cmd:pbelow()}{p_end}
+{synopt :{opth pbel:ow(newvar)}}also generate each unit's posterior probability that its true rate is below {cmd:threshold()}; {cmd:type(ebbeta)} only{p_end}
+{synopt :{opt minr:el(#)}}report the caseload a unit needs to reach reliability {it:#}; {cmd:type(ebbeta)} only{p_end}
 {synoptline}
 
 
@@ -111,6 +115,34 @@ Beta-binomial model.  The name must differ from {cmd:generate()} and,
 with {cmd:ci()}, from its {cmd:_lb} and {cmd:_ub} names.  The mean
 reliability is stored in {cmd:r(meanrel)}.{p_end}
 
+{phang}{opth adams(newvar)} generates the reliability of Adams (2009),
+var(p)/(var(p) + p-hat(1 − p-hat)/n), where var(p) =
+alpha·beta/((alpha + beta)^2(alpha + beta + 1)) is the variance of the
+fitted prior and p-hat is the unit's own raw rate.  It is provided so you
+can compare the two statistics on your data, as Field et al. (2026) do.
+Because its error term uses the unit's own rate, a unit with a raw rate of
+0 or 1 gets an Adams reliability of 1 at any caseload, and units with rates
+far from the middle get higher values than their caseload supports.  The
+mean is stored in {cmd:r(meanadams)}.{p_end}
+
+{phang}{opt threshold(#)} and {opth pbelow(newvar)} go together.
+{cmd:pbelow()} generates, for each unit, the posterior probability that its
+true rate is below the rate {it:#} set in {cmd:threshold()}, computed from
+the unit's posterior Beta(y + alpha, n − y + beta) with {helpb ibeta()}.
+Use it to ask whether a site is truly below a benchmark, for example
+{cmd:threshold(0.2)}, instead of comparing a noisy raw rate with the
+benchmark.  The threshold is stored in {cmd:r(threshold)}.{p_end}
+
+{phang}{opt minrel(#)} reports the smallest whole caseload {it:n} at which
+the reliability {it:n}/({it:n} + alpha + beta) reaches {it:#}, that is,
+{it:n} ≥ M·{it:#}/(1 − {it:#}) with M = alpha + beta.  A reliability of 0.5
+needs a caseload equal to the prior sample size M.  Use it to set a minimum
+caseload for reporting.  The target and the caseload are stored in
+{cmd:r(minrel)} and {cmd:r(minn)}.{p_end}
+
+{phang}The names in {cmd:generate()}, {cmd:rel()}, {cmd:adams()},
+{cmd:pbelow()}, and the {cmd:_lb} and {cmd:_ub} bounds must all differ.{p_end}
+
 
 {marker methods}{...}
 {title:Methods}
@@ -149,10 +181,14 @@ CTT-coherent reliability statistic for that unit, so the shrinkage factor
 {cmd:rateshrink} applies and the reliability {cmd:rel()} reports are one
 and the same quantity.  This identity, and the case for it as a more stable
 alternative to the Adams (2009) signal-to-noise approach used in provider
-profiling, is developed in Field, S., Dong, F., Booth, E., Hastings, P.,
-and Malone, P. (2026, pre-print under review), "Rethinking
-'Signal-To-Noise': A Coherent Beta-Binomial Reliability Formulation for
-Assessing Quality Measures," Far Harbor, LLC.  Replication materials:
+profiling, is developed in Field, S., Malone, P., Dong, F., Booth, E., and
+Hastings, P. (2026), "Rethinking 'signal-to-noise': a coherent
+beta-binomial reliability formulation for assessing quality measures,"
+{it:Health Services and Outcomes Research Methodology},
+{browse "https://doi.org/10.1007/s10742-026-00403-x"}.  Their result: the
+reliability depends only on the caseload, so a minimum caseload is a sound
+reporting rule, while the Adams reliability ({cmd:adams()}) diverges from it
+for small units and for rates near 0 or 1.  Replication materials:
 {browse "https://github.com/ericabooth/BetaBinomialPaperMaterials"}.
 
 
@@ -167,6 +203,10 @@ Assessing Quality Measures," Far Harbor, LLC.  Replication materials:
 {synopt :{cmd:r(mean)}}prior mean (the shrinkage target){p_end}
 {synopt :{cmd:r(maxmove)}}max |raw − shrunken| across units{p_end}
 {synopt :{cmd:r(meanrel)}}mean Beta-binomial reliability (only with {cmd:rel()}){p_end}
+{synopt :{cmd:r(meanadams)}}mean Adams (2009) reliability (only with {cmd:adams()}){p_end}
+{synopt :{cmd:r(threshold)}}the {cmd:threshold()} rate (only with {cmd:pbelow()}){p_end}
+{synopt :{cmd:r(minrel)}}target reliability (only with {cmd:minrel()}){p_end}
+{synopt :{cmd:r(minn)}}caseload that reaches {cmd:r(minrel)} (only with {cmd:minrel()}){p_end}
 {synopt :{cmd:r(type)}}shrinkage model used: {cmd:ebbeta} or {cmd:ebgamma}{p_end}
 {synopt :{cmd:r(maxunit)}}label of the unit that moved most{p_end}
 {synopt :{cmd:r(generate)}}name of the generated variable{p_end}
@@ -197,6 +237,13 @@ near 0.20{p_end}
 
 {phang2}{cmd:. rateshrink, success(y) denominator(n) generate(pshrunk3) rel(reliab)}{p_end}
 {phang2}{cmd:. display r(meanrel)}{p_end}
+
+{pstd}Compare with the Adams (2009) reliability, ask how likely each site
+is to be truly below 0.15, and find the caseload for reliability 0.7{p_end}
+
+{phang2}{cmd:. rateshrink, success(y) denominator(n) generate(pshrunk4) rel(rel4) adams(adams4) threshold(0.15) pbelow(pbelow4) minrel(0.7)}{p_end}
+{phang2}{cmd:. display r(minn)}{p_end}
+{phang2}{cmd:. list site n y rel4 adams4 pbelow4 if adams4 > rel4 + 0.2}{p_end}
 
 {pstd}Plot raw versus shrunken; points off the 45-degree line are the
 small denominators being pulled toward the mean{p_end}

@@ -4,7 +4,8 @@
 * (a) reliability of a simulated 6-item engagement scale
 * (b) design weights: NHANES II high blood pressure, weighted vs unweighted
 * (c) empirical-Bayes shrinkage of 50 simulated site rates, by hand and with
-*     rateshrink (figure ch07_shrink.png)
+*     rateshrink (figure ch07_shrink.png), then reliability versus the Adams
+*     statistic, a caseload floor, and P(rate < benchmark) for 99 counties
 * (d) power for a two-arm design, read at the budget line (ch07_power.png)
 * (e) split-conformal prediction intervals on nlsw88, by hand and with
 *     conformalpred (ch07_conformal.png)
@@ -133,6 +134,53 @@ assert abs(r(beta) - 89.1) < 0.05
 assert abs(r(meanrel) - 0.48) < 0.005
 * Exercise 6: each site's reliability is n/(n + alpha + beta)
 assert abs(reliab - n/(n + r(alpha) + r(beta))) < 1e-6
+
+* reliability versus the Adams (2009) statistic on a low-rate measure,
+* the caseload for a 0.5 floor, and P(true rate < 0.05) per county
+* simulated: 99 counties, a low-rate quality measure
+clear
+set seed 20261205
+set obs 99
+gen county = _n
+gen n = 15 + int(1200*runiform()^3)
+gen y = rbinomial(n, rbeta(6, 74))
+rateshrink, success(y) denominator(n) generate(pshrunk) ///
+    rel(rel) adams(adams) minrel(0.5)                   ///
+    threshold(0.05) pbelow(pbelow)
+* the chapter prints M = 120.6 and a minimum caseload of 121
+assert abs(r(alpha) + r(beta) - 120.6) < 0.05
+assert r(minn) == 121
+local minn = r(minn)
+format rel adams pbelow %5.2f
+list county n y rel adams pbelow if adams > rel + 0.3, noobs clean
+* the six rows the chapter prints: counties 5, 6, 45, 75, 83, 90
+count if adams > rel + 0.3
+assert r(N) == 6
+count if adams > rel + 0.3 & inlist(county, 5, 6, 45, 75, 83, 90)
+assert r(N) == 6
+assert n == 15 & y == 0 & adams == 1 & abs(rel - 0.11) < 0.005 ///
+    & abs(pbelow - 0.24) < 0.005 if county == 6
+assert n == 81 & y == 1 & abs(rel - 0.40) < 0.005 ///
+    & abs(adams - 0.79) < 0.005 & abs(pbelow - 0.56) < 0.005 if county == 90
+assert n == 132 & y == 2 & abs(rel - 0.52) < 0.005 ///
+    & abs(adams - 0.83) < 0.005 & abs(pbelow - 0.73) < 0.005 if county == 83
+* 32 counties under the caseload; Adams passes 9 of them, 4 with y = 0
+count if n < `minn'
+assert r(N) == 32
+count if n < `minn' & adams >= 0.5
+assert r(N) == 9
+count if n < `minn' & adams >= 0.5 & y == 0
+assert r(N) == 4
+* 28 raw rates under 0.05; 3 counties with P(true < 0.05) >= 0.9, each
+* with a raw rate under 0.05 and at least 286 cases
+count if y/n < 0.05
+assert r(N) == 28
+count if pbelow >= 0.9
+assert r(N) == 3
+count if pbelow >= 0.9 & y/n >= 0.05
+assert r(N) == 0
+summarize n if pbelow >= 0.9, meanonly
+assert r(min) == 286
 
 *--- (d) Power: two-arm design, read the curve at the budget line -------------*
 * Job-readiness score, control mean 50, sd 10; candidate gains 2, 3, 4 pts.

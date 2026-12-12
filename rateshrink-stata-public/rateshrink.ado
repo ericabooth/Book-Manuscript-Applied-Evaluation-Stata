@@ -1,9 +1,9 @@
-*! version 0.1.3  09dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.2.0  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! rateshrink: empirical-Bayes shrinkage for noisy small-denominator rates
-*! Methods paper: Field, Dong, Booth, Hastings, and Malone (2026),
-*!   "Rethinking 'Signal-To-Noise': A Coherent Beta-Binomial Reliability
-*!   Formulation for Assessing Quality Measures" (pre-print under review),
-*!   Far Harbor, LLC.  https://github.com/ericabooth/BetaBinomialPaperMaterials
+*! Methods paper: Field, Malone, Dong, Booth, and Hastings (2026),
+*!   "Rethinking 'signal-to-noise': a coherent beta-binomial reliability
+*!   formulation for assessing quality measures," Health Services and
+*!   Outcomes Research Methodology, https://doi.org/10.1007/s10742-026-00403-x
 * version 16.0: needs only invibeta()/invgammap() and standard syntax
 * machinery, all available since well before Stata 16.
 * 0.1.2  09nov2026  ci() is parsed as a string, so an explicit ci(0) is
@@ -12,10 +12,18 @@
 *                   names (it used to leave generate() behind on error);
 *                   the test battery checks reference values computed
 *                   outside Stata and tests each input check on its own
+* 0.2.0  11dec2026  new options (a minor release under semantic versioning),
+*                   from the published paper (Field et al. 2026):
+*                   adams() writes the Adams (2009) signal-to-noise
+*                   reliability for comparison; threshold() with pbelow()
+*                   writes each unit's posterior probability of a true rate
+*                   below the threshold; minrel() reports the caseload that
+*                   reaches a target reliability, n >= M*rel/(1 - rel)
 program define rateshrink, rclass
     version 16.0
     syntax [if] [in], Success(varname numeric) Denominator(varname numeric) ///
-        GENerate(name) [TYpe(string) CI(string) ID(varname) REL(name)]
+        GENerate(name) [TYpe(string) CI(string) ID(varname) REL(name) ///
+        ADAMS(name) THReshold(string) PBELow(name) MINRel(string)]
 
     * ---- option checks -------------------------------------------------
     if "`type'" == "" local type "ebbeta"
@@ -34,6 +42,49 @@ program define rateshrink, rclass
             exit 198
         }
         confirm new variable `rel'
+    }
+
+    * ---- options defined only under the Beta-binomial model -------------
+    foreach o in adams pbelow {
+        if "``o''" != "" {
+            if "`type'" == "ebgamma" {
+                display as error "`o'() requires type(ebbeta): it is defined " ///
+                    "under the Beta-binomial model"
+                exit 198
+            }
+            confirm new variable ``o''
+        }
+    }
+    if "`type'" == "ebgamma" & (`"`threshold'"' != "" | `"`minrel'"' != "") {
+        display as error "threshold() and minrel() require type(ebbeta)"
+        exit 198
+    }
+    if ("`pbelow'" != "") != (`"`threshold'"' != "") {
+        display as error "pbelow() and threshold() go together: pbelow(newvar) " ///
+            "names the probability, threshold(#) sets the rate it is below"
+        exit 198
+    }
+    if `"`threshold'"' != "" {
+        capture confirm number `threshold'
+        if _rc | `"`threshold'"' == "." {
+            display as error "threshold() must be a rate strictly between 0 and 1, e.g. threshold(0.2)"
+            exit 198
+        }
+        if `threshold' <= 0 | `threshold' >= 1 {
+            display as error "threshold() must be a rate strictly between 0 and 1, e.g. threshold(0.2)"
+            exit 198
+        }
+    }
+    if `"`minrel'"' != "" {
+        capture confirm number `minrel'
+        if _rc | `"`minrel'"' == "." {
+            display as error "minrel() must be a reliability strictly between 0 and 1, e.g. minrel(0.7)"
+            exit 198
+        }
+        if `minrel' <= 0 | `minrel' >= 1 {
+            display as error "minrel() must be a reliability strictly between 0 and 1, e.g. minrel(0.7)"
+            exit 198
+        }
     }
 
     confirm new variable `generate'
@@ -59,6 +110,14 @@ program define rateshrink, rclass
         confirm new variable `generate'_ub
         local plo = (1 - `ci'/100)/2
         local phi = 1 - `plo'
+    }
+    local newnames `generate' `rel' `adams' `pbelow'
+    if `haveci' local newnames `newnames' `generate'_lb `generate'_ub
+    local dups : list dups newnames
+    if "`dups'" != "" {
+        display as error "generate(), rel(), adams(), pbelow(), and the _lb and _ub " ///
+            "bounds must all name different variables (repeated: `dups')"
+        exit 198
     }
 
     * ---- sample --------------------------------------------------------
@@ -139,6 +198,27 @@ program define rateshrink, rclass
             quietly generate double `rel' = ///
                 `denominator'/(`denominator' + `a' + `b') if `touse'
             label variable `rel' "Beta-binomial reliability n/(n + alpha + beta)"
+        }
+        if "`adams'" != "" {
+            * Adams (2009) signal-to-noise: between-unit variance of the
+            * prior over itself plus the binomial variance at the unit's
+            * OWN observed rate.  Kept as Adams defines it, for comparison:
+            * a unit with a raw rate of 0 or 1 gets 1.0 at any caseload,
+            * the incoherence Field et al. (2026) document.
+            local vtrue = `a'*`b'/((`a' + `b')^2*(`a' + `b' + 1))
+            quietly generate double `adams' = `vtrue'/(`vtrue' + ///
+                `praw'*(1 - `praw')/`denominator') if `touse'
+            label variable `adams' "Adams (2009) signal-to-noise reliability"
+        }
+        if "`pbelow'" != "" {
+            * Posterior Beta(y + a, n - y + b): P(true rate < threshold)
+            quietly generate double `pbelow' = ibeta(`success' + `a', ///
+                `denominator' - `success' + `b', `threshold') if `touse'
+            label variable `pbelow' "EB posterior P(true rate < `threshold')"
+        }
+        if `"`minrel'"' != "" {
+            * reliability n/(n + M) reaches minrel when n >= M*minrel/(1 - minrel)
+            local minn = ceil(`priorn'*`minrel'/(1 - `minrel') - 1e-9)
         }
         local priordesc "Beta(alpha, beta); prior sample size = alpha + beta"
     }
@@ -230,6 +310,21 @@ program define rateshrink, rclass
         display as text "  Beta-binomial reliability in " as result "`rel'" ///
             as text " (mean = " as result %7.4f `meanrel' as text ")"
     }
+    if "`adams'" != "" {
+        tempname meanadams
+        quietly summarize `adams' if `touse', meanonly
+        scalar `meanadams' = r(mean)
+        display as text "  Adams (2009) reliability in " as result "`adams'" ///
+            as text " (mean = " as result %7.4f `meanadams' as text ")"
+    }
+    if "`pbelow'" != "" {
+        display as text "  posterior P(true rate < " as result "`threshold'" ///
+            as text ") in " as result "`pbelow'"
+    }
+    if `"`minrel'"' != "" {
+        display as text "  caseload for reliability >= " as result "`minrel'" ///
+            as text ": n >= " as result `minn'
+    }
     display as text "  largest move: " as result "`unitlab'" ///
         as text ", raw " as result %7.4f `rawmost' ///
         as text " -> shrunken " as result %7.4f `shrunkmost' ///
@@ -242,6 +337,12 @@ program define rateshrink, rclass
     return scalar mean    = `priormean'
     return scalar maxmove = `mm'
     if "`rel'" != "" return scalar meanrel = `meanrel'
+    if "`adams'" != "" return scalar meanadams = `meanadams'
+    if `"`threshold'"' != "" return scalar threshold = `threshold'
+    if `"`minrel'"' != "" {
+        return scalar minrel = `minrel'
+        return scalar minn   = `minn'
+    }
     return local  type      "`type'"
     return local  maxunit   "`unitlab'"
     return local  generate  "`generate'"

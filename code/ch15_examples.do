@@ -165,7 +165,7 @@ capture noisily {
 
     *--- (5) tripcheck: do the rateshrink tests catch planted faults? ---------
     local gh "https://raw.githubusercontent.com/ericabooth"
-    local rs "`gh'/rateshrink-stata-public/main"
+    local rs "`gh'/rateshrink-stata-public/v0.1.3"
     foreach f in rateshrink.ado test_rateshrink.do ///
         rateshrink_faults.txt {
         copy "`rs'/`f'" `f', replace

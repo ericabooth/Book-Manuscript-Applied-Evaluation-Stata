@@ -2,7 +2,8 @@
 * one at a time. Each is a mistake a careful reviewer could miss. Run:
 *   tripcheck code using rateshrink.ado, tests(test_rateshrink.do) ///
 *       faults(rateshrink_faults.txt)
-* test_rateshrink.do 0.1.2 caught faults 2 and 4; 0.1.3 catches all five.
+* test_rateshrink.do 0.1.2 caught faults 2 and 4; 0.1.3 catches the first
+* five; 0.2.0 adds faults 6 to 8 for the new options and catches all eight.
 
 fault  sampling variance loses n
 change `pbar'*(1 - `pbar')/`denominator' if
@@ -23,3 +24,15 @@ to     `denominator' - `success' + `b', `plo')
 fault  zero denominator accepted
 change `denominator' > 0 if
 to     `denominator' >= 0 if
+
+fault  Adams error term uses the grand mean
+change `praw'*(1 - `praw')/`denominator') if
+to     `priormean'*(1 - `priormean')/`denominator') if
+
+fault  pbelow uses the prior instead of the posterior
+change ibeta(`success' + `a', ///
+to     ibeta(`a', ///
+
+fault  minimum caseload rounds down
+change ceil(`priorn'*`minrel'/(1 - `minrel') - 1e-9)
+to     floor(`priorn'*`minrel'/(1 - `minrel'))

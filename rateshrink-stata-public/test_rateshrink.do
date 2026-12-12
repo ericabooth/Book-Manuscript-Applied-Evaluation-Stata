@@ -477,6 +477,92 @@ rateshrink, success(y) denominator(expos) generate(w12) ci(95) rel(r12)
 confirm variable w12 w12_lb w12_ub r12, exact
 
 * --------------------------------------------------------------------------
+* Test 13 (0.2.0): options from the published paper: adams(), threshold()
+* with pbelow(), minrel()
+* --------------------------------------------------------------------------
+display as text "Test 13: adams(), threshold() with pbelow(), minrel()"
+* 60 sites with true rates near 0.10 and caseloads 7 to about 400; site 1
+* has 0 successes in 7 cases, the small zero-rate unit of the paper
+clear
+set seed 20261211
+set obs 60
+gen long n = 7 + int(393*runiform()^2)
+gen long y = rbinomial(n, rbeta(8, 72))
+replace n = 7 in 1
+replace y = 0 in 1
+rateshrink, success(y) denominator(n) generate(e13) rel(r13) adams(a13) ///
+    threshold(0.05) pbelow(p13) minrel(0.7)
+local a = r(alpha)
+local b = r(beta)
+local M = `a' + `b'
+* adams() is the Adams (2009) formula, rebuilt here from the returned prior
+gen double vt13 = `a'*`b'/((`a' + `b')^2*(`a' + `b' + 1))
+gen double chk13 = vt13/(vt13 + (y/n)*(1 - y/n)/n)
+assert reldif(a13, chk13) < 1e-12
+* the paper's point: a raw rate of 0 or 1 gets Adams reliability 1 at any n,
+* while rel() stays n/(n + M), far below 1 for a 7-case unit
+assert `M' > 7
+assert a13 == 1 if y == 0 | y == n
+assert r13[1] < 0.5 & reldif(r13[1], 7/(7 + `M')) < 1e-12
+
+quietly summarize a13, meanonly
+assert reldif(r(mean), 0) != 0
+* pbelow() is the posterior Beta(y + a, n - y + b) cdf at the threshold
+gen double chkp13 = ibeta(y + `a', n - y + `b', 0.05)
+assert reldif(p13, chkp13) < 1e-12
+* ...which is one half at each unit's own posterior median
+rateshrink, success(y) denominator(n) generate(m13) threshold(0.05) pbelow(q13)
+assert reldif(q13, p13) < 1e-12
+forvalues i = 1/`=_N' {
+    local med = invibeta(y[`i'] + `a', n[`i'] - y[`i'] + `b', 0.5)
+    assert reldif(ibeta(y[`i'] + `a', n[`i'] - y[`i'] + `b', `med'), 0.5) < 1e-9
+}
+* a higher threshold can only raise the probability of being below it
+rateshrink, success(y) denominator(n) generate(h13) threshold(0.10) pbelow(ph13)
+assert ph13 >= p13
+* minrel(): the reported caseload is the first whole n that reaches the target
+rateshrink, success(y) denominator(n) generate(k13) minrel(0.7)
+local minn = r(minn)
+assert r(minrel) == 0.7
+assert `minn'/(`minn' + `M') >= 0.7
+assert (`minn' - 1)/(`minn' - 1 + `M') < 0.7
+* reliability 0.5 needs exactly the prior sample size, rounded up
+rateshrink, success(y) denominator(n) generate(k13b) minrel(0.5)
+assert r(minn) == ceil(`M' - 1e-9)
+* input checks, one at a time; nothing is created when a check fails
+capture noisily rateshrink, success(y) denominator(n) generate(x13) pbelow(z13)
+assert _rc == 198
+capture noisily rateshrink, success(y) denominator(n) generate(x13) threshold(0.2)
+assert _rc == 198
+foreach t in 0 1 1.5 -0.1 abc . {
+    capture noisily rateshrink, success(y) denominator(n) generate(x13) ///
+        threshold(`t') pbelow(z13)
+    assert _rc == 198
+}
+foreach t in 0 1 2 abc . {
+    capture noisily rateshrink, success(y) denominator(n) generate(x13) minrel(`t')
+    assert _rc == 198
+}
+capture noisily rateshrink, success(y) denominator(n) generate(x13) adams(x13)
+assert _rc == 198
+capture noisily rateshrink, success(y) denominator(n) generate(x13) rel(z13) adams(z13)
+assert _rc == 198
+capture noisily rateshrink, success(y) denominator(n) generate(x13) ci(95) ///
+    threshold(0.2) pbelow(x13_ub)
+assert _rc == 198
+capture noisily rateshrink, success(y) denominator(n) generate(x13) adams(a13)
+assert _rc == 110
+foreach o in "adams(z13)" "threshold(0.2) pbelow(z13)" "minrel(0.7)" {
+    capture noisily rateshrink, success(y) denominator(n) generate(x13) ///
+        type(ebgamma) `o'
+    assert _rc == 198
+}
+capture confirm variable x13, exact
+assert _rc != 0
+capture confirm variable z13, exact
+assert _rc != 0
+
+* --------------------------------------------------------------------------
 * Done
 * --------------------------------------------------------------------------
 display as text "{hline 70}"

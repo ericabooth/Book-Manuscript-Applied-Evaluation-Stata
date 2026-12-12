@@ -2165,13 +2165,19 @@
       \field{title}{Information Dashboard Design: Displaying Data for At-a-Glance Monitoring}
       \field{year}{2013}
     \endentry
-    \entry{field2026betabin}{unpublished}{}
+    \entry{field2026betabin}{article}{}
       \name{author}{5}{}{%
         {{un=0,uniquepart=base,hash=7472d95db499b10f2477746071c2e656}{%
            family={Field},
            familyi={F\bibinitperiod},
            given={Samuel},
            giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=368571b15e4a1315bb7c43feb8107401}{%
+           family={Malone},
+           familyi={M\bibinitperiod},
+           given={Patrick},
+           giveni={P\bibinitperiod},
            givenun=0}}%
         {{un=0,uniquepart=base,hash=1e885145671452a050ebb25b8f2e6786}{%
            family={Dong},
@@ -2191,12 +2197,6 @@
            given={Philip},
            giveni={P\bibinitperiod},
            givenun=0}}%
-        {{un=0,uniquepart=base,hash=368571b15e4a1315bb7c43feb8107401}{%
-           family={Malone},
-           familyi={M\bibinitperiod},
-           given={Patrick},
-           giveni={P\bibinitperiod},
-           givenun=0}}%
       }
       \strng{namehash}{9ea7e2b87ba7db1b290b2df36809fb3a}
       \strng{fullhash}{d480c087a051d373e682b7f47f28ee6c}
@@ -2210,14 +2210,11 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{note}{Pre-print under review, Far Harbor LLC; replication materials at \url{https://github.com/ericabooth/BetaBinomialPaperMaterials}}
+      \field{journaltitle}{Health Services and Outcomes Research Methodology}
       \field{title}{Rethinking \enquote{Signal-to-Noise}: A Coherent Beta-Binomial Reliability Formulation for Assessing Quality Measures}
       \field{year}{2026}
-      \verb{urlraw}
-      \verb https://github.com/ericabooth/BetaBinomialPaperMaterials
-      \endverb
-      \verb{url}
-      \verb https://github.com/ericabooth/BetaBinomialPaperMaterials
+      \verb{doi}
+      \verb 10.1007/s10742-026-00403-x
       \endverb
     \endentry
     \entry{fitzgerald1998attrition}{article}{}
