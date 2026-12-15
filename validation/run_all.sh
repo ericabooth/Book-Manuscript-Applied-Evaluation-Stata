@@ -18,6 +18,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export BOOKROOT="$(cd "$HERE/.." && pwd)"
 export STATA="${STATA:-stata-mp}"
+REALHOME="$HOME"                  # before any script gets its own empty HOME
 export PYTHONDONTWRITEBYTECODE=1  # with -B below, keeps this folder free of __pycache__
 FIRST="${1:-0000}"
 LAST="${2:-9999}"
@@ -46,6 +47,10 @@ for f in "$HERE"/[0-9][0-9][0-9][0-9]_*; do
     d="$(mktemp -d "$TMPROOT/bookval.XXXXXX")"
     cp "$f" "$d/"
     : > "$d/profile.do"     # an empty profile, so no personal settings load
+    # each script gets an empty HOME, which would hide Python packages installed
+    # with pip install --user; link the user's package folders back in
+    [ -d "$REALHOME/Library/Python" ] && mkdir -p "$d/Library" && ln -s "$REALHOME/Library/Python" "$d/Library/Python"
+    [ -d "$REALHOME/.local/lib" ] && mkdir -p "$d/.local" && ln -s "$REALHOME/.local/lib" "$d/.local/lib"
     : > "$d/sysprofile.do"
     # its expected output and any earlier blocks it reads (NNNN_<id>.*.txt)
     for c in "$HERE/$stem".*.txt; do [ -f "$c" ] && cp "$c" "$d/"; done

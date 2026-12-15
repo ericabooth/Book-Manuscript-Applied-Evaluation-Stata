@@ -125,6 +125,7 @@ local nnot 0
 local fails
 local mock 0
 local env `"BOOKROOT="`bookroot'" STATA="`stata'" PYTHONDONTWRITEBYTECODE=1"'
+local realhome : env HOME
 foreach f of local todo {
     local stem = substr("`f'", 1, strrpos("`f'", ".") - 1)
     local ext  = substr("`f'", strrpos("`f'", ".") + 1, .)
@@ -166,6 +167,12 @@ foreach f of local todo {
         else local ran 0
     }
     else {
+        * each script gets an empty HOME, which would hide Python packages
+        * installed with pip install --user; link the user's package folders in
+        if `fresh' {
+            shell [ -d "`realhome'/Library/Python" ] && mkdir -p "`d'/Library" && ln -s "`realhome'/Library/Python" "`d'/Library/Python"
+            shell [ -d "`realhome'/.local/lib" ] && mkdir -p "`d'/.local" && ln -s "`realhome'/.local/lib" "`d'/.local/lib"
+        }
         if "`ext'" == "do"      shell cd "`d'" && HOME="`d'" `env' "`stata'" -b do "`f'" > /dev/null 2>&1
         else if "`ext'" == "sh" shell cd "`d'" && HOME="`d'" `env' bash "`f'" > "`stem'.log" 2>&1
         else if "`ext'" == "py" shell cd "`d'" && HOME="`d'" `env' python3 -I -B "`f'" > "`stem'.log" 2>&1

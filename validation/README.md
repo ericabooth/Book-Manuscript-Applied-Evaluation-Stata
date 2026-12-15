@@ -37,7 +37,11 @@ block calls `stata-se`, the edition the book assumes, the script puts a
 `stata-se` on `PATH` that starts the Stata given in `STATA`. The Python
 scripts share the helpers in `bookblocks.py`. The R and Python blocks of
 Chapter 15 need R with the `haven` package and a Python 3 with `pandas`, and
-the Chapter 4 `importr` block needs R.
+the Chapter 4 `importr` block needs R. The Chapter 4 streaming sieve needs the
+`ijson` package in the Python that Stata uses (`pip install ijson`). Each script
+runs with an empty home folder, so the runners link the user's Python package
+folders (`~/Library/Python` on macOS, `~/.local/lib` on Linux) into it; packages
+installed with `pip install --user` are then found as they are outside the test.
 
 ## Running them
 

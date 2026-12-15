@@ -2071,9 +2071,58 @@ matched records are written to a \texttt{.dta}. Because the document is never lo
 \label{fig:ch04-viz-sieve}
 \end{figure*}
 
+Most insurers post these files compressed with gzip, and the JSON inside is many times the size of the download. Unpacking a file to disk before reading it would need room for both copies and a full extra pass over the data, so the sieve never unpacks anything. It decompresses each piece of the download in memory as the piece arrives and passes the text straight to the parser, which keeps the records you want and drops the rest, so only the kept records reach your disk.\marginnote{The test for gzip reads the first two bytes, \texttt{1f 8b}, which begin every gzip stream, and ignores the file name. Insurers name gzipped files \texttt{.json} and plain files \texttt{.json.gz} often enough that the extension cannot be trusted.} The box below runs the sieve from Stata on the example file that CMS publishes in the layout every insurer must use. That file is only 7\,KB, so the run takes seconds, and the same lines work on a 100\,GB file because the parser holds one billing code's entry at a time.
+
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
+\begin{kaobox}[frametitle={Worked example: a streaming sieve run from Stata}]
+Save these lines as \texttt{sieve.py} in your working folder. You need Python~3 set up for Stata (Appendix~\ref{app:setup}) and the \texttt{ijson} package (\texttt{pip install ijson}); the other modules come with Python and Stata.
+\par
+% blockid: 22_ch_08a
+{\footnotesize
+\begin{verbatim}
+# sieve.py: stream a rate file and keep only some billing codes
+import gzip, io, sys, urllib.request, ijson
+from sfi import Data
+
+url, keep, rows = sys.argv[1], set(sys.argv[2:]), []
+with urllib.request.urlopen(url) as r:
+    src = io.BufferedReader(r)
+    if src.peek(2)[:2] == b"\x1f\x8b":    # gzip, whatever the name
+        src = gzip.GzipFile(fileobj=src)  # decompress in memory
+    for item in ijson.items(src, "in_network.item", use_float=True):
+        if item["billing_code"] in keep:  # the sieve
+            for nr in item["negotiated_rates"]:
+                for p in nr["negotiated_prices"]:
+                    rows.append([item["billing_code"],
+                        p["negotiated_type"], p["negotiated_rate"]])
+Data.addVarStr("code", 8)
+Data.addVarStr("ntype", 12)
+Data.addVarDouble("rate")
+Data.addObs(len(rows))
+Data.store(["code", "ntype", "rate"], None, rows)
+\end{verbatim}
+}
+Then run the file from Stata with \texttt{python script}, passing the address and the billing codes to keep. A script file ran on Stata~16.1 and 19.5 in our tests, while 16.1 rejected the same loops typed inside a \texttt{python:} block, and a script can also run outside Stata on a schedule, which suits a job that takes hours:
+\par
+% blockid: 22_ch_08b
+{\footnotesize
+\begin{verbatim}
+clear
+local u "https://raw.githubusercontent.com/CMSgov"
+local u "`u'/price-transparency-guide/master/examples"
+local f "in-network-rates-all-negotiated-types-sample.json"
+python script sieve.py, args("`u'/in-network-rates/`f'" 27447 99285)
+list, sepby(code) noobs
+\end{verbatim}
+}
+The list shows four prices: a knee replacement (27447) at a fee-schedule \$8{,}500 and a negotiated \$12{,}000, and a high-severity emergency visit (99285) at 75.5 and a negotiated \$2{,}500. The 75.5 is a percentage of billed charges, so never average \texttt{rate} across values of \texttt{ntype}.
+\end{kaobox}
+\end{figure}
+
 For streams, the recon pass is a timing test. Time the first several thousand records and multiply, because if a filter will run for thirty hours, you want to know before hour one. Print a progress line every million records, with counts of records scanned and records kept, as a running manifest of your stream. If the job stops, these counts let you locate the failure and check your restart point. A count by itself is not a resumable checkpoint. The parser also needs a recoverable position and enough state to resume a valid JSON record\marginnote{The choice between resuming and starting over is the download loop's resumability decision, made before you open the stream.}.
 
-Streaming limits memory use because the parser processes records as they arrive. Unless the server itself supports filtering, you may still transfer the full document across the network, including records that the parser later discards. The price files are only the example. A small shop can handle public files this large by filtering as early as the source allows, not after everything has downloaded. The same approach applies to any stream larger than your hardware. It is the filter-on-import habit we used on the STAAR panel in Chapter~\ref{ch:workshop}, taken as far as it will go.
+Streaming limits memory use because the parser processes records as they arrive. Unless the server itself supports filtering, you may still transfer the full document across the network, including records that the parser later discards.\marginnote{If you must keep the raw download for an audit or a rerun, save it still compressed, in pieces, under a temporary name such as \texttt{rates.json.gz.part}. Check its size against the size the server reported and rename it only when every byte has arrived, so a file under its final name is always complete. When the kept records run to millions, write them to disk in batches instead of holding them in a Python list.} Our price-transparency pipeline handles this limit in two ways. For the largest insurer, whose Texas files run to about 87\,GB a month, it reads each file in one pass as the file downloads and stores only the kept rates. For the other insurers, it keeps each compressed download byte for byte, so the file's hash can be checked against the insurer's and a rerun reads from disk instead of the network. The price files are only the example. A small shop can handle public files this large by filtering as early as the source allows, not after everything has downloaded. The same approach applies to any stream larger than your hardware. It is the filter-on-import habit we used on the STAAR panel in Chapter~\ref{ch:workshop}, taken as far as it will go.
 
 \section{Converting whatever arrives in the shared drive}
 Much of an evaluator's data never comes from a server at all. It arrives as a folder of spreadsheets, CSVs, and stray \texttt{.dta} files that a partner dropped in a shared drive. The \texttt{convertanything}\index{convertanything@\texttt{convertanything}} command goes through every subfolder of such a tree, detects each file's format, imports it (every worksheet of every workbook, if you ask), mirrors the directory structure, and standardizes names, so a chaotic drop becomes a clean set of datasets in one pass.\marginnote{The one format that still fights you is the legacy \texttt{.xls} workbook format of Excel 97 to 2003. Stata's \texttt{import excel} reads it, but an old workbook saved in an extended-ASCII code page can turn accented names into garbled characters. Try the \texttt{locale()} option (it has no effect on Windows) or convert the file to \texttt{.xlsx} first.} This is the accessible principle turned inward, toward the evaluator who has to open every format.
