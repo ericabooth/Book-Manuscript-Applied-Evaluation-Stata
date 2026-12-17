@@ -97,7 +97,8 @@ kap truth model
 * comes from a bootstrap. The random-number state is restored afterward so
 * the blocks below keep the draws printed in the chapter.
 local rngstate = c(rngstate)
-bootstrap r(kappa), reps(2000) seed(20260704): kap truth model
+set seed 20260704
+bootstrap r(kappa), reps(2000): kap truth model
 estat bootstrap, percentile
 matrix P = e(ci_percentile)       // the chapter: 0.75 to 0.89
 assert abs(P[1,1] - .748) < .0005 & abs(P[2,1] - .8907) < .0005

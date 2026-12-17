@@ -125,7 +125,7 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or an ado-file, reruns your checks, and reports which ones they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
     \item \texttt{driftcheck}: saves checked answers or results, with a data signature, as a reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
     \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
-    \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:surveys}, and \ref{ch:sheets}).
+    \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:sheets}, and \ref{ch:portals}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).
     \item \texttt{dashboardbuilder}: self-contained KPI dashboards with tiles, tabs, a benchmark selector, and per-panel CSV/PNG export, all without a CDN (Chapter~\ref{ch:portals}).
     \item \texttt{webdoc2}: Bootstrap-5 dynamic HTML reports over \texttt{webdoc} (Chapter~\ref{ch:portals}).
@@ -199,11 +199,9 @@ For this example, we collect the files, the run command, and the outputs in one 
 tempfile master
 clear
 save "`master'", emptyok
-local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
-    2021 2022 2023 2024 2025
-foreach y of local years {
+foreach y of numlist 2012/2019 2021/2025 {
     import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
-        colrange(4:34) stringcols(_all) case(lower) clear
+        colrange(4:34) stringcols(_all) clear
     keep if datalevel == "School"
     keep if inlist(gradelevel, "G04", "G08")
     keep if studentsubgroup == "All Students"
@@ -236,7 +234,7 @@ The two examples in Appendix~\ref{app:walkthroughs} teach the workflow on data t
 
 \paragraph{How you would plan this.} You make three planning decisions here: the unit, the join map, and what counts as good enough. The unit is the county row, so we drop the state roll-up codes first. One file supplies everything, so no join map is needed and the planning effort shifts to identifiers. FIPS codes (such as \texttt{01001}) must be read as strings, or the leading zeros vanish. What counts as good enough here is descriptive (a within-state gradient that remains after adding state fixed effects, with no causal claim), which is why the guard stage gets more lines than the regression.
 
-\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. The first two lines put the site address and the file's folder in locals. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. The \texttt{case(lower)} option lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
+\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. The first two lines put the site address and the file's folder in locals. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. By default, \texttt{import delimited} lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -244,7 +242,7 @@ local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
-    case(lower) stringcols(1 2 3)
+    stringcols(1 2 3)
 \end{verbatim}
 }
 

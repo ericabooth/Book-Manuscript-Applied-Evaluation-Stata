@@ -345,12 +345,12 @@ googlesheets addchart using "$SS", ///
 These two charts stay live inside the Sheet. When the cells they read change, the bars and points redraw with no chart-rebuilding step, where a pasted-in picture would still be showing last quarter. This recipe deletes and re-adds its tabs on every run, so it re-adds the charts too. A do-file that writes into existing tabs can skip that step.\marginnote{Chart ranges affect extensibility. The \texttt{domain()} and \texttt{series()} ranges are fixed spans. A chart built for 50 states and the District of Columbia still works after a rerun of the same shape, but it misses any added rows. If the row count can grow, have the do-file compute the ranges from \texttt{\_N} and re-add the chart each run.}
 
 \subsection{Reading back to confirm the write}
-After writing the tab, read it back into Stata and compare it with the data you exported. The row-count assertion below is a first check for missing or extra rows. It cannot detect a changed value, a duplicated state replacing another state, or a write to an old tab with the expected dimensions. Keep a local copy of the export so you can also compare identifiers and values before reporting a successful refresh.\index{read-back verification}
+After writing the tab, read it back into Stata and compare it with the data you exported. The import names columns A through K but no last row, so it reads every row of the tab, and the row-count assertion below is a first check for missing or extra rows. It cannot detect a changed value, a duplicated state replacing another state, or a write to an old tab with the expected dimensions. Keep a local copy of the export so you can also compare identifiers and values before reporting a successful refresh.\index{read-back verification}
 \par
 {\footnotesize
 \begin{verbatim}
 googlesheets import using "$SS", ///
-    sheet("CHR states 2025") range("A1:K52") firstrow clear
+    sheet("CHR states 2025") range("A1:K") firstrow clear
 count
 assert _N == 51
 \end{verbatim}

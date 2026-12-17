@@ -124,7 +124,7 @@ googlechart median_income premature_death, name(state) type(scatter) ///
 * line with a space between them.
 import delimited using ///
     "`DATA'/chr_states_panel.csv", varnames(1) clear
-gen byte highunins = uninsured >= 10
+gen byte highunins = uninsured >= 10 if !missing(uninsured)
 label define hu 0 "Uninsured < 10%" 1 "Uninsured >= 10%"
 label values highunins hu
 googlechart child_poverty premature_death,       ///

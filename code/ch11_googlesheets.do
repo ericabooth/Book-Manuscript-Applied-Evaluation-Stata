@@ -137,12 +137,14 @@ googlesheets addchart using "$SS", sheet("CHR states 2025") type(scatter) ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) width(620) height(400)
 
-*--- 7. Round-trip QA: read the tab back and confirm the write landed --------*
+*--- 7. Round-trip QA: read the tab back and confirm the write -------------*
 * An evaluator who writes to a shared sheet and never reads it back is
 * trusting the API, the tab name, and the range all behaved. Read-back +
-* -count- catches the silent partial write before the team sees it.
+* -count- catches a silent partial write before the team sees it. The range
+* names columns A to K but no last row, so the import reads every row and the
+* count also catches rows left over from an earlier, longer write.
 googlesheets import using "$SS", sheet("CHR states 2025") ///
-    range("A1:K52") firstrow clear
+    range("A1:K") firstrow clear
 count
 assert _N == 51
 

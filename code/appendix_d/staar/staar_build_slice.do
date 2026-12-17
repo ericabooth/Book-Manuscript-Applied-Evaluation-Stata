@@ -39,10 +39,9 @@ if _rc {
 tempfile master
 clear
 save "`master'", emptyok
-local years 2012 2013 2014 2015 2016 2017 2018 2019 2021 2022 2023 2024 2025
-foreach y of local years {
+foreach y of numlist 2012/2019 2021/2025 {
     import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
-        colrange(4:34) stringcols(_all) case(lower) clear
+        colrange(4:34) stringcols(_all) clear
     keep if datalevel == "School"
     keep if inlist(gradelevel, "G04", "G08")
     keep if studentsubgroup == "All Students"

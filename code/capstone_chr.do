@@ -21,12 +21,13 @@ log using "capstone_chr.log", name(capstone) replace text
 *--- 1. Ingest (Chapter 4: harvest when the "API" is just a file) -------------
 * The two locals name the public file; the copy downloads it on every run.
 * FIPS codes are identifiers, not magnitudes: read them as strings so leading
-* zeros survive (Chapter 3). case(lower) makes the munged names predictable.
+* zeros survive (Chapter 3). import delimited lower-cases the names by
+* default, so the munged names are predictable.
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
-    case(lower) stringcols(1 2 3)
+    stringcols(1 2 3)
 
 *--- 2. Clean (Chapters 4-6): drop the label row, keep real counties ----------
 drop in 1                                   // row 1 is the label row of codes

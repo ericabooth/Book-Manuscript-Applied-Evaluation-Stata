@@ -20,7 +20,7 @@ clear all
 * is not, Stata halts with r(9) instead of continuing with wrong data.
 * 120_clean.do
 sysuse nlsw88, clear
-gen byte lowpay = wage < 5      // the LLM's proposed step
+gen byte lowpay = wage < 5 if !missing(wage) // LLM's step
 assert !missing(lowpay)         // no silent missings
 assert inlist(lowpay, 0, 1)     // strictly binary
 isid idcode                     // still one row per worker

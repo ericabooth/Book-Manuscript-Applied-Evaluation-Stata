@@ -400,7 +400,7 @@ First edition. Version 1.0, January 2027.
 
 Published by Applied Evidence Press, Austin, Texas, United States. appliedevidencepress.org
 
-The free PDF of this book, the companion code and data, and a list of corrections are at \url{https://github.com/ericabooth/Book-Manuscript-Applied-Evaluation-Stata}. The code in the companion repository is released under the MIT License.
+The free PDF of this book and the companion code and data are at \url{https://github.com/ericabooth/Book-Manuscript-Applied-Evaluation-Stata}. The companion website, \url{https://ericabooth.github.io/applied-evaluation-stata/}, lists corrections and updates. The code in the companion repository is released under the MIT License.
 
 Typeset in \LaTeX\ with the kaobook class. Every printed code block was tested on Stata 16.1 and StataNow 19.5 in December 2026. Built from tag v1.0. Printed on demand; the last page gives the print date and place.
 
@@ -5813,7 +5813,7 @@ When the story you are telling is a trajectory over time instead of a snapshot, 
 \begin{verbatim}
 import delimited using ///
     "`DATA'/chr_states_panel.csv", varnames(1) clear
-gen byte highunins = uninsured >= 10
+gen byte highunins = uninsured >= 10 if !missing(uninsured)
 label define hu 0 "Uninsured < 10%" 1 "Uninsured >= 10%"
 label values highunins hu
 googlechart child_poverty premature_death,       ///
@@ -6398,12 +6398,12 @@ googlesheets addchart using "$SS", ///
 These two charts stay live inside the Sheet. When the cells they read change, the bars and points redraw with no chart-rebuilding step, where a pasted-in picture would still be showing last quarter. This recipe deletes and re-adds its tabs on every run, so it re-adds the charts too. A do-file that writes into existing tabs can skip that step.\marginnote{Chart ranges affect extensibility. The \texttt{domain()} and \texttt{series()} ranges are fixed spans. A chart built for 50 states and the District of Columbia still works after a rerun of the same shape, but it misses any added rows. If the row count can grow, have the do-file compute the ranges from \texttt{\_N} and re-add the chart each run.}
 
 \subsection{Reading back to confirm the write}
-After writing the tab, read it back into Stata and compare it with the data you exported. The row-count assertion below is a first check for missing or extra rows. It cannot detect a changed value, a duplicated state replacing another state, or a write to an old tab with the expected dimensions. Keep a local copy of the export so you can also compare identifiers and values before reporting a successful refresh.\index{read-back verification}
+After writing the tab, read it back into Stata and compare it with the data you exported. The import names columns A through K but no last row, so it reads every row of the tab, and the row-count assertion below is a first check for missing or extra rows. It cannot detect a changed value, a duplicated state replacing another state, or a write to an old tab with the expected dimensions. Keep a local copy of the export so you can also compare identifiers and values before reporting a successful refresh.\index{read-back verification}
 \par
 {\footnotesize
 \begin{verbatim}
 googlesheets import using "$SS", ///
-    sheet("CHR states 2025") range("A1:K52") firstrow clear
+    sheet("CHR states 2025") range("A1:K") firstrow clear
 count
 assert _N == 51
 \end{verbatim}
@@ -7293,13 +7293,13 @@ Create the prompt-and-version log of Section~\ref{ch13-sc-promptlog} as part of 
 \subsection{Step 3: the propose, run, verify loop with tripwires}\label{sec:ch13-tripwires}
 This step is the heart of the method. The LLM drafts one do-file, you run it in batch Stata from a shell, and you inspect the log to see what ran and which checks passed. You make the log trustworthy by filling the do-file with \emph{tripwires}, \texttt{assert}\index{assert@\texttt{assert}} statements that stop the run the instant the data depart from the LLM's claim about them. An assertion is a one-line contract. You state what must be true, and if it is not, Stata halts with an error instead of continuing with wrong data.
 
-Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline.}
+Here a step recodes a low-pay indicator, and the assertions pin down every property that must hold: no missing values introduced, strictly binary values, one row per worker preserved, and an expected count the checklist justifies.\marginnote{The drill runs on the familiar NLSW extract. These data have been boring and well known since Chapter~\ref{ch:embedded}, so any surprise in a run comes from the pipeline. Stata treats a missing value as larger than any number, so \texttt{wage < 5} alone would code a missing wage as 0, and the missing-value assertion could never fail. The \texttt{if} qualifier keeps a missing wage missing.}
 \par
 {\footnotesize
 \begin{verbatim}
 * 120_clean.do
 sysuse nlsw88, clear
-gen byte lowpay = wage < 5      // the LLM's proposed step
+gen byte lowpay = wage < 5 if !missing(wage) // LLM's step
 assert !missing(lowpay)         // no silent missings
 assert inlist(lowpay, 0, 1)     // strictly binary
 isid idcode                     // still one row per worker
@@ -7703,7 +7703,7 @@ Agreement   agreement     Kappa   Std. err.         Z      Prob>Z
 }
 The simulated LLM matched the human coder on 86~percent of the 150 notes. Given the raters' category frequencies, the expected agreement under independent assignment is 20.40~percent of notes. This 20.40~percent is a share of all the notes, not of the matched ones. Substitution into the formula gives $(0.86-0.204)/(1-0.204)=0.8241$. Passing the test against zero agreement beyond chance is a low bar for practical use. Before scaling, inspect the confusion matrix, the number of gold-standard notes per category, and the consequences of the errors. The example uses 0.75 as a planned kappa threshold, and this value is not a universal standard for evaluation work.
 
-Set the fork before the kappa prints. Look at the interval around kappa and not only at the point estimate. The standard error that \texttt{kap} prints is for testing zero agreement, so we bootstrap the statistic (\texttt{bootstrap r(kappa), reps(2000) seed(20260704): kap truth model}, then \texttt{estat bootstrap, percentile}), and the 95~percent percentile interval for these 150 notes runs from 0.75 to 0.89, with its lower end right at our threshold. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. We suggest you fix the forks in advance, so that a near-miss of 0.73 cannot be rounded up because you want to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
+Set the fork before the kappa prints. Look at the interval around kappa and not only at the point estimate. The standard error that \texttt{kap} prints is for testing zero agreement, so we bootstrap the statistic (\texttt{set seed 20260704}, then \texttt{bootstrap r(kappa), reps(2000): kap truth model} and \texttt{estat bootstrap, percentile}),\marginnote{From StataNow 19.5, the \texttt{bootstrap} prefix names its seed option \texttt{rseed()}, and earlier releases name it \texttt{seed()}. A \texttt{set seed} line before the prefix does the same thing in every release.} and the 95~percent percentile interval for these 150 notes runs from 0.75 to 0.89, with its lower end right at our threshold. Above the threshold named in the plan (0.75 here), review category-specific errors before deciding whether to scale, and report the kappa in the write-up. Below it, ask which kind of failure the confusion matrix shows. Errors concentrated in one category point to a prompt revision, or to a category definition that the human coders themselves would argue about. Errors spread evenly point to a task the LLM cannot yet do, where the next step is more hand-coding instead of a lower threshold. We suggest you fix the forks in advance, so that a near-miss of 0.73 cannot be rounded up because you want to be done. The \texttt{llmsieve} command, introduced next, measures how much two LLM passes disagree on each answer and routes doubtful answers to a human.
 
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
@@ -7764,7 +7764,7 @@ graph bar (mean) agree, ///
 A reviewer has no way to weigh \enquote{the LLM said so} but can weigh a measured error rate, and validation is the step that produces one. With that rate in hand, an AI-coded variable can go into a paper like any other measure. Without it, the variable is not ready to publish.
 
 \subsection{Using disagreement across LLMs to find the hard cases}\label{sec:consensus}
-When several LLM runs agree, that agreement can help you decide which notes to review first. It is not a probability that the label is right, and it does not replace human labels. We run three simulated classifiers on the same 150 notes (part (e) of \texttt{ch13\_validation.do})\marginnote{Marginal accuracies of the three classifiers in this simulation are about 85, 80, and 78~percent.} and count, note by note, how many classifiers support the modal category. Part (e) continues the random-number stream of part (b). The \texttt{seed()} option of the kappa bootstrap above resets that stream, so part (b) saves \texttt{c(rngstate)} before the bootstrap and restores it afterward. Without that restore, the counts differ from the table. Tabulating this count gives the triage table:
+When several LLM runs agree, that agreement can help you decide which notes to review first. It is not a probability that the label is right, and it does not replace human labels. We run three simulated classifiers on the same 150 notes (part (e) of \texttt{ch13\_validation.do})\marginnote{Marginal accuracies of the three classifiers in this simulation are about 85, 80, and 78~percent.} and count, note by note, how many classifiers support the modal category. Part (e) continues the random-number stream of part (b). The \texttt{set seed} line before the kappa bootstrap above resets that stream, so part (b) saves \texttt{c(rngstate)} before the bootstrap and restores it afterward. Without that restore, the counts differ from the table. Tabulating this count gives the triage table:
 
 {\footnotesize
 \begin{tabular}{lrrl}
@@ -8514,7 +8514,7 @@ The \texttt{synthgen} command generates the stand-in and returns diagnostics on 
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{synthgen}]
-\textbf{Integrated command:} \texttt{synthgen}\index{synthgen@\texttt{synthgen}} generates this stand-in in one call and does not need Python or any external dependencies. The command samples values from the observed marginal distributions, uses a joint normal draw to approximate rank associations, and then introduces missing values. A simulated sample need not reproduce the source distributions and associations exactly, so check them in the returned diagnostics. The command refuses string and ID-shaped variables. Install \texttt{synthgen} with the house idiom of Appendix~\ref{app:toolkit} (repository \texttt{synthgen-stata-public}). The syntax is \texttt{synthgen varlist, frame(name)|saving(file) [n(\#) seed(\#)]}. Each run returns \texttt{r(maxdmean)}, \texttt{r(maxdrho)}, and \texttt{r(dupes)}. These scalars describe fidelity and exact matches. They do not estimate membership or attribute-disclosure risk.
+\textbf{Integrated command:} \texttt{synthgen}\index{synthgen@\texttt{synthgen}} generates this stand-in in one call and does not need Python or any external dependencies. The command samples values from the observed marginal distributions, uses a joint normal draw to approximate rank associations, and then introduces missing values. A simulated sample need not reproduce the source distributions and associations exactly, so check them in the returned diagnostics. The command refuses string and ID-shaped variables. Install \texttt{synthgen} with the house idiom of Appendix~\ref{app:toolkit} (repository \texttt{synthgen-stata-public}). The syntax is \texttt{synthgen varlist, [frame(name) saving(file) n(\#) seed(\#)]}, and at least one of \texttt{frame()} and \texttt{saving()} is required. Give both to keep the rows in a frame and also write them to a file. Each run returns \texttt{r(maxdmean)}, \texttt{r(maxdrho)}, and \texttt{r(dupes)}. These scalars describe fidelity and exact matches. They do not estimate membership or attribute-disclosure risk.
 \end{kaobox}
 \end{figure}
 
@@ -8691,7 +8691,7 @@ If you draft the help file before the code, it serves as a specification for the
 \end{kaobox}
 \end{figure}
 
-A useful bug report includes a small dataset that reproduces the problem, and \texttt{writeinput} writes the rows of that dataset as code you can paste into a plain-text message.\marginnote{By default, doubles are written with \texttt{\%21.0g}, integer types with \texttt{\%12.0g}, and floats with \texttt{\%12.0g}, or with up to nine significant digits when fewer would not read back to the same value, so the pasted block reproduces your values bit for bit. Use the \texttt{precision(hex)} option to show the bits explicitly, as \texttt{\%21x}, so a reader can see that a \texttt{double} is the issue.} The command copies the selected values as they are and does not anonymize them. If the original records are confidential, first create a nonconfidential stand-in that fails in the same way. In this example, the command writes two rows of the \texttt{auto} data:
+A useful bug report includes a small dataset that reproduces the problem, and \texttt{writeinput} writes the rows of that dataset as code you can paste into a plain-text message.\marginnote{Stata documents a \texttt{float} as having about 7 digits of accuracy and a \texttt{double} about 16 (\texttt{help datatypes}). Writing a value so it reads back exactly can take more digits, up to 9 for a float and 17 for a double. By default, doubles are written with \texttt{\%21.0g}, integer types with \texttt{\%12.0g}, and floats with \texttt{\%12.0g}, or with up to nine significant digits when fewer would not read back to the same value, so the pasted block reproduces your values bit for bit. Use the \texttt{precision(hex)} option to show the bits explicitly, as \texttt{\%21x}, so a reader can see that a \texttt{double} is the issue.} The command copies the selected values as they are and does not anonymize them. If the original records are confidential, first create a nonconfidential stand-in that fails in the same way. In this example, the command writes two rows of the \texttt{auto} data:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -9279,7 +9279,7 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or an ado-file, reruns your checks, and reports which ones they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
     \item \texttt{driftcheck}: saves checked answers or results, with a data signature, as a reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
     \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
-    \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:surveys}, and \ref{ch:sheets}).
+    \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:sheets}, and \ref{ch:portals}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).
     \item \texttt{dashboardbuilder}: self-contained KPI dashboards with tiles, tabs, a benchmark selector, and per-panel CSV/PNG export, all without a CDN (Chapter~\ref{ch:portals}).
     \item \texttt{webdoc2}: Bootstrap-5 dynamic HTML reports over \texttt{webdoc} (Chapter~\ref{ch:portals}).
@@ -9353,11 +9353,9 @@ For this example, we collect the files, the run command, and the outputs in one 
 tempfile master
 clear
 save "`master'", emptyok
-local years 2012 2013 2014 2015 2016 2017 2018 2019 ///
-    2021 2022 2023 2024 2025
-foreach y of local years {
+foreach y of numlist 2012/2019 2021/2025 {
     import delimited using "edc-3.1-texas-`y'.csv", varnames(1) ///
-        colrange(4:34) stringcols(_all) case(lower) clear
+        colrange(4:34) stringcols(_all) clear
     keep if datalevel == "School"
     keep if inlist(gradelevel, "G04", "G08")
     keep if studentsubgroup == "All Students"
@@ -9390,7 +9388,7 @@ The two examples in Appendix~\ref{app:walkthroughs} teach the workflow on data t
 
 \paragraph{How you would plan this.} You make three planning decisions here: the unit, the join map, and what counts as good enough. The unit is the county row, so we drop the state roll-up codes first. One file supplies everything, so no join map is needed and the planning effort shifts to identifiers. FIPS codes (such as \texttt{01001}) must be read as strings, or the leading zeros vanish. What counts as good enough here is descriptive (a within-state gradient that remains after adding state fixed effects, with no causal claim), which is why the guard stage gets more lines than the regression.
 
-\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. The first two lines put the site address and the file's folder in locals. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. The \texttt{case(lower)} option lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
+\paragraph{Stage 1, ingest (Chapter~\ref{ch:noapi}).} The data are in a file at a stable URL, so you do not need an API. As in the no-API chapter, we copy the file and read the local copy. The first two lines put the site address and the file's folder in locals. We read the first three columns as strings to keep leading zeros on county FIPS identifiers, a habit taught in Chapter~\ref{ch:apis}. By default, \texttt{import delimited} lower-cases the variable names, so the names that Stata builds (\enquote{munges}) from the CSV headers are predictable:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -9398,7 +9396,7 @@ local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
-    case(lower) stringcols(1 2 3)
+    stringcols(1 2 3)
 \end{verbatim}
 }
 
