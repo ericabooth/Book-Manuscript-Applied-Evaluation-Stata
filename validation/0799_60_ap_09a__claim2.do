@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0799: 60_ap_09a__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 327 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 337 (Appendices)
 * Claim: text: version A agrees on 96.5 percent on average; 16 of 20 occurs
 * fewer than 1 time in 100 and stops; 17 of 20 stops; 19 of 20 passes; the
 * cache warning cannot fire with 20 records; interval 58 to 92 percent; bounds

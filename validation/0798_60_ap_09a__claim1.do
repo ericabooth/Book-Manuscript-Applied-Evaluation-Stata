@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0798: 60_ap_09a__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 327 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 337 (Appendices)
 * Claim: text: kappa 0.801, AC1 0.803, Wilson interval 58.4 to 91.9 percent,
 * Stuart-Maxwell p = 0.558
 * Run with _runall.do or run_all.sh, which start this file in a new empty
