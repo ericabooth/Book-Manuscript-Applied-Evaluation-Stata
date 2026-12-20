@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0107: 21_ch_08__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 217 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 221 (Chapter 3)
 * Claim: text: read as numbers, FIPS codes lose their leading zeros and no
 * longer merge with a string crosswalk
 * Run with _runall.do or run_all.sh, which start this file in a new empty

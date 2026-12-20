@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0103: 21_ch_06__claim2
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 169 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 173 (Chapter 3)
 * Claim: margin: a REQUEST_NOT_PROCESSED reply stops webapi with r(198) and
 * records(...) did not resolve
 * Run with _runall.do or run_all.sh, which start this file in a new empty

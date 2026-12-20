@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0132: 21_ch_18__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 444 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 448 (Chapter 3)
 * Claim: kaobox: every() and times() poll an endpoint and stack the snapshots
 * into a panel
 * Run with _runall.do or run_all.sh, which start this file in a new empty

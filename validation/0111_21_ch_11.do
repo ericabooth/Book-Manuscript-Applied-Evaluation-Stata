@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0111: 21_ch_11
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 266 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 270 (Chapter 3)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -38,7 +38,7 @@ capture mkdir "$figures"
 local _ck : env CENSUSKEY
 if `"$censuskey"' == "" global censuskey `"`_ck'"'
 global API_TOKEN "test_token_123"
-* -- earlier block 21_ch_08 (21_ch03.tex:217)
+* -- earlier block 21_ch_08 (21_ch03.tex:221)
 * Travis, Harris, Dallas, Bexar, Tarrant:
 local counties 48453 48201 48113 48029 48439
 local base "https://data.bls.gov/cew/data/api/2023/1/area"
@@ -55,7 +55,7 @@ foreach fips of local counties {
     save "`master'", replace
 }
 use "`master'", clear
-* -- earlier block 21_ch_09 (21_ch03.tex:241)
+* -- earlier block 21_ch_09 (21_ch03.tex:245)
 gen county = ""
 replace county = "Travis (Austin)"     if area_fips == "48453"
 replace county = "Harris (Houston)"    if area_fips == "48201"

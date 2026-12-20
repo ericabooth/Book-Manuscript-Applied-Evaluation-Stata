@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0472: 41_ch_08__ex4_xline
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 280 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 283 (Chapter 9)
 * Variant: exercise 4: no step, and the saved graph still draws its x line at
 * tm(2024m7) with the 'new intake process' label
 * Run with _runall.do or run_all.sh, which start this file in a new empty

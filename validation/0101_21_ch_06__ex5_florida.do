@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0101: 21_ch_06__ex5_florida
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 169 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 173 (Chapter 3)
 * Variant: Exercise 5: Florida as a fourth state gives 480 rows and four
 * missing October 2025 values
 * Run with _runall.do or run_all.sh, which start this file in a new empty

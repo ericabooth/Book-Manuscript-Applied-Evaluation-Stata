@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0106: 21_ch_08__ex2_seven
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 217 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 221 (Chapter 3)
 * Variant: Exercise 2: two more counties in the counties local give seven
 * one-row county extracts
 * Run with _runall.do or run_all.sh, which start this file in a new empty

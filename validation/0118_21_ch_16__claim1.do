@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0118: 21_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 401 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 405 (Chapter 3)
 * Claim: text: basicauth("user:pw")
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

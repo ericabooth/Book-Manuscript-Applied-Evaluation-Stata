@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0104: 21_ch_07
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 197 (Chapter 3)
-* Printed output: reruns the block that prints it (21_ch_06, 21_ch03.tex:169)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 201 (Chapter 3)
+* Printed output: reruns the block that prints it (21_ch_06, 21_ch03.tex:173)
 * and compares every printed line with the log.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

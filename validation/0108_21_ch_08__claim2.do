@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0108: 21_ch_08__claim2
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 217 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 221 (Chapter 3)
 * Claim: prose claim (audit 2026-12-05): Text: string vs numeric FIPS clash on
 * append
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0397: 31_ch_19__claim1
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 553 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 556 (Chapter 7)
 * Claim: margin: 'For random-slope models its summary ignores covariances and
 * is only an approximation, so read the package's output note'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

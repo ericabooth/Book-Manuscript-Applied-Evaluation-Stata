@@ -505,7 +505,7 @@ We connect the tools by saving each step's output where the next step reads it. 
 \label{fig:suiteflow}
 \end{figure*}
 
-The blocks that follow sketch the workflow one stage at a time. The CDC mortality extract pulled in the first stage has no uninsured or completion rates, so each chart stage begins by loading the file it draws from: the CHR state extract for the online map, your own county file for the offline map, and the site file built earlier in this chapter for the dashboard. The companion do-file documents which stages are implemented and which are placeholders. The sketch writes the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time, and begins by pulling data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
+The blocks that follow write the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time. The CDC mortality extract pulled in the first stage has no uninsured or completion rates, so each chart stage loads the file it draws from: the CHR state extract for the online map, your own county file for the offline map, and the site file built earlier in this chapter for the dashboard. The companion do-file marks which stages are implemented and which are placeholders. The first stage pulls data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -515,7 +515,7 @@ webapi get using ///
     params("year=2017|cause_name=All causes") clear
 \end{verbatim}
 }
-With data in memory, the two chart tools write their HTML into the portal's \texttt{charts/} folder, and the companion \texttt{ch12\_portal.do} sets the global \texttt{charts} to that path at the top (\texttt{global charts "\$portal/charts"}, followed by \texttt{capture mkdir "\$charts"}). \texttt{googlechart} draws the online state choropleth, and \texttt{sparkta2}, with the syntax of Section~\ref{sec:sparkta2}, draws the offline county map that the online engine cannot:
+With data in memory, the two chart tools write their HTML into the portal's \texttt{charts/} folder, which \texttt{ch12\_portal.do} creates at the top (\texttt{global charts "\$portal/charts"}, then \texttt{capture mkdir "\$charts"}). \texttt{googlechart} draws the online state choropleth, and \texttt{sparkta2} (Section~\ref{sec:sparkta2}) draws the offline county map that the online engine cannot:
 \par
 {\footnotesize
 \begin{verbatim}

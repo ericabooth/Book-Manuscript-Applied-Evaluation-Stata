@@ -161,7 +161,11 @@ graph export "$figures/ch03_ccd_enrollment.png", ///
 }
 To add next year's data point, change 2022 to 2023 in \texttt{sub()} and in the title, and widen the \texttt{xlabel()} and \texttt{ylabel()} ranges to fit the new point.
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-19).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{Downloading BLS economic series (without an API key)}\label{sec:fred}
+\let\FloatBarrier\kaoFBsave
 If you are building the comparison for a workforce or place-based evaluation, you need economic context, such as unemployment and wages. In this short section, we pull a multi-state monthly unemployment series without a key and handle two quirks of official labor statistics: months that a release marks as unavailable, and recent months that later releases revise. The Bureau of Labor Statistics publishes state and county unemployment rates in the Local Area Unemployment Statistics (LAUS)\index{LAUS (Local Area Unemployment Statistics)} program and serves these rates through a public API that does not require a key for small requests.\marginnote{Without a key, BLS answers 25 requests a day from one address. Once that limit is used up, the reply is \texttt{REQUEST\_NOT\_PROCESSED} instead of data, and \texttt{webapi} stops with \texttt{r(198)} and \enquote{\texttt{records(\textquotesingle Results.series.0.data\textquotesingle) did not resolve}}. Wait until the next day, or register for a free version-2 key at \path{data.bls.gov/registrationEngine}, which raises the limit. With a key, change \texttt{v1} to \texttt{v2} in the address and add \texttt{"registrationkey":"YOUR\_KEY"} as the first entry in the body.} The API replies in JSON. We read each reply with \texttt{webapi}\index{webapi@\texttt{webapi}} (\texttt{ssc install webapi}, introduced in full in Section~\ref{sec:webapi}), send one request per state, and stack the replies into one long panel:
 \par
 {\footnotesize

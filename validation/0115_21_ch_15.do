@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0115: 21_ch_15
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 380 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 384 (Chapter 3)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -42,7 +42,7 @@ capture mkdir "$figures"
 local _ck : env CENSUSKEY
 if `"$censuskey"' == "" global censuskey `"`_ck'"'
 global API_TOKEN "test_token_123"
-* -- earlier block 21_ch_14 (21_ch03.tex:371)
+* -- earlier block 21_ch_14 (21_ch03.tex:375)
 webapi get using ///
     "https://data.cdc.gov/resource/bi63-dtpu.json", ///
     params("year=2017|cause_name=All causes") clear

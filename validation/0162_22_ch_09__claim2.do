@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0162: 22_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 328 (Chapter 4)
+* Book: LaTeXBookCode/src/chapters/22_ch04.tex, line 332 (Chapter 4)
 * Claim: text: a blank worksheet becomes an empty dataset; a title line above
 * the header gives letter names and headers in observation 1
 * Run with _runall.do or run_all.sh, which start this file in a new empty

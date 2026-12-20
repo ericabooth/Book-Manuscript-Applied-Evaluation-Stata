@@ -1487,7 +1487,11 @@ graph export "$figures/ch03_ccd_enrollment.png", ///
 }
 To add next year's data point, change 2022 to 2023 in \texttt{sub()} and in the title, and widen the \texttt{xlabel()} and \texttt{ylabel()} ranges to fit the new point.
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-19).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{Downloading BLS economic series (without an API key)}\label{sec:fred}
+\let\FloatBarrier\kaoFBsave
 If you are building the comparison for a workforce or place-based evaluation, you need economic context, such as unemployment and wages. In this short section, we pull a multi-state monthly unemployment series without a key and handle two quirks of official labor statistics: months that a release marks as unavailable, and recent months that later releases revise. The Bureau of Labor Statistics publishes state and county unemployment rates in the Local Area Unemployment Statistics (LAUS)\index{LAUS (Local Area Unemployment Statistics)} program and serves these rates through a public API that does not require a key for small requests.\marginnote{Without a key, BLS answers 25 requests a day from one address. Once that limit is used up, the reply is \texttt{REQUEST\_NOT\_PROCESSED} instead of data, and \texttt{webapi} stops with \texttt{r(198)} and \enquote{\texttt{records(\textquotesingle Results.series.0.data\textquotesingle) did not resolve}}. Wait until the next day, or register for a free version-2 key at \path{data.bls.gov/registrationEngine}, which raises the limit. With a key, change \texttt{v1} to \texttt{v2} in the address and add \texttt{"registrationkey":"YOUR\_KEY"} as the first entry in the body.} The API replies in JSON. We read each reply with \texttt{webapi}\index{webapi@\texttt{webapi}} (\texttt{ssc install webapi}, introduced in full in Section~\ref{sec:webapi}), send one request per state, and stack the replies into one long panel:
 \par
 {\footnotesize
@@ -2105,7 +2109,7 @@ Data.addObs(len(rows))
 Data.store(["code", "ntype", "rate"], None, rows)
 \end{verbatim}
 }
-Then run the file from Stata with \texttt{python script}, passing the address and the billing codes to keep. A script file ran on Stata~16.1 and 19.5 in our tests, while 16.1 rejected the same loops typed inside a \texttt{python:} block, and a script that writes its results to a file instead of importing and calling \texttt{sfi} can also run outside Stata on a schedule, which suits a job that takes hours:
+Then run the file from Stata with \texttt{python script}, passing the address and the billing codes to keep. A script file ran on Stata~16.1 and 19.5 in our tests, while 16.1 rejected the same loops typed inside a \texttt{python:} block. A script that writes its results to a file instead of importing and calling \texttt{sfi} can also run outside Stata on a schedule, which suits a job that takes hours. The Stata call is:
 \par
 % blockid: 22_ch_08b
 {\footnotesize
@@ -2126,7 +2130,11 @@ For streams, the recon pass is a timing test. Time the first several thousand re
 
 Streaming limits memory use because the parser processes records as they arrive. Unless the server itself supports filtering, you may still transfer the full document across the network, including records that the parser later discards.\marginnote{If you must keep the raw download for an audit or a rerun, save it still compressed, in pieces, under a temporary name such as \texttt{rates.json.gz.part}. Check its size against the size the server reported and rename it only when every byte has arrived, so a file under its final name is always complete. When the kept records run to millions, write them to disk in batches instead of holding them in a Python list.} Our price-transparency pipeline handles this limit in two ways. For the largest insurer, whose Texas files run to about 87\,GB a month, it reads each file in one pass as the file downloads and stores only the kept rates. For the other insurers, it keeps each compressed download byte for byte, so the file's hash can be checked against the insurer's and a rerun reads from disk instead of the network. The price files are only the example. A small shop can handle public files this large by filtering as early as the source allows instead of after everything has downloaded. The same approach applies to any stream larger than your hardware. It is the filter-on-import habit we used on the STAAR panel in Chapter~\ref{ch:workshop}, taken as far as it will go.
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-19).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{Converting whatever arrives in the shared drive}
+\let\FloatBarrier\kaoFBsave
 Much of an evaluator's data never comes from a server at all. It arrives as a folder of spreadsheets, CSVs, and stray \texttt{.dta} files that a partner dropped in a shared drive. The \texttt{convertanything}\index{convertanything@\texttt{convertanything}} command goes through every subfolder of such a tree, detects each file's format, imports it (every worksheet of every workbook, if you ask), mirrors the directory structure, and standardizes names, so a chaotic drop becomes a clean set of datasets in one pass.\marginnote{The one format that still causes trouble is the legacy \texttt{.xls} workbook format of Excel 97 to 2003. Stata's \texttt{import excel} reads it, but an old workbook saved in an extended-ASCII code page can turn accented names into garbled characters. Try the \texttt{locale()} option (it has no effect on Windows) or convert the file to \texttt{.xlsx} first.} This is the accessible principle turned inward, toward the evaluator who has to open every format.
 
 If you point \texttt{convertanything} at the top of the drop with the \texttt{recursive} option and name a clean output folder with the \texttt{saving()} option, the command rebuilds the same subfolder tree in \texttt{.dta} format and converts every file it recognizes. Other options tune the pass: \texttt{allsheets} splits workbooks into one dataset per worksheet, \texttt{cleannames} makes variable names Stata-legal and lowercase, \texttt{destring} converts text-coded numbers back to numbers, \texttt{compress} shrinks files, and \texttt{extension()} restricts the pass to the formats you trust. Because \texttt{convertanything} mirrors the source folder tree instead of flattening it, the path of each converted dataset still records its provenance (which year, which agency folder).
@@ -2745,8 +2753,8 @@ surveymap receipt: followup_journal.tsv   (8 items, 900 respondents, 1 gate)
    7  useful              849 (94.3%)      20      31    consent==0
    8  hh_income           579 (64.3%)     290      31    consent==0
 -------------------------------------------------------------------------------
-answered = a real answer.  declined = don't know, refused, or a nonresponse cod
-> e.
+answered = a real answer.
+declined = don't know, refused, or a nonresponse code.
 not shown = system missing, which is what skip logic produces.
 balance: answered + declined + not shown = the sample, at every item.
 Routing is read from the responses, not from a questionnaire spec: an item that
@@ -2998,7 +3006,7 @@ When two files share no identifier, we link them probabilistically\index{probabi
 We suggest you plan the linkage on one page before you write any code. This plan is a merge map that lists every pair of files the project will join, the key that joins each pair, the match rate you expect, and the fallback if the key underperforms. The expected rates come from the data owners. Ask a workforce agency what share of school leavers usually appears in its wage records, and its staff may name a figure near three-quarters\marginnote{Coverage tops out near three-quarters because state wage ledgers structurally exclude federal workers, the self-employed, and people who move out of state, and because people without a job in the quarter have no record to match.}. Write this figure into the map. A 74~percent match then raises no alarm if 75~percent was expected, and the same 74~percent is a reason to halt and check the key if the file was supposed to be near universal. Fill in the fallback column at the planning stage, because a rule such as \enquote{if identifier coverage collapses, fall back to name plus birth date and this section's fuzzy machinery} is better decided in a planning meeting than the night before a deliverable is due.
 
 \subsection{Blocking cuts the work, and the comparator matches names despite misspellings}\label{sec:ch06-blocking}
-We run one small link end to end here, and it misses two true pairs along the way, one at the blocking step and one at the scoring step. We suggest you run the same clean-block-score-threshold pattern on your own files, because it lets you say which true matches your choice of blocking key lost.
+We run one small link end to end here, and it misses two true pairs along the way, one at the blocking step and one at the scoring step. We suggest you run the same clean-block-score-threshold pattern on your own files, because it lets you say which true matches your blocking key and your scoring rule lost.
 
 Blocking is what makes linkage tractable, and the arithmetic shows why. Comparing every pair across two 100{,}000-row files requires ten billion comparisons. Blocking on birth year splits the files into about a hundred small pools and cuts the work by two orders of magnitude. The cost is that a true match whose blocking key disagrees is never compared at all. To make the mechanics visible, here are two tiny simulated rosters of the same six people, with names entered inconsistently and one birth year mistyped. To follow along, run the lines of part~1 of \texttt{ch06\_longitudinal.do} through \texttt{save rosterB}. They change to a scratch folder, \texttt{ch06\_longitudinal}, in Stata's temporary directory (type \texttt{display c(tmpdir)} to see where that is) and save the two rosters there as \texttt{rosterA} and \texttt{rosterB}. Run those lines and not the whole file, which returns to the starting folder when it ends. We clean roster B's names, compute Stata's built-in \texttt{soundex}\index{soundex@\texttt{soundex}} phonetic code so \enquote{Smith} can meet \enquote{Smythe}, block on birth year with the \texttt{joinby}\index{joinby@\texttt{joinby}} command, and flag the pairs whose codes agree:
 \par
@@ -3033,7 +3041,7 @@ Birth-year blocking does most of the work here,\marginnote{Of the 36 pairs in a 
 }
 The first two rows are true matches, which the phonetic code recovers despite the spelling drift. \texttt{SMITH} and \texttt{SMYTHE} collapse to \texttt{S530}, and \texttt{JOHNSON} and \texttt{JONSON} collapse to \texttt{J525}. The third row is a missed link. \texttt{NGUYEN} was born in 1980, but its true partner, \texttt{WINGUYEN}, was entered with a birth year of 1981, and blocking therefore never put the pair in the same pool. The only 1980 candidate for \texttt{NGUYEN} was \texttt{JONSON}, and the codes rightly disagreed. Any block on a field that people can mistype will lose some pairs this way. We suggest you block on your most reliable field and, for high-stakes links, widen the block to birth year plus or minus one, at the price of more pairs to score. The scoring step loses the second true pair. \texttt{ZHANG} and \texttt{CHANG} are the same person and share the 1975 block, but soundex keeps the first letter, so their codes (\texttt{Z520} and \texttt{C520}) disagree and the pair is never flagged.
 
-Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is biased toward English, it can force unlike names into one code, and it gives no measure of how close two near-misses are.\marginnote{Soundex keeps the first letter, and as a result \enquote{\mbox{Catherine}} (\texttt{C365}) and \enquote{\mbox{Katherine}} (\texttt{K365}) never meet. Soundex is also tuned to English orthography and mishandles many transliterated names. We use soundex as a fast blocker and leave the final scoring to another method.} Community-contributed packages implement graded string distances that rank candidates, including Jaro-Winkler similarity and edit distances. The \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} packages perform full probabilistic record linkage, \texttt{dtalink} on SSC does this job at administrative scale, and \texttt{matchit} handles fuzzy string matching between files (Chapter~\ref{ch:noapi} pointed you toward \texttt{dtalink} and \texttt{matchit}). SSC also has \texttt{jarowinkler}, which computes pairwise Jaro-Winkler scores, and \texttt{strdist}, which computes Levenshtein edit distances for you to threshold yourself.
+Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is biased toward English, it can force unlike names into one code, and it gives no measure of how close two near-misses are.\marginnote{Soundex keeps the first letter, and as a result \enquote{\mbox{Catherine}} (\texttt{C365}) and \enquote{\mbox{Katherine}} (\texttt{K365}) never meet. Soundex is also tuned to English orthography and mishandles many transliterated names. In this example soundex scores the pairs inside each birth-year block, which keeps the example small; for a real link, a graded string distance scores pairs better.} Community-contributed packages implement graded string distances that rank candidates, including Jaro-Winkler similarity and edit distances. The \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} packages perform full probabilistic record linkage, \texttt{dtalink} on SSC does this job at administrative scale, and \texttt{matchit} handles fuzzy string matching between files (Chapter~\ref{ch:noapi} pointed you toward \texttt{dtalink} and \texttt{matchit}). SSC also has \texttt{jarowinkler}, which computes pairwise Jaro-Winkler scores, and \texttt{strdist}, which computes Levenshtein edit distances for you to threshold yourself.
 
 The pattern above (clean, block, score, threshold) is the same whichever scorer you reach for, and only the scoring line changes. You can follow that four-step pipeline in Figure~\ref{fig:ch06-viz-linkpipe}, which traces the two raw files through cleaning, blocking, and scoring to a final three-way split. Sending the ambiguous middle band to a reviewer, instead of accepting or rejecting those pairs automatically, is the choice that does the most to keep link decisions accurate.
 
@@ -3214,35 +3222,11 @@ The hardest drift to catch slips past all three checks by changing what a key me
 If the data are bad for a known reason, flagging the period tells readers more than smoothing over it does. Our standing example is the 2016 Texas STAAR results, in which a new testing vendor and an online-testing failure arrived in the same year, so comparisons with 2015 need a caveat. We mark 2016 in the pipeline and attach the caveat to the year, which then cannot pass as an ordinary data point (Appendix~\ref{app:walkthroughs}). The flag marks a real event. In late March 2016, the new vendor's online system lost students' answers on more than 14{,}000 computerized tests, and the commissioner excluded the affected exams from school accountability ratings for that year. Once the flag is documented, it reappears on every rerun, so next year's analyst does not stumble into a wrong finding. Write the flag into the data as a variable so that it stays with the rows through every merge, because a caveat stored only in a memo is lost at the first append.
 
 \section{Where did the rows go?}\label{sec:ch06-mergemap}
-A build runs cleanly and the estimation sample comes out smaller than the roster. The roster lists 2,400 program participants, and the file the models run on has 1,293 rows. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. You can answer the question from the code itself with the two modes of \texttt{mergemap}, the command described in the box that follows: scan mode reads the build without running it, and run mode runs the build and counts the rows. To follow along, run part~0 of the companion do-file \texttt{ch06\_mergemap.do}, and only part~0, because the full file returns to the starting folder when it ends. Part~0 changes to a scratch folder in Stata's temporary directory, simulates the three raw files there in \texttt{raw/} (a 2{,}400-row roster, 9{,}100 quarterly wage rows, and a 210-county lookup), and writes the three build do-files into \texttt{build/}, so the commands below run as printed.
+A build runs cleanly and the estimation sample comes out smaller than the roster. The roster lists 2,400 program participants, and the file the models run on has 1,293 rows. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. You can answer the question from the code itself with the two modes of \texttt{mergemap}, the command described in the \texttt{mergemap} box later in this section: scan mode reads the build without running it, and run mode runs the build and counts the rows. To follow along, run part~0 of the companion do-file \texttt{ch06\_mergemap.do}, and only part~0, because the full file returns to the starting folder when it ends. Part~0 changes to a scratch folder in Stata's temporary directory, simulates the three raw files there in \texttt{raw/} (a 2{,}400-row roster, 9{,}100 quarterly wage rows, and a 210-county lookup), and writes the three build do-files into \texttt{build/}, so the commands below run as printed.
 
-\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
-\begin{figure}[tp]
-\begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
-\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
+A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder, which holds three do-files: one builds an annual earnings file from the wage records, one links that file and a county lookup to the roster, and one runs the analysis:
 \par
-{\footnotesize
-\begin{verbatim}
-ssc install mergemap
-\end{verbatim}
-}
-Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
-\par
-{\footnotesize
-\begin{verbatim}
-mergemap build/                    // scan: executes nothing
-mergemap build/10_stack.do build/20_link.do build/30_analyze.do
-mergemap run build/                // run: the same build, instrumented
-mergemap draw, export(png) saving("pipeline") replace
-mergemap detail 7                  // one join, in full
-\end{verbatim}
-}
-A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail}, and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
-\end{kaobox}
-\end{figure}
-
-A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
-\par
+% blockid: 24_ch_10
 {\footnotesize
 \begin{verbatim}
 . mergemap build/
@@ -3278,6 +3262,33 @@ mergemap: 12 events written to journal.tsv
 The scan writes the pipeline down in execution order before anyone has read a line of the code. Before you trust that order, read the second line of the output: \texttt{mergemap} took the folder's do-files in name order, which is execution order here only because someone numbered them \texttt{10\_}, \texttt{20\_}, and \texttt{30\_}. An inherited project more often has files named \texttt{clean.do}, \texttt{merge.do}, and \texttt{analysis.do}, which sorts \texttt{analysis.do} to the front. On such a project, list the files explicitly in the order the master do-file calls them (\texttt{mergemap clean.do merge.do analysis.do}), and the receipt is right again.
 
 The receipt also outlines the answer. Of the twelve events, three can remove rows from the analysis file: event~7, which keeps only matched rows, and events 10 and 11, which are filters. Event~3, the \texttt{collapse}, changes a row count as well, but it does so in the earnings file before that file meets the roster, so it cannot explain a shortfall in the roster's own rows. Run a scan on someone else's project before the handover meeting, when the scan is most useful. Receipts print as plain text in all output formats and read correctly in log files and on monochrome printouts. If a build loops over a list of files, the receipt folds the repeats into one row marked \texttt{x3} instead of printing three near-identical lines. This build has no loop, so no row has that mark.
+
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
+\begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
+\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
+\par
+% blockid: 24_ch_08
+{\footnotesize
+\begin{verbatim}
+ssc install mergemap
+\end{verbatim}
+}
+Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
+\par
+% blockid: 24_ch_09
+{\footnotesize
+\begin{verbatim}
+mergemap build/                    // scan: executes nothing
+mergemap build/10_stack.do build/20_link.do build/30_analyze.do
+mergemap run build/                // run: the same build, instrumented
+mergemap draw, export(png) saving("pipeline") replace
+mergemap detail 7                  // one join, in full
+\end{verbatim}
+}
+A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail}, and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
+\end{kaobox}
+\end{figure}
 
 \subsection{Using run mode to report coverage as a share of each file}
 Counts come only from run mode, which executes the build with instrumentation wrapped around each join and records what actually happened. Run mode needs what a scan does not: the data, a build that executes cleanly end to end, and the time to sit through it. It also does everything the build does, including overwriting the files the build saves, so the first time you run it on someone else's project, run it on a copy of the folder. The wrappers call the real commands and pass your options through untouched, so the datasets that come out are the same ones the plain build produces. The package's own regression suite runs a test pipeline both ways and requires every saved file to match on \texttt{datasignature}, \texttt{cf \_all}, and the sort flag, on Stata 16.1 and 19.5. The package draws no random numbers, and run mode saves and restores the state Stata uses to break ties in a sort, so a later \texttt{runiform()}, \texttt{sample}, or \texttt{sort} behaves as it would after a plain build. These checks apply to \texttt{mergemap} 0.5.7 and later.
@@ -4358,6 +4369,8 @@ When you quote a regression's confidence interval, you are trusting the regressi
 
 A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals can miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with valid finite-sample coverage under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{restson}[What conformal coverage depends on]
 \begin{enumerate}
 \item Exchangeability: the next case could have been shuffled in with the calibration cases. \emph{Noticed by:} a policy change or an intake shift between calibration and use.
@@ -4365,6 +4378,7 @@ A model-based prediction interval inherits every assumption of the model. A dire
 \item The method delivers coverage on average but not for each site. \emph{Noticed by:} a small site asking what the band means for that site alone.
 \end{enumerate}
 \end{restson}
+\end{figure}
 
 
 Figure~\ref{fig:ch07-viz-recipe} shows what each step of the recipe passes to the next. Split the data once into a training half and a calibration half. Fit the model on the training half and predict outcomes on the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:
@@ -4646,7 +4660,7 @@ gen byte profB = formB >= cut
 count if profA != profB       // 876 of 5,000
 \end{verbatim}
 }
-Seventeen and a half percent of students change proficiency status between two administrations with no learning in between. The flips are not spread evenly: within half a standard deviation of true ability from the cut, 37~percent of students flip, whereas beyond one and a half standard deviations almost none do (0.2~percent). For students near the cut, the label is largely a coin flip decided by measurement error. And this demonstration is the friendly case, a clean instrument and one fixed cut. A shorter scale fares worse, and so does a cut moved mid-stream. A year in which the test itself changed is a related hazard, as with the 2016 STAAR year, which brought a new vendor and an online-testing failure (Section~\ref{sec:ch06-pollutedyear}).
+Seventeen and a half percent of students change proficiency status between two administrations with no learning in between. The flips are not spread evenly. Among students whose first score falls within 0.5 of the cut, on a scale where true ability has a standard deviation of 1, 37~percent flip, whereas among students more than 1.5 from the cut almost none do (0.2~percent). For students near the cut, measurement error often decides the label. And this demonstration is the friendly case, a clean instrument and one fixed cut. A shorter scale fares worse, and so does a cut moved mid-stream. A year in which the test itself changed is a related hazard, as with the 2016 STAAR year, which brought a new vendor and an online-testing failure (Section~\ref{sec:ch06-pollutedyear}).
 
 Given a wobble of this size, we suggest you analyze scores and report labels. Estimate program effects on the continuous score, where movement by any student counts, and convert to labeled rates at the reporting stage, because accountability audiences plan in rates. When scores and labels disagree about whether a program worked, trust the scores, since labels register only students who happened to cross one line.\marginnote{Run the same demonstration as a median split of raw hourly wages on \texttt{nlsw88}, and the split \emph{looks better}: variance explained by schooling rises from 0.106 to 0.158, because dollar wages are heavily skewed and the split tames the long tail while changing the question. On log wages, the split costs 8.7~percent of the variance explained. The surprise traces back to the skewed dollar outcome, which is the kind of problem a sense check should catch.}
 
@@ -4927,7 +4941,7 @@ peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
     name(county_name) strata(metro) k(10) outcome(unins)
 \end{verbatim}
 }
-The ten peers average 29.4~percent, so Webb is 6.8 points above them, with a 95~percent interval of 2.6 to 10.9 points. The interval treats the ten peers as one draw from the counties that could have been chosen.\marginnote{In symbols, with factor vector $\mathbf{x}$, the factors' covariance matrix $\mathbf{S}$ in the pool, and outcome $y$: the distance from Webb ($f$) to a candidate $j$ is $d_j=\sqrt{(\mathbf{x}_j-\mathbf{x}_f)^{\top}\mathbf{S}^{-1}(\mathbf{x}_j-\mathbf{x}_f)}$. The gap is $G=y_f-\sum_j w_j y_j$, where the peer weights $w_j$ sum to one ($1/10$ each here). The interval is $G\pm t_{n-1}\,s_w/\sqrt{n}$, where $s_w$ is the weighted standard deviation of the peers' outcomes and $n=1/\sum_j w_j^2$ is the effective number of peers (10 here).} Read the balance table before the gap. It lists, for each factor, Webb's value, the peer mean, and the gap between them measured in standard deviations across the 253 counties in the file that have an uninsured rate (Loving County has none; \texttt{strata(metro)} limits who can be a peer but does not change this scale). The percent-Hispanic row is $-1.07$: only four other metro counties, all on the border (Cameron, El Paso, Hidalgo, and Maverick), come near Webb's 95~percent, so most of the ten peers fall well short of it. A standardized difference near zero on every row means the peers, on average, resemble the focal unit on the things you chose to match. A large one means the pool has no close match on that factor, which is itself a finding.
+The ten peers average 29.4~percent, so Webb is 6.8 points above them, with a 95~percent interval of 2.6 to 10.9 points. The interval treats the ten peers as one draw from the counties that could have been chosen.\marginnote{In symbols, with factor vector $\mathbf{x}$, the factors' covariance matrix $\mathbf{S}$ computed over the candidates and Webb, and outcome $y$: the distance from Webb ($f$) to a candidate $j$ is $d_j=\sqrt{(\mathbf{x}_j-\mathbf{x}_f)^{\top}\mathbf{S}^{-1}(\mathbf{x}_j-\mathbf{x}_f)}$. The gap is $G=y_f-\sum_j w_j y_j$, where the peer weights $w_j$ sum to one ($1/10$ each here). The interval is $G\pm t_{n-1}\,s_w/\sqrt{n}$, where $s_w$ is the weighted standard deviation of the peers' outcomes and $n=1/\sum_j w_j^2$ is the effective number of peers (10 here).} Read the balance table before the gap. It lists, for each factor, Webb's value, the peer mean, and the gap between them measured in standard deviations across the 253 counties in the file that have an uninsured rate (Loving County has none; \texttt{strata(metro)} limits who can be a peer but does not change this scale). The percent-Hispanic row is $-1.07$: only four other metro counties, all on the border (Cameron, El Paso, Hidalgo, and Maverick), come near Webb's 95~percent, so most of the ten peers fall well short of it. A standardized difference near zero on every row means the peers, on average, resemble the focal unit on the things you chose to match. A large one means the pool has no close match on that factor, which is itself a finding.
 
 Three further calls replay the same comparison with one thing varied at a time, which is how you learn how much the answer depended on your choices rather than on Webb:
 \par
@@ -4989,13 +5003,20 @@ Beyond those two questions, a related frontier method tightens the comparison gr
 \textbf{Use what exists:} Hazlett, who developed kernel balancing, implements it in \texttt{kbal}, an R package on CRAN. We found no Stata version on SSC or on Hazlett's GitHub, so a Stata user runs it in R and merges the weights back. It takes a treated indicator and covariates, chooses comparison-unit weights that balance a kernel expansion of the covariates rather than their raw means, and returns the weights with a balance table. When you use it, report the effective sample size the weights imply, so a reader sees how much of the comparison group the balancing actually kept.
 \end{kaobox}
 
-Mechanism is the next question a headline effect prompts. The box below describes what you can claim about a mechanism with the designs in this chapter, and where the specialist literature takes over.
+Mechanism is the next question a headline effect prompts. The mechanism box describes what you can claim about a mechanism with the designs in this chapter, and where the specialist literature takes over.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=When the next question is \enquote{did it work \emph{through} attendance?}]
 A headline effect invites a mechanism question. The reflex answer is to rerun the regression with attendance added as a control, and that answer is wrong, though the output shows no sign of the problem. Attendance is measured \emph{after} treatment begins, so controlling for it compares treated and untreated people who reached the same attendance for different reasons, and that comparison is no longer protected by the design. The reporting choice depends on the question the evidence can support. You can begin by treating the mediator as an outcome in its own right: \enquote{the program raised attendance by X} is a clean claim with its own claim sentence. If the client needs the formal decomposition (direct versus indirect effects), say that it requires assumptions beyond anything in this chapter and budget for the specialist treatment: \textcite{vanderweele2015explanation} is the standard reference, and \textcite{huber2023causal} covers the estimation side.
 \end{kaobox}
+\end{figure}
 
+% The box or figure before this heading may float past it, so the text
+% after the heading fills the page instead of leaving a gap (2026-12-19).
+\let\kaoFBsave\FloatBarrier\let\FloatBarrier\relax
 \section{What the program cost and what it returned}\label{sec:roi}
+\let\FloatBarrier\kaoFBsave
 Funders ask what a program cost and what it returned as directly as they ask whether it worked. We answer with a range a board can plan against, because a single ratio often hinges on one shaky input. By the end of the section, you will be able to price a program as a distribution rather than a ratio, reporting a median return, a plausible range around it, the share of draws that clear break-even, and a ranked list of which assumptions are doing the work. A board deciding whether to fund a second cohort can act on all four.
 
 Start a cost-effectiveness or return-on-investment (ROI)\index{return on investment} analysis by fixing the accounting perspective: whose costs and whose benefits count, the funder's, the participant's, or society's. The answer changes with the frame. You discount future benefits to present value.\marginnote{The discount rate is a value judgment expressed as a number. US federal guidance (OMB Circular A-94) long anchored on 7~percent, while much of the climate literature argues for rates near 2 to 3~percent because a high rate all but erases benefits that arrive decades from now. Report your result at two or three rates rather than defending one.} Because every input is uncertain, you also run a Monte Carlo\index{Monte Carlo simulation} simulation, which propagates that uncertainty into a distribution of returns rather than a single misleadingly precise number.
@@ -5445,9 +5466,12 @@ With zero lines in all three panels, readers who ask \enquote{Is this coefficien
 \label{fig:coefplot}
 \end{figure*}
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{vizcallout}[Visualization to build: the small-multiple coefficient plot]
 Draw estimates with a reference line at zero and label the units of each outcome. Use a common horizontal scale for estimates in comparable units. Wage dollars, weekly hours, and years of experience differ in scale, so their numerical distances from zero do not measure relative substantive importance. If readers need to compare magnitudes across outcomes, use a separate labeled panel for each outcome or an explicitly defined standardization.
 \end{vizcallout}
+\end{figure}
 
 
 
@@ -7055,7 +7079,7 @@ We connect the tools by saving each step's output where the next step reads it. 
 \label{fig:suiteflow}
 \end{figure*}
 
-The blocks that follow sketch the workflow one stage at a time. The CDC mortality extract pulled in the first stage has no uninsured or completion rates, so each chart stage begins by loading the file it draws from: the CHR state extract for the online map, your own county file for the offline map, and the site file built earlier in this chapter for the dashboard. The companion do-file documents which stages are implemented and which are placeholders. The sketch writes the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time, and begins by pulling data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
+The blocks that follow write the pipeline of Figure~\ref{fig:suiteflow} as the commands you would run, one stage at a time. The CDC mortality extract pulled in the first stage has no uninsured or completion rates, so each chart stage loads the file it draws from: the CHR state extract for the online map, your own county file for the offline map, and the site file built earlier in this chapter for the dashboard. The companion do-file marks which stages are implemented and which are placeholders. The first stage pulls data with \texttt{webapi}, the JSON route of Chapter~\ref{ch:apis}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -7065,7 +7089,7 @@ webapi get using ///
     params("year=2017|cause_name=All causes") clear
 \end{verbatim}
 }
-With data in memory, the two chart tools write their HTML into the portal's \texttt{charts/} folder, and the companion \texttt{ch12\_portal.do} sets the global \texttt{charts} to that path at the top (\texttt{global charts "\$portal/charts"}, followed by \texttt{capture mkdir "\$charts"}). \texttt{googlechart} draws the online state choropleth, and \texttt{sparkta2}, with the syntax of Section~\ref{sec:sparkta2}, draws the offline county map that the online engine cannot:
+With data in memory, the two chart tools write their HTML into the portal's \texttt{charts/} folder, which \texttt{ch12\_portal.do} creates at the top (\texttt{global charts "\$portal/charts"}, then \texttt{capture mkdir "\$charts"}). \texttt{googlechart} draws the online state choropleth, and \texttt{sparkta2} (Section~\ref{sec:sparkta2}) draws the offline county map that the online engine cannot:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -8086,9 +8110,12 @@ The cutoff selects 48~percent of Group A and 27~percent of Group B. The lower ra
 
 Define the action for each side of the 0.80 line while designing the audit. At or above 0.80, record the ratio and the two selection rates and continue the planned validity and disparity checks, because passing this screen does not certify fairness. Below the line, pause use of the score for the decision in question, and review the cutoff, features, outcome definition, and consequences with the program owner and affected stakeholders. Record who decides whether the score is revised, limited, or set aside. The \texttt{faircheck} command, described next, calculates selection and error-rate metrics.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{faircheck}]
 \textbf{Integrated command:} \texttt{faircheck}\index{faircheck@\texttt{faircheck}}. In one call, the command audits a 0/1 prediction against observed outcomes by group. Output includes selection rates, the four-fifths parity ratio with its flag, equalized-odds ingredients (true- and false-positive rates, TPR and FPR), precision, and the largest cross-group gaps. The command is in the \texttt{code/faircheck} folder of the companion repository, and Appendix~\ref{app:toolkit} shows how to put it on the ado-path.
 \end{kaobox}
+\end{figure}
 
 The simulation above asked who is \emph{selected}. Add one line so that true need is also generated from the same risk score (\texttt{gen byte need = runiform() < risk}), and \texttt{faircheck} adds the error-rate view (part (h) of \texttt{ch13\_validation.do}):
 \par
@@ -8612,7 +8639,7 @@ By the end, a block you keep pasting will be a version-locked \texttt{.ado} comm
 \end{figure*}
 
 \section{When to turn repeated code into a command}
-When the same block of code appears in five projects, every fix has to be made five times, and the copies drift apart into the three-answers problem. Turning the block into a command leaves one copy to fix. We suggest you extract the repeated logic into an \texttt{.ado} file, which is a text file that defines a program. After you save the file in a folder on Stata's search path, the program's name works as a command. Then replace hard-coded specifics with arguments, and generalize the command just enough to serve the cases you have.\marginnote{Resist over-generalizing on the first pass. A command written for cases you do not yet have ends up with unused options and untested code paths, where bugs go unnoticed. The rule of three (write a command after the third paste) limits abstraction to cases you have already seen.} In our \texttt{dsload}\index{dsload@\texttt{dsload}} example, three colleagues had each modified their own copy of the same block of project controls and path settings. The three versions became one command that takes paths as arguments, so everyone runs the same logic. Applied Example~\ref{ae:ch15-sharedtool} lists the steps of this packaging path, which you can reuse for any block of your own.
+When the same block of code appears in five projects, every fix has to be made five times, and the copies drift apart into the three-answers problem. \marginnote{Resist over-generalizing on the first pass. A command written for cases you do not yet have ends up with unused options and untested code paths, where bugs go unnoticed. The rule of three (write a command after the third paste) limits abstraction to cases you have already seen.} Turning the block into a command leaves one copy to fix. We suggest you extract the repeated logic into an \texttt{.ado} file, which is a text file that defines a program. After you save the file in a folder on Stata's search path, the program's name works as a command. Then replace hard-coded specifics with arguments, and generalize the command just enough to serve the cases you have.In our \texttt{dsload}\index{dsload@\texttt{dsload}} example, three colleagues had each modified their own copy of the same block of project controls and path settings. The three versions became one command that takes paths as arguments, so everyone runs the same logic. Applied Example~\ref{ae:ch15-sharedtool} lists the steps of this packaging path, which you can reuse for any block of your own.
 
 \index{net install@\texttt{net install}}%
 \begin{appliedexample}[Turning a one-off script into a shared tool]\label{ae:ch15-sharedtool}
@@ -9293,7 +9320,7 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{importr}, \texttt{lstrfun}: utilities for replication, packaging, and interoperability (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}). \texttt{scrapessc} installs from GitHub, while \texttt{lstrfun} is a package by Dan Blanchette on SSC.
 \end{itemize}
 
-\paragraph{Proposed tools on the roadmap (not yet coded).} \texttt{fastmatch} and \texttt{trackflow} would add EM-based probabilistic record linkage and flow shaping, extending the linkage work of Chapter~\ref{ch:panels}.
+\paragraph{Proposed tools on the roadmap (not yet coded).} \texttt{fastmatch} (record linkage with match weights estimated by expectation-maximization) and \texttt{trackflow} (flow shaping) would extend Chapter~\ref{ch:panels}.
 
 \pagelayout{margin}
 \setchapterstyle{kao}

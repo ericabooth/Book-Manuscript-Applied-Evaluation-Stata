@@ -360,6 +360,8 @@ When you quote a regression's confidence interval, you are trusting the regressi
 
 A model-based prediction interval inherits every assumption of the model. A director who reads \enquote{we expect the next participant's wage between \$8 and \$14} is trusting the regression error model as well as the point estimate. When the outcome is skewed or heteroskedastic, model-based intervals can miss their nominal coverage, and the evaluator learns of the miss only after comparing predictions with reality. Conformal prediction \parencite{shafer2008tutorial,angelopoulos2023conformal} converts any point predictor into an interval with valid finite-sample coverage under exchangeability alone. Exchangeability is the assumption that the new observation could have been shuffled in with the calibration observations without changing anything.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{restson}[What conformal coverage depends on]
 \begin{enumerate}
 \item Exchangeability: the next case could have been shuffled in with the calibration cases. \emph{Noticed by:} a policy change or an intake shift between calibration and use.
@@ -367,6 +369,7 @@ A model-based prediction interval inherits every assumption of the model. A dire
 \item The method delivers coverage on average but not for each site. \emph{Noticed by:} a small site asking what the band means for that site alone.
 \end{enumerate}
 \end{restson}
+\end{figure}
 
 
 Figure~\ref{fig:ch07-viz-recipe} shows what each step of the recipe passes to the next. Split the data once into a training half and a calibration half. Fit the model on the training half and predict outcomes on the calibration half, which yields residuals measured where the truth is known. Take the appropriate quantile of those residuals as the half-width of every later interval:

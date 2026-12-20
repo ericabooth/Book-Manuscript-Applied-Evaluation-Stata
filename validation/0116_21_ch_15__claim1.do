@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0116: 21_ch_15__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 380 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 384 (Chapter 3)
 * Claim: prose claim (audit 2026-12-05): Text: destring on an already-numeric
 * variable is harmless
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -42,11 +42,11 @@ capture mkdir "$figures"
 local _ck : env CENSUSKEY
 if `"$censuskey"' == "" global censuskey `"`_ck'"'
 global API_TOKEN "test_token_123"
-* -- earlier block 21_ch_14 (21_ch03.tex:371)
+* -- earlier block 21_ch_14 (21_ch03.tex:375)
 webapi get using ///
     "https://data.cdc.gov/resource/bi63-dtpu.json", ///
     params("year=2017|cause_name=All causes") clear
-* -- earlier block 21_ch_15 (21_ch03.tex:380)
+* -- earlier block 21_ch_15 (21_ch03.tex:384)
 destring deaths, replace
 gsort -deaths
 list state deaths in 1/5, noobs

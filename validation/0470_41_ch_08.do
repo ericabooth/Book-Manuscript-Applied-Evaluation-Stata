@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0470: 41_ch_08
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 280 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 283 (Chapter 9)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -921,9 +921,12 @@ The cutoff selects 48~percent of Group A and 27~percent of Group B. The lower ra
 
 Define the action for each side of the 0.80 line while designing the audit. At or above 0.80, record the ratio and the two selection rates and continue the planned validity and disparity checks, because passing this screen does not certify fairness. Below the line, pause use of the score for the decision in question, and review the cutoff, features, outcome definition, and consequences with the program owner and affected stakeholders. Record who decides whether the score is revised, limited, or set aside. The \texttt{faircheck} command, described next, calculates selection and error-rate metrics.
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{faircheck}]
 \textbf{Integrated command:} \texttt{faircheck}\index{faircheck@\texttt{faircheck}}. In one call, the command audits a 0/1 prediction against observed outcomes by group. Output includes selection rates, the four-fifths parity ratio with its flag, equalized-odds ingredients (true- and false-positive rates, TPR and FPR), precision, and the largest cross-group gaps. The command is in the \texttt{code/faircheck} folder of the companion repository, and Appendix~\ref{app:toolkit} shows how to put it on the ado-path.
 \end{kaobox}
+\end{figure}
 
 The simulation above asked who is \emph{selected}. Add one line so that true need is also generated from the same risk score (\texttt{gen byte need = runiform() < risk}), and \texttt{faircheck} adds the error-rate view (part (h) of \texttt{ch13\_validation.do}):
 \par

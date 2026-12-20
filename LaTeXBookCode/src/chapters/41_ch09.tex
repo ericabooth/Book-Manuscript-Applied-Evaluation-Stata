@@ -261,9 +261,12 @@ With zero lines in all three panels, readers who ask \enquote{Is this coefficien
 \label{fig:coefplot}
 \end{figure*}
 
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
 \begin{vizcallout}[Visualization to build: the small-multiple coefficient plot]
 Draw estimates with a reference line at zero and label the units of each outcome. Use a common horizontal scale for estimates in comparable units. Wage dollars, weekly hours, and years of experience differ in scale, so their numerical distances from zero do not measure relative substantive importance. If readers need to compare magnitudes across outcomes, use a separate labeled panel for each outcome or an explicitly defined standardization.
 \end{vizcallout}
+\end{figure}
 
 
 

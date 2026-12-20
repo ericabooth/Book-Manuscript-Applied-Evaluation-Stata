@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0127: 21_ch_16__claim10
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 401 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 405 (Chapter 3)
 * Claim: prose claim (audit 2026-12-05): Text: Socrata returns 1,000 rows by
 * default
 * Run with _runall.do or run_all.sh, which start this file in a new empty

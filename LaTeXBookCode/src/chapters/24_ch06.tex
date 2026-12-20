@@ -10,7 +10,7 @@ When two files share no identifier, we link them probabilistically\index{probabi
 We suggest you plan the linkage on one page before you write any code. This plan is a merge map that lists every pair of files the project will join, the key that joins each pair, the match rate you expect, and the fallback if the key underperforms. The expected rates come from the data owners. Ask a workforce agency what share of school leavers usually appears in its wage records, and its staff may name a figure near three-quarters\marginnote{Coverage tops out near three-quarters because state wage ledgers structurally exclude federal workers, the self-employed, and people who move out of state, and because people without a job in the quarter have no record to match.}. Write this figure into the map. A 74~percent match then raises no alarm if 75~percent was expected, and the same 74~percent is a reason to halt and check the key if the file was supposed to be near universal. Fill in the fallback column at the planning stage, because a rule such as \enquote{if identifier coverage collapses, fall back to name plus birth date and this section's fuzzy machinery} is better decided in a planning meeting than the night before a deliverable is due.
 
 \subsection{Blocking cuts the work, and the comparator matches names despite misspellings}\label{sec:ch06-blocking}
-We run one small link end to end here, and it misses two true pairs along the way, one at the blocking step and one at the scoring step. We suggest you run the same clean-block-score-threshold pattern on your own files, because it lets you say which true matches your choice of blocking key lost.
+We run one small link end to end here, and it misses two true pairs along the way, one at the blocking step and one at the scoring step. We suggest you run the same clean-block-score-threshold pattern on your own files, because it lets you say which true matches your blocking key and your scoring rule lost.
 
 Blocking is what makes linkage tractable, and the arithmetic shows why. Comparing every pair across two 100{,}000-row files requires ten billion comparisons. Blocking on birth year splits the files into about a hundred small pools and cuts the work by two orders of magnitude. The cost is that a true match whose blocking key disagrees is never compared at all. To make the mechanics visible, here are two tiny simulated rosters of the same six people, with names entered inconsistently and one birth year mistyped. To follow along, run the lines of part~1 of \texttt{ch06\_longitudinal.do} through \texttt{save rosterB}. They change to a scratch folder, \texttt{ch06\_longitudinal}, in Stata's temporary directory (type \texttt{display c(tmpdir)} to see where that is) and save the two rosters there as \texttt{rosterA} and \texttt{rosterB}. Run those lines and not the whole file, which returns to the starting folder when it ends. We clean roster B's names, compute Stata's built-in \texttt{soundex}\index{soundex@\texttt{soundex}} phonetic code so \enquote{Smith} can meet \enquote{Smythe}, block on birth year with the \texttt{joinby}\index{joinby@\texttt{joinby}} command, and flag the pairs whose codes agree:
 \par
@@ -45,7 +45,7 @@ Birth-year blocking does most of the work here,\marginnote{Of the 36 pairs in a 
 }
 The first two rows are true matches, which the phonetic code recovers despite the spelling drift. \texttt{SMITH} and \texttt{SMYTHE} collapse to \texttt{S530}, and \texttt{JOHNSON} and \texttt{JONSON} collapse to \texttt{J525}. The third row is a missed link. \texttt{NGUYEN} was born in 1980, but its true partner, \texttt{WINGUYEN}, was entered with a birth year of 1981, and blocking therefore never put the pair in the same pool. The only 1980 candidate for \texttt{NGUYEN} was \texttt{JONSON}, and the codes rightly disagreed. Any block on a field that people can mistype will lose some pairs this way. We suggest you block on your most reliable field and, for high-stakes links, widen the block to birth year plus or minus one, at the price of more pairs to score. The scoring step loses the second true pair. \texttt{ZHANG} and \texttt{CHANG} are the same person and share the 1975 block, but soundex keeps the first letter, so their codes (\texttt{Z520} and \texttt{C520}) disagree and the pair is never flagged.
 
-Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is biased toward English, it can force unlike names into one code, and it gives no measure of how close two near-misses are.\marginnote{Soundex keeps the first letter, and as a result \enquote{\mbox{Catherine}} (\texttt{C365}) and \enquote{\mbox{Katherine}} (\texttt{K365}) never meet. Soundex is also tuned to English orthography and mishandles many transliterated names. We use soundex as a fast blocker and leave the final scoring to another method.} Community-contributed packages implement graded string distances that rank candidates, including Jaro-Winkler similarity and edit distances. The \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} packages perform full probabilistic record linkage, \texttt{dtalink} on SSC does this job at administrative scale, and \texttt{matchit} handles fuzzy string matching between files (Chapter~\ref{ch:noapi} pointed you toward \texttt{dtalink} and \texttt{matchit}). SSC also has \texttt{jarowinkler}, which computes pairwise Jaro-Winkler scores, and \texttt{strdist}, which computes Levenshtein edit distances for you to threshold yourself.
+Before you run this pattern on your own files, know the limits of soundex. It is a blunt instrument: it is biased toward English, it can force unlike names into one code, and it gives no measure of how close two near-misses are.\marginnote{Soundex keeps the first letter, and as a result \enquote{\mbox{Catherine}} (\texttt{C365}) and \enquote{\mbox{Katherine}} (\texttt{K365}) never meet. Soundex is also tuned to English orthography and mishandles many transliterated names. In this example soundex scores the pairs inside each birth-year block, which keeps the example small; for a real link, a graded string distance scores pairs better.} Community-contributed packages implement graded string distances that rank candidates, including Jaro-Winkler similarity and edit distances. The \texttt{reclink}\index{reclink@\texttt{reclink}} and \texttt{reclink2} packages perform full probabilistic record linkage, \texttt{dtalink} on SSC does this job at administrative scale, and \texttt{matchit} handles fuzzy string matching between files (Chapter~\ref{ch:noapi} pointed you toward \texttt{dtalink} and \texttt{matchit}). SSC also has \texttt{jarowinkler}, which computes pairwise Jaro-Winkler scores, and \texttt{strdist}, which computes Levenshtein edit distances for you to threshold yourself.
 
 The pattern above (clean, block, score, threshold) is the same whichever scorer you reach for, and only the scoring line changes. You can follow that four-step pipeline in Figure~\ref{fig:ch06-viz-linkpipe}, which traces the two raw files through cleaning, blocking, and scoring to a final three-way split. Sending the ambiguous middle band to a reviewer, instead of accepting or rejecting those pairs automatically, is the choice that does the most to keep link decisions accurate.
 
@@ -226,35 +226,11 @@ The hardest drift to catch slips past all three checks by changing what a key me
 If the data are bad for a known reason, flagging the period tells readers more than smoothing over it does. Our standing example is the 2016 Texas STAAR results, in which a new testing vendor and an online-testing failure arrived in the same year, so comparisons with 2015 need a caveat. We mark 2016 in the pipeline and attach the caveat to the year, which then cannot pass as an ordinary data point (Appendix~\ref{app:walkthroughs}). The flag marks a real event. In late March 2016, the new vendor's online system lost students' answers on more than 14{,}000 computerized tests, and the commissioner excluded the affected exams from school accountability ratings for that year. Once the flag is documented, it reappears on every rerun, so next year's analyst does not stumble into a wrong finding. Write the flag into the data as a variable so that it stays with the rows through every merge, because a caveat stored only in a memo is lost at the first append.
 
 \section{Where did the rows go?}\label{sec:ch06-mergemap}
-A build runs cleanly and the estimation sample comes out smaller than the roster. The roster lists 2,400 program participants, and the file the models run on has 1,293 rows. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. You can answer the question from the code itself with the two modes of \texttt{mergemap}, the command described in the box that follows: scan mode reads the build without running it, and run mode runs the build and counts the rows. To follow along, run part~0 of the companion do-file \texttt{ch06\_mergemap.do}, and only part~0, because the full file returns to the starting folder when it ends. Part~0 changes to a scratch folder in Stata's temporary directory, simulates the three raw files there in \texttt{raw/} (a 2{,}400-row roster, 9{,}100 quarterly wage rows, and a 210-county lookup), and writes the three build do-files into \texttt{build/}, so the commands below run as printed.
+A build runs cleanly and the estimation sample comes out smaller than the roster. The roster lists 2,400 program participants, and the file the models run on has 1,293 rows. Nobody wrote down where the other 1,107 rows went, and the instinct in the room is to blame the merge that attached outcomes, because that is the step that feels risky. You can answer the question from the code itself with the two modes of \texttt{mergemap}, the command described in the \texttt{mergemap} box later in this section: scan mode reads the build without running it, and run mode runs the build and counts the rows. To follow along, run part~0 of the companion do-file \texttt{ch06\_mergemap.do}, and only part~0, because the full file returns to the starting folder when it ends. Part~0 changes to a scratch folder in Stata's temporary directory, simulates the three raw files there in \texttt{raw/} (a 2{,}400-row roster, 9{,}100 quarterly wage rows, and a 210-county lookup), and writes the three build do-files into \texttt{build/}, so the commands below run as printed.
 
-\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
-\begin{figure}[tp]
-\begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
-\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
+A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder, which holds three do-files: one builds an annual earnings file from the wage records, one links that file and a county lookup to the roster, and one runs the analysis:
 \par
-{\footnotesize
-\begin{verbatim}
-ssc install mergemap
-\end{verbatim}
-}
-Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
-\par
-{\footnotesize
-\begin{verbatim}
-mergemap build/                    // scan: executes nothing
-mergemap build/10_stack.do build/20_link.do build/30_analyze.do
-mergemap run build/                // run: the same build, instrumented
-mergemap draw, export(png) saving("pipeline") replace
-mergemap detail 7                  // one join, in full
-\end{verbatim}
-}
-A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail}, and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
-\end{kaobox}
-\end{figure}
-
-A scan executes nothing, so it works on code that will not currently run and on do-files whose data you were never sent, which makes it a good first step on a project you have just inherited. Point the command at the build folder:
-\par
+% blockid: 24_ch_10
 {\footnotesize
 \begin{verbatim}
 . mergemap build/
@@ -290,6 +266,33 @@ mergemap: 12 events written to journal.tsv
 The scan writes the pipeline down in execution order before anyone has read a line of the code. Before you trust that order, read the second line of the output: \texttt{mergemap} took the folder's do-files in name order, which is execution order here only because someone numbered them \texttt{10\_}, \texttt{20\_}, and \texttt{30\_}. An inherited project more often has files named \texttt{clean.do}, \texttt{merge.do}, and \texttt{analysis.do}, which sorts \texttt{analysis.do} to the front. On such a project, list the files explicitly in the order the master do-file calls them (\texttt{mergemap clean.do merge.do analysis.do}), and the receipt is right again.
 
 The receipt also outlines the answer. Of the twelve events, three can remove rows from the analysis file: event~7, which keeps only matched rows, and events 10 and 11, which are filters. Event~3, the \texttt{collapse}, changes a row count as well, but it does so in the earnings file before that file meets the roster, so it cannot explain a shortfall in the roster's own rows. Run a scan on someone else's project before the handover meeting, when the scan is most useful. Receipts print as plain text in all output formats and read correctly in log files and on monochrome printouts. If a build loops over a list of files, the receipt folds the repeats into one row marked \texttt{x3} instead of printing three near-identical lines. This build has no loop, so no row has that mark.
+
+\suppressfloats[t]% the box goes after its lead-in, never above it on the same page
+\begin{figure}[tp]
+\begin{kaobox}[frametitle=Package Integration: \texttt{mergemap}]
+\textbf{Integrated command:} \texttt{mergemap}\index{mergemap@\texttt{mergemap}} reads the do-files of a build and reports every \texttt{merge}, \texttt{append}, \texttt{joinby}, \texttt{frlink}, and \texttt{frget}, together with the reshaping and filtering steps around them that change the row count. Install it from SSC:
+\par
+% blockid: 24_ch_08
+{\footnotesize
+\begin{verbatim}
+ssc install mergemap
+\end{verbatim}
+}
+Point it at the files in the order the build runs them, as a folder, a list, or a pattern. Add \texttt{run} when you want the counts as well as the shape:
+\par
+% blockid: 24_ch_09
+{\footnotesize
+\begin{verbatim}
+mergemap build/                    // scan: executes nothing
+mergemap build/10_stack.do build/20_link.do build/30_analyze.do
+mergemap run build/                // run: the same build, instrumented
+mergemap draw, export(png) saving("pipeline") replace
+mergemap detail 7                  // one join, in full
+\end{verbatim}
+}
+A scan leaves \texttt{r(N\_events)} behind and writes a journal that \texttt{draw}, \texttt{detail}, and \texttt{export} all read, so the map costs nothing to redraw. Start with \texttt{mergemap demo}, which writes three small do-files built from \texttt{sysuse auto} and \texttt{sysuse census}, scans them, and shows you the output.
+\end{kaobox}
+\end{figure}
 
 \subsection{Using run mode to report coverage as a share of each file}
 Counts come only from run mode, which executes the build with instrumentation wrapped around each join and records what actually happened. Run mode needs what a scan does not: the data, a build that executes cleanly end to end, and the time to sit through it. It also does everything the build does, including overwriting the files the build saves, so the first time you run it on someone else's project, run it on a copy of the folder. The wrappers call the real commands and pass your options through untouched, so the datasets that come out are the same ones the plain build produces. The package's own regression suite runs a test pipeline both ways and requires every saved file to match on \texttt{datasignature}, \texttt{cf \_all}, and the sort flag, on Stata 16.1 and 19.5. The package draws no random numbers, and run mode saves and restores the state Stata uses to break ties in a sort, so a later \texttt{runiform()}, \texttt{sample}, or \texttt{sort} behaves as it would after a plain build. These checks apply to \texttt{mergemap} 0.5.7 and later.

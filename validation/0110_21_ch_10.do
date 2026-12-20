@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
 * Validation script 0110: 21_ch_10
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 254 (Chapter 3)
-* Printed output: reruns the block that prints it (21_ch_09, 21_ch03.tex:241)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 258 (Chapter 3)
+* Printed output: reruns the block that prints it (21_ch_09, 21_ch03.tex:245)
 * and compares every printed line with the log.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -39,7 +39,7 @@ capture mkdir "$figures"
 local _ck : env CENSUSKEY
 if `"$censuskey"' == "" global censuskey `"`_ck'"'
 global API_TOKEN "test_token_123"
-* -- earlier block 21_ch_08 (21_ch03.tex:217)
+* -- earlier block 21_ch_08 (21_ch03.tex:221)
 * Travis, Harris, Dallas, Bexar, Tarrant:
 local counties 48453 48201 48113 48029 48439
 local base "https://data.bls.gov/cew/data/api/2023/1/area"

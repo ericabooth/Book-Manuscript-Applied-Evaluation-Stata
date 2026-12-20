@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0124: 21_ch_16__claim7
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 401 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 405 (Chapter 3)
 * Claim: prose claim (audit 2026-12-05): Text: unescaped $limit is expanded as
 * a global and the request fails (400)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

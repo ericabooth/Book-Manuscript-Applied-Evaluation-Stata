@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0129: 21_ch_17__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 413 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 417 (Chapter 3)
 * Claim: text: with no records() the whole reply is one observation that shows
 * the field names
 * Run with _runall.do or run_all.sh, which start this file in a new empty

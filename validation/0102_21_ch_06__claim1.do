@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0102: 21_ch_06__claim1
-* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 169 (Chapter 3)
+* Book: LaTeXBookCode/src/chapters/21_ch03.tex, line 173 (Chapter 3)
 * Claim: text: October 2025 arrives as a dash with footnote code X; Travis
 * County is LAUCN484530000000003
 * Run with _runall.do or run_all.sh, which start this file in a new empty
