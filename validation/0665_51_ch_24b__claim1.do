@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0665: 51_ch_24b__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 759 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 787 (Chapter 13)
 * Claim: text: the later batch agrees on 16 of 20 notes, changed three, and
 * returned no code for note 16
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -36,7 +36,7 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:744)
+* -- earlier block 51_ch_24a (51_ch13.tex:772)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace force
@@ -52,6 +52,7 @@ driftcheck labels barrier using notes_ref, id(id) minagree(0.95) nostop
 * ==================== Checks on what the text says =================
 assert r(same) == 16 & r(changed) == 3 & r(missing) == 1
 assert abs(r(agree) - 0.80) < 1e-12 & abs(r(kappa) - 0.801) < 0.0005
+assert abs(r(ac1) - 0.803) < 0.0005 & abs(r(agree_lb) - 0.584) < 0.0005 & abs(r(agree_ub) - 0.919) < 0.0005
 count if missing(barrier)
 assert r(N) == 1
 assert missing(barrier) if id == 16

@@ -7,7 +7,7 @@
 \pagelayout{wide}
 \setpartpreamble[uc][.75\textwidth]{%
 \vspace*{2\baselineskip}\normalsize\noindent
-Turn to Appendix~\ref{app:setup} when an example will not run on your machine, and to Appendix~\ref{app:data} for the source of each dataset we use. Appendix~\ref{app:causal} summarizes causal designs beyond difference-in-differences, and Appendix~\ref{app:toolkit} lists each tool with the chapter that uses it. Appendices~\ref{app:walkthroughs} and~\ref{app:capstone} run the whole workflow on real files, for when you want to practice it from ingest to deliverable.}
+Turn to Appendix~\ref{app:setup} when an example will not run on your machine, and to Appendix~\ref{app:data} for the source of each dataset we use. Appendix~\ref{app:causal} summarizes causal designs beyond difference-in-differences, and Appendix~\ref{app:toolkit} lists each tool with the chapter that uses it. Appendices~\ref{app:walkthroughs} and~\ref{app:capstone} run the whole workflow on real files, for when you want to practice it from ingest to deliverable. Appendix~\ref{app:drift} gives the methods behind the checks on LLM answers in Chapter~\ref{ch:ai}.}
 \addpart{Appendices}
 
 \pagelayout{margin}
@@ -123,7 +123,7 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{peerpick}: picks a comparison group for one unit by any of ten methods under one syntax and reports a balance table, a specification curve, placebo gaps, and a stability check (Chapter~\ref{ch:claims}, Section~\ref{ch08-sec:peers}).
     \item \texttt{datadeposit}: builds archive-style folders of data, codebook, and setup scripts that open the same way in Stata, R, Python, and Excel (Chapter~\ref{ch:tools}, Section~\ref{sec:deposit}).
     \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or an ado-file, reruns your checks, and reports which ones they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
-    \item \texttt{driftcheck}: saves checked answers or results, with a data signature, as a reference dataset and stops a later run whose answers depart from that reference (Chapter~\ref{ch:ai}).
+    \item \texttt{driftcheck}: saves checked answers, numbers, estimates, weights, files, or code as a reference dataset with a checksum, prints a scorecard of checks on a later run, and stops the run when the departure passes a threshold you set or exceeds the LLM's own run-to-run variation (Chapter~\ref{ch:ai} and Appendix~\ref{app:drift}).
     \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
     \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:sheets}, and \ref{ch:portals}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).
@@ -302,6 +302,93 @@ Webb loses 8,126 years of potential life per 100,000 residents, and Webb's ten p
 
 \paragraph{Make it yours.} Swap the outcome for a different CHR measure (say, the share of adults reporting poor or fair health, \texttt{poororfairhealthrawvalue} after \texttt{import delimited}), or add a third predictor, and rerun. A new outcome needs the same \texttt{rename} and \texttt{destring} steps as YPLL, because the label row makes \texttt{import delimited} read every column as a string. If the county count falls outside the range you predicted, the count \texttt{assert} in Stage~3 stops the run before the regression. Whatever measure you choose, a new outcome or predictor needs only an edit and a rerun, and that is what we mean by an extensible workflow.
 
+\pagelayout{wide}
+\setchapterstyle{kao}
+\chapter{Checking LLM answers against a saved reference}\label{app:drift}\index{driftcheck@\texttt{driftcheck}}
+
+Section~\ref{ch13-sc-promptlog} saved twenty case notes, with codes a person had checked, as a reference dataset, and it stopped a run when a later batch of LLM codes agreed with them on only 16. The reference is the fixed standard for every later run: a Stata dataset of answers or results you have checked and accept, saved once with \texttt{driftcheck freeze} and then left unchanged while the LLM, the prompt, or the code around it changes. This appendix is a practical guide to setting up that check with \texttt{driftcheck} version~0.2.0: how to choose the stop rule, how many checked records you need, which extra checks to add, and how to use the same approach for numbers, estimates, weights, downloaded files, and code. The companion do-file \texttt{app\_driftcheck.do} builds the three figures from simulated data, and \texttt{help driftcheck} documents every option and the formulas behind each check. The package needs Stata~16 or newer with Python linked to Stata (\texttt{python query} shows whether it is), because it uses Python to compute file checksums.
+
+\section*{Why one rerun is not enough}
+The same LLM version, given the same prompt and settings, does not always return the same answer, even at a low temperature. A new version from the vendor can also move answers, often in one direction. \textcite{chen2023drift} found that two runs of one version differed on 2.8 to 7.0 percent of opinion questions, while a version change moved 27 percent. A single rerun cannot tell you which of the two you are looking at. Figure~\ref{fig:app-flipmap} shows ten runs of one version and ten of a later version against the same twenty checked records. The first version's changes are scattered, and its agreement ranges from 85 to 100 percent with no change at the vendor. If the project had required 95 percent, run~5 would have stopped the analysis for no real reason. The later version changes the four records coded \enquote{other} in nearly every run, and its agreement falls to between 75 and 85 percent.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{app_driftcheck_flipmap.png}
+\caption[Replicate runs of two LLM versions against a saved reference]{Twenty checked records (rows, sorted by their reference code) and twenty runs (columns). A dark tile marks an answer that differs from the reference. Runs 1 to 10 come from version~A, runs 11 to 20 from version~B. The numbers above the columns give the percent of records that agree with the reference in each run. Simulated data, seed 20261220.}
+\label{fig:app-flipmap}
+\end{figure*}
+
+\section*{Start with the scorecard}
+When you give \texttt{driftcheck} only a variable and a reference, it prints a scorecard with one row per check. Each row is marked pass, warn, stop, info, or a dash for a check that needs an option you did not give. The \texttt{saving()} option writes the same rows to an Excel, CSV, or Stata file, so you can keep the scorecard with the prompt log. When a row says stop, run the subcommand named in the last line (\texttt{driftcheck labels} here) to see which records changed.
+\par
+% blockid: 60_ap_09a
+{\footnotesize
+\begin{verbatim}
+import delimited using driftcheck_rerun.csv, clear
+capture noisily driftcheck barrier using notes_ref, id(id) ///
+    minagree(0.95) saving(drift_scorecard.xlsx, replace)
+\end{verbatim}
+}
+
+\section*{Choosing the stop rule}
+You have two choices, and you can use both. The first is a fixed minimum share of agreeing records, \texttt{minagree()}. Set it before the first comparison, for the reason Chapter~\ref{ch:ai} gives, and set it below 1, because a minimum of 1 stops on any single change, including the ordinary variation in Figure~\ref{fig:app-flipmap}.
+
+The second choice lets the LLM's own variation set the rule. When you save the reference, send the checked records to the same LLM version several more times (the examples here use ten runs) and name those answers in \texttt{replicates()}. \texttt{driftcheck} then stops a later batch only when its agreement is lower than those reruns make plausible. In Figure~\ref{fig:app-flipmap}, version~A agrees on 96.5 percent of records on average. A batch that agrees on 16 of 20 would occur fewer than 1 time in 100 runs of that version, so it stops. A batch at 19 of 20 passes. A batch at 17 of 20, like run~5, also stops. A rule that accepts 5 false alarms in 100 runs will sometimes stop on ordinary variation, so rerun a stopped batch before you act on it. A version change moves the second batch too, and ordinary variation usually does not. The same comparison also warns when a batch agrees more than the reruns make likely. That pattern usually means the answers came from a cache or a saved earlier run rather than from the LLM. With only twenty records and a stable LLM, that warning cannot fire, so add records if a cache is a real risk in your setup.
+
+\section*{How many checked records you need}
+A small reference leaves a wide margin of doubt. With 16 of 20 records agreeing, the 95~percent interval for the agreement rate runs from 58 to 92 percent. Even when every record agrees, a clean rerun of 20 records cannot rule out a change rate of up to 14 percent. With 50 records the figure is 6 percent, and with 100 it is 3 percent (Figure~\ref{fig:app-sizes}, left). \texttt{driftcheck labels} prints this figure under its report, and \texttt{driftcheck power} tells you how many records you need to detect a fall in agreement of a size you choose. We suggest you choose the reference size from the smallest change in the codes that would alter your findings.
+
+\begin{figure*}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{app_driftcheck_refsize.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{app_driftcheck_tolerance.png}
+\end{minipage}
+\caption[Reference size and the tolerance rule for numbers]{Left: if every record in a rerun agrees, the change rate that still cannot be ruled out, by the number of records in the reference. Right: the rule \texttt{driftcheck values} uses for numbers, shown for a tolerance of 0.01 with sixty simulated values. For reference values below 1 the allowed difference is a fixed 0.01; above 1 it is 1~percent of the value. Both axes are logarithmic. Simulated data, seed 20261221.}
+\label{fig:app-sizes}
+\end{figure*}
+
+\section*{Reading the rest of the report}
+Next to the share that agree, the report gives two measures that discount agreement expected by chance: Cohen's kappa and Gwet's AC1 \parencite{gwet2008ac1}. When most records share one code, kappa can come out low even though almost every answer matches, and AC1 is less affected by that, so read the two together. On the twenty notes, kappa is 0.801 and AC1 is 0.803. The report also tests whether the changes lean one way, for example from \enquote{other} to \enquote{none} far more often than back. A lean in one direction points to a change at the vendor or in the prompt. In the twenty notes the three changes go three different ways, and the test does not flag them.
+
+\section*{Extra checks to add when you save the reference}
+Agreement with the reference can stay high while something important changes. Each of the options below needs a variable that you add to the reference before you save it, and each adds a row to the scorecard.
+\begin{itemize}
+    \item \texttt{gold()}: the answers a person checked. Add it when the reference itself came from an LLM run, because a later batch can agree with a wrong reference.
+    \item \texttt{holdout()}: records you did not look at while you wrote the prompt. A prompt tuned on the other records can do well on them and worse on new text, and the holdout shows that gap.
+    \item \texttt{canary()}: a few records whose answer is not in doubt. A changed answer on any of them gives a warning, whatever the overall agreement.
+    \item \texttt{margin()} and \texttt{prob()}: how sure the LLM was of each answer, where the API reports it. A fall in sureness on unchanged answers often comes before the answers themselves change.
+    \item \texttt{llm()}, \texttt{prompt()}, and the other setting options: the version string, the vendor's system fingerprint, the temperature, the seed, and the prompt file. The scorecard flags any that differ from the reference.
+\end{itemize}
+
+\section*{Numbers, estimates, weights, files, and code}
+The same save-and-compare approach covers the other places where an LLM or an assistant can change a result without an error message. Table~\ref{tab:app-drift-subcmds} lists the subcommand to use for each.
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption[driftcheck subcommands beyond labels]{What each \texttt{driftcheck} subcommand saves as the reference, what stops a later run, and what gives only a warning.}
+\label{tab:app-drift-subcmds}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}p}
+\begin{tabular}{Y{2.4cm}Y{5.2cm}Y{7.4cm}}
+\toprule
+Subcommand & What you save as the reference & What stops the run (and what warns) \\
+\midrule
+\texttt{values} & numbers an LLM extracted or a calculation produced & a value outside the tolerance in Figure~\ref{fig:app-sizes}; a warning when more values end in 0 or 5 than before, a sign of typed or rounded numbers \\
+\texttt{estimates} & coefficients, standard errors, sample size, and convergence after any estimation command & a coefficient outside the tolerance, a standard error off by more than 10 percent, a different sample size or set of terms, or a model that no longer converges; a sign change or a coefficient that crosses the significance line gives a warning \\
+\texttt{weights} & a survey or raking weight and the weighted shares it produces & weighted shares that moved beyond the tolerance; a fall in the effective sample size or a much larger top weight gives a warning \\
+\texttt{file} & a downloaded file's size and checksum & a changed file; \texttt{freeze} also refuses a file that looks like an error page or is too small, which catches a download that failed but still wrote a file \\
+\texttt{code} & the lines of a do-file that set or use random numbers & a changed or removed \texttt{set seed} or \texttt{set rng}, or random draws with no seed, for example after an assistant edits a simulation; a new number of replications or a new \texttt{version} line gives a warning \\
+\texttt{invariance} & answers to several wordings of the same prompt & records whose answer depends on the wording \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section*{Limits and related tools}
+The checksum stored with each reference detects accidental edits and a wrong file. It does not stop a person who edits the reference and then saves it again with \texttt{driftcheck freeze}, so keep the reference under version control with the rest of the project. The \texttt{log()} option appends each comparison to a text ledger in which every line includes a checksum of the line before it, and \texttt{driftcheck verifylog} shows whether any line was later changed or removed. The reference also has to stay relevant: when the task, the population, or the codebook changes, a person should check a new set of records and freeze a new reference. \textcite{barrie2024promptstability} measure how stable LLM annotations are across reruns and reworded prompts within one study, with the \texttt{promptstability} Python package. \texttt{driftcheck} builds on that idea by keeping the reference fixed over time and stopping the do-file. \textcite{camuffo2026variance} describe a similar written protocol that freezes a checked set and stops work when kappa falls by a fixed amount after a version change.
+
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{Data used in this book}\label{app:data}
@@ -362,7 +449,7 @@ Each record in an evaluation describes someone who answered a survey, enrolled a
 \chapter*{About the Authors}
 \markboth{About the Authors}{About the Authors}
 
-\textbf{Eric A. Booth} is an applied researcher and statistician who has spent nearly twenty years answering policy questions about education, workforce, and public health programs. His research on school discipline and juvenile justice informed Texas legislation and the federal Supportive School Discipline Initiative, and he has testified before Texas legislative committees and state agencies. He has designed and led evaluations of education and health programs for school districts, state and federal agencies, and nonprofits, and he has worked as an embedded evaluator with the research and learning teams of several foundations. He has taught graduate courses in research methods, survey design, and health statistics using Stata, and he leads workshops on research methods, statistics, and Stata for researchers and program staff. He has written more than 40 published Stata packages.
+\textbf{Eric A. Booth} is an applied researcher and statistician who has spent nearly twenty years answering policy questions about education, workforce, and public health programs. His research on school discipline and juvenile justice informed Texas legislation and the federal Supportive School Discipline Initiative, and he has testified before Texas legislative committees and state agencies. He has designed and led evaluations of education and health programs for school districts, state and federal agencies, and nonprofits, and he has worked as an embedded evaluator with the research and learning teams of several foundations. He has taught graduate courses in research methods, survey design, and health statistics using Stata, and he leads workshops on research methods, statistics, and Stata for researchers and program staff. He is the author of more than 60 Stata packages.
 
 \textbf{Elizabeth Teas} \ph{bio of 80 to 120 words}
 
