@@ -299,6 +299,9 @@
 % wide, and the wide layout sets \marginparsep to 0, so on the Preface and
 % Acknowledgments pages the rule touched the last letter of the title. The rule
 % now sits in a box of the margin layout's width on every page (2026-12-10).
+% The rule is 18vscale long, ending just above the chapter number; kaobook's
+% 27.4vscale + font-size rule reached the top edge of the paper, outside the
+% KDP print margin (proof rejected 2026-12-20).
 \newlength{\kaoRuleSep}
 \setlength{\kaoRuleSep}{6.2\hscale}
 \makeatletter
@@ -312,20 +315,20 @@
 			\Ifthispageodd{%
 				\smash{\makebox[0pt][l]{%
 					\parbox[b]{\textwidth}{\flushright{##3}}%
-					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
 					\parbox[b]{\marginparwidth}{##2}%
 				}}%
 			}{
 				\smash{\makebox[\textwidth][r]{%
 					\parbox[b]{\marginparwidth}{\flushright{##2}}%
-					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
 					\parbox[b]{\textwidth}{\flushleft{##3}}%
 				}}%
 			}
 		\else%
 			\smash{\makebox[0pt][l]{%
 				\parbox[b]{\textwidth}{\flushright{##3}}%
-				\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
 				\parbox[b]{\marginparwidth}{##2}%
 			}}%
 		\fi%
