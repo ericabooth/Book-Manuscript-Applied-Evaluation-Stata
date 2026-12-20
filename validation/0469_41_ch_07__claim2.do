@@ -65,12 +65,33 @@ foreach y in wage hours ttl_exp {
 graph combine p1 p2 p3, rows(1)
 
 * -- setup for this block
+quietly estimates dir
+local nout 0
+foreach e in `r(names)' {
+    if substr("`e'", 1, 2) == "m_" local ++nout
+}
+local tsize = cond(`nout' > 3, "small", "medium")
+local figname = cond(`nout' > 3, "ch09_coefplot_exercise", "ch09_coefplot")
+local t1 "Wage (dollars per hour)"
+local t2 "Hours per week"
+local t3 "Experience (years)"
+local x1 "0(.5)1.5"
+local x2 "0(1)3"
+local x3 "0(.5)1"
+local i 0
+foreach y in wage hours ttl_exp {
+    local ++i
+    coefplot m_`y', keep(union) coeflabels(union = "Union member") ///
+        xline(0, lpattern(dash) lcolor(gs8)) xlabel(`x`i'') ///
+        msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
+        title("`t`i''", size(`tsize')) name(p`i', replace) nodraw
+}
 graph combine p1 p2 p3, rows(1) iscale(*1.35) ///
     title("Union gap by outcome, NLSW 1988", size(large)) ///
     note("Points are OLS estimates of the union coefficient; caps are 95% CIs." ///
         "Controls: age, college, South. Each panel has its own scale.", size(medsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(3.0) xsize(7.2)
-graph export "$figures/ch09_coefplot.png", replace width(2400)
+graph export "$figures/`figname'.png", replace width(2400)
 *--- (g) One figure, three renders --------------------------------------------*
 * The estimates from (f) for a board slide, the report, and a technical
 * appendix. Locals hold the options that differ, and one loop exports

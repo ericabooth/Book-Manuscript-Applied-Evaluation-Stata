@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0784: 60_ap_05__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 199 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 196 (Appendices)
 * Claim: Appendix D: the loop visits 2012 to 2019 and 2021 to 2025, thirteen
 * yearly files
 * Run with _runall.do or run_all.sh, which start this file in a new empty

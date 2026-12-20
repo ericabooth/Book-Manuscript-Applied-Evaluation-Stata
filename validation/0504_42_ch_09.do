@@ -91,7 +91,7 @@ local lv "`lv'|Agree|Strongly agree"
 googlechart share, name(q) level(response)        ///
     type(divbar)                                  ///
     levelorder("`lv'")                            ///
-    centerlevel(Neutral)                           ///
+    centerlevel(Neutral) splitcenter               ///
     download datatable downloadpos(below) ///
     title("Texans on state policy (illustrative survey data)")        ///
     subtitle("Diverging stacked bar; disagree left of zero, agree right") ///

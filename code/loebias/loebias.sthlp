@@ -3,7 +3,7 @@
 {title:Title}
 
 {p2colset 5 16 18 2}{...}
-{p2col :{cmd:loebias} {hline 2}}Level-of-effort sensitivity: does the estimate settle as later attempts arrive?{p_end}
+{p2col :{cmd:loebias} {hline 2}}Level-of-effort sensitivity: does the outcome estimate stop changing as harder-to-reach respondents are added?{p_end}
 {p2colreset}{...}
 
 {title:Syntax}
@@ -17,11 +17,12 @@
 {pstd}
 The respondents who needed the most calls are the closest available stand-ins
 for the people who never answered.  {cmd:loebias} computes the cumulative
-estimate of {it:outcomevar} as each attempt level is folded in, reports the
+estimate of {it:outcomevar} (its mean among respondents reached within {it:k}
+attempts, for each {it:k}) as each attempt level is folded in, reports the
 last-step change, and calls the series stable when that change is under
 {opt threshold()} (default 0.5, in percentage points for 0/1 outcomes).
-A drifting series says the reluctant differ: treat the final number as
-provisional and pair it with a frame comparison ({helpb nonresponse},
+A series that is still drifting suggests that later respondents differ from
+earlier ones: treat the full-sample estimate as provisional and pair it with a frame comparison ({helpb nonresponse},
 {helpb reachcheck}).
 
 {pstd}

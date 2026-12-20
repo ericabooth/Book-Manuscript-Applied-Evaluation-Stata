@@ -1,9 +1,9 @@
 * ----------------------------------------------------------------------------
 * Validation script 0289: 24_ch_11__claim8
 * Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 301 (Chapter 6)
-* Claim: text: after run mode, runiform() and sample draw what they would have
-* drawn after the plain build, while a later sort can order tied rows
-* differently
+* Claim: text: run mode saves and restores the sort tie-break state, so a
+* later runiform(), sample, or sort behaves as it would after a plain build
+* (mergemap 0.5.7 and later)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -136,6 +136,6 @@ mergemap run build/
 * ==================== Checks on what the text says =================
 _zztie
 assert r(u1) == `u_plain'
-assert "`r(order)'" != "`o_plain'"
+assert "`r(order)'" == "`o_plain'"
 
 display as result "VALIDATION PASSED: 24_ch_11__claim8"

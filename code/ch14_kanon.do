@@ -86,6 +86,13 @@ preserve
 restore
 * Then the styled figure: the same histogram with a title, a note, colors,
 * fuller axis titles, and an x-axis label that marks the pooled bin as 30+.
+* If you changed the quasi-identifiers in part 1 (Exercise 2), the figure is
+* saved as ch14_kdist_exercise.png, so the book's ch14_kdist.png is kept.
+egen _qcheck = group(race married collgrad industry), missing
+capture assert cell == _qcheck
+local figname = cond(_rc, "ch14_kdist_exercise", "ch14_kdist")
+local qilist = cond(_rc, "the quasi-identifiers you chose", "race, married, collgrad, industry")
+drop _qcheck
 preserve
     bysort cell: keep if _n==1        // one row per distinct cell
     gen kplot = min(k, 30)
@@ -97,10 +104,10 @@ preserve
         ytitle("Number of cells", size(small)) ///
         title("Re-identification exposure: quasi-id cell sizes", ///
             size(medium)) ///
-        note("Source: nlsw88 stand-in over race, married, collgrad, industry. Cells of 30+ people pooled at the right." ///
+        note("Source: nlsw88 stand-in over `qilist'. Cells of 30+ people pooled at the right." ///
             "The tall spike at small k is the unique and near-unique records.", size(small)) ///
         graphregion(margin(l=2 r=6)) ysize(4) xsize(7.2)
-    graph export "$figures/ch14_kdist.png", replace width(2400)
+    graph export "$figures/`figname'.png", replace width(2400)
 restore
 di "FIGURE_SAVED"
 

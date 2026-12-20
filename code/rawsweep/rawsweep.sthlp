@@ -13,13 +13,13 @@
 {title:Description}
 
 {pstd}
-Run {cmd:rawsweep} on a shared intake folder before anything imports its
+Run {cmd:rawsweep} on a shared intake folder before any do-file imports its
 files.  It builds a one-row-per-file manifest
 (name, extension, bytes), calls out zero-byte files (usually downloads that
 failed but reported success), and with {cmd:pii} scans each file's first
 {opt sample(#)} rows (default 25) against the same six likely-PII pattern
-classes as {helpb ai_privacy_gate}, so protected fields are caught at the
-door rather than three merges later.  The manifest becomes the dataset in memory ({cmd:clear} required when data are present) and is optionally written with {opt saving()}.
+classes as {helpb ai_privacy_gate}, so protected fields are found at intake
+rather than three merges later.  The manifest becomes the dataset in memory ({cmd:clear} required when data are present) and is optionally written with {opt saving()}.
 
 {title:Example}
 

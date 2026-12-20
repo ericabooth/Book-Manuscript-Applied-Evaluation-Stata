@@ -15,18 +15,19 @@
 {title:Description}
 
 {pstd}
-Each survey platform speaks its own dialect of the same idea, and
-{cmd:surveypull} owns that lore so a do-file does not have to.  For REDCap
+Each survey platform has its own API conventions for exporting responses,
+and {cmd:surveypull} encodes them so your do-file does not have to.  For REDCap
 it builds and (unless {cmd:dryrun}) executes the single tokened POST that
 returns the records as CSV, through {helpb webapi}.  For Qualtrics, whose
-export is a three-step request-poll-download dance ending in a zip Stata
-cannot yet ingest directly, {cmd:surveypull} prints the three exact calls,
-ready to run or to hand a shell script; this version is dry-run only for
-Qualtrics and says so.
+export takes three steps (request, poll, download) and ends in a zip file
+that Stata cannot yet read directly, {cmd:surveypull} prints the three exact
+calls, ready to run or to paste into a shell script; this version is dry-run
+only for Qualtrics and prints a note saying so.
 
 {pstd}
-{cmd:dryrun} prints the call without sending anything, which is also the
-safe way to check a token never ends up in a log you plan to share.
+{cmd:dryrun} prints the call without sending anything.  The printed call
+includes the token as you typed it, so run {cmd:dryrun} with a placeholder
+such as {cmd:token(YOURTOKEN)}, or close any log you plan to share first.
 
 {title:Stored results}
 

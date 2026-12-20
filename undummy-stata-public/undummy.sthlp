@@ -48,9 +48,9 @@
 
 {pstd}
 {cmd:undummy} reverses one-hot or dummy coding.  Given a set of mutually
-exclusive indicator variables -- one column per category, as produced by
+exclusive indicator variables (one column per category, as produced by
 {cmd:tabulate, generate()}, by many survey platforms, and by many agency
-data extracts -- it creates a single categorical variable whose values run
+data extracts), it creates a single categorical variable whose values run
 1, 2, ... in the sort order of the dummy set, and can attach value labels
 taken from an existing label, from the dummy variable names, or under a new
 label name that you specify.
@@ -68,7 +68,7 @@ receive their own (unlabeled) category, and observations outside the
 {pstd}
 By default the original dummies are dropped after the categorical variable
 is created; specify {cmd:keepdummies} to keep them.  The new variable
-carries the variable label of the first dummy in {it:varlist}, when one
+gets the variable label of the first dummy in {it:varlist}, when one
 exists.
 
 
@@ -99,7 +99,7 @@ dropped once the categorical variable has been created.
 {opt valuelab(labelname)} attaches the existing value label {it:labelname}
 to the new variable.  You are responsible for making the label's integer
 codes match the category numbering, which follows the sort order of the
-dummy set (see {it:Remarks}).  {cmd:valuelab()} may not be combined with
+dummy set (see {it:Remarks}).  {cmd:valuelab()} should not be combined with
 {cmd:varnames} or {cmd:newvaluelab()}; if both are given, {cmd:valuelab()}
 wins and a warning is printed.
 
@@ -132,8 +132,8 @@ this option a mixed varlist exits with return code 109.
 {bf:Where the dummies come from.}  Administrative extracts and survey
 platforms often deliver categorical information as one-hot columns:
 {cmd:race_1}, {cmd:race_2}, ... in an agency file, or one 0/1 column per
-answer choice in a Qualtrics-style export.  Analysis in Stata usually
-wants the opposite shape -- one labeled categorical variable that works
+answer choice in a Qualtrics-style export.  For analysis in Stata you usually
+want the opposite shape: one labeled categorical variable that works
 with {help fvvarlist:factor-variable notation}, {cmd:tabulate}, and
 graphs.  {cmd:undummy} is the bridge back.  It is also the inverse of
 {cmd:tabulate, generate()}, which turns a categorical variable into

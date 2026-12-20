@@ -60,16 +60,17 @@ parentheses, its vintage:{p_end}
 {txt}{...}
 
 {pstd}
-The matches land in {cmd:r(varlist)} and, with {opt local()}, in a macro
-of your choosing, so a search feeds the next command:
+The matches are stored in {cmd:r(varlist)} and, with {opt local()}, in a
+macro of your choosing, so you can pass a search's result to the next
+command:
 {cmd:srcfind TWC, local(v)} then {cmd:summarize `v'}.{p_end}
 
 {pstd}
 Where Stata's {helpb lookfor} searches names and variable labels, and
 {helpb findname} (Stata Journal) selects on generic characteristics,
-{cmd:srcfind} knows {cmd:srctag}'s provenance schema: it searches both
-schemas at once, prints vintages, scans warehouses on disk, and audits for
-variables no one has tagged yet.{p_end}
+{cmd:srcfind} is built for {cmd:srctag}'s provenance schema: it searches
+both schemas at once, prints vintages, scans folders of {cmd:.dta} files on
+disk, and audits for variables no one has tagged yet.{p_end}
 
 
 {marker options}{...}
@@ -85,7 +86,7 @@ argument; the two forms are equivalent.{p_end}
 that appears in some URL.{p_end}
 
 {phang}
-{cmd:all} lists every variable that carries any lineage tag, with no
+{cmd:all} lists every variable that has any lineage tag, with no
 pattern needed.{p_end}
 
 {phang}
@@ -135,9 +136,9 @@ stored.{p_end}
 {title:Warehouse scan}
 
 {pstd}
-{cmd:srcfind {it:pattern}, dir({it:folder})} answers the provenance
-question across a folder of {cmd:.dta} files: which files hold variables
-from this source? Each file is opened in a scratch {help frames:frame},
+{cmd:srcfind {it:pattern}, dir({it:folder})} searches a folder of
+{cmd:.dta} files and reports which files contain variables from a given
+source. Each file is opened in a scratch {help frames:frame},
 first observation only, so the scan reads headers and characteristics
 without loading the data and without disturbing what is in memory.
 Matches print grouped under their file name:{p_end}
@@ -159,10 +160,10 @@ lists the ones with at least one match.{p_end}
 {title:Audits: enforcing a tagging discipline}
 
 {pstd}
-Tagging pays off only if it is complete, and completeness is checkable.
-{cmd:srcfind, untagged} lists the variables that carry no lineage tag;
-an empty answer means the file is fully documented. Two lines make it a
-contract at the top of a do-file:{p_end}
+Tagging is useful only if it is complete, and you can check completeness.
+{cmd:srcfind, untagged} lists the variables that have no lineage tag;
+an empty list means every variable is tagged. Two lines at the top of a
+do-file turn the check into a requirement:{p_end}
 
 {cmd}{...}
         . srcfind , untagged noreport
@@ -172,7 +173,7 @@ contract at the top of a do-file:{p_end}
 {pstd}
 Derived variables count too. A year extracted from filenames, an index
 you constructed, a flag you generated: each is a variable someone will
-ask about, so the contract passes only when they carry their own source
+ask about, so the check passes only when they have their own source tag
 (for example, {cmd:srctag year, source(derived by combineall from the filenames)}).{p_end}
 
 {pstd}
@@ -185,9 +186,9 @@ mode, tags that describe data that have since changed.{p_end}
 
 {pstd}
 {cmd:srcfind} needs nothing beyond Stata 16: the warehouse scan uses
-Stata's own {help frames}, and no other package is required. What it
-searches is written by two tools, and its results feed both machines
-and people.{p_end}
+Stata's own {help frames}, and no other package is required. Two tools
+write the tags it searches, and its results can go to the next command or
+to people who read a codebook.{p_end}
 
 {pstd}
 {bf:Tags come from srctag} (ships in this package), the deliberate
@@ -195,7 +196,7 @@ stamps, and {bf:from combineall} (SSC:
 {cmd:ssc install combineall}), whose harmonization layer writes
 {cmd:char[source]} as {cmd:"oldname (file, year)"} automatically while
 stacking yearly releases. The mapped variables of a combineall-built
-panel are searchable the moment it is saved, no srctag call
+panel are searchable the moment it is saved, with no srctag call
 needed:{p_end}
 
 {cmd}{...}
@@ -205,8 +206,8 @@ needed:{p_end}
 {txt}{...}
 
 {pstd}
-{bf:Results feed the next command} through {cmd:r(varlist)} and
-{opt local()} (see the examples below) and {bf:feed people} through
+{bf:Results go to the next command} through {cmd:r(varlist)} and
+{opt local()} (see the examples below) and {bf:to people} through
 {helpb datadictionary} (SSC: {cmd:ssc install datadictionary}), whose
 codebook workbook shows each variable's {cmd:char[source]} in a
 dedicated column. {cmd:srcfind}'s own {opt saving()} is the
@@ -226,9 +227,9 @@ project:{p_end}
 {txt}{...}
 
 {pstd}
-The full tagging story, including {cmd:datadictionary}'s
-{cmd:dofile()} round trip that restores every tag after data travel
-through R, Python, or Excel, is in
+The full tagging workflow, including {cmd:datadictionary}'s
+{cmd:dofile()} round trip that restores every tag after the data have been
+edited in R, Python, or Excel, is in
 {help srctag##ecosystem:srctag's ecosystem section}.{p_end}
 
 
@@ -237,7 +238,7 @@ through R, Python, or Excel, is in
 
 {phang}
 {cmd:srcfind tags} lists the lineage characteristic {it:names} present in
-memory, with the count of variables carrying each; every name is a
+memory, with the count of variables that have each; every name is a
 clickable {cmd:srcfind values} search. {cmd:all} widens the sweep to
 every characteristic, not just the lineage schemas. {opt nolinks} prints
 plain text.{p_end}
@@ -245,8 +246,8 @@ plain text.{p_end}
 {phang}
 {cmd:srcfind values} {it:charname} lists the distinct {it:values} that
 characteristic takes, with counts; every value is a clickable
-{cmd:srcfind} search. The two subcommands together answer "what tagging
-vocabulary does this file already use?" before you add to it.{p_end}
+{cmd:srcfind} search. Together, the two subcommands show which tagging
+vocabulary the file already uses before you add to it.{p_end}
 
 
 {marker examples}{...}

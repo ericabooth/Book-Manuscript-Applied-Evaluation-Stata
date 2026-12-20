@@ -42,8 +42,8 @@ column is still a cell.
 {title:Description}
 
 {pstd}
-{cmd:riskscan} measures how exposed a de-identified dataset still is.
-It groups the records by every distinct combination of the
+{cmd:riskscan} counts how many records in a de-identified dataset can
+still be singled out by their combination of quasi-identifiers.  It groups the records by every distinct combination of the
 quasi-identifiers in {varlist}, computes the cell size {it:k} for each
 record (how many people share that exact combination), and reports the
 number of distinct cells, the records that are unique ({it:k}=1), the
@@ -52,16 +52,17 @@ binned as {it:k}=1, 2-4, 5-10, and >10.
 
 {pstd}
 A record with {it:k}=1 is unique on those columns: strip the name and the
-person is still findable by anyone who knows those few facts.  The scan
-turns "is this file safe to share?" from an argument into a measurement
-that an evaluator and a lawyer can both read.
+person is still findable by anyone who knows those few facts.  With the
+scan, an evaluator and a lawyer can read the same counts when they decide
+whether a file is safe to share.
 
 {pstd}
 With {opt sensitive()}, {cmd:riskscan} adds an l-diversity check: within
 each cell it counts the distinct values of the sensitive variable and
-reports the cells where only one value occurs (l=1).  Such a cell leaks
-the sensitive value to anyone who knows a person belongs to it, even when
-the cell itself is large; k-anonymity alone does not catch this.
+reports the cells where only one value occurs (l=1).  In such a cell,
+anyone who knows that a person belongs to it learns that person's
+sensitive value, even when the cell itself is large; a k-anonymity check
+alone does not detect this.
 
 {pstd}
 {cmd:riskscan} reads the data in memory and makes no network requests.
@@ -77,7 +78,7 @@ records in cells of fewer than five people are counted in {cmd:r(below)}
 and, with {opt flag()}, flagged.  {it:#} must be a positive integer.{p_end}
 
 {phang}{opt flag(newvar)} generates byte {it:newvar} equal to 1 when the
-record's cell holds fewer than {opt k()} people and 0 otherwise (missing
+record's cell contains fewer than {opt k()} people and 0 otherwise (missing
 outside the {opt if}/{opt in} sample).  {it:newvar} must not already
 exist.  Use it to inspect, suppress, or coarsen the risky records
 downstream.{p_end}
@@ -92,7 +93,9 @@ quasi-identifiers.  {it:varname} may not also appear in {varlist}.{p_end}
 {phang}{opt detail} lists the quasi-identifier combinations of the cells
 below the threshold, smallest first, one row per cell with its cell size,
 capped at 30 rows.  The values of the {opt sensitive()} variable are
-never printed, so the listing itself is safe to leave in a log.{p_end}
+never printed.  The listing does show the quasi-identifier values of each
+cell below k, including unique records, so treat a log that contains it as
+confidential.{p_end}
 
 
 {marker remarks}{...}
@@ -104,8 +107,8 @@ The scan implements the standard k-anonymity recipe: an
 quasi-identifiers followed by a {cmd:bysort} cell count, so its numbers
 match a hand-rolled check line for line.  What it adds is the reporting
 (the cell-size distribution, the unique-record count, the l-diversity
-check) and the returned scalars, which make the scan usable inside a
-do-file that decides programmatically whether a file may be released.
+check) and the returned scalars, which let a do-file test programmatically
+whether a file meets the release threshold.
 
 {pstd}
 Two follow-up moves usually empty the {it:k}=1 bin: coarsen the

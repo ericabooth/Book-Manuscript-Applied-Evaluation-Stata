@@ -218,6 +218,15 @@ foreach y in wage hours ttl_exp {
     regress `y' union age collgrad south
     estimates store m_`y'
 }
+* With more than three outcomes (Exercise 2), the panel titles shrink so they
+* fit in one row, and the figure is saved as ch09_coefplot_exercise.png.
+quietly estimates dir
+local nout 0
+foreach e in `r(names)' {
+    if substr("`e'", 1, 2) == "m_" local ++nout
+}
+local tsize = cond(`nout' > 3, "small", "medium")
+local figname = cond(`nout' > 3, "ch09_coefplot_exercise", "ch09_coefplot")
 local t1 "Wage (dollars per hour)"
 local t2 "Hours per week"
 local t3 "Experience (years)"
@@ -230,14 +239,14 @@ foreach y in wage hours ttl_exp {
     coefplot m_`y', keep(union) coeflabels(union = "Union member") ///
         xline(0, lpattern(dash) lcolor(gs8)) xlabel(`x`i'') ///
         msymbol(D) mcolor(navy) ciopts(recast(rcap) lcolor(navy)) ///
-        title("`t`i''", size(medium)) name(p`i', replace) nodraw
+        title("`t`i''", size(`tsize')) name(p`i', replace) nodraw
 }
 graph combine p1 p2 p3, rows(1) iscale(*1.35) ///
     title("Union gap by outcome, NLSW 1988", size(large)) ///
     note("Points are OLS estimates of the union coefficient; caps are 95% CIs." ///
         "Controls: age, college, South. Each panel has its own scale.", size(medsmall)) ///
     graphregion(margin(l=2 r=6)) ysize(3.0) xsize(7.2)
-graph export "$figures/ch09_coefplot.png", replace width(2400)
+graph export "$figures/`figname'.png", replace width(2400)
 di "COEFPLOT_OK"
 
 *--- (g) One figure, three renders --------------------------------------------*

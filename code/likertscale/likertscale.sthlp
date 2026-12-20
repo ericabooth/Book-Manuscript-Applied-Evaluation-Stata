@@ -15,11 +15,12 @@
 {title:Description}
 
 {pstd}
-{cmd:likertscale} performs the three moves every Likert battery needs, in one
-command a reviewer can audit: a row-mean index across the items, Cronbach's
-alpha for the battery, and one labeled 0/100 percent-agree companion per item
-(top-two-box by default, detected from the items' observed range), the
-variables a program audience actually reads.  The report warns when alpha
+{cmd:likertscale} computes, in one command a reviewer can audit, a row-mean
+index across the items, Cronbach's alpha for the battery, and one labeled
+0/100 percent-agree variable per item (100 when the answer counts as
+agreement, so the variable's mean is the percent who agree; top-two-box by
+default, detected from the items' observed range).  The percent-agree
+variables are the ones a program audience actually reads.  The report warns when alpha
 falls below the 0.70 research floor or above the 0.95 redundancy ceiling.
 
 {pstd}

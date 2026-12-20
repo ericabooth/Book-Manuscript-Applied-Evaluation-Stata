@@ -75,7 +75,9 @@ replace county = "Dallas"               if area_fips=="48113"
 replace county = "Bexar (San Antonio)"  if area_fips=="48029"
 replace county = "Tarrant (Ft. Worth)"  if area_fips=="48439"
 replace county = "El Paso"              if area_fips=="48141"
-drop if county == ""
+* A county added to the counties local without a name line above keeps its
+* FIPS code as its panel header.
+replace county = area_fips if county == ""
 
 * ==================== The block as printed =========================
 gen tq = yq(year, qtr)

@@ -53,24 +53,25 @@
 {title:Description}
 
 {pstd}
-{cmd:roisim} answers the money question with a range rather than a single
-ratio.  It draws each uncertain input many times, computes the return on
+{cmd:roisim} reports a program's return on investment as a distribution
+rather than a single ratio.  It draws each uncertain input many times, computes the return on
 investment for every draw, and reports the percentiles of the resulting
 distribution together with the break-even probability Pr(ROI > 0), the
-share of draws in which the program at least pays for itself.  A median
-ROI of 1.5 with a tenth percentile of 0.4 tells a board how much of the
-bet is safe; the bare 1.5 never could.
+share of draws in which discounted benefits exceed the cost.  A median
+ROI of 1.5 with a tenth percentile of 0.4 shows a board that 9 in 10 draws
+return at least 40 cents net per dollar; the single ratio of 1.5 does not
+show that.
 
 {pstd}
 The command also runs a one-way sensitivity sweep: every input is held at
 its central value while one input at a time swings from the low to the
 high end of its plausible range, and the resulting swings in ROI are
 sorted longest first.  {cmd:saving()} writes that table to a CSV file
-ready for a tornado bar chart, which shows stakeholders which two or
-three assumptions actually drive the answer.
+ready for a tornado bar chart, which shows stakeholders the two or three
+assumptions that move the ROI most.
 
 {pstd}
-{cmd:roisim} touches no data in memory, ships no files, and makes no
+{cmd:roisim} touches no data in memory, ships no datasets, and makes no
 network calls.  All results are left in {cmd:r()}.
 
 
@@ -99,7 +100,7 @@ already in dollars).  Annual benefit =
 
 {phang}{cmd:discount(}{it:#}{cmd:)} fixes the annual rate used to bring
 future benefits back to present value.  The discount rate is a value
-judgment wearing a number's clothing, so consider reporting results at
+judgment expressed as a number, so consider reporting results at
 two or three rates, or pass {cmd:discountrange(}{it:low high}{cmd:)} to
 draw the rate uniformly in each replication and add it to the tornado
 sweep.{p_end}
@@ -140,8 +141,8 @@ Each replication draws the uncertain inputs and computes one ROI:
 
 {pstd}
 where d is the discount rate and h the horizon in years (the present-value
-factor equals h when d = 0).  ROI is a net return per dollar: 0 means the
-program exactly pays for itself, 1.5 means $1.50 returned net per dollar
+factor equals h when d = 0).  ROI is a net return per dollar: 0 means
+discounted benefits exactly equal the cost, 1.5 means $1.50 returned net per dollar
 spent.  With {cmd:discountrange()} or {cmd:horizonrange()}, d or h is
 drawn each replication as well.
 
@@ -150,8 +151,8 @@ drawn each replication as well.
 {title:The tornado}
 
 {pstd}
-The distribution tells a board how confident to be; the tornado tells
-them what to argue about.  Every input is held at its central value
+The distribution shows a board how uncertain the ROI is; the tornado shows
+which inputs move it most.  Every input is held at its central value
 (effect at {cmd:effect()}, cost at the midpoint of its bounds, discount
 and horizon at their fixed values or range midpoints); then one input at
 a time swings to the low and high ends of its plausible range and the ROI
@@ -232,10 +233,9 @@ participants, total cost between $150,000 and $210,000:{p_end}
 {pstd}
 Fix the accounting perspective before reaching for this command: whose
 costs and whose benefits count changes every input.  Report the result at
-two or three discount rates rather than defending one.  And report the
-loss tail rather than rounding it away; a thin band of draws below zero
-is exactly what a funder needs to see to plan against the estimate
-honestly.
+two or three discount rates rather than defending one.  Also report the
+share of draws with ROI below zero rather than rounding it away; a funder
+needs to see even a small share of losing draws to plan honestly.
 
 {pstd}
 In this version the effect is Normal, the cost is Uniform, and the

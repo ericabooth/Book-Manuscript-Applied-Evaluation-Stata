@@ -18,11 +18,12 @@
 
 {pstd}
 A hosted LLM returns an answer but not its confidence.  {cmd:llmsieve}
-measures uncertainty from behavior instead: given two passes over the same
-input (one LLM refining another, or two models answering independently), it
+measures how stable the answers are instead: given two passes over the same
+input (one LLM refining another's answer, or two LLMs answering
+independently), it
 computes the {it:convergence delta} for each row, the Levenshtein edit
 distance between the two answers divided by the length of the longer one, so
-0 means identical and 1 means nothing survived.  Distances and lengths count
+0 means identical and 1 means every character had to change.  Distances and lengths count
 Unicode characters, so an accented letter is one character.  Rows whose delta
 exceeds {opt threshold()} are the unstable cases, the ones to spend human
 review on; a delta equal to the threshold is not flagged.
@@ -30,7 +31,7 @@ review on; a delta equal to the threshold is not flagged.
 {pstd}
 A low delta measures {it:stability}, not correctness: two LLMs that share
 training data can agree confidently on the same wrong answer.  Keep a
-gold-standard kappa in the design.
+check against human gold-standard codes, with kappa, in the design.
 
 
 {title:Options}

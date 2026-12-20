@@ -3,9 +3,11 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Status:** complete manuscript draft (preprint). 383 pages: fifteen chapters in five parts, six appendices, 72 figures, and 33 tables. The text may change before publication.
+**Edition:** first edition (version 1.0), [Applied Evidence Press](https://appliedevidencepress.org), publication date 19 January 2027. 406 pages: fifteen chapters in five parts, six appendices, 72 figures, and 32 tables. The PDF is free; the paperback (ISBN 979-8-234-33243-1) goes on sale on the publication date. Corrections after publication are listed on the companion website.
 
-**Read it:** [`StataBook_main.pdf`](StataBook_main.pdf) 
+**Read it:** [`StataBook_main.pdf`](StataBook_main.pdf), the free PDF of the book.
+
+**Companion website:** <https://ericabooth.github.io/applied-evaluation-stata/>, with a page for each chapter, worked answers and hints for every exercise, notes on the packages the book installs, and corrections. Its source is in [`ericabooth/applied-evaluation-stata`](https://github.com/ericabooth/applied-evaluation-stata).
 
 ---
 <img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v3.png" />
@@ -40,7 +42,7 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **II. Getting the data** | 3. Downloading public data through APIs · 4. Harvesting data when there is no API · 5. Working with survey platforms · 6. Building longitudinal data you can trust |
 | **III. Turning data into evidence** | 7. Making numbers trustworthy · 8. From differences to defensible claims |
 | **IV. Communicating results** | 9. Graphing for busy readers · 10. Building interactive charts and infographics · 11. Delivering through spreadsheets · 12. Publishing self-contained reports and portals |
-| **V. Sustaining the practice** | 13. Using AI in a reproducible evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
+| **V. Sustaining the practice** | 13. Using AI in a replicable evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
 | **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. A replicable capstone from ingest to deliverable · F. Data used in this book |
 
 ## Every printed number comes from a do-file
@@ -57,7 +59,7 @@ Every code block printed in the book also has its own check in [`validation/`](v
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. Install two of them from GitHub instead, with the lines in their boxes in the book: the GitHub copy of `googlesheets` (Chapter 11) includes all of the package's helper files, and SSC still has `dashboardbuilder` 1.3.1, while Chapter 12 needs 1.3.5. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs only the packages the companion do-files call, so it leaves out `validemail`.)
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. Install two of them from GitHub instead, with the lines in their boxes in the book: the GitHub copy of `googlesheets` (Chapter 11) includes all of the package's helper files, and SSC still has `dashboardbuilder` 1.3.1, while Chapter 12 needs 1.3.5. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
 
 ```stata
 foreach pkg in webapi googlechart statashiny ///
@@ -105,12 +107,12 @@ We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataC
 
 ## Feedback
 
-We welcome comments on the draft, especially from evaluators who try the workflow on their own projects. Please open an issue in this repository or write to Eric A. Booth at eric.a.booth@gmail.com.
+We welcome comments on the book, especially from evaluators who try the workflow on their own projects. Please open an issue in this repository or write to Eric A. Booth at eric.a.booth@gmail.com.
 
 ## Suggested citation
 
-Booth, Eric A., and Elizabeth Teas. 2026. *Applied Program Evaluation Using Stata: A Practical Workflow from Data to Deliverables*. Manuscript draft. https://github.com/ericabooth/Book-Manuscript-Applied-Evaluation-Stata
+Booth, Eric A., and Elizabeth Teas. 2027. *Applied Program Evaluation Using Stata: A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press. https://doi.org/10.5281/zenodo.25078576
 
 ## License
 
-The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book (the source in `LaTeXBookCode/`, including `main.tex` and `src/`, and the compiled `StataBook_main.pdf` and `StataBook_main.docx`), is copyright © 2026 Eric A. Booth and Elizabeth Teas, all rights reserved, and is not covered by the MIT License. The packages in the `*-stata-public` folders carry their own MIT licenses.
+The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book (the source in `LaTeXBookCode/`, including `main.tex` and `src/`, and the compiled `StataBook_main.pdf` and `StataBook_main.docx`), is copyright © 2027 Eric A. Booth and Elizabeth Teas and is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA 4.0) instead of the MIT License. You may copy and adapt the text and figures for noncommercial purposes if you credit the authors and share adaptations under the same license. The packages in the `*-stata-public` folders carry their own MIT licenses.

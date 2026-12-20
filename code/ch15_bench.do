@@ -41,8 +41,16 @@ timer on 3
 timer off 3
 
 *--- Confirm all three produced the identical column -------------------------*
-assert reldif(y1, y2) < 1e-12
-assert reldif(y1, y3) < 1e-12
+* If an assert fails, give the cores back before stopping with its error.
+capture noisily {
+    assert reldif(y1, y2) < 1e-12
+    assert reldif(y1, y3) < 1e-12
+}
+if _rc {
+    local rc = _rc
+    capture set processors `ncpu'
+    exit `rc'
+}
 
 *--- Report the timings -------------------------------------------------------*
 timer list

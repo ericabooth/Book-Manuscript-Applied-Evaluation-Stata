@@ -14,16 +14,18 @@
 {title:Description}
 
 {pstd}
-A prediction that is accurate on average can still make its errors unevenly.
-{cmd:faircheck} tabulates, for each group of {opt by()}: N, the base rate,
-the selection rate (the share the prediction selects), the true-positive rate (of the people who truly qualify, how many the tool
-finds), the false-positive rate (of those who do not, how many it wrongly
-flags), and precision (of those it selects, how many truly qualify).  It
+A prediction that is accurate on average can still have different error
+rates in different groups.  {cmd:faircheck} tabulates, for each group of
+{opt by()}: N, the base rate (the share who truly qualify), the selection
+rate (the share the prediction selects), the true-positive rate (of the
+people who truly qualify, the share the prediction selects), the
+false-positive rate (of those who do not, the share it selects), and
+precision (of those it selects, the share who truly qualify).  It
 then reports the selection-rate parity ratio (the lowest group's selection
 rate over the highest group's, the four-fifths screen) and the largest
-cross-group gaps in TPR and FPR.  Both variables must be 0/1.  The closing line states the fact every
-audit conversation needs: when base rates differ across groups, a score that
-is not perfectly accurate cannot have equal TPR, equal FPR, and equal precision
+cross-group gaps in TPR and FPR.  Both variables must be 0/1.  The last line of the output states a result
+that matters in any audit: when base rates differ across groups, a prediction
+that is not perfectly accurate cannot have equal TPR, equal FPR, and equal precision
 in every group at once, so the choice of which error to equalize is a policy
 decision to make openly.
 
@@ -31,7 +33,7 @@ decision to make openly.
 
 {phang}{opt by(groupvar)} names the numeric group variable; it is required.
 Value labels, if any, name the rows.{p_end}
-{phang}{opt ratio(#)} sets the line for the parity ratio; default {cmd:0.8},
+{phang}{opt ratio(#)} sets the threshold for the parity ratio; default {cmd:0.8},
 the four-fifths screen.{p_end}
 {phang}{opt noreport} suppresses the table; results are still returned.{p_end}
 

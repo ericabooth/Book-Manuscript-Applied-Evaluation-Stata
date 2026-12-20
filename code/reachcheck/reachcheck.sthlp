@@ -21,9 +21,9 @@ report when present).
 {title:Description}
 
 {pstd}
-{cmd:reachcheck} answers the question that follows every disappointing
-response rate: do the people who answered look like the population the survey
-meant to describe?  It tabulates the sample's share in each category of
+After a low response rate, the next question is whether the people who
+answered resemble the population the survey was designed to describe.
+{cmd:reachcheck} checks that for one categorical variable.  It tabulates the sample's share in each category of
 {it:varname}, sets each share beside the target share you supply in
 {opt target()}, and reports the gap in percentage points, the sample-to-target
 ratio, and a chi-squared goodness-of-fit test of the sample against the

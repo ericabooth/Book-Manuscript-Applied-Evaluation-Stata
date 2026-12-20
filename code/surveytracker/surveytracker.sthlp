@@ -16,13 +16,13 @@
 {pstd}
 Platforms let an editor reword a question mid-field, and the wording your
 December respondents saw is recoverable only if the launch pull saved it.
-{cmd:surveytracker} snapshots the data in memory {hline 2} variable names,
-variable labels, value-label names and text, types, formats {hline 2} as one
+{cmd:surveytracker} snapshots the metadata of the data in memory (variable
+names, variable labels, value-label names and text, types, formats) as one
 block of rows tagged {opt wave()}, appended to {it:trackerfile} (created on
 first use).  {helpb cxchangelog} diffs the waves when the next wave arrives.
 
 {pstd}
-A snapshot is a record, not a draft: re-logging an existing wave is refused
+A snapshot is a fixed record, so re-logging an existing wave is refused
 (error 110), with no override.  Removing a wave's rows is a deliberate,
 visible act on the tracker file itself.
 

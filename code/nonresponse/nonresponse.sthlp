@@ -14,23 +14,25 @@
 
 {p 4 6 2}
 Run on the sampling frame with {it:respvar} = 1 for responders, 0 otherwise;
-{opt frame()} names the categorical variables the frame is trusted on.
+{opt frame()} names the categorical variables whose frame values you trust.
 
 {title:Description}
 
 {pstd}
-{cmd:nonresponse} answers the question a response rate cannot: do the people
-who answered differ from the frame they were drawn from?  It tabulates
+A response rate cannot show whether the people who answered differ from the
+frame they were drawn from; {cmd:nonresponse} checks that.  It tabulates
 respondent versus frame shares for every category of every {opt frame()}
 variable, fits the response model (a logit of responding on the frame
-variables, shown, not hidden), and with {opt generate()} rakes the
-responding cases to the frame margins by iterative proportional fitting
-{hline 2} weights normalized to mean 1, convergence enforced.
+variables, with the output displayed), and with {opt generate()} rakes the
+responding cases to the frame margins by iterative proportional fitting.
+The weights are normalized to mean 1, and the command stops if raking does
+not converge.
 
 {pstd}
-It refuses loudly rather than guessing: a category with zero responders
+It stops with an error instead of guessing: a category with zero responders
 cannot be raked back into the sample (error 459), and non-convergence is an
-error, not a warning.  Report the headline weighted and unweighted, always.
+error, not a warning.  Always report your main estimates both weighted and
+unweighted.
 
 {title:Stored results}
 

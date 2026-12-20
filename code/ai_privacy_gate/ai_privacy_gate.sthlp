@@ -3,7 +3,7 @@
 {title:Title}
 
 {p2colset 5 24 26 2}{...}
-{p2col :{cmd:ai_privacy_gate} {hline 2}}Scan text fields for likely PII before they leave for a hosted LLM{p_end}
+{p2col :{cmd:ai_privacy_gate} {hline 2}}Scan text fields for likely PII before they are sent to a hosted LLM{p_end}
 {p2colreset}{...}
 
 
@@ -21,28 +21,28 @@ open-ended responses).
 {title:Description}
 
 {pstd}
-Text that leaves your machine for a hosted language model cannot be
-recalled, so the time to find personally identifiable information is before
-the API call, not after.  {cmd:ai_privacy_gate} scans string variables for
-six likely-PII pattern classes {hline 2} Social Security numbers, phone
-numbers, email addresses, numeric month/day/year dates (slash or dash),
-a limited street-address pattern,
-and tagged record numbers ({cmd:MRN:}, {cmd:Case #}) {hline 2} and reports
+Text sent from your machine to a hosted language model cannot be recalled,
+so find personally identifiable information before the API call.
+{cmd:ai_privacy_gate} scans string variables for six likely-PII pattern
+classes: Social Security numbers, phone numbers, email addresses, numeric
+month/day/year dates (slash or dash), a limited street-address pattern,
+and tagged record numbers ({cmd:MRN:}, {cmd:Case #}).  It reports
 flagged-row counts by class.
 
 {pstd}
-The command enforces as well as reports.  With {cmd:action(stop)} it exits
-with error when anything is flagged, which turns a data-use agreement's
-{cmd:"}no identified records leave the building{cmd:"} clause into a line of
-code a pipeline cannot skip.  With {cmd:action(mask)} it replaces each match,
+The command can also stop the run or mask the matches.  With
+{cmd:action(stop)} it exits with an error when anything is flagged, so a
+data-use agreement's {cmd:"}no identified records leave the building{cmd:"}
+clause becomes a line of code that stops the pipeline.  With {cmd:action(mask)} it replaces each match,
 in place, with a {cmd:[REDACTED-CLASS]} tag.  It changes the data in
 memory, so run it on a copy: {cmd:preserve} first, and {cmd:restore}
 brings back the originals.
 
 {pstd}
-A pattern scan is a floor, not a guarantee: free text can identify a person
-with no pattern at all ({cmd:"}the only welder in Marfa{cmd:"}).  The gate
-catches the leaks that look like data; a human still owns the judgment.
+A pattern scan is a minimum check and cannot find every identifier: free
+text can identify a person with no pattern at all ({cmd:"}the only welder in
+Marfa{cmd:"}).  The scan finds identifiers that follow a pattern; a person
+still has to read the text and judge the rest.
 
 
 {title:Options}
@@ -52,8 +52,8 @@ catches the leaks that look like data; a human still owns the judgment.
 {cmd:report} (the default) prints counts and returns them.
 {cmd:mask} replaces matches with {cmd:[REDACTED-CLASS]} tags in the data
 in memory.
-{cmd:stop} reports, then exits with error 459 if any row was flagged
-{hline 2} the pipeline-gate mode.
+{cmd:stop} reports, then exits with error 459 if any row was flagged; this
+is the pipeline-gate mode.
 
 {phang}
 {opt genflag(newvar)} creates a byte variable marking rows with any hit,
@@ -69,7 +69,7 @@ for routing flagged rows to local-only handling.
 
 {phang2}{cmd:. ai_privacy_gate notes comments, genflag(pii)}{p_end}
 
-{pstd}Gate a pipeline: halt the do-file if anything would leak:{p_end}
+{pstd}Gate a pipeline: halt the do-file if any row is flagged:{p_end}
 
 {phang2}{cmd:. ai_privacy_gate notes, action(stop)}{p_end}
 

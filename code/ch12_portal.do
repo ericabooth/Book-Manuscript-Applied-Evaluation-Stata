@@ -173,6 +173,7 @@ if 0 {   // DISPLAY-ONLY: requires -webdoc2- (and -webdoc-)
         caption("Weekly wage by county")
     wdiframe "charts/dashboard.html", ///
         height(640)
+    webdoc close
 
 }   // end DISPLAY-ONLY webdoc2
 
@@ -353,6 +354,20 @@ file write `idx' "<li><a href='charts/dashboard.html'>Dashboard</a></li>" _n
 file write `idx' "</ul>" _n
 file write `idx' "</body></html>" _n
 file close `idx'
+
+* placeholder pages, so the landing page's two links open before the full
+* build (Parts A to E) writes the real report and dashboard:
+foreach p in report.html charts/dashboard.html {
+    local back = cond(strpos("`p'", "/"), "../index.html", "index.html")
+    tempname ph
+    file open `ph' using "`stamped'/`p'", write replace
+    file write `ph' "<!doctype html><html><head><meta charset='utf-8'>" _n
+    file write `ph' "<title>Not built yet</title></head><body>" _n
+    file write `ph' "<p>The full build of ch12_portal.do writes this page.</p>" _n
+    file write `ph' "<p><a href='`back''>Back to the portal</a></p>" _n
+    file write `ph' "</body></html>" _n
+    file close `ph'
+}
 
 * a README that records the rebuild instruction (the auditor's stamp):
 tempname rd

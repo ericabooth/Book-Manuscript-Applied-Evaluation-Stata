@@ -71,7 +71,9 @@ replace county = "Dallas"               if area_fips=="48113"
 replace county = "Bexar (San Antonio)"  if area_fips=="48029"
 replace county = "Tarrant (Ft. Worth)"  if area_fips=="48439"
 replace county = "El Paso"              if area_fips=="48141"
-drop if county == ""
+* A county added to the counties local without a name line above keeps its
+* FIPS code as its panel header.
+replace county = area_fips if county == ""
 sort county tq
 
 *--- Save the analysis-ready panel & report how many rows landed --------------*
@@ -83,9 +85,17 @@ di "PANEL_ROWS=" r(N)
 * by() makes the small multiples; we strip the axes to sparkline density so the
 * eye reads the shape, not the gridlines. All six panels share one y-scale
 * (the by() default), so the gap in wage levels between counties stays visible.
+* The title counts the counties and reads the quarter span from the data, so
+* a refresh changes only the counties local and the forvalues range.
+quietly tabulate county
+local ncounty = r(r)
+local numwords "one two three four five six seven eight nine ten eleven twelve"
+local nword = cond(`ncounty' <= 12, word("`numwords'", `ncounty'), "`ncounty'")
+quietly summarize tq
+local span = string(r(min), "%tq") + "-" + string(r(max), "%tq")
 twoway line avg_wkly_wage tq, lcolor(navy) lwidth(medthin) ///
     by(county, ///
-        title("Private-sector weekly wage, six Texas counties, 2019q1-2024q4", size(medium)) ///
+        title("Private-sector weekly wage, `nword' Texas counties, `span'", size(medium)) ///
         note("Source: BLS QCEW quarterly area CSVs (public). All panels share one y-scale.", size(medsmall)) ///
         legend(off) graphregion(margin(l=2 r=6)) rows(2)) ///
     ytitle("") xtitle("") ///

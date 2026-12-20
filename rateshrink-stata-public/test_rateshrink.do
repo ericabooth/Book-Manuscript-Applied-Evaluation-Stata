@@ -1,5 +1,5 @@
 * ==========================================================================
-* test_rateshrink.do: test battery for rateshrink v0.1.3
+* test_rateshrink.do: test battery for rateshrink v0.3.0
 * Run from any scratch directory:  stata-mp -b do test_rateshrink.do "<package folder>"
 * All paths are set in globals below; nothing else is hard-coded.
 * ==========================================================================
@@ -435,7 +435,8 @@ input y n
 end
 rateshrink, success(y) denominator(n) generate(u12)
 assert r(alpha) == 1 & r(beta) == 1
-* identical rates: no variance between units, so tau2 is set to 1e-6
+* identical rates: no variance between units, so tau2 is set to the floor
+* 1e-6*rbar^2 (0.2.1; it was 1e-6), which makes alpha = 1e6, beta = 1e6/rbar
 clear
 input y expos
  2  10
@@ -443,8 +444,8 @@ input y expos
  6  30
 end
 rateshrink, success(y) denominator(expos) generate(v12) type(ebgamma)
-assert reldif(r(beta), 0.2/1e-6) < 1e-9
-assert r(alpha) > 0
+assert reldif(r(beta), 1e6/0.2) < 1e-9
+assert reldif(r(alpha), 1e6) < 1e-9
 * a taken name in ci() or rel() stops the command before it creates anything
 gen w12_lb = 1
 capture rateshrink, success(y) denominator(expos) generate(w12) ci(95)
@@ -561,6 +562,249 @@ capture confirm variable x13, exact
 assert _rc != 0
 capture confirm variable z13, exact
 assert _rc != 0
+
+* --------------------------------------------------------------------------
+* Test 14 (0.2.1): all-zero and all-full data, the relative variance floor,
+* exposure units, and id() labels
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 14: degenerate data, variance floor, exposure units, id labels"
+* (a) all counts zero, or all equal to the denominator: error 459, nothing
+*     created (0.2.0 fell back to a Beta(1, 1) prior centered at 0.5)
+clear
+input y n
+0 10
+0 20
+0  5
+end
+capture noisily rateshrink, success(y) denominator(n) generate(z14) rel(r14)
+assert _rc == 459
+capture confirm variable z14, exact
+assert _rc != 0
+replace y = n
+capture noisily rateshrink, success(y) denominator(n) generate(z14)
+assert _rc == 459
+capture confirm variable z14, exact
+assert _rc != 0
+* ...while one zero among nonzero counts is ordinary data
+replace y = 0 in 1
+rateshrink, success(y) denominator(n) generate(z14)
+assert r(N) == 3
+drop z14
+* (b) a rare rate with a small but real between-unit variance (1.35e-7):
+*     kept as is, not raised to 1e-6. Reference values computed in R from
+*     the formulas in the help file.
+clear
+input y n
+ 50 100000
+100 100000
+150 100000
+ 80 100000
+120 100000
+end
+rateshrink, success(y) denominator(n) generate(p14)
+assert reldif(r(alpha), 7.39845189245) < 1e-9
+assert reldif(r(beta),  7391.05344056) < 1e-9
+assert reldif(p14[1], 0.000534443941054) < 1e-9
+assert reldif(p14[3], 0.00146555605895)  < 1e-9
+* (c) identical proportions: the floor applies and M = 1e6 - 1 exactly
+clear
+input y n
+ 2  10
+ 4  20
+ 6  30
+20 100
+end
+rateshrink, success(y) denominator(n) generate(f14) ci(95) rel(fr14)
+assert reldif(r(alpha) + r(beta), 999999) < 1e-9
+assert reldif(r(mean), 0.2) < 1e-12
+assert !missing(f14_lb, f14_ub)
+* (d) ebgamma results scale with the exposure units, also at the floor
+clear
+input y e
+2 10000
+4 20000
+6 30000
+8 40000
+end
+gen double ek = e/1000
+rateshrink, success(y) denominator(e) generate(g14) type(ebgamma) ci(90)
+rateshrink, success(y) denominator(ek) generate(k14) type(ebgamma) ci(90)
+assert reldif(k14, 1000*g14) < 1e-9
+assert reldif(k14_lb, 1000*g14_lb) < 1e-9
+replace y = 2*y in 1/2
+replace y = 0 in 4
+rateshrink, success(y) denominator(e) generate(h14) type(ebgamma)
+rateshrink, success(y) denominator(ek) generate(j14) type(ebgamma)
+assert reldif(j14, 1000*h14) < 1e-9
+* (e) id() labels: a 10-digit number in full, a string with a double quote
+clear
+input double npi y n
+1234567890  0   5
+1234567891 30 100
+1234567892 20 100
+1234567893 25  90
+end
+gen str8 name = "u" + string(_n)
+replace name = `"a"b"' in 1
+rateshrink, success(y) denominator(n) generate(i14) id(npi)
+assert `"`r(maxunit)'"' == "npi = 1234567890"
+rateshrink, success(y) denominator(n) generate(s14) id(name)
+assert `"`r(maxunit)'"' == `"name = a"b"'
+
+* --------------------------------------------------------------------------
+* Test 15 (0.3.0): method(ml), prior(), r(M), r(sd), r(method), r(floor),
+* r(fallback), r(ll), r(converged), and the note for fewer than 20 units
+* --------------------------------------------------------------------------
+display as text "{hline 70}"
+display as text "Test 15: method(ml), prior(), new stored results, few-units note"
+* (a) ML reference values: computed in R by Newton's method on the score of
+*     the beta-binomial (and negative binomial) log likelihood, with R's
+*     lbeta(), lchoose(), and dnbinom(), outside Stata, and frozen here
+clear
+input y n
+ 3 20
+ 7 30
+ 0  8
+12 40
+ 5 25
+ 9 35
+ 2 10
+15 50
+ 4 15
+ 6 22
+ 1  9
+10 33
+ 8 28
+ 3 12
+20 60
+ 2 25
+30 70
+11 30
+ 0  6
+14 30
+end
+rateshrink, success(y) denominator(n) generate(m15) method(ml) ci(95) rel(r15)
+assert "`r(method)'" == "ml"
+assert r(converged) == 1 & r(floor) == 0 & r(fallback) == 0
+assert reldif(r(alpha), 15.1626121690225) < 1e-8
+assert reldif(r(beta),  39.6655591159962) < 1e-8
+assert reldif(r(ll),   -46.7913763382302) < 1e-10
+assert reldif(m15[1], 0.24272425554597)   < 1e-8
+assert reldif(m15[8], 0.287733839093815)  < 1e-8
+assert reldif(m15_lb[8], 0.205557074904206) < 1e-8
+assert reldif(m15_ub[8], 0.377581055995353) < 1e-8
+local a = r(alpha)
+local b = r(beta)
+assert reldif(r(M), `a' + `b') < 1e-12
+assert reldif(r(sd), sqrt(`a'*`b'/((`a' + `b')^2*(`a' + `b' + 1)))) < 1e-12
+assert reldif(r15, n/(n + `a' + `b')) < 1e-12
+* the same data as counts against exposure: negative binomial ML
+rateshrink, success(y) denominator(n) generate(g15) method(ml) type(ebgamma)
+assert reldif(r(alpha), 68.6483020143562) < 1e-8
+assert reldif(r(beta),  240.161082547802) < 1e-8
+assert reldif(r(ll),   -46.4857073473201) < 1e-10
+assert reldif(g15[1], 0.275399768915059)  < 1e-8
+assert reldif(g15[8], 0.288282292304227)  < 1e-8
+assert reldif(r(M), r(beta)) < 1e-12
+assert reldif(r(sd), sqrt(r(alpha))/r(beta)) < 1e-12
+* ...which is the constant-only negative binomial regression with exposure
+local ga = r(alpha)
+local gb = r(beta)
+quietly nbreg y, exposure(n)
+assert reldif(1/e(alpha), `ga') < 1e-5
+assert reldif((1/e(alpha))/exp(_b[_cons]), `gb') < 1e-5
+* the user's estimation results are left alone
+quietly regress y n
+rateshrink, success(y) denominator(n) generate(e15) method(ml)
+assert "`e(cmd)'" == "regress"
+* default method is mm, the same as method(mm), and sets the flags
+rateshrink, success(y) denominator(n) generate(d15)
+assert "`r(method)'" == "mm" & r(floor) == 0 & r(fallback) == 0
+local am = r(alpha)
+rateshrink, success(y) denominator(n) generate(d15b) method(MM)
+assert r(alpha) == `am' & d15b == d15
+* (b) prior(# #): no estimation; any number of units, even one
+rateshrink, success(y) denominator(n) generate(p15) prior(15 40) rel(pr15) minrel(0.5)
+assert "`r(method)'" == "prior" & r(alpha) == 15 & r(beta) == 40
+assert r(M) == 55 & r(minn) == 55 & r(floor) == 0 & r(fallback) == 0
+assert reldif(p15, (y + 15)/(n + 55)) < 1e-12
+rateshrink in 3, success(y) denominator(n) generate(o15) prior(15 40)
+assert r(N) == 1 & reldif(o15[3], 15/63) < 1e-12
+rateshrink, success(y) denominator(n) generate(q15) prior(2 10) type(ebgamma) ci(90)
+assert reldif(q15, (y + 2)/(n + 10)) < 1e-12 & r(M) == 10
+assert reldif(gammap(y + 2, q15_lb*(n + 10)), 0.05) < 1e-8
+* all-zero data: an error when the prior is estimated, fine with prior()
+replace y = 0
+foreach m in mm ml {
+    capture noisily rateshrink, success(y) denominator(n) generate(z15) method(`m')
+    assert _rc == 459
+}
+rateshrink, success(y) denominator(n) generate(z15) prior(1 9)
+assert reldif(z15, 1/(n + 10)) < 1e-12
+* (c) input checks for the new options, nothing created on error
+foreach o in "method(xx)" "method(ml) prior(1 2)" "method(mm) prior(1 2)" ///
+    "prior(1)" "prior(1 2 3)" "prior(0 1)" "prior(1 -1)" "prior(1 .)" "prior(a b)" {
+    capture noisily rateshrink, success(y) denominator(n) generate(x15) `o'
+    assert _rc == 198
+    capture confirm variable x15, exact
+    assert _rc != 0
+}
+* (d) boundaries under method(ml)
+* identical proportions: no between-unit variance; the prior is the floor,
+* M = 999,999 at the pooled rate
+clear
+input y n
+ 2  10
+ 4  20
+ 6  30
+20 100
+end
+rateshrink, success(y) denominator(n) generate(b15) method(ml)
+assert r(floor) == 1 & r(fallback) == 0 & r(converged) == 0
+assert reldif(r(M), 999999) < 1e-9 & reldif(r(mean), 32/160) < 1e-12
+rateshrink, success(y) denominator(n) generate(b15g) method(ml) type(ebgamma)
+assert r(floor) == 1 & reldif(r(alpha), 1e6) < 1e-9 & reldif(r(mean), 32/160) < 1e-12
+rateshrink, success(y) denominator(n) generate(b15m)
+assert r(floor) == 1 & r(fallback) == 0
+* rates only at 0 and 1: the prior size goes to 0; uniform fallback
+clear
+input y n
+  0 100
+100 100
+  0 100
+100 100
+end
+rateshrink, success(y) denominator(n) generate(f15) method(ml)
+assert r(fallback) == 1 & r(floor) == 0 & r(alpha) == 1 & r(beta) == 1
+rateshrink, success(y) denominator(n) generate(f15m)
+assert r(fallback) == 1 & r(floor) == 0
+* one trial per unit says nothing about between-unit variance: floor
+clear
+set obs 30
+gen n = 1
+gen y = mod(_n, 3) == 0
+rateshrink, success(y) denominator(n) generate(h15) method(ml)
+assert r(floor) == 1 & reldif(r(mean), 10/30) < 1e-12
+* (e) the note for fewer than 20 units: printed for 19 estimated units,
+*     not for 20, and not with prior()
+set linesize 200
+clear
+set obs 20
+gen n = 20 + 3*_n
+gen y = mod(7*_n, 11)
+tempfile lg
+local k 0
+foreach run in "in 1/19" "in 1/20" "in 1/19 , prior(2 5)" {
+    local ++k
+    if strpos("`run'", ",") local cmd = subinstr("`run'", ",", ", success(y) denominator(n) generate(n15_`k')", 1)
+    else local cmd "`run', success(y) denominator(n) generate(n15_`k')"
+    quietly log using `lg', text replace name(rs15)
+    rateshrink `cmd'
+    quietly log close rs15
+    mata: st_local("hit`k'", strofreal(any(strpos(cat(st_local("lg")), "fewer than about 20 units") :> 0)))
+}
+assert `hit1' == 1 & `hit2' == 0 & `hit3' == 0
 
 * --------------------------------------------------------------------------
 * Done

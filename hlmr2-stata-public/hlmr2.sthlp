@@ -74,7 +74,7 @@ display only, not the stored results.{p_end}
 {phang}{cmd:variance} makes {cmd:hlmr2} request the variance-metric table
 ({cmd:estat sd, variance}, whose parameters are labeled {cmd:var(...)})
 instead of the standard-deviation table (labeled {cmd:sd(...)}).  The two
-tables carry the same information and {cmd:hlmr2} parses both labelings,
+tables contain the same information and {cmd:hlmr2} parses both labelings,
 so the results are identical; the option exists to verify that behavior
 across Stata versions.{p_end}
 
@@ -146,7 +146,8 @@ not slopes, and do not trigger the note.
 {pstd}
 {bf:The estimation sample must be intact.}  {cmd:hlmr2} computes Var(xb)
 over {cmd:e(sample)}.  If observations were dropped after {cmd:mixed},
-that sample no longer matches the one behind the variance components, so
+that sample no longer matches the sample used to estimate the variance
+components, so
 {cmd:hlmr2} exits with error 459 when the remaining estimation-sample
 count differs from {cmd:e(N)}.  Refit the model first.  (The check is
 skipped for weighted fits, where {cmd:e(N)} need not equal the

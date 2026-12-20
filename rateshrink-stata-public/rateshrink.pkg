@@ -1,5 +1,5 @@
 v 3
-d rateshrink v0.2.0. Empirical-Bayes shrinkage for noisy small-denominator rates.
+d rateshrink v0.3.0. Empirical-Bayes shrinkage for noisy small-denominator rates.
 d
 d Rates computed on small denominators are noisy by construction: one
 d event at a five-person site can move it to the bottom of a ranking.
@@ -8,7 +8,9 @@ d proportion to how little data supports it, producing rates stable
 d enough for dashboards, rankings, and benchmarking. Supports
 d Beta-binomial shrinkage for proportions and Poisson-gamma shrinkage
 d for event rates with exposure denominators, with optional posterior
-d intervals, per-unit Beta-binomial reliability via rel(), the Adams
+d intervals, a prior fit by the method of moments or by maximum
+d likelihood (method(ml)) or supplied with prior(), per-unit
+d Beta-binomial reliability via rel(), the Adams
 d (2009) reliability for comparison via adams(), the posterior
 d probability of a true rate below a benchmark via threshold() and
 d pbelow(), and the caseload for a target reliability via minrel().
@@ -25,6 +27,6 @@ d
 d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261211
+d Distribution-Date: 20261219
 f rateshrink.ado
 f rateshrink.sthlp

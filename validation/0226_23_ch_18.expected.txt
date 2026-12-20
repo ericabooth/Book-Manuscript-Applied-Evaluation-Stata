@@ -15,7 +15,7 @@ surveymap receipt: followup_journal.tsv   (8 items, 900 respondents, 1 gate)
    8  hh_income           579 (64.3%)     290      31    consent==0
 -------------------------------------------------------------------------------
 answered = a real answer.  declined = don't know, refused, or a nonresponse cod
-not shown = system missing, which is where skip logic lands.
+not shown = system missing, which is what skip logic produces.
 balance: answered + declined + not shown = the sample, at every item.
 Routing is read from the responses, not from a questionnaire spec: an item that
 everyone in a category happened to skip looks the same in the data.
