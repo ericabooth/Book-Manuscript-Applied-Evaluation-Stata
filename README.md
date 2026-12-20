@@ -71,7 +71,7 @@ foreach pkg in webapi googlechart statashiny ///
 }
 ```
 
-The fourteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, `peermatch`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the twenty on SSC; the other ten install from GitHub with one line each, for example:
+The thirteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the twenty on SSC; the other nine install from GitHub with one line each, for example:
 
 ```stata
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force

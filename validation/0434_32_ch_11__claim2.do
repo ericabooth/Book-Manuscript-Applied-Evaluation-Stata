@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0434: 32_ch_11__claim2
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 314 (Chapter 8)
-* Claim: text: 4.7 percent of Texas counties show a gap at least as large as
-* Webb's
+* Claim: text: 4.3 percent of these 253 counties show a gap at least as large
+* as Webb's
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -55,7 +55,7 @@ peerpick placebo
 
 * ==================== Checks on what the text says =================
 return list
-assert abs(100*r(share_ge) - 4.7) < 0.05
+assert abs(100*r(share_ge) - 4.3) < 0.05
 assert r(n_placebo) == 253
 
 display as result "VALIDATION PASSED: 32_ch_11__claim2"

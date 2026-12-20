@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0441: 32_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 354 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
 * Claim: text: returns firms 2, 3, and 4; stddiff on market value -2.2, every
 * pre-period investment year below -1.2
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peermatch, from("https://raw.githubusercontent.com/ericabooth/peermatch-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -44,19 +44,14 @@ foreach f in raw clean output figures {
 
 * ==================== The block as printed =========================
 webuse grunfeld, clear
-peermatch mvalue kstock, id(company) treated(1) time(year) outcome(invest) window(1935 1944) balance
+peerpick mvalue kstock, id(company) focal(1) method(trajectory) time(year) outcome(invest) pre(1935 1944) k(3)
 
 * ==================== Checks on what the text says =================
 return list
 matrix B = r(balance)
 matrix list B
-local w1 : word 1 of `r(twins)'
-local w2 : word 2 of `r(twins)'
-local w3 : word 3 of `r(twins)'
-local w4 : word 4 of `r(twins)'
-assert "`w1' `w2' `w3'" == "2 3 4" & "`w4'" == ""
+assert "`r(peers)'" == "2 3 4"
 local c = colnumb(B, "stddiff")
-if `c' == . local c = colsof(B)
 assert abs(B[rownumb(B, "mvalue"), `c'] + 2.2) < 0.05
 * every pre-period investment year, 1935 to 1944, is below -1.2
 local nin 0

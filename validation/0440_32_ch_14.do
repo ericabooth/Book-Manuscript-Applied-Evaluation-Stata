@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0440: 32_ch_14
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 354 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peermatch, from("https://raw.githubusercontent.com/ericabooth/peermatch-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -44,10 +44,9 @@ foreach f in raw clean output figures {
 * ==================== The block as printed =========================
 log using "$VALDIR/block_output.log", text replace name(vblock)
 sysuse auto, clear
-peermatch mpg price weight, id(make) ///
-    treated("Volvo 260") ntwins(3) gen(d260)
+peerpick mpg price weight, id(make) focal("Volvo 260") k(3)
 * the colon runs an extended macro function: take word 1
-local nearest : word 1 of `r(twins)'
+local nearest : word 1 of `r(peers)'
 display "nearest twin: `nearest'"
 * keep the block's r() results for the checks below
 _return hold _vblock
@@ -111,14 +110,15 @@ _return restore _vblock
 
 * ==================== Checks on what the text says =================
 return list
-local t1 : word 1 of `r(twins)'
-local t2 : word 2 of `r(twins)'
-local t3 : word 3 of `r(twins)'
+local t1 : word 1 of `r(peers)'
+local t2 : word 2 of `r(peers)'
+local t3 : word 3 of `r(peers)'
 assert `"`t1'"' == "Peugeot 604" & `"`t2'"' == "Linc. Versailles" & `"`t3'"' == "Audi 5000"
-local d1 : word 1 of `r(dists)'
-local d2 : word 2 of `r(dists)'
-local d3 : word 3 of `r(dists)'
+forvalues r = 1/3 {
+    quietly summarize pp_dist if pp_rank == `r'
+    local d`r' = r(mean)
+}
 assert abs(`d1' - 0.57) < 0.005 & abs(`d2' - 0.90) < 0.005 & abs(`d3' - 1.01) < 0.005
-confirm variable d260
+confirm variable pp_dist pp_rank
 
 display as result "VALIDATION PASSED: 32_ch_14"

@@ -1,8 +1,9 @@
 * ----------------------------------------------------------------------------
 * Validation script 0445: 32_ch_14__claim5
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 354 (Chapter 8)
-* Claim: text: the balance and stability options print standardized
-* differences and re-pick the list with one covariate removed at a time
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Claim: text: strata() and caliper() state who may be a twin; the units line
+* counts the candidates each rule removed; peerpick stability re-picks the
+* list with one covariate removed at a time
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -29,7 +30,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peermatch, from("https://raw.githubusercontent.com/ericabooth/peermatch-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -44,11 +45,11 @@ foreach f in raw clean output figures {
 
 * ==================== The block as printed =========================
 sysuse auto, clear
-peermatch mpg price weight, id(make) treated("Volvo 260") ntwins(3) balance stability
+peerpick mpg price weight, id(make) focal("Volvo 260") k(3) strata(foreign) caliper(1)
+peerpick stability
 
 * ==================== Checks on what the text says =================
 return list
-matrix list r(balance)
-matrix list r(stability)
+matrix list r(dropfactor)
 
 display as result "VALIDATION PASSED: 32_ch_14__claim5"

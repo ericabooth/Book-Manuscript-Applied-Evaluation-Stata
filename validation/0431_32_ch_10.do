@@ -47,12 +47,12 @@ net install peerpick, from("`gh'/peerpick-stata-public/main/") replace
 net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
-foreach f in tx_counties.dta tx_county_panel.dta us_states.dta peerpick_examples.do test01_methods.do test02_panel_subcommands.do test03_regressions.do peer_simulator.html {
+foreach f in tx_counties.dta tx_county_panel.dta us_states.dta peerpick_examples.do peerpick_test01_methods.do peerpick_test02_panel_subcommands.do peerpick_test03_regressions.do peerpick_test04_v020.do peerpick_test05_pruning.do peerpick_runall.do peer_simulator.html {
     confirm file "`f'"
 }
 quietly findfile peerpick.ado
 mata: st_local("_l1", cat(st_global("r(fn)"))[1])
-assert strpos(`"`_l1'"', "version 0.1.2 ") > 0 & strpos(`"`_l1'"', "09nov2026") > 0
+assert strpos(`"`_l1'"', "version 0.2.0 ") > 0 & strpos(`"`_l1'"', "20dec2026") > 0
 confirm file tx_counties.dta
 preserve
 use tx_counties, clear

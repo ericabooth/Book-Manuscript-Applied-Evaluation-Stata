@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0442: 32_ch_14__claim2
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 354 (Chapter 8)
-* Claim: text: 'The command does not create folders, so without ledger it
-* stops with error 603 after printing the twins'
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Claim: text: 'The command checks the path before doing any work, so without
+* the ledger folder it stops with error 603 and names the missing folder'
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peermatch, from("https://raw.githubusercontent.com/ericabooth/peermatch-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -46,7 +46,7 @@ foreach f in raw clean output figures {
 * The text says this block stops with r(603).
 capture noisily {
 sysuse auto, clear
-peermatch mpg price weight, id(make) treated("Volvo 260") ntwins(3) saving(ledger/twins.csv)
+peerpick mpg price weight, id(make) focal("Volvo 260") k(3) ledger(ledger/twins.csv)
 }
 assert _rc == 603
 global VAL_BLKRC = _rc
@@ -54,5 +54,7 @@ global VAL_BLKRC = _rc
 * ==================== Checks on what the text says =================
 capture confirm file ledger/twins.csv
 assert _rc == 601
+capture confirm variable pp_peer
+assert _rc != 0
 
 display as result "VALIDATION PASSED: 32_ch_14__claim2"

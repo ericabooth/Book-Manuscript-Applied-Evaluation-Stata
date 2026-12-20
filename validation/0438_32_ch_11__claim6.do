@@ -1,7 +1,9 @@
 * ----------------------------------------------------------------------------
-* Validation script 0439: 32_ch_13
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 345 (Chapter 8)
-* Runs the block as printed, then checks the text's claims about it.
+* Validation script 0438: 32_ch_11__claim6
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 314 (Chapter 8)
+* Claim: text: prune(outliers) removes the outliers, prune(size(pop 10000))
+* removes counties under 10,000; each rule's count is on the units line and in
+* r(status); ledger() writes one row per county with its status and the reason
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -28,7 +30,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peermatch, from("https://raw.githubusercontent.com/ericabooth/peermatch-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -40,24 +42,25 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
+* -- earlier block 32_ch_10 (32_ch08.tex:305)
+local gh "https://raw.githubusercontent.com/ericabooth"
+net install peerpick, from("`gh'/peerpick-stata-public/main/") replace
+net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install peermatch, ///
-    from("`gh'/peermatch-stata-public/main/") replace force
+use tx_counties, clear
+peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
+    name(county_name) strata(metro) k(10) outcome(unins) ///
+    prune(size(pop 10000) outliers) ledger(webb_peers.csv, replace)
 
 * ==================== Checks on what the text says =================
-preserve
-capture noisily {
-* the block installs peermatch, help file included, into this run's own new package folder
-foreach f in peermatch.ado peermatch.sthlp {
-    findfile `f'
-    assert strpos(`"`r(fn)'"', `"$VALDIR"') == 1
-}
-* check (R2-E5, 2026-12-08): the install the text prints puts peermatch on the ado-path
-}
-local _zz_rc = _rc
-restore
-if `_zz_rc' exit `_zz_rc'
+matrix St = r(status)
+matrix list St
+assert St[rownumb(St, "outlier"), 1] == r(pruned_outlier)
+assert St[rownumb(St, "size"), 1] == r(pruned_size)
+local ns = r(N_scope)
+import delimited using webb_peers.csv, clear varnames(1)
+assert _N == `ns'
+confirm variable pp_status pp_reason
 
-display as result "VALIDATION PASSED: 32_ch_13"
+display as result "VALIDATION PASSED: 32_ch_11__claim6"

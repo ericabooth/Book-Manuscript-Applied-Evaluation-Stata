@@ -1,7 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0433: 32_ch_11__claim1
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 314 (Chapter 8)
-* Claim: text: thirty versions; the gap runs from 0.3 to 14.9
+* Claim: text: thirty versions; the gap runs from 0.3 to 16.7, the 16.7 only
+* when percent Hispanic is dropped
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -56,13 +57,13 @@ peerpick spec, k(5 10 15) distance(all) dropone
 matrix S = r(specs)
 matrix list S
 assert rowsof(S) == 30 & r(n_spec) == 30
-assert abs(r(gap_min) - 0.3) < 0.05 & abs(r(gap_max) - 14.9) < 0.05
+assert abs(r(gap_min) - 0.3) < 0.05 & abs(r(gap_max) - 16.7) < 0.05
 local g = colnumb(S, "gap")
 local d = colnumb(S, "dropped")
 local nmax 0
 forvalues i = 1/30 {
-    if S[`i',`g'] > 14.85 {
-        assert `i' == 14 & S[`i',`d'] == 1
+    if S[`i',`g'] > 16.65 {
+        assert S[`i',`d'] == 1
         local ++nmax
     }
 }

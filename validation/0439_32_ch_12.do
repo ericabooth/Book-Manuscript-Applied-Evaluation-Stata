@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
-* Validation script 0438: 32_ch_12
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 325 (Chapter 8)
+* Validation script 0439: 32_ch_12
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 327 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -111,7 +111,7 @@ void _vclaims(string scalar logf, string scalar clf, real scalar ci)
     if (rows(miss)) exit(error(9))
 }
 end
-_vclaims "$VALDIR/block_output.log" "$VALDIR/0438_32_ch_12.claims.txt"
+_vclaims "$VALDIR/block_output.log" "$VALDIR/0439_32_ch_12.claims.txt"
 _return restore _vblock
 
 * ==================== Checks on what the text says =================
@@ -126,15 +126,16 @@ assert abs(`gb' - 6.8) < 0.05
 assert rowsof(vF) == 4
 local j = colnumb(vF, "jaccard")
 local g = colnumb(vF, "gap")
-* dropping percent Hispanic: overlap 0.11 and the 14.9 gap; any other factor: most of the list stays and the gap stays below 14.9
-assert abs(vF[rownumb(vF, "hisp"), `j'] - 0.11) < 0.005
-assert abs(vF[rownumb(vF, "hisp"), `g'] - 14.9) < 0.05
+* dropping percent Hispanic: overlap 0.18 (three peers stay) and a gap of 13.0; any other factor: most of the list stays and the gap stays below 13
+assert abs(vF[rownumb(vF, "hisp"), `j'] - 0.18) < 0.005
+assert vF[rownumb(vF, "hisp"), colnumb(vF, "shared")] == 3
+assert abs(vF[rownumb(vF, "hisp"), `g'] - 13.0) < 0.05
 foreach f in pov lpop medage {
-    assert vF[rownumb(vF, "`f'"), `j'] > .5 & vF[rownumb(vF, "`f'"), `g'] <= 14.85
+    assert vF[rownumb(vF, "`f'"), `j'] > .5 & vF[rownumb(vF, "`f'"), `g'] < 12.9
 }
-* these four rows are specifications on the curve, so their gaps lie in its 0.3 to 14.9 range
+* these four rows are specifications on the curve, so their gaps lie in its 0.3 to 16.7 range
 forvalues i = 1/4 {
-    assert vF[`i', `g'] > 0.25 & vF[`i', `g'] < 14.95
+    assert vF[`i', `g'] > 0.25 & vF[`i', `g'] < 16.75
 }
 * the three calls leave the original comparison in memory: ten metro peers averaging 29.4, Webb the focal unit
 quietly count if pp_peer == 1
@@ -143,7 +144,7 @@ quietly count if pp_peer == 2 & fips5 == "48479"
 assert r(N) == 1
 quietly summarize unins [aweight=pp_w] if pp_peer == 1
 assert abs(r(mean) - 29.4) < 0.05
-* prose claim (R2-E5, 2026-12-08): Text: "an overlap score of 0.11 with the original ten"
+* prose claim (R2-E5, 2026-12-08): Text: "a Jaccard overlap ... of 0.18 between the new list A and the original ten B"
 }
 local _zz_rc = _rc
 restore

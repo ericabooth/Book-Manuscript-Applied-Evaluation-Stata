@@ -71,13 +71,13 @@ matlist D
 
 * ==================== Checks on what the text says =================
 assert `nspec' == 24
-assert round(`gmin') == -3485 & round(`gmax') == -1335
+assert round(`gmin') == -2751 & round(`gmax') == -1335
 local c = colnumb(L, "gap")
 mata: G = st_matrix("L")[., strtoreal(st_local("c"))]
 mata: st_numscalar("lmin", min(G)); st_numscalar("lmax", max(G))
-assert round(lmin) == -2243 & round(lmax) == -1531
+assert round(lmin) == -2199 & round(lmax) == -1682
 local r = rownumb(D, "lpop")
-assert round(D[`r', colnumb(D, "gap")]) == -2282
+assert round(D[`r', colnumb(D, "gap")]) == -2323
 assert abs(D[`r', colnumb(D, "jaccard")] - 0.05) < 0.005
 
 display as result "VALIDATION PASSED: 60_ap_09__claim2"

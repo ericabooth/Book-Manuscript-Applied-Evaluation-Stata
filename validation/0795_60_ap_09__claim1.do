@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0795: 60_ap_09__claim1
 * Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 291 (Appendices)
-* Claim: text: Webb 8,126, peers 10,018, gap about 1,900, 95% CI -3,341 to
-* -442, peers incl. Cameron, Hidalgo, El Paso, Starr, Maverick; peers match on
+* Claim: text: Webb 8,126, peers 9,934, gap about 1,800, 95% CI -3,125 to
+* -491, peers incl. Cameron, Ector, Maverick, El Paso, Hidalgo; peers match on
 * poverty and size, fall short on uninsured
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -65,10 +65,10 @@ peerpick childpov unins lpop, id(digitfipscode) focal(48479) ///
 
 * ==================== Checks on what the text says =================
 assert round(r(focal_y)) == 8126
-assert round(r(peer_y)) == 10018
-assert abs(r(gap) + 1900) < 50
-assert round(r(lb)) == -3341 & round(r(ub)) == -442
-foreach f in 48061 48215 48141 48427 48323 {
+assert round(r(peer_y)) == 9934
+assert abs(r(gap) + 1800) < 50
+assert round(r(lb)) == -3125 & round(r(ub)) == -491
+foreach f in 48061 48135 48323 48141 48215 {
     assert strpos(`"`r(peers)'"', "`f'") > 0
 }
 foreach v in childpov unins lpop {

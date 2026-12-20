@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0435: 32_ch_11__claim3
 * Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 314 (Chapter 8)
-* Claim: text: dropping percent Hispanic gives an overlap of 0.11 with the
-* original ten
+* Claim: text: dropping percent Hispanic replaces seven of the ten peers
+* (overlap 0.18) and moves the gap to 13.0
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -58,8 +58,9 @@ return list
 matrix F = r(dropfactor)
 matrix list F
 local j = colnumb(F, "jaccard")
-assert abs(F[rownumb(F, "hisp"), `j'] - 0.11) < 0.005
+assert abs(F[rownumb(F, "hisp"), `j'] - 0.18) < 0.005
+assert F[rownumb(F, "hisp"), colnumb(F, "shared")] == 3
 assert F[rownumb(F, "pov"), `j'] > .5 & F[rownumb(F, "lpop"), `j'] > .5 & F[rownumb(F, "medage"), `j'] > .5
-assert abs(F[rownumb(F, "hisp"), colnumb(F, "gap")] - 14.9) < 0.05
+assert abs(F[rownumb(F, "hisp"), colnumb(F, "gap")] - 13.0) < 0.05
 
 display as result "VALIDATION PASSED: 32_ch_11__claim3"
