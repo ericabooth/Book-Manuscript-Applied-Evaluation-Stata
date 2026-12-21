@@ -302,8 +302,13 @@
 % The rule is 18vscale long, ending just above the chapter number; kaobook's
 % 27.4vscale + font-size rule reached the top edge of the paper, outside the
 % KDP print margin (proof rejected 2026-12-20).
+% The wide layout has no margin column, so a numbered heading there (Appendix F)
+% put its letter 0.31 in from the paper's edge. On those pages the title, rule,
+% and number now end at the edge of the text, and the title wraps at the margin
+% layout's text width, as in the other chapters (2026-12-21).
 \newlength{\kaoRuleSep}
 \setlength{\kaoRuleSep}{6.2\hscale}
+\newlength{\kaoNumW}
 \makeatletter
 \RenewDocumentCommand{\chapterstylekao}{}{%
 	\renewcommand*{\chapterformat}{%
@@ -311,7 +316,23 @@
 	}%
 	\renewcommand\chapterlinesformat[3]{%
 		\vspace{3.5\vscale}%
-		\if@twoside%
+		\settowidth{\kaoNumW}{##2}%
+		\ifdim\marginparwidth>0pt\setlength{\kaoNumW}{0pt}\fi%
+		\ifdim\kaoNumW>0pt% numbered heading on a page without a margin column
+			\Ifthispageodd{%
+				\smash{\makebox[\textwidth][r]{%
+					\parbox[b]{107\hscale}{\flushright{##3}}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
+					\parbox[b]{\kaoNumW}{##2}%
+				}}%
+			}{%
+				\smash{\makebox[\textwidth][l]{%
+					\parbox[b]{\kaoNumW}{##2}%
+					\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
+					\parbox[b]{107\hscale}{\flushleft{##3}}%
+				}}%
+			}%
+		\else\if@twoside%
 			\Ifthispageodd{%
 				\smash{\makebox[0pt][l]{%
 					\parbox[b]{\textwidth}{\flushright{##3}}%
@@ -331,7 +352,7 @@
 				\makebox[\kaoRuleSep][c]{\rule[-2\vscale]{1pt}{18\vscale}}%
 				\parbox[b]{\marginparwidth}{##2}%
 			}}%
-		\fi%
+		\fi\fi%
 	}%
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
     \setlength{\mtocshift}{-3\vscale}%
