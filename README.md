@@ -43,11 +43,11 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **III. Turning data into evidence** | 7. Making numbers trustworthy · 8. From differences to defensible claims |
 | **IV. Communicating results** | 9. Graphing for busy readers · 10. Building interactive charts and infographics · 11. Delivering through spreadsheets · 12. Publishing self-contained reports and portals |
 | **V. Sustaining the practice** | 13. Using AI in a replicable evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
-| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. A replicable capstone from ingest to deliverable · F. Data used in this book |
+| **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. One complete project, from download to finished report · F. Checking LLM answers against a saved reference · G. Data used in this book |
 
 ## Every printed number comes from a do-file
 
-Each chapter's worked examples, and the capstone of Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, example datasets that come with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community-contributed package.
+Each chapter's worked examples, and the complete project in Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, example datasets that come with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community-contributed package.
 
 To run the examples:
 
