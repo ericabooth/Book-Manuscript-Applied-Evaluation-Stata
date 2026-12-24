@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0460: 41_ch_03
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 126 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 129 (Chapter 9)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -40,7 +40,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 41_ch_02 (41_ch09.tex:104)
+* -- earlier block 41_ch_02 (41_ch09.tex:107)
 sysuse nlsw88, clear
 statplot union married never_married collgrad ///
     south smsa c_city, ///

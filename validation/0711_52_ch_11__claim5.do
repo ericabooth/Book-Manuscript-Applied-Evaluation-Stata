@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0711: 52_ch_11__claim5
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 340 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 345 (Chapter 14)
 * Claim: box syntax: at least one of frame() and saving() is required (neither
 * stops with r(198))
 * Run with _runall.do or run_all.sh, which start this file in a new empty

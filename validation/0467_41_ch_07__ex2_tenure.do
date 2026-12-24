@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0467: 41_ch_07__ex2_tenure
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 229 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 235 (Chapter 9)
 * Variant: exercise 2: tenure as a fourth outcome in both loops, t4/x4 locals,
 * p4 in graph combine
 * Run with _runall.do or run_all.sh, which start this file in a new empty

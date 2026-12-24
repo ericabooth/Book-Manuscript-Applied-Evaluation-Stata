@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0562: 44_ch_02__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 43 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 46 (Chapter 12)
 * Claim: text: to build the report, type webdoc do followed by the filename
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -40,7 +40,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_02 (44_ch12.tex:43)
+* -- earlier block 44_ch_02 (44_ch12.tex:46)
 clear
 set seed 12
 set obs 400

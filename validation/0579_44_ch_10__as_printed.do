@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0579: 44_ch_10__as_printed
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 260 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
 * Variant: the excerpt as printed: the compare panel needs metric and v from
 * the elided reshape (text: 'The block below is an excerpt ... reshapes the
 * data for the compare panel')
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_09 (44_ch12.tex:226)
+* -- earlier block 44_ch_09 (44_ch12.tex:229)
 sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 

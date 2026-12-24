@@ -3,7 +3,7 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Edition:** first edition (version 1.0), [Applied Evidence Press](https://appliedevidencepress.org), publication date 19 January 2027. 406 pages: fifteen chapters in five parts, six appendices, 72 figures, and 32 tables. The PDF is free; the paperback (ISBN 979-8-234-33243-1) goes on sale on the publication date. Corrections after publication are listed on the companion website.
+**Edition:** first edition (version 1.0), [Applied Evidence Press](https://appliedevidencepress.org), publication date 19 January 2027. 420 pages: fifteen chapters in five parts, seven appendices, 75 figures, and 33 tables. The PDF is free; the paperback (ISBN 979-8-234-33243-1) goes on sale on the publication date. Corrections after publication are listed on the companion website.
 
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf), the free PDF of the book.
 
@@ -52,14 +52,14 @@ Each chapter's worked examples, and the complete project in Appendix E, are do-f
 To run the examples:
 
 1. Open `code/00_control.do` and set the one `global root` line to the folder that contains `code/`.
-2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 18), and `00_control.do` needs Stata 18 or later.
+2. Run `code/01_install.do` once to install the packages the book uses. The companion code was run on Stata 19 (StataNow 19.5); each do-file's `version` line names the release it was written for (16 to 18). `00_control.do` is written for Stata 18 or later; Chapter 2 gives the two changes it needs on Stata 16 or 17.
 3. Start Stata in `code/` (or `cd` there first), because the do-files look in that folder for the data and helper commands that come with the repository. Run `00_control.do`, then any chapter do-file, or set `local run_all 1` in `00_control.do` to rebuild the main pipeline in order (the file lists the few do-files that run on their own).
 
 Every code block printed in the book also has its own check in [`validation/`](validation/): one script per block, in book order, that runs the block in a new, empty Stata session and compares the result with what the book prints and says. Run them all with `do _runall.do` from that folder (or `run_all.sh`); [`validation/README.md`](validation/README.md) explains the settings. They pass on StataNow 19.5 and on Stata 16.1, where the blocks the book ties to a newer release report a skip.
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. Install two of them from GitHub instead, with the lines in their boxes in the book: the GitHub copy of `googlesheets` (Chapter 11) includes all of the package's helper files, and SSC still has `dashboardbuilder` 1.3.1, while Chapter 12 needs 1.3.5. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
 
 ```stata
 foreach pkg in webapi googlechart statashiny ///

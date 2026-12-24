@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0464: 41_ch_06
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 192 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 194 (Chapter 9)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -59,7 +59,7 @@ input byte item byte level byte share
 end
 label define item 1 `""K-12 investment is" "on the right track""' ///
                   2 `""Higher education" "is affordable""'        ///
-                  3 `""Texas is prepared for" "its water needs""'
+                  3 `""Texas is prepared" "for its water needs""'
 label values item item
 
 * every item's shares must sum to 100 before any edge is computed

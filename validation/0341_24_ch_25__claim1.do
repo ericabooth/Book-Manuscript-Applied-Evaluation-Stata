@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0341: 24_ch_25__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 595 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 599 (Chapter 6)
 * Claim: box: the error 'variable region not constant within site' that
 * widening region avoids
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0560: 44_ch_01__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 24 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 26 (Chapter 12)
 * Claim: margin: official dyndoc turns Markdown with Stata code into HTML
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

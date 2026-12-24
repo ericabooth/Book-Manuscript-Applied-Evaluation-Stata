@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0190: 23_ch_05__claim5
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 90 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 97 (Chapter 5)
 * Claim: Exercise 4: with a site-week missing, the chart and the alert list
 * still draw without complaint
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_04 (23_ch05.tex:74)
+* -- earlier block 23_ch_04 (23_ch05.tex:81)
 clear
 set seed 20260704
 set obs 48

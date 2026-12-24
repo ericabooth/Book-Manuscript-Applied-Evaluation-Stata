@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0463: 41_ch_05
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 168 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 171 (Chapter 9)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -44,7 +44,6 @@ foreach f in raw clean output figures {
 * ==================== The block as printed =========================
 sysuse nlsw88, clear
 statplot wage, over(occupation) ci sort descending ///
-    wrap(14) ///
     xtitle("mean hourly wage (1988 dollars)")
 graph export "$figures/ch09_statplot.png", ///
     replace width(2400)

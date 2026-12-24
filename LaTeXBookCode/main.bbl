@@ -140,6 +140,56 @@
       \verb 10.1257/jel.20201599
       \endverb
     \endentry
+    \entry{ahrens2024ddml}{article}{}
+      \name{author}{4}{}{%
+        {{un=0,uniquepart=base,hash=2e2c60116d54511b17625319b21ee616}{%
+           family={Ahrens},
+           familyi={A\bibinitperiod},
+           given={Achim},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=5030c7b50414e89edfb9f83d64f26117}{%
+           family={Hansen},
+           familyi={H\bibinitperiod},
+           given={Christian\bibnamedelimb B.},
+           giveni={C\bibinitperiod\bibinitdelim B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=37dc24fb63b13f6b60105479ed2ae9a7}{%
+           family={Schaffer},
+           familyi={S\bibinitperiod},
+           given={Mark\bibnamedelimb E.},
+           giveni={M\bibinitperiod\bibinitdelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=5be91691db609153aa8b4a3a3b89deca}{%
+           family={Wiemann},
+           familyi={W\bibinitperiod},
+           given={Thomas},
+           giveni={T\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{5fef2f660f815a35a15dfe3e4cb7bf78}
+      \strng{fullhash}{27ea5ea9a3253ee0b1fe14d3eb238bed}
+      \strng{bibnamehash}{5fef2f660f815a35a15dfe3e4cb7bf78}
+      \strng{authorbibnamehash}{5fef2f660f815a35a15dfe3e4cb7bf78}
+      \strng{authornamehash}{5fef2f660f815a35a15dfe3e4cb7bf78}
+      \strng{authorfullhash}{27ea5ea9a3253ee0b1fe14d3eb238bed}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Stata Journal}
+      \field{number}{1}
+      \field{title}{ddml: Double/Debiased Machine Learning in {Stata}}
+      \field{volume}{24}
+      \field{year}{2024}
+      \field{pages}{3\bibrangedash 45}
+      \range{pages}{43}
+      \verb{doi}
+      \verb 10.1177/1536867X241233641
+      \endverb
+    \endentry
     \entry{aapor2023standard}{report}{}
       \name{author}{1}{}{%
         {{un=0,uniquepart=base,hash=c4718659b72f12367fa7e3465a5a1f68}{%
@@ -591,6 +641,7 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
+      \field{howpublished}{arXiv:2407.02039}
       \field{title}{Prompt Stability Scoring for Text Annotation with Large Language Models}
       \field{year}{2024}
       \verb{doi}
@@ -1091,6 +1142,7 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
+      \field{howpublished}{arXiv:2601.02370}
       \field{title}{Variance-Aware {LLM} Annotation for Strategy Research: Sources, Diagnostics, and a Protocol for Reliable Measurement}
       \field{year}{2026}
       \verb{doi}
@@ -4045,6 +4097,9 @@
       \field{year}{2009}
       \field{pages}{1071\bibrangedash 1102}
       \range{pages}{32}
+      \verb{doi}
+      \verb 10.1111/j.1467-937X.2009.00536.x
+      \endverb
     \endentry
     \entry{lei2018distribution}{article}{}
       \name{author}{5}{}{%
@@ -4663,6 +4718,38 @@
       \verb 10.4135/9781452269948
       \endverb
     \endentry
+    \entry{oster2019unobservable}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=f5272ac5d8e6a7827453045453181571}{%
+           family={Oster},
+           familyi={O\bibinitperiod},
+           given={Emily},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f5272ac5d8e6a7827453045453181571}
+      \strng{fullhash}{f5272ac5d8e6a7827453045453181571}
+      \strng{bibnamehash}{f5272ac5d8e6a7827453045453181571}
+      \strng{authorbibnamehash}{f5272ac5d8e6a7827453045453181571}
+      \strng{authornamehash}{f5272ac5d8e6a7827453045453181571}
+      \strng{authorfullhash}{f5272ac5d8e6a7827453045453181571}
+      \field{sortinit}{O}
+      \field{sortinithash}{2cd7140a07aea5341f9e2771efe90aae}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Business \& Economic Statistics}
+      \field{number}{2}
+      \field{title}{Unobservable Selection and Coefficient Stability: Theory and Evidence}
+      \field{volume}{37}
+      \field{year}{2019}
+      \field{pages}{187\bibrangedash 204}
+      \range{pages}{18}
+      \verb{doi}
+      \verb 10.1080/07350015.2016.1227711
+      \endverb
+    \endentry
     \entry{ouyang2025nondeterminism}{article}{}
       \name{author}{4}{}{%
         {{un=0,uniquepart=base,hash=bfe946a4c5a8c511bd785ca047f6d7bf}{%
@@ -5239,7 +5326,8 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Population Health Metrics}
-      \field{number}{11}
+      \field{eid}{11}
+      \field{number}{1}
       \field{title}{The County Health Rankings: Rationale and Methods}
       \field{volume}{13}
       \field{year}{2015}
@@ -5904,6 +5992,9 @@
       \field{year}{2014}
       \field{pages}{884\bibrangedash 894}
       \range{pages}{11}
+      \verb{doi}
+      \verb 10.1177/1536867X1401400411
+      \endverb
     \endentry
     \entry{trisovic2022code}{article}{}
       \name{author}{4}{}{%
@@ -6167,11 +6258,11 @@
     \entry{kellogg2004logic}{report}{}
       \name{author}{1}{}{%
         {{un=0,uniquepart=base,hash=1b3a5699d368686ce9ef3b0591e37b06}{%
-           family={{W. K. Kellogg Foundation}},
+           family={{W.~K.~Kellogg Foundation}},
            familyi={W\bibinitperiod}}}%
       }
       \list{institution}{1}{%
-        {W. K. Kellogg Foundation}%
+        {W.~K.~Kellogg Foundation}%
       }
       \list{location}{1}{%
         {Battle Creek, MI}%
@@ -6478,6 +6569,9 @@
            giveni={S\bibinitperiod},
            givenun=0}}%
       }
+      \list{organization}{1}{%
+        {Simon Willison's Weblog}%
+      }
       \strng{namehash}{3628e5ac9802968a5493c692724dd71a}
       \strng{fullhash}{3628e5ac9802968a5493c692724dd71a}
       \strng{bibnamehash}{3628e5ac9802968a5493c692724dd71a}
@@ -6592,6 +6686,38 @@
       \range{pages}{1}
       \verb{doi}
       \verb 10.1038/nmeth.1618
+      \endverb
+    \endentry
+    \entry{wooldridge2025twfe}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=0b735304ce47679df92ea889b8b7dc74}{%
+           family={Wooldridge},
+           familyi={W\bibinitperiod},
+           given={Jeffrey\bibnamedelimb M.},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{0b735304ce47679df92ea889b8b7dc74}
+      \strng{fullhash}{0b735304ce47679df92ea889b8b7dc74}
+      \strng{bibnamehash}{0b735304ce47679df92ea889b8b7dc74}
+      \strng{authorbibnamehash}{0b735304ce47679df92ea889b8b7dc74}
+      \strng{authornamehash}{0b735304ce47679df92ea889b8b7dc74}
+      \strng{authorfullhash}{0b735304ce47679df92ea889b8b7dc74}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Empirical Economics}
+      \field{number}{5}
+      \field{title}{Two-Way Fixed Effects, the Two-Way {Mundlak} Regression, and Difference-in-Differences Estimators}
+      \field{volume}{69}
+      \field{year}{2025}
+      \field{pages}{2545\bibrangedash 2587}
+      \range{pages}{43}
+      \verb{doi}
+      \verb 10.1007/s00181-025-02807-z
       \endverb
     \endentry
     \entry{w3c2018wcag}{misc}{}

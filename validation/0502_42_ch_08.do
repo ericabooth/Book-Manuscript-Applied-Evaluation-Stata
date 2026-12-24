@@ -75,20 +75,17 @@ googlechart, type(table)                          ///
                 premature_death obesity           ///
                 child_poverty unemployment        ///
                 pct_rural)                         ///
-    tablesearch tableheadersticky                 ///
+    tablesearch                                   ///
     download datatable downloadpos(below) ///
     title("2025 County Health Rankings: state measures (searchable)")  ///
-    width(980) height(460) noopen                 ///
+    width(980) height(480) noopen                 ///
     export("`OUT'/05_table.html")
 
 * ==================== Checks on what the text says =================
-* audit 2026-12-09: tablesearch and tableheadersticky reach the page config
+* audit 2026-12-09: tablesearch reaches the page config
 mata: st_local("_ts", strofreal(sum(strpos(cat(st_local("OUT") + "/05_table.html"), `""table_search":1"') :> 0)))
 display "_ts: `_ts'"
 assert `_ts' > 0
-mata: st_local("_tk", strofreal(sum(strpos(cat(st_local("OUT") + "/05_table.html"), `""table_sticky":1"') :> 0)))
-display "_tk: `_tk'"
-assert `_tk' > 0
 
 confirm file "`OUT'/05_table.html"
 assert _N == 51

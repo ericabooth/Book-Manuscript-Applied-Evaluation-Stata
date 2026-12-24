@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0581: 44_ch_10__ex4_marr_tile
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 260 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
 * Variant: exercise 4: a marr_rt tile whose United States value is the
 * national marriage rate
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -41,7 +41,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_09 (44_ch12.tex:226)
+* -- earlier block 44_ch_09 (44_ch12.tex:229)
 sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 

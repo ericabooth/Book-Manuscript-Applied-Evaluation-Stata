@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0587: 44_ch_10__claim6
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 260 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
 * Claim: text: the DASHBOARD 2a block runs the printed excerpt line for line
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -40,7 +40,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_09 (44_ch12.tex:226)
+* -- earlier block 44_ch_09 (44_ch12.tex:229)
 sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 

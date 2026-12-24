@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0528: 43_ch_04__claim7
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 157 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 155 (Chapter 11)
 * Claim: prose claim (audit 2026-12-05): margin: a put with two sources stops
 * before any sign-in
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -39,7 +39,7 @@ net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/goo
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
-* -- earlier block 43_ch_04 (43_ch11.tex:157)
+* -- earlier block 43_ch_04 (43_ch11.tex:155)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install googlesheets, ///
     from("`gh'/googlesheets-stata-public/main/") replace force

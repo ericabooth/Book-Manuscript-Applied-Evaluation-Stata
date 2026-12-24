@@ -1,7 +1,7 @@
 * ----------------------------------------------------------------------------
-* Validation script 0503: 42_ch_08__no_sticky_option
+* Validation script 0503: 42_ch_08__sticky_header
 * Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 288 (Chapter 10)
-* Variant: text: the header stays fixed without tableheadersticky
+* Variant: text: the header row stays visible as the reader scrolls
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -75,10 +75,10 @@ googlechart, type(table)                          ///
                 premature_death obesity           ///
                 child_poverty unemployment        ///
                 pct_rural)                         ///
-    tablesearch                 ///
+    tablesearch                                   ///
     download datatable downloadpos(below) ///
     title("2025 County Health Rankings: state measures (searchable)")  ///
-    width(980) height(460) noopen                 ///
+    width(980) height(480) noopen                 ///
     export("`OUT'/05_table.html")
 
 * ==================== Checks on what the text says =================
@@ -86,4 +86,4 @@ mata: st_local("k", strofreal(sum(strpos(cat(st_local("OUT") + "/05_table.html")
 display "sticky header rules: `k'"
 assert `k' > 0
 
-display as result "VALIDATION PASSED: 42_ch_08__no_sticky_option"
+display as result "VALIDATION PASSED: 42_ch_08__sticky_header"

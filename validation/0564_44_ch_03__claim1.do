@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0564: 44_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 77 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 80 (Chapter 12)
 * Claim: text: save the block as quickstart.do and build it with webdoc2
 * quickstart.do
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_03 (44_ch12.tex:77)
+* -- earlier block 44_ch_03 (44_ch12.tex:80)
 wdinit quickstart, replace
 wputh1 Quickstart
 wput   Generated from a 14-line do-file by webdoc2.
@@ -51,7 +51,7 @@ wd
 sysuse auto, clear
 regress price mpg weight
 wdclose
-wputh2 Same regression, collapsed by default
+wputh2 A second regression, collapsed by default
 button
 sysuse auto, clear
 regress price mpg weight foreign

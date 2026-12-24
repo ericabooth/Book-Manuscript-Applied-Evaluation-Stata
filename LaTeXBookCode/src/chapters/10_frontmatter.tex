@@ -7,6 +7,8 @@
 
 \title[Applied Program Evaluation Using Stata]{Applied Program Evaluation \\ Using Stata}
 \subtitle{A Practical Workflow from Data to Deliverables}
+\hypersetup{pdfsubject={A practical workflow from data to deliverables, for evaluators, policy analysts, and graduate students},
+  pdfkeywords={Stata, program evaluation, data workflow, nonprofit evaluation, difference-in-differences, reproducible research, dashboards}}
 
 \author[Eric A. Booth and Elizabeth Teas]{Eric A. Booth \and Elizabeth Teas}
 
@@ -52,7 +54,13 @@ The code and data are provided as is, without warranty of any kind. Web addresse
 %----------------------------------------------------------------------------------------
 
 \frontmatter
-
+% Roman page numbers, centered at the foot of every front-matter page,
+% including the first page of each list, the Preface, and the Acknowledgments.
+\pagestyle{centeredpagenum.scrheadings}
+\renewcommand*{\chapterpagestyle}{centeredpagenum.scrheadings}
+% The lists of figures and tables have their own entries in the contents.
+\setuptoc{lof}{totoc}
+\setuptoc{lot}{totoc}
 
 \pagelayout{wide}
 \tableofcontents
@@ -66,7 +74,7 @@ The code and data are provided as is, without warranty of any kind. Web addresse
 \setchapterstyle{kao}
 
 \pagelayout{wide}
-\chapter*{Preface}
+\chapter*{Preface}\addcontentsline{toc}{chapter}{Preface}
 \markboth{Preface}{Preface}
 
 Real evaluation work rarely looks like a textbook exercise. The data are messy, deadlines are tight, and readers vary in how comfortable they are with numbers. This book shows how to do that work well in a Stata project that you or anyone on your team can rerun next year to get the same answer. We want to help applied researchers and evaluators use scripted, logged Stata to pull public data through an API, combine those data with local program or survey data, keep a longitudinal file updated as data are refreshed, back each claim with the rigor it needs, and deliver client-ready products. In our own work, we have found this workflow especially important for small or bootstrapped organizations and for analysts who support or are embedded in a team that is improving a program or policy and studying that change in real time.
@@ -92,11 +100,11 @@ Those tests changed how we work. We now harness the LLM to Stata. It can propose
 \bigskip
 {\centering
 \begin{tikzpicture}[node distance=0.45cm and 0.62cm]
-  \node[stage, text width=2.15cm, align=center] (p1) {\textbf{Part I}\\[2pt]Set up to move fast};
-  \node[stage, right=of p1, text width=2.15cm, align=center] (p2) {\textbf{Part II}\\[2pt]Get any public data};
-  \node[stage, right=of p2, text width=2.15cm, align=center] (p3) {\textbf{Part III}\\[2pt]Make defensible claims};
-  \node[stage, right=of p3, text width=2.15cm, align=center] (p4) {\textbf{Part IV}\\[2pt]Deliver what clients open};
-  \node[stage, right=of p4, text width=2.15cm, align=center] (p5) {\textbf{Part V}\\[2pt]Sustain the practice};
+  \node[stage, text width=2.15cm, minimum height=1.32cm, align=center] (p1) {\textbf{Part I}\\[2pt]Set up to move fast};
+  \node[stage, right=of p1, text width=2.15cm, minimum height=1.32cm, align=center] (p2) {\textbf{Part II}\\[2pt]Get any public data};
+  \node[stage, right=of p2, text width=2.15cm, minimum height=1.32cm, align=center] (p3) {\textbf{Part III}\\[2pt]Make defensible claims};
+  \node[stage, right=of p3, text width=2.15cm, minimum height=1.32cm, align=center] (p4) {\textbf{Part IV}\\[2pt]Deliver what clients open};
+  \node[stage, right=of p4, text width=2.15cm, minimum height=1.32cm, align=center] (p5) {\textbf{Part V}\\[2pt]Sustain the practice};
   \draw[flow] (p1) -- (p2);
   \draw[flow] (p2) -- (p3);
   \draw[flow] (p3) -- (p4);
@@ -140,24 +148,27 @@ Eric A. Booth and Elizabeth Teas\\
 Austin, Texas, January 2027
 \end{flushright}
 
-\chapter*{Acknowledgments}
+\chapter*{Acknowledgments}\addcontentsline{toc}{chapter}{Acknowledgments}
 \markboth{Acknowledgments}{Acknowledgments}
 
 \section*{Acknowledgments (Eric)}
 
 Thanks to Nathan Mitchell (Assistant Vice Provost, Institutional Effectiveness, and Professor of Political Science, Prairie View A\&M University) for reviewing the manuscript and for his generous words about it. Over many years of research together, we have spent countless hours side by side at a Stata command line, and much of what I learned in that work found its way into this book.
 
-We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataCorp LLC, for his desk review of the manuscript and the companion code, and for his careful edits. We are grateful to Marshall W. Garland and Chen Samulsion, whose bug reports improved the Google suite of tools taught in this book (\texttt{googlesheets}, \texttt{googlechart}, and \texttt{webapi}). Any remaining errors are ours.
-
 \section*{Acknowledgments (Elizabeth)}
 
-\ph{Elizabeth's acknowledgments}
+I thank the Methodology Center at Purdue (MCAP) for foundational training in research methodology and for my first and lasting introduction to Stata.
+
+\section*{Acknowledgments (both authors)}
+
+We thank Chris Cheng, Ph.D., Senior Econometrician, Educational Services, StataCorp LLC, for his desk review of the manuscript and the companion code, and for his careful edits. We are grateful to Marshall W. Garland and Chen Samulsion, whose bug reports improved the Google suite of tools taught in this book (\texttt{googlesheets}, \texttt{googlechart}, and \texttt{webapi}). Any remaining errors are ours.
 
 %----------------------------------------------------------------------------------------
 % PART I
 %----------------------------------------------------------------------------------------
 
 \mainmatter
+\renewcommand*{\chapterpagestyle}{plain.scrheadings}% as set by the class
 \pagelayout{margin}
 \pagelayout{wide}
 \setpartpreamble[uc][.75\textwidth]{%

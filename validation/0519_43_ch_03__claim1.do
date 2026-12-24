@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0519: 43_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 104 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 102 (Chapter 11)
 * Claim: prose claim (audit 2026-12-05): caption: nformat("0.0") rounds the
 * display while the cell keeps full precision (styles check verified in
 * scratch)
@@ -78,7 +78,7 @@ save "$clean/ch11_earnings.dta", replace
 eststo clear
 eststo m1: regress earn hours
 eststo m2: regress earn hours exper female i.cohort
-* -- earlier block 43_ch_03 (43_ch11.tex:104)
+* -- earlier block 43_ch_03 (43_ch11.tex:102)
 estimates restore m2
 putexcel set "$output/summary.xlsx", replace
 putexcel A1 = "Program earnings model", bold

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0718: 53_ch_01__claim3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 53 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 52 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L70): "type which dsload to see
 * which copy ... A program already loaded in memory also keeps running
 * unchanged after you edit its ado-file. Drop the program from memory (program
@@ -31,7 +31,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_01 (53_ch15.tex:53)
+* -- earlier block 53_ch_01 (53_ch15.tex:52)
 *! dsload 1.0.0  load project controls + verify paths
 program define dsload
     version 16

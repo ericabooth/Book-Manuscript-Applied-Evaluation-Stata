@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0722: 53_ch_02__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 85 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 84 (Chapter 15)
 * Claim: text (53_ch15.tex:66): ch15_examples.do runs the dsload skeleton, its
 * help example, the package install, and the writeinput and rateshrink
 * examples in a temporary folder

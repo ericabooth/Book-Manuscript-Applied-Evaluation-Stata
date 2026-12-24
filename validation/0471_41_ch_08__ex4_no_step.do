@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0471: 41_ch_08__ex4_no_step
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 283 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 287 (Chapter 9)
 * Variant: exercise 4: a go-live month that does not exist; the step
 * disappears
 * Run with _runall.do or run_all.sh, which start this file in a new empty

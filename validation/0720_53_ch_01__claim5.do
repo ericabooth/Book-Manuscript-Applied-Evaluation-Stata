@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0720: 53_ch_01__claim5
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 53 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 52 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05): text (L68 margin): "code with version
 * 8 at the top still runs unchanged decades later". Validated 19.5 (also
 * passes on 16.1).

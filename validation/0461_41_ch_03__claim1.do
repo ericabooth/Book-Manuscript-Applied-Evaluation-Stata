@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0461: 41_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 126 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 129 (Chapter 9)
 * Claim: text: 'the savedata() option writes these rows to disk'; the saved
 * file holds the same seven rows as the frame
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -41,7 +41,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 41_ch_02 (41_ch09.tex:104)
+* -- earlier block 41_ch_02 (41_ch09.tex:107)
 sysuse nlsw88, clear
 statplot union married never_married collgrad ///
     south smsa c_city, ///

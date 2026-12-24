@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0186: 23_ch_05__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 90 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 97 (Chapter 5)
 * Claim: margin: Stata's official pchart and shewhart commands draw standard
 * control charts
 * Run with _runall.do or run_all.sh, which start this file in a new empty

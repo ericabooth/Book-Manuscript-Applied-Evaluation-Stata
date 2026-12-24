@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0275: 24_ch_09__rerun
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 286 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 290 (Chapter 6)
 * Variant: the block runs again over its own pipeline.png in a fresh session
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

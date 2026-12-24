@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0586: 44_ch_10__claim5
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 260 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
 * Claim: text: the stname ranking stays static (ten rows on the Rankings tab)
 * while the other panels filter
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_09 (44_ch12.tex:226)
+* -- earlier block 44_ch_09 (44_ch12.tex:229)
 sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 
@@ -143,7 +143,7 @@ dashboardbuilder describe        // show the registered plan before building
 * time) so the page stays fully self-contained.
 dashboardbuilder build using ///
     "dashboards/state_explorer.html", replace pdf noopen ///
-    callout("A teaching example on 1980 census extracts; the point is the layout, not the vintage.") ///
+    callout("A teaching example on 1980 census extracts, chosen to show the layout.") ///
     sourcenote("Source: sysuse census (1980 US census extract shipped with Stata).")
 
 di "built: " r(file) " (" r(bytes) " bytes)"

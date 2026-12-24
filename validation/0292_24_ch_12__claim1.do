@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0292: 24_ch_12__claim1
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 348 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 352 (Chapter 6)
 * Claim: figure caption: mergemap reported 'hidden: 8 by the if; 4 of 12
 * events drawn' (ch06_mergemap.do)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -35,7 +35,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:236)
+* -- earlier block 24_ch_10 (24_ch06.tex:238)
 clear
 foreach d in raw build {
     capture mkdir "`d'"
@@ -98,7 +98,7 @@ file write `fh' "* 30_analyze.do -- the estimation sample" _n ///
     `"save "build/estimation.dta", replace"' _n
 file close `fh'
 mergemap build/
-* -- earlier block 24_ch_11 (24_ch06.tex:304)
+* -- earlier block 24_ch_11 (24_ch06.tex:308)
 mergemap run build/
 
 * -- setup for this block

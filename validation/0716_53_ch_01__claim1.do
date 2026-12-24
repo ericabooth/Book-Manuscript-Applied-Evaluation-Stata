@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0716: 53_ch_01__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 53 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 52 (Chapter 15)
 * Claim: text: capitals set the shortest abbreviation (c() for controls(), v
 * for verify)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_01 (53_ch15.tex:53)
+* -- earlier block 53_ch_01 (53_ch15.tex:52)
 *! dsload 1.0.0  load project controls + verify paths
 program define dsload
     version 16

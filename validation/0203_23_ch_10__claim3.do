@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0203: 23_ch_10__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 242 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 249 (Chapter 5)
 * Claim: text: alpha reverses a negatively correlated item, the index averages
 * it as coded
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_09 (23_ch05.tex:220)
+* -- earlier block 23_ch_09 (23_ch05.tex:227)
 clear
 set seed 20260704
 set obs 320                        // 40 respondents x 8 sites

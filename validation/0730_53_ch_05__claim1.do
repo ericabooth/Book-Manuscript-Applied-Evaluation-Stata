@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0730: 53_ch_05__claim1
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 240 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 239 (Chapter 15)
 * Claim: prose claim (audit 2026-12-05; since 2026-12-15 the check reads the
 * quoted line from the text): "The .ado header opens with a version line, *!
 * version ..."; the installed rateshrink.ado must open with that line.
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 53_ch_05 (53_ch15.tex:240)
+* -- earlier block 53_ch_05 (53_ch15.tex:239)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
     from("`gh'/rateshrink-stata-public/main/") replace force

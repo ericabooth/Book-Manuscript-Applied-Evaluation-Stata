@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0289: 24_ch_11__claim8
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 304 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 308 (Chapter 6)
 * Claim: text: run mode saves and restores the sort tie-break state, so a
 * later runiform(), sample, or sort behaves as it would after a plain build
 * (mergemap 0.5.7 and later)
@@ -36,7 +36,7 @@ ssc install mergemap, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_10 (24_ch06.tex:236)
+* -- earlier block 24_ch_10 (24_ch06.tex:238)
 clear
 foreach d in raw build {
     capture mkdir "`d'"

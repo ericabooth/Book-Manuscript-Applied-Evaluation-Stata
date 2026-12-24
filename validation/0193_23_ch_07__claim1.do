@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0193: 23_ch_07__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 133 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 140 (Chapter 5)
 * Claim: text: the figure is built by ch05_monitoring.do; part (a) skips the
 * template until KEY is replaced; part (b) runs the undummy lines; part (j)
 * prints the Qualtrics sequence; parts (h) and (i) print the nonresponse and

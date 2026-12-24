@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0567: 44_ch_04__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 99 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 102 (Chapter 12)
 * Claim: build the embed example with webdoc2; paths stay relative to the
 * portal folder
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_04 (44_ch12.tex:99)
+* -- earlier block 44_ch_04 (44_ch12.tex:102)
 copy "$BOOKROOT/LaTeXBookCode/images/ch10_sparkwall.png" "$figures/ch10_sparkwall.png", replace
 global portal "`c(pwd)'/site-portal"
 capture mkdir "$portal"

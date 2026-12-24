@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0523: 43_ch_04__claim2
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 157 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 155 (Chapter 11)
 * Claim: Exercise 5: summarize uninsured on the 51-row CHR file, then display
 * r(mean)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

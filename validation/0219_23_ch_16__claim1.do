@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0219: 23_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 459 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 466 (Chapter 5)
 * Claim: text: the printed install line installs surveymap (run after removing
 * the copy the script's own package step installed, so the printed line is
 * what installs it)

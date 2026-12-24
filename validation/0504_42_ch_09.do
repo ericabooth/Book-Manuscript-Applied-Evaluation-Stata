@@ -95,7 +95,7 @@ googlechart share, name(q) level(response)        ///
     download datatable downloadpos(below) ///
     title("Texans on state policy (illustrative survey data)")        ///
     subtitle("Diverging stacked bar; disagree left of zero, agree right") ///
-    width(1040) height(420) noopen                ///
+    width(860) height(360) noopen                 ///
     export("`OUT'/06_divbar.html")
 
 * ==================== Checks on what the text says =================

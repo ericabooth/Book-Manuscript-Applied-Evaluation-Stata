@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0563: 44_ch_03
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 77 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 80 (Chapter 12)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -51,7 +51,7 @@ wd
 sysuse auto, clear
 regress price mpg weight
 wdclose
-wputh2 Same regression, collapsed by default
+wputh2 A second regression, collapsed by default
 button
 sysuse auto, clear
 regress price mpg weight foreign

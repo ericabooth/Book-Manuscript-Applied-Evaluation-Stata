@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0469: 41_ch_07__claim2
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 229 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 235 (Chapter 9)
 * Claim: text: one do-file renders the coefficient plot three ways (slide,
 * report, appendix) and exports coef_slide.png, coef_report.png, and
 * coef_appendix.png in one run; the report render is the printed figure
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 41_ch_07 (41_ch09.tex:229)
+* -- earlier block 41_ch_07 (41_ch09.tex:235)
 sysuse nlsw88, clear
 foreach y in wage hours ttl_exp {
     regress `y' union age collgrad south

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0527: 43_ch_04__claim6
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 157 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 155 (Chapter 11)
 * Claim: text: with no python3 on the path the helper returns nothing; verbose
 * prints the helper command
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -39,7 +39,7 @@ net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/goo
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
-* -- earlier block 43_ch_04 (43_ch11.tex:157)
+* -- earlier block 43_ch_04 (43_ch11.tex:155)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install googlesheets, ///
     from("`gh'/googlesheets-stata-public/main/") replace force

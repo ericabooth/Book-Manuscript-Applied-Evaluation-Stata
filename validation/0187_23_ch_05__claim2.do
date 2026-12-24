@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0187: 23_ch_05__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 90 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 97 (Chapter 5)
 * Claim: Exercise 2: widen the limits to three standard deviations and count
 * the site-weeks below
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_04 (23_ch05.tex:74)
+* -- earlier block 23_ch_04 (23_ch05.tex:81)
 clear
 set seed 20260704
 set obs 48
@@ -42,7 +42,7 @@ bysort site: gen week = _n       // 6 weeks each
 gen rate = 70 + rnormal(0, 6)    // target 70%
 replace rate = rate - 14 if inlist(site,3,6) & week>=4
 replace rate = min(max(rate,0),100)
-* -- earlier block 23_ch_05 (23_ch05.tex:90)
+* -- earlier block 23_ch_05 (23_ch05.tex:97)
 summarize rate
 local cl = 70
 local sd = r(sd)

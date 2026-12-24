@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0250: 23_ch_26
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 650 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 657 (Chapter 5)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -39,7 +39,7 @@ ssc install surveymap, replace
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_25 (23_ch05.tex:638)
+* -- earlier block 23_ch_25 (23_ch05.tex:645)
 do "$BOOKROOT/code/ch05_demo_inputs.do"
 use staff, clear
 datadictionary, excel(staff_extract_codebook) ///

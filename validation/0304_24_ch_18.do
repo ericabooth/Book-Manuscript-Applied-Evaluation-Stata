@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0304: 24_ch_18
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 483 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 487 (Chapter 6)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -38,7 +38,7 @@ ssc install srctag, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_13 (24_ch06.tex:414)
+* -- earlier block 24_ch_13 (24_ch06.tex:418)
 capture mkdir "drop"
 set seed 20260808
 quietly {
@@ -59,10 +59,10 @@ projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
     topic("wages") publicfacing(no) timeline("annual")       ///
     outcomes(wage hours) over(year)
-* -- earlier block 24_ch_14 (24_ch06.tex:424)
+* -- earlier block 24_ch_14 (24_ch06.tex:428)
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 count if missing(hours)
-* -- earlier block 24_ch_15 (24_ch06.tex:433)
+* -- earlier block 24_ch_15 (24_ch06.tex:437)
 tempname mh
 file open `mh' using "renames.csv", write text replace
 file write `mh' "oldname,newname,firstyear,lastyear" _n
@@ -72,20 +72,20 @@ type renames.csv
 combineall using "TWCwages/02_cleaned/TWCwages_analytic",   ///
       cmethod(append) directory("TWCwages/01_raw/_converted") ///
       filetype(dta) map("renames.csv") replace
-* -- earlier block 24_ch_16 (24_ch06.tex:461)
+* -- earlier block 24_ch_16 (24_ch06.tex:465)
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 srctag wage hours, agency(TWC) dataset(annual wage extract) vintage(2019-2021)
 srctag id, source(assigned at intake) notes(stable across years)
 srctag year, source(derived by combineall from the filenames)
 srctag sign
 save, replace
-* -- earlier block 24_ch_17 (24_ch06.tex:473)
+* -- earlier block 24_ch_17 (24_ch06.tex:477)
 datadictionary, excel("TWCwages/_documentation/TWCwages_codebook.xlsx") replace
 datadictionary, dofile("TWCwages/_code/310_relabel.do") replace
 
 * ==================== The block as printed =========================
 log using "$VALDIR/block_output.log", text replace name(vblock)
-srcfind , all noreport saving("TWCwages/_documentation/lineage.dta", replace)
+srcfind, all noreport saving("TWCwages/_documentation/lineage.dta", replace)
 * the reviewer's fix: the four vintage rows name the quarters
 preserve
 use "TWCwages/_documentation/lineage.dta", clear

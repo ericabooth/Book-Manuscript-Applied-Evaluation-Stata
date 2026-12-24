@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0286: 24_ch_11__claim5
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 304 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 308 (Chapter 6)
 * Claim: text: a build that loops over a list of files gets one receipt row
 * marked x3
 * Run with _runall.do or run_all.sh, which start this file in a new empty

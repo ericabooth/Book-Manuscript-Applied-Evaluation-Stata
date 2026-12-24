@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0462: 41_ch_04
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 138 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 141 (Chapter 9)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -41,7 +41,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 41_ch_02 (41_ch09.tex:104)
+* -- earlier block 41_ch_02 (41_ch09.tex:107)
 sysuse nlsw88, clear
 statplot union married never_married collgrad ///
     south smsa c_city, ///
@@ -49,7 +49,7 @@ statplot union married never_married collgrad ///
     ytitle("percent of respondents")
 graph export "$figures/ch09_statplot2.png", ///
     replace width(2400)
-* -- earlier block 41_ch_03 (41_ch09.tex:126)
+* -- earlier block 41_ch_03 (41_ch09.tex:129)
 statplot married never_married south smsa c_city ///
     union collgrad, percent wrap(12) ///
     headings(married = "{bf:Family}" ///

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0710: 52_ch_11__claim4
-* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 340 (Chapter 14)
+* Book: LaTeXBookCode/src/chapters/52_ch14.tex, line 345 (Chapter 14)
 * Claim: box syntax: frame() and saving() together keep the rows in a frame
 * and write the file
 * Run with _runall.do or run_all.sh, which start this file in a new empty

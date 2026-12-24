@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0524: 43_ch_04__claim3
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 157 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 155 (Chapter 11)
 * Claim: box: with SS unset, ch11_googlesheets.do prints a message and stops
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -39,7 +39,7 @@ net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/goo
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
-* -- earlier block 43_ch_04 (43_ch11.tex:157)
+* -- earlier block 43_ch_04 (43_ch11.tex:155)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install googlesheets, ///
     from("`gh'/googlesheets-stata-public/main/") replace force

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0575: 44_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 226 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 229 (Chapter 12)
 * Claim: box: 'If which dashboardbuilder reports an earlier version [than
 * 1.3.5], run the net install lines above.'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

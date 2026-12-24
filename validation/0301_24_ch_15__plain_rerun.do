@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0301: 24_ch_15__plain_rerun
-* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 433 (Chapter 6)
+* Book: LaTeXBookCode/src/chapters/24_ch06.tex, line 437 (Chapter 6)
 * Variant: text (documented): 'a second call on the same folder stops with
 * r(110) until rebuild converts the raw files again'
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -37,7 +37,7 @@ ssc install projectbuilder, replace
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 24_ch_13 (24_ch06.tex:414)
+* -- earlier block 24_ch_13 (24_ch06.tex:418)
 capture mkdir "drop"
 set seed 20260808
 quietly {
@@ -58,10 +58,10 @@ projectbuilder TWCwages, data("drop")                        ///
     description("TWC annual wage extracts, one row per worker per year") ///
     topic("wages") publicfacing(no) timeline("annual")       ///
     outcomes(wage hours) over(year)
-* -- earlier block 24_ch_14 (24_ch06.tex:424)
+* -- earlier block 24_ch_14 (24_ch06.tex:428)
 use "TWCwages/02_cleaned/TWCwages_analytic.dta", clear
 count if missing(hours)
-* -- earlier block 24_ch_15 (24_ch06.tex:433)
+* -- earlier block 24_ch_15 (24_ch06.tex:437)
 tempname mh
 file open `mh' using "renames.csv", write text replace
 file write `mh' "oldname,newname,firstyear,lastyear" _n

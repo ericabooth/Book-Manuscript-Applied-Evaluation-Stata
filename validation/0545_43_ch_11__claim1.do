@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0545: 43_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 268 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 266 (Chapter 11)
 * Claim: text: the N4 formula tracks an edit to the cells it reads while the
 * N3 value stays
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -40,11 +40,11 @@ net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/goo
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
-* -- earlier block 43_ch_04 (43_ch11.tex:157)
+* -- earlier block 43_ch_04 (43_ch11.tex:155)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install googlesheets, ///
     from("`gh'/googlesheets-stata-public/main/") replace force
-* -- earlier block 43_ch_05 (43_ch11.tex:196)
+* -- earlier block 43_ch_05 (43_ch11.tex:194)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT
 local gstoken : env GS_TOKEN
@@ -69,15 +69,15 @@ copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")
-* -- earlier block 43_ch_06 (43_ch11.tex:208)
+* -- earlier block 43_ch_06 (43_ch11.tex:206)
 capture googlesheets deletesheet, spreadsheet("$SS") ///
     title("CHR states 2025")
 googlesheets addsheet, spreadsheet("$SS") ///
     title("CHR states 2025")
-* -- earlier block 43_ch_07 (43_ch11.tex:218)
+* -- earlier block 43_ch_07 (43_ch11.tex:216)
 googlesheets export using "$SS", ///
     sheet("CHR states 2025") firstrow(variables)
-* -- earlier block 43_ch_08 (43_ch11.tex:229)
+* -- earlier block 43_ch_08 (43_ch11.tex:227)
 googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("A1:K1") ///
     bgcolor("#1F3864") fgcolor("#FFFFFF") bold ///
@@ -87,18 +87,18 @@ googlesheets format using "$SS", ///
     numfmt(`""$"#,##0"')
 googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("H2:H52") numfmt("0.0")
-* -- earlier block 43_ch_09 (43_ch11.tex:247)
+* -- earlier block 43_ch_09 (43_ch11.tex:245)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M1) string("2025 County Health Rankings")
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M2) string("Built in Stata on `=c(current_date)'")
-* -- earlier block 43_ch_10 (43_ch11.tex:257)
+* -- earlier block 43_ch_10 (43_ch11.tex:255)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M3) string("Mean uninsured (%)")
 quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N3) value(`=round(r(mean),.1)')
-* -- earlier block 43_ch_11 (43_ch11.tex:268)
+* -- earlier block 43_ch_11 (43_ch11.tex:266)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M4) string("Max uninsured (%)")
 googlesheets put using "$SS", sheet("CHR states 2025") ///

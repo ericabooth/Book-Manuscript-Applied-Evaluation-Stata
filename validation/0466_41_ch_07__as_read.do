@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0466: 41_ch_07__as_read
-* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 229 (Chapter 9)
+* Book: LaTeXBookCode/src/chapters/41_ch09.tex, line 235 (Chapter 9)
 * Variant: reading order: the block follows the Likert block, whose data are
 * in memory
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -41,7 +41,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 41_ch_06 (41_ch09.tex:192)
+* -- earlier block 41_ch_06 (41_ch09.tex:194)
 clear
 input byte item byte level byte share
 1 1 18
@@ -62,7 +62,7 @@ input byte item byte level byte share
 end
 label define item 1 `""K-12 investment is" "on the right track""' ///
                   2 `""Higher education" "is affordable""'        ///
-                  3 `""Texas is prepared for" "its water needs""'
+                  3 `""Texas is prepared" "for its water needs""'
 label values item item
 
 * every item's shares must sum to 100 before any edge is computed

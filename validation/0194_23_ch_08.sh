@@ -1,7 +1,7 @@
 #!/bin/bash
 # ----------------------------------------------------------------------------
 # Validation script 0194: 23_ch_08
-# Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 159 (Chapter 5)
+# Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 189 (Chapter 5)
 # The cron line and the schtasks command that run ch05_monitoring.do every
 # weekday morning, and the three claims printed after them:
 #   - the batch log lands in the folder the job starts in;

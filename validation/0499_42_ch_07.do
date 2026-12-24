@@ -81,7 +81,7 @@ googlechart child_poverty premature_death,       ///
     title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
     xlabel("Children in poverty (%)")             ///
     ylabel("Premature death (YPLL per 100,000)")  ///
-    width(920) height(560) noopen                 ///
+    width(920) height(720) noopen                 ///
     export("`OUT'/04_bubble.html")                ///
     note("2024-2025 actual CHR releases; 2016-2023 simulated to demo Play.")
 
