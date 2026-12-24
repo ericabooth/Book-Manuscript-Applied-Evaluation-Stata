@@ -244,8 +244,16 @@
 % Paths for figures
 \graphicspath{{images/}}
 \definecolor{placeholdergold}{HTML}{8A6D1F}
-% Long-line code blocks (79 columns): the largest size that fits the text block.
-\newcommand{\codesmall}{\fontsize{7.4}{8.6}\selectfont}
+% Long-line code blocks (75 to 79 columns) keep the 7-point type of the other
+% code, the smallest size the printers accept, and set the letters 7 percent
+% closer so the lines fit the text block. Every character gets the same width,
+% spaces included, so printed tables stay aligned.
+\makeatletter
+\newdimen\codeadvance
+\def\codetight{\letterspacefont\codetightfont\font -42 \codetightfont
+  \settowidth{\codeadvance}{0}\spaceskip=\codeadvance \xspaceskip=\codeadvance}
+\newcommand{\codesmall}{\fontsize{8}{8.6}\selectfont\appto{\verbatim@font}{\codetight}}
+\makeatother
 \newcommand{\ph}[1]{{\color{placeholdergold}[#1]}}
 
 % Display equations (align/aligned/cases); amssymb already loaded by kao.sty
