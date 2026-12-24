@@ -9397,7 +9397,7 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages were on SSC when this book went to press, and one \texttt{ssc install} line installs each of them. The loop below installs 18. The other two, \texttt{googlesheets} (Chapter~\ref{ch:sheets}) and \texttt{dashboardbuilder} (Chapter~\ref{ch:portals}), are on SSC as well, and their boxes print the GitHub lines that the companion \texttt{01\_install.do} uses. That do-file installs every package in the loop except \texttt{validemail}, which no companion do-file calls. To install all 18, run the loop from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages and the other utilities the book relies on. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages were on SSC when this book went to press, and one \texttt{ssc install} line installs each of them. The loop below installs 18. The other two, \texttt{googlesheets} (Chapter~\ref{ch:sheets}) and \texttt{dashboardbuilder} (Chapter~\ref{ch:portals}), are on SSC as well, and their boxes print the GitHub lines that the companion \texttt{01\_install.do} uses. That do-file installs every package in the loop except \texttt{validemail}, which no companion do-file calls. To install all 18, run the loop from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -9453,13 +9453,13 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{mergemap}: reads a build's do-files and reports every join and row-changing step, with observed counts in run mode (Chapter~\ref{ch:panels}).
     \item \texttt{peerpick}: picks a comparison group for one unit, or ranks the policy twins of a treated unit, by any of 10 methods under one syntax; accounts for every unit pruned or passed over, with a ledger file; and reports a balance table, a specification curve, placebo gaps, and a stability check (Chapter~\ref{ch:claims}, Sections~\ref{ch08-sec:peers} and~\ref{ch08-sec:twins}).
     \item \texttt{datadeposit}: builds archive-style folders of data, codebook, and setup scripts that open the same way in Stata, R, Python, and Excel (Chapter~\ref{ch:tools}, Section~\ref{sec:deposit}).
-    \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or an ado-file, reruns your checks, and reports which ones they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
+    \item \texttt{tripcheck}: plants one defect at a time in a dataset, or one fault at a time in a do-file or ado-file, reruns your checks, and reports which they caught and which they missed (Chapters~\ref{ch:ai} and~\ref{ch:tools}).
     \item \texttt{driftcheck}: saves checked answers, numbers, estimates, weights, files, or code as a reference dataset with a checksum, prints a scorecard of checks on a later run, and stops the run when the departure passes a threshold you set or exceeds the LLM's own run-to-run variation (Chapter~\ref{ch:ai} and Appendix~\ref{app:drift}).
-    \item \texttt{googlechart}: 14 interactive chart types from one command (Chapter~\ref{ch:interactive}).
+    \item \texttt{googlechart}: 14 interactive chart types (Chapter~\ref{ch:interactive}).
     \item \texttt{googlesheets}: read, write, format, and chart Google Sheets from Stata (Chapters~\ref{ch:apis}, \ref{ch:sheets}, and \ref{ch:portals}).
     \item \texttt{statashiny}: serverless interactive HTML dashboards (Chapter~\ref{ch:portals}).
     \item \texttt{dashboardbuilder}: self-contained KPI dashboards with tiles, tabs, a benchmark selector, and per-panel CSV/PNG export, all without a CDN (Chapter~\ref{ch:portals}).
-    \item \texttt{webdoc2}: Bootstrap-5 dynamic HTML reports over \texttt{webdoc} (Chapter~\ref{ch:portals}).
+    \item \texttt{webdoc2}: dynamic HTML reports built on \texttt{webdoc} (Chapter~\ref{ch:portals}).
     \item \texttt{sparkta2}: interactive maps (county, school district, and more) and a few charts, each one HTML file that opens offline with the \texttt{offline} option (Chapter~\ref{ch:interactive}).
     \item \texttt{statplot}: one-call summary-statistic charts of a cleaned dataset, ranked, ordered, and labeled from its variable labels, written with N. Cox (Chapter~\ref{ch:graphs}).
     \item \texttt{convertanything}: folder trees of mixed formats to clean datasets (Chapter~\ref{ch:noapi}).
@@ -9467,8 +9467,6 @@ The companion do-files that call these commands add the folders themselves, so t
     \item \texttt{validemail}: three-tier email validation (Chapter~\ref{ch:surveys}).
     \item \texttt{writeinput}, \texttt{editanything}, \texttt{usepackage}, \texttt{scrapessc}, \texttt{importr}, \texttt{lstrfun}: utilities for replication, packaging, and interoperability (Chapters~\ref{ch:workshop}, \ref{ch:noapi}, \ref{ch:tools}). \texttt{scrapessc} installs from GitHub, while \texttt{lstrfun} is a package by Dan Blanchette on SSC.
 \end{itemize}
-
-\paragraph{Proposed tools on the roadmap (not yet coded).} \texttt{fastmatch} (record linkage with match weights estimated by expectation-maximization) and \texttt{trackflow} (flow shaping) would extend Chapter~\ref{ch:panels}.
 
 \pagelayout{margin}
 \setchapterstyle{kao}
