@@ -179,9 +179,19 @@ capture noisily {
     assert `ng' >= 5 & `nd' == `ng'
     mata: Ne = select(C, strtrim(C) :!= "")
     mata: k = select(1::rows(Ne), strpos(Ne, "local run_all 0") :== 1)
-    mata: st_local("tail", strofreal(rows(k) == 1 ? rows(Ne) - k[1] : -1)); st_local("last", Ne[rows(Ne)])
-    assert `tail' == 8 & `"`last'"' == "}"
-    mata: st_local("order", strofreal(all(strpos(Ne[k[1] + 2 :: k[1] + 7], ("100_", "200_", "300_", "400_", "500_", "600_")') :> 0)))
+    mata: st_local("nk", strofreal(rows(k)))
+    assert `nk' == 1
+    * the block opens on the next line, its last brace closes on the last line of
+    * the file, and it names the six stages in order (2.0.1 lists them one to a
+    * line; 2.1.2 loops over them and times each one)
+    mata: T = Ne[k[1] + 1 :: rows(Ne)]
+    mata: st_local("opens", strofreal(strpos(T[1], "if ") == 1 & strpos(T[1], "run_all") > 0 & substr(strtrim(T[1]), -1) == char(123)))
+    assert `opens' == 1
+    mata: dep = runningsum((strlen(T) - strlen(subinstr(T, char(123), ""))) - (strlen(T) - strlen(subinstr(T, char(125), ""))))
+    mata: st_local("closes", strofreal(dep[rows(T)] == 0 & all(dep[1 :: rows(T) - 1] :> 0)))
+    assert `closes' == 1
+    mata: at = strpos(J(6, 1, invtokens(T')), ("100_data_download" \ "200_data_management" \ "300_labels" \ "400_data_profiler" \ "500_aggregation" \ "600_analysis"))
+    mata: st_local("order", strofreal(all(at :> 0) & at == sort(at, 1)))
     assert `order' == 1
 }
 local _zz_rc = _rc

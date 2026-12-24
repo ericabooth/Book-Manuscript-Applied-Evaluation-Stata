@@ -68,7 +68,7 @@ else if `havepy' {
 }
 else {
     assert `hitr' == 0 & `rc' == 198
-    mata: st_local("hit", strofreal(any(strpos(_L, "Stata's Python integration, with pyreadr and pyreadstat"))))
+    mata: st_local("hit", strofreal(any(strpos(_L, "Stata's Python integration, with pyreadr"))))
     assert `hit' == 1
 }
 

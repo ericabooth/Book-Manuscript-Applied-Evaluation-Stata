@@ -3,8 +3,8 @@
 # Book: LaTeXBookCode/src/chapters/53_ch15.tex (Chapter 15)
 # The four R lines, run with Rscript from inside the deposit folder that the
 # datadeposit block writes (rerun here from its own validation script). They
-# run without error and print the build report the text quotes. The next
-# script compares their output with the printed output.
+# run without error and print a build report with the counts the text gives.
+# The next script compares their output with the printed output.
 # Needs R with the haven package.
 # Run with _runall.do or run_all.sh, which start this file in a new empty
 # folder and set BOOKROOT and STATA. The script passes only if it prints VALIDATION PASSED.
@@ -34,14 +34,16 @@ print(p.stdout)
 check(p.returncode == 0, "the R lines run without error " + p.stderr[-300:])
 open("r_output.txt", "w").write(p.stdout + p.stderr)
 tex = (CHAPTERS / "53_ch15.tex").read_text()
-m = re.search(r"\\texttt\{(setup: built nlsw88 \([^}]*\))\}", tex)
-check(m is not None, "the text quotes a build report")
-report = m.group(1)
+m = re.search(r"\\texttt\{setup: built nlsw88\}, with the counts behind it: ([\d{},]+) observations, "
+              r"(\d+) variables, (\d+) variable labels, (\d+) value labels, and (\d+) characteristics", tex)
+check(m is not None, "the text gives the counts of the build report")
+report = ("setup: built nlsw88 ({} obs, {} vars, {} variable labels, {} value labels, {} characteristics)"
+          .format(*(re.sub(r"\D", "", g) for g in m.groups())))
 if stata_version() >= 18:
-    check(report in p.stdout + p.stderr, f"the build report is as quoted: {report}")
+    check(report in p.stdout + p.stderr, f"the build report has the counts in the text: {report}")
 else:
     # older releases ship an older nlsw88 (the book says so): its dataset note
     # adds a characteristic, so only the counts before it must match
     check(report.rsplit(",", 1)[0] in p.stdout + p.stderr,
-          f"the build report matches the quote up to the characteristics count: {report.rsplit(',', 1)[0]}")
+          f"the build report matches the text up to the characteristics count: {report.rsplit(',', 1)[0]}")
 print("VALIDATION PASSED: 53_ch_11")

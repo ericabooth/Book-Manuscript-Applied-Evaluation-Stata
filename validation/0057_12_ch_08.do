@@ -4,8 +4,8 @@
 * Printed folder tree: builds the project with the block of the text
 * (projectbuilder CountyBudgets, ...) in a new folder, then checks that every
 * drawn folder and file exists and that everything not drawn is one of the
-* items the text says the tree leaves out (_archive/ folders, index.do and
-* _runall.do, the documentation files, the data files).
+* items the text says the tree leaves out (_archive/ folders, the files that
+* render the website, the documentation files, the data files).
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -113,7 +113,7 @@ T = _vtree("CountyBudgets")
 D = ("CountyBudgets/01_raw/" \ "CountyBudgets/01_raw/_converted/" \ "CountyBudgets/02_cleaned/" \ "CountyBudgets/03_output/" \ "CountyBudgets/_code/" \ "CountyBudgets/_code/000_control.do" \ "CountyBudgets/_code/100_data_download.do" \ "CountyBudgets/_code/200_data_management.do" \ "CountyBudgets/_code/300_labels.do" \ "CountyBudgets/_code/400_data_profiler.do" \ "CountyBudgets/_code/500_aggregation.do" \ "CountyBudgets/_code/600_analysis.do" \ "CountyBudgets/_documentation/" \ "CountyBudgets/_archive/")
 U = J(0, 1, "")
 for (i = 1; i <= rows(T); i++) {
-    if (!anyof(D, T[i]) & !ustrregexm(T[i], "(_archive/$|_archive/.+|_documentation/index\.do$|_documentation/_runall\.do$|_documentation/(Readme|_project_meta|website)|\.csv$|\.dta$)")) U = U \ T[i]
+    if (!anyof(D, T[i]) & !ustrregexm(T[i], "(_archive/$|_archive/.+|_documentation/index\.do$|_documentation/_runall\.do$|_documentation/header_fallback\.html$|_documentation/(Readme|_project_meta|website)|\.csv$|\.dta$)")) U = U \ T[i]
 }
 for (i = 1; i <= rows(U); i++) printf("{err}not drawn and not named in the text: %s\n", U[i])
 st_local("nund", strofreal(rows(U)))
