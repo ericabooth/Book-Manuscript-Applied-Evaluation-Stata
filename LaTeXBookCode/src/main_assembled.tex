@@ -9397,7 +9397,7 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages are on SSC, where one \texttt{ssc install} line installs each package. The loop below installs 18 of them. The other two, \texttt{googlesheets} (Chapter~\ref{ch:sheets}) and \texttt{dashboardbuilder} (Chapter~\ref{ch:portals}), are on SSC as well, and their boxes print the GitHub lines that the companion \texttt{01\_install.do} uses. That do-file installs every package in the loop except \texttt{validemail}, which no companion do-file calls. To install all 18, run the loop from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages, the other utilities the book relies on, and the proposed tools. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. Twenty of our packages were on SSC when this book went to press, and one \texttt{ssc install} line installs each of them. The loop below installs 18. The other two, \texttt{googlesheets} (Chapter~\ref{ch:sheets}) and \texttt{dashboardbuilder} (Chapter~\ref{ch:portals}), are on SSC as well, and their boxes print the GitHub lines that the companion \texttt{01\_install.do} uses. That do-file installs every package in the loop except \texttt{validemail}, which no companion do-file calls. To install all 18, run the loop from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -9411,7 +9411,7 @@ foreach pkg in webapi googlechart statashiny            ///
 }
 \end{verbatim}
 }
-Every other package installs from the authors' GitHub. Install each of them with a \texttt{net install} line like the one below, swapping in the repository name for each package:
+Every other package installs from the authors' GitHub, and some of them may also be on SSC by the time you read this. Install each of them with a \texttt{net install} line like the one below, swapping in the repository name for each package:
 \par
 {\footnotesize
 \begin{verbatim}

@@ -59,7 +59,7 @@ Every code block printed in the book also has its own check in [`validation/`](v
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty are on SSC and install in one line each. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty were on SSC in December 2026 and install in one line each; others may have been added since. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
 
 ```stata
 foreach pkg in webapi googlechart statashiny ///
