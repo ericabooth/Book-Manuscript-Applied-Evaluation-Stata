@@ -29,8 +29,8 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
-net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace force
+net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 copy "https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/454016d47a580a1eb16db3460f14e09c8abac609/rateshrink.ado" rateshrink.ado, replace

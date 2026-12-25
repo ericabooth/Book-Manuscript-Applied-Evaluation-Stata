@@ -30,7 +30,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
 ssc install webdoc, replace
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

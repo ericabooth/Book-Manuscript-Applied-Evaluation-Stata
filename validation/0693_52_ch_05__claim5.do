@@ -29,9 +29,9 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install riskscan, from("https://raw.githubusercontent.com/ericabooth/riskscan-stata-public/main/") replace force
-net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace force
-net install synthgen, from("https://raw.githubusercontent.com/ericabooth/synthgen-stata-public/main/") replace force
+net install riskscan, from("https://raw.githubusercontent.com/ericabooth/riskscan-stata-public/main/") replace
+net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace
+net install synthgen, from("https://raw.githubusercontent.com/ericabooth/synthgen-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

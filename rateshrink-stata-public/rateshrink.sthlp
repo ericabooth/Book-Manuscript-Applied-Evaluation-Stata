@@ -438,6 +438,18 @@ noisy small-denominator rates. Version 0.3.0.
 {browse "https://github.com/ericabooth/rateshrink-stata-public"}.{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:rateshrink} is used in Chapters 7 and 15 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author}
 
 {pstd}

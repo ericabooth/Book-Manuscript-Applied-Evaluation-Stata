@@ -1,4 +1,4 @@
-*! version 1.0.1  Eric A. Booth  10dec2026
+*! version 1.0.2  Eric A. Booth  24dec2026
 *! surveypull: platform-aware survey downloads built on webapi (REDCap live; Qualtrics dry-run)
 program define surveypull, rclass
     version 16.0
@@ -9,30 +9,37 @@ program define surveypull, rclass
     }
 
     if "`sub'" == "redcap" {
-        syntax , URL(string) TOKen(string) [CONtent(string) SAVing(string) DRYrun replace]
+        syntax , URL(string) TOKen(string) [CONtent(string) SAVing(string) DRYrun replace clear]
         if "`content'" == "" local content record
-        local body "token=`token'&content=`content'&format=csv"
-        local cmd `"webapi post using "`url'", body("`body'")"'
-        if `"`saving'"' != "" local cmd `"`cmd' saving("`saving'"`=cond("`replace'"!="",", replace","")')"'
+        * REDCap reads its parameters as form fields, and webapi reads a JSON
+        * reply, so the call names both formats.
+        local hdr "Content-Type:application/x-www-form-urlencoded"
+        local body "token=`token'&content=`content'&format=json"
+        local cmd `"webapi post using "`url'", headers("`hdr'") body("`body'")"'
+        if "`clear'" != "" local cmd `"`cmd' clear"'
         return local cmd `"`cmd'"'
+        local save ""
+        if `"`saving'"' != "" local save `"save "`saving'"`=cond("`replace'"!="",", replace","")'"'
+        return local save `"`save'"'
         if "`dryrun'" != "" {
             di as txt "surveypull (dry run): the call it would make:"
             di as res `"  webapi post using "`url'", ///"'
-            if `"`saving'"' == "" di as res `"      body("`body'")"'
-            else {
-                di as res `"      body("`body'") ///"'
-                di as res `"      saving("`saving'"`=cond("`replace'"!="",", replace","")')"'
-            }
+            di as res `"      headers("`hdr'") ///"'
+            di as res `"      body("`body'")`=cond("`clear'"!=""," clear","")'"'
+            if `"`save'"' != "" di as res `"  `save'"'
             exit
         }
         capture which webapi
         if _rc {
             di as error "surveypull: needs {bf:webapi} " ///
-                "(net install from the authors' GitHub); or add {bf:dryrun}"
+                "(ssc install webapi); or add {bf:dryrun}"
             exit 111
         }
         `cmd'
         return scalar N = _N
+        if `"`save'"' != "" {
+            `save'
+        }
         di as txt "surveypull: " as res _N as txt " records pulled from REDCap"
     }
 
@@ -40,7 +47,7 @@ program define surveypull, rclass
         syntax , DATAcenter(string) TOKen(string) SURvey(string) [DRYrun]
         local base "https://`datacenter'.qualtrics.com/API/v3/surveys/`survey'/export-responses"
         local c1 `"webapi post using "`base'", body({"format":"csv"}) headers(X-API-TOKEN:`token')"'
-        local c2 `"webapi get using "`base'/{progressId}", headers(X-API-TOKEN:`token')"'
+        local c2 `"webapi get using "`base'/{progressId}", headers(X-API-TOKEN:`token') clear"'
         local c3 `"curl -OJ -H "X-API-TOKEN: `token'" "`base'/{fileId}/file"   (returns a zip)"'
         return local cmd1 `"`c1'"'
         return local cmd2 `"`c2'"'
@@ -56,7 +63,7 @@ program define surveypull, rclass
         di as txt "  1. request the export:"
         di as res `"     webapi post using "\`base'", body({"format":"csv"}) headers(\`hdr')"'
         di as txt "  2. poll until percentComplete = 100, using the progressId step 1 returns:"
-        di as res `"     webapi get using "\`base'/{progressId}", headers(\`hdr')"'
+        di as res `"     webapi get using "\`base'/{progressId}", headers(\`hdr') clear"'
         di as txt "  3. download the finished file, using the fileId step 2 returns:"
         di as res `"     shell curl -OJ -H "\`hdr'" "\`base'/{fileId}/file""'
         di as txt "     (the download is a zip file)"

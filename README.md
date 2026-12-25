@@ -3,18 +3,18 @@
 
 **Eric A. Booth and Elizabeth Teas**
 
-**Edition:** first edition (version 1.0), [Applied Evidence Press](https://appliedevidencepress.org), publication date 19 January 2027. 420 pages: fifteen chapters in five parts, seven appendices, 75 figures, and 33 tables. The PDF is free; the paperback (ISBN 979-8-234-33243-1) goes on sale on the publication date. Corrections after publication are listed on the companion website.
+**Edition:** first edition (version 1.0), [Applied Evidence Press](https://appliedevidencepress.org), publication date 19 January 2027. 420 pages: 15 chapters in five parts, seven appendices, 75 figures, and 33 tables. The PDF is free; the paperback (ISBN 979-8-234-33243-1) goes on sale on the publication date. Corrections after publication are listed on the companion website.
 
 **Read it:** [`StataBook_main.pdf`](StataBook_main.pdf), the free PDF of the book.
 
 **Companion website:** <https://ericabooth.github.io/applied-evaluation-stata/>, with a page for each chapter, worked answers and hints for every exercise, notes on the packages the book installs, and corrections. Its source is in [`ericabooth/applied-evaluation-stata`](https://github.com/ericabooth/applied-evaluation-stata).
 
 ---
-<img width="508" height="762" alt="Cover of Applied Program Evaluation Using Stata" src="assets/book_cover_v3.png" />
+<img width="460" alt="Front cover of Applied Program Evaluation Using Stata" src="assets/book_cover_front.jpg" />
 
 ## What the book covers
 
-This book teaches the whole job of an analyst embedded with a nonprofit, foundation, school district, or public agency, from an empty project folder to a result the client can open and trust. Most statistics texts start after the data are clean. This one starts before the data arrive and continues after the estimates are in.
+This book provides an applied Stata-centric workflow for an analyst who works with a nonprofit, foundation, school district, or public agency, from an empty project folder to a result the client can open and trust. Most statistics texts start after the data are clean. This one starts before the data arrive and continues after the estimates are in.
 
 You learn to do each stage of an evaluation in Stata:
 
@@ -59,7 +59,7 @@ Every code block printed in the book also has its own check in [`validation/`](v
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty were on SSC in December 2026 and install in one line each; others may have been added since. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other eighteen and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty were on SSC in December 2026 and install in one line each; others may have been added since. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other 18 and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
 
 ```stata
 foreach pkg in webapi googlechart statashiny ///
@@ -71,10 +71,10 @@ foreach pkg in webapi googlechart statashiny ///
 }
 ```
 
-The thirteen packages built alongside the book live in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the twenty on SSC; the other nine install from GitHub with one line each, for example:
+The 13 packages built alongside the book are in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the 20 on SSC; the other nine install from GitHub with one line each, for example:
 
 ```stata
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
+net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
 ```
 
 Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, `tripcheck`, `driftcheck`, `datadeposit`, `googlesheets`, and `dashboardbuilder`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth), with the exceptions Appendix C lists: the `datadeposit` repository has no `-stata-public` suffix, because it also contains the R and Python packages, and `webdoc2` needs `ssc install webdoc` first. [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
@@ -111,8 +111,10 @@ We welcome comments on the book, especially from evaluators who try the workflow
 
 ## Suggested citation
 
-Booth, Eric A., and Elizabeth Teas. 2027. *Applied Program Evaluation Using Stata: A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press. https://doi.org/10.5281/zenodo.25078576
+Booth, Eric A., and Elizabeth Teas. 2027. *Applied Program Evaluation Using Stata: A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press. <https://ericabooth.github.io/applied-evaluation-stata/>
+
+The DOI is [10.5281/zenodo.25078576](https://doi.org/10.5281/zenodo.25078576). It resolves from the publication date, 19 January 2027.
 
 ## License
 
-The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book (the source in `LaTeXBookCode/`, including `main.tex` and `src/`, and the compiled `StataBook_main.pdf` and `StataBook_main.docx`), is copyright © 2027 Eric A. Booth and Elizabeth Teas and is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA 4.0) instead of the MIT License. You may copy and adapt the text and figures for noncommercial purposes if you credit the authors and share adaptations under the same license. The packages in the `*-stata-public` folders carry their own MIT licenses.
+The code in this repository (do-files, ado-files, help files, and scripts) is released under the MIT License; see [LICENSE](LICENSE). The manuscript itself, meaning the text and figures of the book (the source in `LaTeXBookCode/`, including `main.tex` and `src/`, and the compiled `StataBook_main.pdf` and `StataBook_main.docx`), is copyright © 2027 Eric A. Booth and Elizabeth Teas and is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA 4.0) instead of the MIT License. You may copy and adapt the text and figures for noncommercial purposes if you credit the authors and share adaptations under the same license. Each package in the `*-stata-public` folders has its own MIT license.

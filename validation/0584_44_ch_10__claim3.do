@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0584: 44_ch_10__claim3
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 262 (Chapter 12)
 * Claim: margin: truepdf receipt note; pdf uses window.print() and loads
 * nothing
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,8 +29,8 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace force
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

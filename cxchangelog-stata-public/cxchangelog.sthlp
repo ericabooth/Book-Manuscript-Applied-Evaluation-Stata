@@ -121,8 +121,8 @@ command writes {it:stub}{cmd:.xlsx}; with {cmd:csv} it writes
 {it:stub}{cmd:_coverage.csv}, {it:stub}{cmd:_summary.csv}, and
 {it:stub}{cmd:_compare.csv} as applicable.  Every string cell of a .csv
 output is quoted, so a wording with a line break stays one field; read such a
-file back with {cmd:import delimited ..., bindquote(strict)}.  Any .xlsx/.xls/.csv extension
-typed in {cmd:out()} is stripped first.{p_end}
+file back with {cmd:import delimited ..., varnames(1) bindquote(strict)}.  Any
+.xlsx/.xls/.csv extension typed in {cmd:out()} is stripped first.{p_end}
 
 {phang}{cmd:replace} permits overwriting; without it an existing output file
 stops the command with error 602.{p_end}
@@ -220,7 +220,7 @@ frozen crosswalk:{p_end}
 
 {phang2}{cmd:. cxchangelog using item_changes_w10.xlsx, wave(wave) concept(concept_id) wording(q_text) options(options) study(study) summary compare(item_changes_w9.xlsx) out(codebook_w10) replace}{p_end}
 
-{pstd}The same, but as a set of .csv files:{p_end}
+{pstd}The items grid and the wave summary only, as .csv files:{p_end}
 
 {phang2}{cmd:. cxchangelog using item_changes_w10.xlsx, wave(wave) concept(concept_id) wording(q_text) summary csv out(codebook_w10) replace}{p_end}
 
@@ -245,6 +245,18 @@ the first worksheet of an .xlsx input is read.
 {bf:Deferred to v0.2.}  {cmd:highlight()} and {cmd:code()} (per-cell lifecycle
 styling and codes in the workbook) are accepted in the syntax but exit with
 error 198 in 0.1.x.
+
+
+{title:Companion book}
+
+{pstd}
+{cmd:cxchangelog} is used in Chapter 5 of:
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
 
 
 {title:Author}

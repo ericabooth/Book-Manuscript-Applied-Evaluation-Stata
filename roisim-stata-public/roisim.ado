@@ -1,8 +1,8 @@
 *! version 0.1.1  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! roisim: Monte Carlo return-on-investment simulation with tornado export
-* 0.1.1  09nov2026  saving() adds .csv when the file name (not the whole
-*                   path) has no extension, so "my.proj/tornado" gets one;
-*                   a compound-quoted file name is no longer read as empty
+* 0.1.1  09nov2026  saving() adds .csv when the file name has no extension, and
+*                   accepts compound quotes
+* 0.1.0  06jul2026  first release
 program define roisim, rclass
     version 16.0
     // version 16.0 is the package baseline; the program uses only Mata's

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0797: 60_ap_09a
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 337 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 335 (Appendices)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,11 +28,11 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace force
+net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * -- setup for this block
 local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, from("`gh'/driftcheck-stata-public/main/") replace force
+net install driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
 net get driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
 import delimited using driftcheck_key.csv, clear
 driftcheck freeze using notes_ref, note("barrier codes checked by hand, p03.txt")

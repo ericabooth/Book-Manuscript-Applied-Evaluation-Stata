@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0728: 53_ch_04__claim1
 * Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 142 (Chapter 15)
-* Claim: margin (53_ch15.tex:192): version 0.1.1 ran ci(0) as no interval;
-* 0.1.2 rejects it and its changelog says why
+* Claim: margin (53_ch15.tex:194): version 0.1.1 ran ci(0) as no interval;
+* 0.1.2 rejects it
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
+net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 capture mkdir v011
@@ -61,7 +61,7 @@ capture confirm variable p0
 assert _rc == 111
 * the changelog line for 0.1.2 names the change
 findfile rateshrink.ado
-mata: st_numscalar("cl", any(regexm(cat(st_global("r(fn)")), "^[*] 0[.]1[.]2 .*ci[(]0[)]")))
+mata: st_numscalar("cl", any(regexm(cat(st_global("r(fn)")), "^[*] 0[.]1[.]2 .*ci[(][)] takes values between 0 and 100")))
 assert scalar(cl) == 1
 
 display as result "VALIDATION PASSED: 53_ch_04__claim1"

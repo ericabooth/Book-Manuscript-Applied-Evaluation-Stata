@@ -72,7 +72,8 @@ assumptions that move the ROI most.
 
 {pstd}
 {cmd:roisim} touches no data in memory, ships no datasets, and makes no
-network calls.  All results are left in {cmd:r()}.
+network calls.  All results are left in {cmd:r()}.  It requires Stata 16
+or newer.
 
 
 {marker options}{...}
@@ -111,8 +112,10 @@ a whole number of years uniformly between {it:low} and {it:high} in each
 replication and adds the horizon to the tornado sweep.{p_end}
 
 {phang}{cmd:reps(}{it:#}{cmd:)} sets the number of Monte Carlo
-replications.  The default of 10,000 makes the reported percentiles
-stable to about two decimal places in typical applications.{p_end}
+replications.  The default is 10,000.  In the first example below, the
+median then varies from seed to seed by about 0.01 (one standard
+deviation) and the 1st and 99th percentiles by about 0.03.  Raise
+{cmd:reps()} when the tails matter.{p_end}
 
 {phang}{cmd:seed(}{it:#}{cmd:)} calls {helpb set seed} before drawing, so
 the run is exactly reproducible.  Without it the current random-number
@@ -154,15 +157,16 @@ drawn each replication as well.
 The distribution shows a board how uncertain the ROI is; the tornado shows
 which inputs move it most.  Every input is held at its central value
 (effect at {cmd:effect()}, cost at the midpoint of its bounds, discount
-and horizon at their fixed values or range midpoints); then one input at
-a time swings to the low and high ends of its plausible range and the ROI
-is recomputed at each end.  The effect swings across its 95% interval,
-{cmd:effect()} -/+ 1.96 x {cmd:se()}; cost across its bounds; discount
-and horizon across their ranges when {cmd:discountrange()} or
-{cmd:horizonrange()} is given.  Inputs held fixed contribute no
-uncertainty, so they are omitted from the sweep: the tornado has two rows
-by default and up to four with both ranges supplied.  {cmd:r(n_swept)}
-records the count.
+and horizon at their fixed values or range midpoints, the horizon rounded
+to a whole year); then one input at a time swings to the low and high ends
+of its plausible range and the ROI is recomputed at each end.  The effect
+swings across its 95% interval, {cmd:effect()} -/+ 1.96 x {cmd:se()}; cost
+across its bounds; discount and horizon across their ranges when
+{cmd:discountrange()} or {cmd:horizonrange()} is given.  A discount rate
+or horizon held fixed is omitted from the sweep.  The effect and cost rows
+are always there; the swing is zero for an effect with {cmd:se(0)} and for
+a cost with equal bounds.  The tornado has two rows by default and up to
+four with both ranges supplied.  {cmd:r(n_swept)} records the count.
 
 
 {marker results}{...}
@@ -241,6 +245,18 @@ needs to see even a small share of losing draws to plan honestly.
 In this version the effect is Normal, the cost is Uniform, and the
 inputs are drawn independently; correlated draws and other distribution
 families are not supported.
+
+
+{title:Companion book}
+
+{pstd}
+{cmd:roisim} is used in Chapter 8 of:
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
 
 
 {title:Author}

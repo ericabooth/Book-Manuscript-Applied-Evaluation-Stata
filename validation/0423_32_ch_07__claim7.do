@@ -32,10 +32,10 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 ssc install csdid, replace
 ssc install drdid, replace
 ssc install ftools, replace
-net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 ssc install reghdfe, replace
 ssc install require, replace
-net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-stata-public/main/") replace force
+net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

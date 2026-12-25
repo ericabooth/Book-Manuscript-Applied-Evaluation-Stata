@@ -5,8 +5,8 @@ in Stata.
 
 Agency extracts and survey platforms often deliver categorical information
 as one-hot columns: `race_1`, `race_2`, ... in an administrative file, or
-one 0/1 column per answer choice in a Qualtrics-style export. Analysis in
-Stata usually wants the opposite shape, a single labeled categorical
+one 0/1 column per answer choice in a Qualtrics-style export. For analysis in
+Stata you usually want the opposite shape: a single labeled categorical
 variable that works with factor-variable notation, `tabulate`, and graphs.
 `undummy` is the bridge back: it verifies that the dummies are mutually
 exclusive, combines them into one variable with categories numbered 1, 2,
@@ -27,7 +27,7 @@ default the original dummies are dropped; `keepdummies` keeps them.
 From GitHub:
 
 ```stata
-net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-stata-public/main/") replace force
+net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-stata-public/main/") replace
 help undummy
 ```
 
@@ -42,7 +42,7 @@ undummy fd1 fd2, generate(origin) varnames
 tabulate origin
 ```
 
-`origin` now holds 1 for the `fd1` (Domestic) rows and 2 for the `fd2`
+`origin` is now 1 for the `fd1` (Domestic) rows and 2 for the `fd2`
 (Foreign) rows, labeled with the dummy names. `r(generate)` returns the
 new variable's name and `r(k)` the number of categories.
 
@@ -79,10 +79,17 @@ then check the log for `r(NNN);` errors or failed assertions.
 
 ## Changelog
 
-- 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric
-  dummy now counts as off. Before, it became the string "." and counted
-  as on, so valid sets failed with r(459) or got extra categories.
+- 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric dummy
+  counts as off. Results can differ from 1.1.0 for such data.
 - 1.1.0 (2026-07-06): public release.
+
+## Companion book
+
+`undummy` is used in Chapter 5 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
 
 ## Author
 

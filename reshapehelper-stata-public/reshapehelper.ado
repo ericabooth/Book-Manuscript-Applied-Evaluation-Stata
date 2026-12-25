@@ -1,11 +1,9 @@
 *! version 1.0.2  20261114  Eric A. Booth, Sr Researcher, Texas 2036
 *! reshapehelper: diagnose the data and SUGGEST (never run) the likely reshape
-*! 1.0.2: a failed dry-run verdict prints as text again, so -quietly
-*!        reshapehelper- no longer leaks a bare "FAILED198" (the fix in the
-*!        SSC 1.0.0 release); help restores the SSC text on option
-*!        abbreviations, smcl() naming, conditional returns, and the j ceiling.
-*! 1.0.1: documentation release (help markup fix, runnable-example pointers,
-*!        README stored-results table completed); no change in behavior.
+* 1.0.2  14nov2026  quietly suppresses all output; help covers option
+*                   abbreviations, smcl() naming, and the j ceiling
+* 1.0.1  09nov2026  documentation update
+* 1.0.0  15jul2026  first public release
 *
 *  reshapehelper never reshapes the caller's data.  It scans variable names
 *  for wide patterns, hunts for i/j candidates (honoring xtset/tsset and

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0788: 60_ap_06__claim3
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 238 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 236 (Appendices)
 * Claim: text: by default, import delimited lower-cases the variable names
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

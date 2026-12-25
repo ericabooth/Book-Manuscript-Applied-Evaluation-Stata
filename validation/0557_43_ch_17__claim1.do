@@ -33,7 +33,7 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

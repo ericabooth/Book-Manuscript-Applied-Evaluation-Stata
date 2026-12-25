@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0575: 44_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 229 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 228 (Chapter 12)
 * Claim: box: 'If which dashboardbuilder reports an earlier version [than
 * 1.3.5], run the net install lines above.'
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace force
+net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

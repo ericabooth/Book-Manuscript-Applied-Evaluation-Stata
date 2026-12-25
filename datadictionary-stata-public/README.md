@@ -11,8 +11,8 @@ it is, what its codes mean, and what values are common in it. Assembling that by
 hand means running `describe`, `summarize`, `codebook`, and `tab` and holding the
 four outputs in your head at once. Everything goes to the screen, to a
 machine-readable `.dta`, and to the Excel workbook, including the
-`char varname[source]` provenance stamp written by the companion `srctag`,
-`combineall`, and `projectbuilder` tools (shown in the `srctag` column).
+`char varname[source]` provenance stamp written by the companion `srctag` and
+`combineall` tools (shown in the `srctag` column).
 
 That works on any cross-sectional dataset. When a study runs in waves, point
 `datadictionary` at the wave files (`files()` or `folder()`) and it stacks a
@@ -28,17 +28,17 @@ history.
 In-memory mode documents the dataset in memory (optionally restricted by
 `varlist`/`if`/`in`), and with `wave(varname)` documents a stitched file with
 one codebook row per variable per wave. A variable that is all-missing within a
-wave shows `pctmiss` 100 for that wave, meaning *absent or never answered*: a
-stitched file cannot tell the two apart. The caller's data are preserved and
+wave shows `pctmiss` 100 for that wave, meaning *absent or never answered*: in a
+stitched file the two cannot be told apart. The caller's data are preserved and
 restored untouched in both modes. There are no dependencies beyond
 Stata 16.0.
 
 In-memory mode also writes a **relabel do-file** (`dofile()`), the classic
-`descsave` idea, which re-applies every variable label, value label, format,
-storage type, note, and characteristic after a dataset has been round-tripped
+`descsave` idea, which re-applies each variable's label, value label, format,
+storage type, notes, and characteristics after a dataset has been round-tripped
 through CSV/Excel and another package (R, Python, a collaborator's
 spreadsheet). It is `capture`-guarded and prints a re-ingestion receipt, so a
-renamed or dropped column is skipped and reported, so nothing is silently
+renamed or dropped column is skipped and reported rather than silently
 mislabeled. An optional `dictionary()` writes a legacy `infile` dictionary
 (`.dct`) for a typed whitespace-delimited read.
 
@@ -51,7 +51,7 @@ ssc install datadictionary
 To install the development version from this repository instead:
 
 ```stata
-net install datadictionary, from("https://raw.githubusercontent.com/ericabooth/datadictionary-stata-public/main/") replace force
+net install datadictionary, from("https://raw.githubusercontent.com/ericabooth/datadictionary-stata-public/main/") replace
 help datadictionary
 ```
 
@@ -70,7 +70,8 @@ datadictionary price mpg rep78 foreign if foreign == 1, excel(imports) replace
 
 * OVER TIME: three wave files -> per-wave rows + change detection; the Variables
 * sheet gains a "changed" column flagging any variable whose label or category
-* set shifted from the previous wave
+* set shifted from the previous wave (put your own file, folder, and variable
+* names in place of staff_*, waves, and wave below)
 datadictionary, files("staff_w1.dta staff_w2.dta staff_w3.dta") ///
     wavenames("2019 2021 2023")                           ///
     excel(staff_codebook) saving(staff_codebook) replace
@@ -93,7 +94,9 @@ the other outputs, and their containing folder.
 
 A CSV or Excel file contains the values but none of the labels, formats, notes, and
 characteristics Stata attaches to them. `dofile()` writes those as runnable
-code, so a dataset can leave Stata and come back fully re-dressed:
+code, so a dataset can leave Stata and come back with each variable's metadata
+restored. The dataset's own label, notes, and characteristics are not part of the
+do-file, so set those again yourself:
 
 ```stata
 * 1. document + generate the relabel do-file
@@ -107,13 +110,13 @@ export delimited using staff.csv, nolabel quote replace
 
 * 3. ...collaborator edits staff.csv in R / Python / Excel and returns it...
 
-* 4. re-import and restore every label, format, note, and characteristic
+* 4. re-import and restore each variable's labels, format, notes, and characteristics
 import delimited using staff.csv, varnames(1) case(preserve) bindquote(strict) clear
 do staff_relabel
 ```
 
-The generated do-file sets `varabbrev off` and `capture`-prefixes every
-command, so a column the collaborator renamed or dropped is **skipped, not
+The generated do-file sets `varabbrev off`, and each line that refers to a column is
+guarded with `capture`, so a column the collaborator renamed or dropped is **skipped, not
 fuzzily relabeled**, and a *receipt* at the foot lists which expected variables
 went missing and which extra columns appeared. Export with `nolabel`, which
 writes numeric codes. If you export the text labels instead, the column comes
@@ -122,12 +125,13 @@ import with `bindquote(strict)`: without them a free-text value that contains a
 line break comes back split across extra rows.
 
 The optional `dictionary()` writes a legacy free-format `infile` dictionary
-(`.dct`) that reads a **whitespace-delimited** export in one typed step. A
+(`.dct`) that `infile` uses to read a **whitespace-delimited** export in one typed step. A
 `.dct` records storage type and variable label only, with no value labels,
 notes, or characteristics, so the do-file is the complete tool. The dictionary
 is there for teams that want one:
 
 ```stata
+datadictionary, dictionary(staff) replace
 export delimited using staff.txt, delimiter(tab) nolabel quote replace
 infile using staff.dct, clear
 ```
@@ -184,7 +188,7 @@ See `help datadictionary` for details on every option.
 
 | Result        | Meaning                                                              |
 | ------------- | -------------------------------------------------------------------- |
-| `r(nvars)`    | number of codebook rows: variables documented (variable-waves in files mode) |
+| `r(nvars)`    | number of codebook rows: variables documented (variable-waves in over-time modes) |
 | `r(nchanges)` | number of changes detected across waves (0 outside files mode)        |
 | `r(xlsx)`     | path of the Excel workbook written (only with `excel()`)              |
 | `r(dta)`      | path of the codebook dataset written (only with `saving()`)           |
@@ -224,37 +228,24 @@ See `help datadictionary` for details on every option.
 
 ## Changes
 
-- **1.0.3 (2026-12-10):** running the relabel do-file no longer wraps its
-  echoed lines mid-word at Stata's default line size. The receipt lines
-  that report missing and extra columns were 90 characters long when echoed
-  and broke inside a macro name; each is now a command continued with `///`.
-  The list of expected variables, which used to be written on one line
-  however many variables there were, is wrapped the same way, and so are the
-  `import delimited` line of the recipe and one comment line in the file's
-  header. The lists of missing and extra columns print as wrapped paragraphs
-  that break between names, and the extra-columns line now has a space after
-  its colon, like the missing-columns line.
-- **1.0.2 (2026-11-09):** works when the temp folder path contains a space
-  (every call used to stop with `invalid 'dir'`, r(198)). The `srctag` column
-  now reads `char varname[source]`, the stamp that `srctag`, `combineall`, and
-  `projectbuilder` write; it used to read `char[srctag]`, which none of them
-  writes, so the column was always empty. The round-trip recipe (README, help,
-  and the header of every relabel do-file) exports with `quote` and imports
-  with `bindquote(strict)`, so text with line breaks keeps its rows. The
-  clickable open links expand a leading `~` and treat `\` paths as absolute,
-  and wave names and output basenames split on `\` as well as `/`. An empty
-  dataset is refused with its own message.
-- **1.0.1 (2026-11-09):** text from the data is carried verbatim. A `$` or a
-  backtick in a variable label, value-label text, note, characteristic
-  (including `srctag`), string example value, or string wave value used to be
-  macro-expanded: `Price in $USD` became `Price in ` on screen, in
-  `saving()`, in the workbook, and in the `dofile()` relabel file (so running
-  that file overwrote a good label with the mangled one), and a backtick in a
-  string value stopped the command with r(132). The relabel do-file now
-  escapes `$` and backticks, writes value labels itself instead of copying
-  `label save` output, and restores notes through their characteristics,
-  because the `note` command expands its text a second time. Value labels are
-  read with `st_vlload` instead of `uselabel`, which expanded `$` the same way.
+- **1.0.3** (2026-12-10): the relabel do-file and its messages fit an 80-column window.
+- **1.0.2** (2026-11-09): the `srctag` column shows the `source` tag that `srctag` and `combineall` write. The round-trip recipe keeps text with line breaks. The clickable open links accept `~` and Windows paths.
+- **1.0.1** (2026-11-09): `$` and backticks in labels, notes, characteristics, and string values are kept as typed on screen, in the workbook, and in the relabel do-file.
+- **1.0.0** (2026-07-14): first release.
+
+## Companion book
+
+`datadictionary` is used in Chapters 5, 6, and 13 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
+## Authors
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+
+Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC (easohns@gmail.com)
 
 ## License
 

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0256: 23_ch_28
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 720 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 721 (Chapter 5)
 * Runs the block as printed, compares its printed output with the log, then
 * checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -177,6 +177,6 @@ _vcompare "$VALDIR/block_output.log" "$VALDIR/0256_23_ch_28.expected.txt" $VAL_B
 _return restore _vblock
 
 * ==================== Checks on what the text says =================
-assert `"`r(cmd)'"' == `"webapi post using "https://redcap.youruni.edu/api/", body("token=YOURTOKEN&content=record&format=csv")"'
+assert `"`r(cmd)'"' == `"webapi post using "https://redcap.youruni.edu/api/", headers("Content-Type:application/x-www-form-urlencoded") body("token=YOURTOKEN&content=record&format=json")"'
 
 display as result "VALIDATION PASSED: 23_ch_28"

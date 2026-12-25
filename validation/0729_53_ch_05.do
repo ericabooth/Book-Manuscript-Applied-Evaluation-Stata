@@ -28,12 +28,12 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace force
+net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
-    from("`gh'/rateshrink-stata-public/main/") replace force
+    from("`gh'/rateshrink-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
 which rateshrink

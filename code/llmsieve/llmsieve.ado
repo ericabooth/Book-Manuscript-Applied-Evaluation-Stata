@@ -1,8 +1,6 @@
 *! version 1.0.2  Eric A. Booth  06dec2026
-*! 1.0.2: gendelta() and genflag() abbreviate to gend() and genf(), as the
-*!        help file says (both used to abbreviate to gen)
-*! 1.0.1: closing note says a low delta measures (not certifies) stability,
-*!        on two lines that fit an 80-column log
+*! 1.0.2: gendelta() and genflag() abbreviate to gend() and genf()
+*! 1.0.1: closing note on what a low delta measures
 *! llmsieve: convergence delta between two LLM passes; route unstable rows to humans
 program define llmsieve, rclass
     version 16.0

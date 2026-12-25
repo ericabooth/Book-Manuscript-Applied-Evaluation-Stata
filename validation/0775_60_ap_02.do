@@ -32,12 +32,12 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install sparkta2, ///
-    from("`gh'/sparkta2-stata-public/main/") replace force
+    from("`gh'/sparkta2-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
 preserve

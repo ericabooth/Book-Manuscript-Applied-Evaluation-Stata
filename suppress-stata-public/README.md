@@ -2,7 +2,7 @@
 
 Small-cell suppression for public-release tables in Stata.
 
-A table cell that holds only a few people is a disclosure risk: publish it
+A table cell that counts only a few people is a disclosure risk: publish it
 and a reader may identify the individuals behind it. The usual release rule
 is to blank any cell with a count below a threshold (often 5 or 10). But
 blanking alone is not enough. If a group's total is published and only one
@@ -11,7 +11,7 @@ visible cells. `suppress` automates both steps: **primary** suppression
 blanks every cell with a count of at least 1 but below the threshold, and
 **complementary** suppression (optional) blanks the next-smallest cell in
 any group whose total would let a reader deduce a blanked cell (a lone
-blank, or blanks whose sum pins them down, such as two blanks summing to 2
+blank, or blanks whose sum reveals their values, such as two blanks summing to 2
 under threshold 5), re-checking until no hidden small cell can be deduced
 and warning about groups that cannot be protected.
 
@@ -20,7 +20,7 @@ cell with the count in a variable, which is what `contract` or `collapse`
 produce. It never changes the raw counts. It prints a per-group report,
 returns the suppression counts in `r()`, and on request writes three kinds
 of output variables: a numeric copy with suppressed cells set to missing, a
-0/1/2 audit flag, and a publication-ready string that prints `<5`-style
+0/1/2 audit flag, and a publication-ready string that shows `<5`-style
 markers for primary cells and `*` for complementary ones. Zero cells are
 not suppressed, since an empty cell identifies no one, and they are never
 used as complementary cells, since blanking a zero hides nothing (the help
@@ -31,7 +31,7 @@ file discusses the edge cases).
 From GitHub:
 
 ```stata
-net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace force
+net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace
 help suppress
 ```
 
@@ -46,7 +46,7 @@ suppress n, threshold(5) by(industry) complementary gens(n_pub)
 list collgrad industry n_pub, sepby(industry)
 ```
 
-`n_pub` now prints `<5` where a cell was below the threshold, `*` where a
+`n_pub` now contains `<5` where a cell was below the threshold, `*` where a
 second cell was blanked to protect an industry total, and the count
 everywhere else. The printed report shows, per industry, how many cells
 were checked, blanked, and whether the group is protected. In this example
@@ -85,26 +85,31 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
 - Counts must be nonnegative; cells with missing counts or missing `by()`
   values are excluded from the check. Non-integer (weighted) counts are
   accepted, but the rule is applied as written: a count below 1 (such as
-  0.6) is not suppressed, and the deduction check reasons in whole
-  counts, so its verdicts are approximate for weighted tables.
+  0.6) is not suppressed, and the deduction check assumes whole counts,
+  so its results are approximate for weighted tables.
 
 ## Changes
 
-- **0.1.2 (2026-11-09):** `gens()` prints float counts without storage
-  noise (0.6, not .6000000238). The help and README now say how
-  non-integer (weighted) counts are handled. The test battery finds the
-  package folder itself and puts it first on the adopath.
-- **0.1.1 (2026-11-09):** a group is reported as protected only when no
-  hidden primary cell can be deduced from the group total. 0.1.0 stopped
-  adding complementary cells as soon as a group had two blanks, so two
-  blanks summing to 2 (both must be 1), or a blank of 1 next to a
-  complement of 5 under threshold 5, were reported as protected. 0.1.0 also
-  chose zero cells as complements; a blanked zero hides nothing, so groups
-  such as Mining in the help example (cells 4 and 0) were reported as
-  protected when the total revealed both cells. Zeros are no longer
-  complements, and a group with nothing else to blank is reported as NOT
-  PROTECTED and counted in `r(n_unprotected)`. Without `complementary`, the
-  same test now decides which groups are AT RISK.
+- **0.1.2** (2026-11-09): `gens()` prints counts without extra digits. The help
+  file and README cover non-integer (weighted) counts.
+- **0.1.1** (2026-11-09): a group is reported as protected only when no hidden
+  primary cell can be deduced from the group total. A zero is not used as a
+  complement, and a group with nothing else to blank is reported as NOT
+  PROTECTED and counted in `r(n_unprotected)`. Without `complementary`, the same
+  test determines which groups are AT RISK. Rerun tables made with 0.1.0.
+- **0.1.0** (2026-07-06): first release.
+
+## Companion book
+
+`suppress` is used in Chapter 14 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
+## Author
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
 
 ## License
 

@@ -33,7 +33,7 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace force
+net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -56,7 +56,7 @@ if strpos("|" + `"`r(sheets)'"' + "|", "|Form Responses 1|") == 0 {
     display as text "  Google Form to it to run the two imports."
 }
 else {
-    * Last 50 responses only (a cron-friendly, quota-cheap pull):
+    * Last 50 responses only (a small import for a scheduled run):
     googlesheets import using "$SS", ///
         sheet("Form Responses 1") firstrow clear tail(50)
 

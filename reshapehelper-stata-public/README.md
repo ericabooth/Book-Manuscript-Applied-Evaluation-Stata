@@ -1,12 +1,13 @@
-# ReshapeHelper - Stata program to auto build and diagnose -reshape- syntax
+# ReshapeHelper: Stata program to auto build and diagnose -reshape- syntax
 
 Diagnose the dataset and **suggest** the likely `reshape`
-command based on dataset shape (or minimal guidance). Does not run reshape, but provides code to run successful -reshape-
+command based on dataset shape (or minimal guidance). It does not reshape your
+data; it gives you the command to run.
 
-`reshape` is the Stata command most likely to send an analyst to a
-discussion board: is this wide or long, which variables are `i` and `j`,
+`reshape` is the Stata command analysts most often ask about on
+discussion boards: is this wide or long, which variables are `i` and `j`,
 where does `string` go, why `r(9)`, why "no xij variables found"?
-`reshapehelper` answers those questions **before anything is reshaped**, and
+`reshapehelper` reports the answers **before anything is reshaped**, and
 it never modifies your data.
 
 <img width="1214" height="640" alt="reshapehelper" src="assets/reshapehelper.png" />
@@ -16,10 +17,10 @@ it never modifies your data.
 
 1. **Scans variable names** for wide patterns: numeric suffixes
    (`inc80 inc81`), string suffixes (`bp_before bp_after`), a j buried
-   mid-name (`inc80r` - the `@` notation), a j hiding in the *prefix*
-   (`qld_p nsw_p vic_p`), and doubly-wide names carrying two indices
+   mid-name (`inc80r`, the `@` notation), a j in the *prefix*
+   (`qld_p nsw_p vic_p`), and doubly-wide names containing two indices
    (`ht_k1_t2`).
-2. **Hunts for i and j**- declared structure first (`xtset`/`tsset` panel
+2. **Hunts for i and j**: declared structure first (`xtset`/`tsset` panel
    and time variables, the `svyset` PSU), then `isid` tests over id-looking
    variables, then bounded single-and-pair searches (which is how a compound
    i like *(household, year)* gets found).
@@ -27,13 +28,13 @@ it never modifies your data.
    `preserve`/`restore`, iterating on reshape's own errors: `r(109)`/`r(498)`
    add `string`, `r(110)` renames a colliding j, `r(9)` in a widening
    triggers a duplicates diagnosis and one attempt to extend `i()`.
-4. **Reports three ways**:
+4. **Reports the result**:
    - an ASCII **before/after diagram** in the style of the reshape help
-     file, built from your real variable names and values- the AFTER box is
+     file, built from your real variable names and values; the AFTER box is
      the dry run's actual result;
    - the **suggested syntax with a verdict** (`dry-run PASSED` / `FAILED
-     r(#)`), plus notes and cautions- or, when it cannot discern the
-     design, a **numbered checklist** of what to fix or supply;
+     r(#)`), plus notes and cautions, or, when the design cannot be
+     determined, a **numbered checklist** of what to fix or supply;
    - the command **ready to use**: `r(cmd)` (+ `r(cmd2)` for chained pairs),
      the global `$reshapehelper_cmd`, an unwrapped SMCL file, and
      click-to-run / click-to-view links in the Results window.
@@ -45,8 +46,8 @@ so and points at `xpose` (`sxpose` for strings).
 
 ## Install
 
-`reshapehelper` is self-contained ... the command and its help file, with no
-external Stata dependencies.
+`reshapehelper` is self-contained: the command and its help file, with no
+external Stata dependencies. It requires Stata 16.0 or newer.
 
 From SSC (version 1.0.0):
 
@@ -57,13 +58,14 @@ ssc install reshapehelper
 From GitHub (version 1.0.2, the latest):
 
 ```stata
-net install reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/") replace force
+net install reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/") replace
 help reshapehelper
 ```
 
 The package ships `reshapehelper.pkg` and `stata.toc`, so Stata's installer
-picks up every file in one call; no manual `adopath` step is needed. To pull a
-local copy of the worked examples, `net get` the ancillary do-file:
+copies the command and its help file in one call; no manual `adopath` step is
+needed. To pull a local copy of the worked examples, `net get` the ancillary
+do-file:
 
 ```stata
 net get reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/")
@@ -153,23 +155,23 @@ a stale command from an earlier dataset can never fire in a pipeline.
 | `r(note)`, `r(caution)`, `r(diagnosis)` | the annotations printed under the suggestion |
 | `r(tested)`, `r(rc)` | dry-run verdict and final return code |
 | `r(smcl)` | path of the unwrapped-suggestion SMCL file |
-| `r(xpose)` | 1 when the layout smells like a transpose job |
+| `r(xpose)` | 1 when the layout looks like a transpose job |
 | `r(sparse)` | a would-be identifier set aside as too sparse (returned only when that is why no command was found) |
 
-## Design limits (v1.0.0, deliberate)
+## Design limits (deliberate)
 
 - **Suggestions are advisory.** A dry run proves the command *runs* on a
   sample; only you can say the result *means* what you need. Cautions flag
-  the known silent traps: small consecutive suffixes that may be item
-  numbers, and mixed suffix widths (a stray `inc2` beside `inc80–inc82`)
-  where reshape runs happily and builds a mostly-missing j group.
+  the known silent traps: small numeric suffixes (none above 12) that may be item
+  numbers, and mixed suffix widths (a stray `inc2` beside `inc80` to `inc82`)
+  where reshape runs without error and builds a mostly-missing j group.
 - **Bare string suffixes are not guessed.** `incm`/`incf` are handled only
-  through `stubs()`- automatic splitting of such names is the greedy
+  through `stubs()`; automatic splitting of such names is the greedy
   matching the reshape manual itself warns about (stub `age`, j `nda`,
   courtesy of a variable named `agenda`).
 - **One dimension per pass.** Doubly-wide names get the two-step chain;
   anything deeper gets the chain plus a rerun of `reshapehelper` on the
-  intermediate result. It is built to be rerun until the note falls silent.
+  intermediate result. It is meant to be rerun until it prints no further note.
 - Probes and the dry run use the first `sample(#)` rows (default 500), so a
   pathology that first appears deep in a tall dataset can escape the
   diagnosis. After your own failed attempt, `reshape error` lists the
@@ -177,18 +179,20 @@ a stale command from an earlier dataset can never fire in a pipeline.
 
 ## Changes
 
-- **1.0.2 (2026-11-14):** restores two pieces of the SSC 1.0.0 release that
-  the 1.0.1 source had missed. A failed dry-run verdict prints as text again,
-  so `quietly reshapehelper` no longer leaks a bare `FAILED198`; and the help
-  again documents option abbreviations, the `.smcl` extension `smcl()` adds,
+- **1.0.2** (2026-11-14): `quietly reshapehelper` prints nothing. The help
+  file covers option abbreviations, the `.smcl` extension that `smcl()` adds,
   which returned macros appear only when they apply, and the 60-value ceiling
   on j candidates.
-- **1.0.1 (2026-11-09):** documentation release. The help's
-  "no xij variables found" markup now renders, the help points to this README
-  and `example_reshapehelper.do` for runnable versions of the abbreviated
-  `input ...` examples, and the stored-results table above lists `r(icands)`
-  and `r(jcands)`. No change in behavior.
-- **1.0.0 (2026-07-15):** first public release.
+- **1.0.1** (2026-11-09): documentation update.
+- **1.0.0** (2026-07-15): first public release.
+
+## Companion book
+
+`reshapehelper` is used in Chapter 6 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
 
 ## Author and license
 

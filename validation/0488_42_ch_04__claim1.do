@@ -1,8 +1,8 @@
 * ----------------------------------------------------------------------------
 * Validation script 0488: 42_ch_04__claim1
 * Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 153 (Chapter 10)
-* Claim: box: 'run net get sparkta2 with the GitHub address from the install
-* line' to get the drawing code and boundary files for an offline machine
+* Claim: box: 'run the install line and net get sparkta2 (same address)' to
+* get the drawing code and boundary files for an offline machine
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -33,7 +33,7 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

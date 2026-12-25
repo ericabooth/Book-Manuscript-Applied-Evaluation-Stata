@@ -28,7 +28,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace force
+net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -39,7 +39,7 @@ foreach t in ai_privacy_gate llmsieve faircheck {
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install tripcheck, ///
-    from("`gh'/tripcheck-stata-public/main/") replace force
+    from("`gh'/tripcheck-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
 which tripcheck

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0598: 44_ch_16
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 568 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 572 (Chapter 12)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -31,7 +31,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 ssc install googlechart, replace
 ssc install statashiny, replace
 ssc install webdoc, replace
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

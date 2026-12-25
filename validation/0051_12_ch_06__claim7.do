@@ -34,7 +34,7 @@ ssc install combineall, replace
 ssc install convertanything, replace
 ssc install projectbuilder, replace
 ssc install webdoc, replace
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup

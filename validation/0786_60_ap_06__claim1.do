@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0786: 60_ap_06__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 238 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 236 (Appendices)
 * Claim: Appendix E (60_appendices.tex:230, 286, 288, 290): capstone_chr.do
 * writes to the capstone_chr folder of Stata's temporary folder, prints its
 * path, leaves its start folder as it was, labels the extract with its name,
@@ -32,7 +32,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 log using "$VALDIR/block_output.log", text replace name(vblock)

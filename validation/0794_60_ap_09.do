@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0794: 60_ap_09
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 291 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 289 (Appendices)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,16 +28,16 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace force
+net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
-* -- earlier block 60_ap_06 (60_appendices.tex:238)
+* -- earlier block 60_ap_06 (60_appendices.tex:236)
 local site "https://www.countyhealthrankings.org"
 local path "sites/default/files/media/document"
 copy "`site'/`path'/analytic_data2024.csv" "chr_2024.csv", replace
 import delimited "chr_2024.csv", clear varnames(1) ///
     stringcols(1 2 3)
-* -- earlier block 60_ap_07 (60_appendices.tex:250)
+* -- earlier block 60_ap_07 (60_appendices.tex:248)
 drop in 1
 keep if countyfipscode != "000"
 rename (prematuredeathrawvalue childreninpovertyrawvalue ///
@@ -47,7 +47,7 @@ destring ypll childpov unins, replace force
 replace childpov = childpov*100
 replace unins = unins*100
 drop if missing(ypll, childpov, unins)
-* -- earlier block 60_ap_08 (60_appendices.tex:266)
+* -- earlier block 60_ap_08 (60_appendices.tex:264)
 count
 assert r(N) > 2900 & r(N) < 3200
 assert ypll > 0 & ypll < 50000

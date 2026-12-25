@@ -34,8 +34,8 @@ if c(stata_version) < 17 {
 
 * Packages this block uses, installed into the empty folder above
 ssc install googlechart, replace
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace force
-net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
+net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 foreach p in googlechart googlesheets sparkta2 {

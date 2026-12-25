@@ -1,13 +1,11 @@
-*! version 2.0.3  Eric A. Booth and Elizabeth Teas  26nov2026
+*! version 2.0.4  Eric A. Booth and Elizabeth Teas  10dec2026
 *! srcfind: find variables by their srctag source lineage
-*! v2.0.3 saving(file, replace) no longer prints a "(file ... not found)"
-*!        note when the file (or the scratch postfile) does not exist yet.
-*! v2.0.1 keeps a $ inside tag text: report lines, matching, saving()
-*!        rows, and srcfind values expand tag text through macval(), so a
-*!        saving()/srctag apply round trip no longer rewrites ?$where= URLs.
-*! v2.0.0 adds the warehouse scan (dir()), structured-field search,
-*!        exact/wildcard modes, untagged/not audits, saving() export,
-*!        local() hand-off, and the tags/values subcommands.
+* 2.0.4  10dec2026  plainer help
+* 2.0.3  26nov2026  same version number as srctag
+* 2.0.1  09nov2026  tag text may contain $
+* 2.0.0  08aug2026  warehouse scan (dir()), structured-field search, exact/wildcard
+*                   modes, untagged/not audits, saving() export, local() hand-off,
+*                   tags/values subcommands
 program define srcfind, rclass
     version 16.0
 
@@ -153,7 +151,7 @@ program define srcfind, rclass
     }
 end
 
-* ---- srcfind_savefinish: land the posted metadataset where asked ---------
+* ---- srcfind_savefinish: save the posted metadataset where asked ---------
 program define srcfind_savefinish
     version 16.0
     args res target rep
@@ -301,7 +299,7 @@ end
 
 * ---- srcfind tags [, all nolinks] ----------------------------------------
 * List the lineage characteristic NAMES in the data in memory, with the
-* count of variables carrying each.  -all- widens the sweep to every
+* count of variables that have each.  -all- widens the sweep to every
 * characteristic, not just source/source_* and src_*.
 program define srcfind_tags, rclass
     version 16.0
@@ -360,7 +358,7 @@ program define srcfind_values, rclass
 
     capture unab allv : *
     if _rc local allv ""
-    * Distinct values can hold spaces, so index them in numbered locals.
+    * Distinct values can contain spaces, so index them in numbered locals.
     local nvals = 0
     foreach v of local allv {
         local cv : char `v'[`cname']

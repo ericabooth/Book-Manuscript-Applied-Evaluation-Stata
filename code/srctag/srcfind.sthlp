@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.3 26nov2026 Eric A. Booth and Elizabeth Teas}{...}
+{* *! version 2.0.4 10dec2026 Eric A. Booth and Elizabeth Teas}{...}
 {vieweralsosee "srctag" "help srctag"}{...}
 {vieweralsosee "[P] char" "help char"}{...}
 {vieweralsosee "[D] lookfor" "help lookfor"}{...}
@@ -60,17 +60,16 @@ parentheses, its vintage:{p_end}
 {txt}{...}
 
 {pstd}
-The matches are stored in {cmd:r(varlist)} and, with {opt local()}, in a
-macro of your choosing, so you can pass a search's result to the next
-command:
+{cmd:srcfind} returns the matches in {cmd:r(varlist)} and, with
+{opt local()}, in a macro of your choosing, so a search feeds the next command:
 {cmd:srcfind TWC, local(v)} then {cmd:summarize `v'}.{p_end}
 
 {pstd}
 Where Stata's {helpb lookfor} searches names and variable labels, and
 {helpb findname} (Stata Journal) selects on generic characteristics,
-{cmd:srcfind} is built for {cmd:srctag}'s provenance schema: it searches
-both schemas at once, prints vintages, scans folders of {cmd:.dta} files on
-disk, and audits for variables no one has tagged yet.{p_end}
+{cmd:srcfind} is built for {cmd:srctag}'s provenance schema: it searches both
+schemas at once, prints vintages, scans warehouses on disk, and audits for
+variables no one has tagged yet.{p_end}
 
 
 {marker options}{...}
@@ -93,6 +92,12 @@ pattern needed.{p_end}
 {opt untagged} lists the variables with {it:no} lineage tag at all; see
 {help srcfind##audits:Audits} below.{p_end}
 
+{pmore}
+For {cmd:all} and {opt untagged}, a lineage tag is {cmd:source} or a name that
+starts with {cmd:src_}. A variable whose only tag is {cmd:notes()} counts as
+untagged, because {cmd:source_notes} is searched only with
+{cmd:char(source_notes)}.{p_end}
+
 {phang}
 {cmd:not} inverts the match: the variables that do {it:not} match the
 pattern, tagged or not. A tagged non-match prints with its actual tag, an
@@ -112,7 +117,8 @@ the data in memory; see
 {phang}
 {opt local(macname)} leaves the matching varlist in a local macro in the
 calling scope, following the convention of {helpb findname}.
-{opt into(macname)} is a synonym kept for older scripts.{p_end}
+{opt into(macname)} is a synonym kept for older scripts. Both apply to
+in-memory searches only.{p_end}
 
 {phang}
 {opt saving(filename[, replace])} exports the results as a dataset: one
@@ -136,9 +142,9 @@ stored.{p_end}
 {title:Warehouse scan}
 
 {pstd}
-{cmd:srcfind {it:pattern}, dir({it:folder})} searches a folder of
-{cmd:.dta} files and reports which files contain variables from a given
-source. Each file is opened in a scratch {help frames:frame},
+Use {cmd:srcfind {it:pattern}, dir({it:folder})} to ask the provenance
+question across a folder of {cmd:.dta} files: which files contain variables
+from this source? Each file is opened in a scratch {help frames:frame},
 first observation only, so the scan reads headers and characteristics
 without loading the data and without disturbing what is in memory.
 Matches print grouped under their file name:{p_end}
@@ -160,10 +166,11 @@ lists the ones with at least one match.{p_end}
 {title:Audits: enforcing a tagging discipline}
 
 {pstd}
-Tagging is useful only if it is complete, and you can check completeness.
-{cmd:srcfind, untagged} lists the variables that have no lineage tag;
-an empty list means every variable is tagged. Two lines at the top of a
-do-file turn the check into a requirement:{p_end}
+A tag search finds every variable from a source only if every variable is
+tagged, and you can check that. {cmd:srcfind, untagged} lists the variables
+that have no lineage tag;
+an empty list means every variable has a tag. Two lines at the top of a
+do-file turn that check into an assertion:{p_end}
 
 {cmd}{...}
         . srcfind , untagged noreport
@@ -173,7 +180,7 @@ do-file turn the check into a requirement:{p_end}
 {pstd}
 Derived variables count too. A year extracted from filenames, an index
 you constructed, a flag you generated: each is a variable someone will
-ask about, so the check passes only when they have their own source tag
+ask about, so the assertion passes only when each has its own source tag
 (for example, {cmd:srctag year, source(derived by combineall from the filenames)}).{p_end}
 
 {pstd}
@@ -186,18 +193,18 @@ mode, tags that describe data that have since changed.{p_end}
 
 {pstd}
 {cmd:srcfind} needs nothing beyond Stata 16: the warehouse scan uses
-Stata's own {help frames}, and no other package is required. Two tools
-write the tags it searches, and its results can go to the next command or
-to people who read a codebook.{p_end}
+Stata's own {help frames}, and no other package is required. What it
+searches is written by two tools, and its results go both to other
+commands and to people.{p_end}
 
 {pstd}
-{bf:Tags come from srctag} (ships in this package), the deliberate
+{bf:Tags come from srctag} (included in this package), the deliberate
 stamps, and {bf:from combineall} (SSC:
 {cmd:ssc install combineall}), whose harmonization layer writes
 {cmd:char[source]} as {cmd:"oldname (file, year)"} automatically while
 stacking yearly releases. The mapped variables of a combineall-built
-panel are searchable the moment it is saved, with no srctag call
-needed:{p_end}
+panel are searchable the moment it is saved, without any srctag
+call:{p_end}
 
 {cmd}{...}
         . combineall using "panel", cmethod(append) directory("raw") map(renames.csv)
@@ -228,8 +235,8 @@ project:{p_end}
 
 {pstd}
 The full tagging workflow, including {cmd:datadictionary}'s
-{cmd:dofile()} round trip that restores every tag after the data have been
-edited in R, Python, or Excel, is in
+{cmd:dofile()} round trip that restores every tag after the data pass
+through R, Python, or Excel, is in
 {help srctag##ecosystem:srctag's ecosystem section}.{p_end}
 
 
@@ -246,7 +253,7 @@ plain text.{p_end}
 {phang}
 {cmd:srcfind values} {it:charname} lists the distinct {it:values} that
 characteristic takes, with counts; every value is a clickable
-{cmd:srcfind} search. Together, the two subcommands show which tagging
+{cmd:srcfind} search. Use the two subcommands together to see what tagging
 vocabulary the file already uses before you add to it.{p_end}
 
 
@@ -303,9 +310,11 @@ source:{p_end}
         . srcfind TWC, char(src_agency) profile
 {txt}{...}
 
-{pstd}Scan a folder of .dta files without touching the data in memory,
-then act on what came back:{p_end}
+{pstd}Save the tagged data in a folder, scan that folder's .dta files without
+touching the data in memory, then act on what came back:{p_end}
 {cmd}{...}
+        . capture mkdir "warehouse"
+        . save "warehouse/auto_tagged.dta", replace
         . srcfind TWC, dir("warehouse")
         . di r(n) " matching variable(s) across " r(nfiles) " file(s)"
         . di `"files with matches: `r(files)'"'
@@ -331,17 +340,29 @@ then act on what came back:{p_end}
 
 
 {marker authors}{...}
+{title:Companion book}
+
+{pstd}
+{cmd:srcfind} is used in Chapter 6 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Authors}
 
 {pstd}
-Eric A. Booth{break}
+Eric A. Booth, Sr Researcher, Texas 2036{break}
 {browse "mailto:eric.a.booth@gmail.com":eric.a.booth@gmail.com}{p_end}
 
 {pstd}
-Elizabeth Teas{break}
+Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC{break}
 {browse "mailto:easohns@gmail.com":easohns@gmail.com}{p_end}
 
 {pstd}
-Companion package to {it:Applied Program Evaluation Using Stata}.{p_end}
+Support: {browse "mailto:eric.a.booth@gmail.com":eric.a.booth@gmail.com}{p_end}
 
 {hline}

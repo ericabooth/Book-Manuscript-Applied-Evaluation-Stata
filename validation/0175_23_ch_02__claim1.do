@@ -30,7 +30,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-stata-public/main/") replace force
+net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -44,7 +44,7 @@ capture which undummy
 assert _rc
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install undummy, ///
-    from("`gh'/undummy-stata-public/main/") replace force
+    from("`gh'/undummy-stata-public/main/") replace
 findfile undummy.ado
 assert strpos(`"`r(fn)'"', `"$VALDIR"') == 1
 findfile undummy.sthlp

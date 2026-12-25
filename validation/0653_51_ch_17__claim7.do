@@ -2,7 +2,7 @@
 * Validation script 0653: 51_ch_17__claim7
 * Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 527 (Chapter 13)
 * Claim: margin note: set seed before the prefix gives the same bootstrap as
-* seed(); rseed() works from StataNow 19.5 and is rejected (r(198)) before it
+* seed(); rseed() works from Stata 19 and is rejected (r(198)) before it
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -53,7 +53,7 @@ bootstrap r(kappa), reps(200): kap truth model
 matrix A = e(V)
 bootstrap r(kappa), reps(200) seed(20260704): kap truth model
 matrix B = e(V)
-if c(stata_version) >= 19.5 {
+if c(stata_version) >= 19 {
     bootstrap r(kappa), reps(200) rseed(20260704): kap truth model
     matrix C = e(V)
     assert mreldif(A, C) == 0

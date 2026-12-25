@@ -28,7 +28,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace force
+net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -38,7 +38,7 @@ foreach t in ai_privacy_gate llmsieve faircheck {
 * -- earlier block 51_ch_24a (51_ch13.tex:772)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace force
+    from("`gh'/driftcheck-stata-public/main/") replace
 net get driftcheck, ///
     from("`gh'/driftcheck-stata-public/main/") replace
 

@@ -1,7 +1,6 @@
 *! version 1.0.2  Eric A. Booth  06dec2026
 *! 1.0.2: a class counts a row once even when several variables match
-*! 1.0.1: the mask note says the command changes the data in memory, so the
-*!        user masks a copy (preserve first)
+*! 1.0.1: a note after masking says to work on a copy of the data
 *! ai_privacy_gate: scan string variables for likely PII before text leaves for a hosted LLM
 program define ai_privacy_gate, rclass
     version 16.0

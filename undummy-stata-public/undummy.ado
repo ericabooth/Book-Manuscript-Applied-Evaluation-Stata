@@ -1,9 +1,9 @@
 *! undummy -- recombine a set of dummy/indicator variables into one categorical variable
 *! version 1.1.1  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
-*! 1.1.1: with ignoretype, missing numeric dummies (. and .a-.z) count as
-*!        off instead of turning into the string "." and counting as on
-*! version 1.1.0  06jul2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
-*! version 1.0.0  09apr2017  Eric A. Booth
+* 1.1.1  09nov2026  with ignoretype, missing numeric dummies (. and .a-.z) count as
+*                   off
+* 1.1.0  06jul2026  public release
+* 1.0.0  09apr2017  first version
 program define undummy, rclass sortpreserve
 	version 16.0
 	syntax varlist [if] [in] ///

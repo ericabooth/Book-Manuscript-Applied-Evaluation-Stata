@@ -28,7 +28,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace force
+net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -42,7 +42,7 @@ sysdir set PLUS "$VALDIR/plus_net/"
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install conformalpred, ///
-    from("`gh'/conformalpred-stata-public/main/") replace force
+    from("`gh'/conformalpred-stata-public/main/") replace
 
 * ==================== Checks on what the text says =================
 preserve

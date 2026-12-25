@@ -28,12 +28,12 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace force
+net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace
 
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install datadeposit, ///
-    from("`gh'/datadeposit/main/") replace force
+    from("`gh'/datadeposit/main/") replace
 
 * ==================== Checks on what the text says =================
 preserve

@@ -34,7 +34,7 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace force
+net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -43,7 +43,7 @@ capture mkdir "$output"
 * -- earlier block 43_ch_04 (43_ch11.tex:155)
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace force
+    from("`gh'/googlesheets-stata-public/main/") replace
 * -- earlier block 43_ch_05 (43_ch11.tex:194)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT

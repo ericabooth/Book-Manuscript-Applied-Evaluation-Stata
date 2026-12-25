@@ -56,7 +56,7 @@ code = ('sysdir set PLUS "`c(pwd)\'/ado/plus/"\n'
         + (f'if c(stata_version) < 17 capture python set exec "{py}"\n' if py else "")
         + 'local gh "https://raw.githubusercontent.com/ericabooth"\n'
           'net install dashboardbuilder, ///\n'
-          '    from("`gh\'/dashboardbuilder-stata-public/main/") replace force\n'
+          '    from("`gh\'/dashboardbuilder-stata-public/main/") replace\n'
           'do "ch12_dashboardbuilder.do"\n')
 rc, log = stata(code, "build")
 check(not errors(log) and "ch12_dashboardbuilder.do complete" in log,

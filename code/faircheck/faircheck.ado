@@ -1,6 +1,6 @@
 *! version 1.0.1  Eric A. Booth  26nov2026
-*! 1.0.1: closing note states the impossibility result correctly (TPR, FPR,
-*!        and precision cannot all be equal when base rates differ)
+*! 1.0.1: closing note that TPR, FPR, and precision cannot all be equal when
+*!        base rates differ
 *! faircheck: group-wise error audit of a binary prediction against observed truth
 program define faircheck, rclass
     version 16.0

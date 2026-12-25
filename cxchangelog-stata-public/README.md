@@ -11,8 +11,8 @@ whole inventory from one long-format crosswalk file (one row per concept per
 wave, saved as `.xlsx`, `.xls`, or `.csv`), so the answer to "did we change
 this question in 2024?" is the same no matter who runs it.
 
-Given the crosswalk and three column mappings — the wave identifier, the
-stable concept id, and the question wording — the command writes an
+Given the crosswalk and three column mappings (the wave identifier, the
+stable concept id, and the question wording), the command writes an
 items-by-wave grid (one row per concept, one wording column per wave, blank
 cell = not fielded), counts what was added, removed, and reworded wave over
 wave, and can diff the entire crosswalk against a frozen prior vintage to
@@ -20,7 +20,7 @@ show exactly what shifted between releases. Optional mappings add an
 options-by-wave sheet (response-option text) and a study coverage matrix
 (fielded-item counts by study or module).
 
-Everything lands in one Excel workbook, one sheet per table, or in one
+The command writes everything to one Excel workbook, one sheet per table, or to one
 `.csv` file per table with the `csv` option. The command reads the crosswalk
 file itself; the data in memory are preserved and restored untouched. There
 are no dependencies beyond Stata 16.0.
@@ -30,7 +30,7 @@ are no dependencies beyond Stata 16.0.
 From GitHub:
 
 ```stata
-net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace force
+net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
 help cxchangelog
 ```
 
@@ -105,17 +105,17 @@ See `help cxchangelog` for details on every option.
   - If no string cell contains a line break, the strict result is kept (one
     read of the file, nothing printed).
   - Otherwise each cell with a line break is split at its line breaks. A line
-    after the first looks like a data row when it holds at least k-1
+    after the first looks like a data row when it contains at least k-1
     delimiters, where k is the number of columns of the strict read and the
     delimiter is the one of comma, tab, semicolon, or pipe that splits the
     file's first line into k fields. When k <= 2, the line must also start
     with an id-like token (digits, optionally after up to four letters and a
     `_` or `-`, such as `17`, `Q12`, `id_003`, or `2024-001`), and the file's
-    first column must hold such values.
+    first column must contain such values.
   - If any line looks like a data row, `cxchangelog` warns, naming the file,
     the row and column of the strict read where the joined cell starts, and
     the strict and loose row counts, and keeps the default loose result.
-    Every row survives, but the cell holding the stray quote runs to the end
+    Every row survives, but the cell containing the stray quote runs to the end
     of its line, so repair that cell upstream.
   - If none does, the line breaks are genuine multi-line wording: the strict
     result is kept and nothing is printed.
@@ -123,18 +123,29 @@ See `help cxchangelog` for details on every option.
   A file with both a genuine multi-line wording and a stray quote gets the
   warning and the loose result (the stray-quote reading wins, so the
   multi-line wording splits too); repair it upstream or save it as `.xlsx`. A
-  genuine multi-line wording whose later line happens to hold k-1 delimiters
+  genuine multi-line wording whose later line happens to contain k-1 delimiters
   is also read as a stray quote; use `strictquotes` for such a file.
 
 ## Changes
 
-- **0.1.3 (2026-12-11):** a crosswalk with no data rows, or none with both a concept and a wave, stops with the message `no usable rows` and r(2000). In 0.1.2 it stopped with a bare `invalid syntax`, r(198).
-- **0.1.2 (2026-11-09):** temporary files are quoted, so `cxchangelog` works when the temp folder path contains a space (0.1.1 stopped with `invalid 'dir'`, r(198)). With `csv`, every string cell is quoted, so a wording or option list with a line break stays one CSV field; read such files back with `import delimited ..., bindquote(strict)`. A wave that appears in the crosswalk only with blank wordings now counts as a wave with nothing fielded, so an item that skips it is counted as removed and then added, as documented.
-- **0.1.1 (2026-11-09):** a `.csv` crosswalk, and a `.csv` `compare()` vintage, are read with `bindquote(strict)`. In 0.1.0 a quoted question wording or option list that contained a line break split into fragment rows; the fragments were dropped as unusable and the codebook kept only the text before the break, with no error.
-  A stray-quote rule catches an unmatched quote such as an inch mark: when a line inside a multi-line cell looks like a data row (at least k-1 delimiters; for k <= 2 also an id-like leading token), `cxchangelog` warns and keeps the loose result. Genuine multi-line wordings keep the strict result silently, and a file with no line breaks in any cell is read once. The new `strictquotes` option skips the rule.
+- **0.1.3** (2026-12-11): a crosswalk with no data rows, or with no row that has both a concept and a wave, stops with the message `no usable rows` and r(2000).
+- **0.1.2** (2026-11-09): with `csv`, every string cell is quoted, so a wording or option list with a line break stays in one field. A wave whose wordings are all blank counts as a wave with nothing fielded.
+- **0.1.1** (2026-11-09): quoted cells in a `.csv` crosswalk, or in a `.csv` vintage for `compare()`, may contain line breaks. The stray-quote rule under Limits checks such files, and the new `strictquotes` option turns it off.
+- **0.1.0** (2026-07-06): first release.
 
 ## License
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Eric A. Booth.
 
-Support: eric.a.booth@gmail.com
+## Companion book
+
+`cxchangelog` is used in Chapter 5 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
+## Author
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
+

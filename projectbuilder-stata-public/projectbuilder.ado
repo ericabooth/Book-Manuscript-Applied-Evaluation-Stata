@@ -12,17 +12,16 @@
 *! no shell calls.  Companion to "Applied Program Evaluation Using Stata".
 *! Support: eric.a.booth@gmail.com
 *!
-*! v2.1.2: sitebuild also catalogs Source/Subsource projects one level
-*!         down; the version stamped into generated files is current.
-*! v2.1.1: a leading ~ in path(), sitebuild path(), and data() means the
-*!         home folder (HOME; USERPROFILE on Windows), not a relative
-*!         folder named ~ under the current directory.
-*! v2.1.0: the webdoc2 render is self-contained (a fallback header ships
-*!         inside every project, so no net get / adopath step); new
-*!         -sitebuild- subcommand writes a catalog page across projects;
-*!         new -check- subcommand reports every optional companion in one
-*!         table; the generated control file logs per-stage runtimes; raw
-*!         files are checksummed so a rebuild reports new/changed/unchanged.
+*
+* 2.1.2  09nov2026  sitebuild also catalogs Source/Subsource projects
+* 2.1.1  09nov2026  a leading ~ in path(), sitebuild path(), and data() means the
+*                   home folder (HOME; USERPROFILE on Windows)
+* 2.1.0  08aug2026  the documentation render needs only webdoc and webdoc2;
+*                   sitebuild and check subcommands; per-stage run log; a rebuild
+*                   reports new, changed, and unchanged raw files
+* 2.0.1  31jul2026  data in memory preserved; builddocs writes website/index.html;
+*                   ~ and $ in option values; Quick start in the help file
+* 2.0.0  07jul2026  rewrite for Stata 16
 
 program define projectbuilder, rclass
     version 16
@@ -162,12 +161,11 @@ program define projectbuilder, rclass
         else                                    local base `"`cwd'/`base'"'
     }
 
-    * Strip one trailing separator so the joins below never double it.  Doing
-    * that blindly is what broke a bare root: path("/") left nothing at all,
-    * and on Windows path("C:\") left the bare drive "C:".  Keep the
+    * Strip one trailing separator so the joins below never double it.  A bare
+    * root is the exception: path("/") would leave nothing at all, and on
+    * Windows path("C:\") would leave the bare drive "C:".  Keep the
     * separator in those two cases and record that the joins must not add a
-    * second one, rather than appending a slash and stamping "//Demo" into
-    * the control file.
+    * second one.
     local sep "/"
     if inlist(substr(`"`base'"', -1, 1), "/", "\") {
         local stripped = substr(`"`base'"', 1, strlen(`"`base'"') - 1)
@@ -347,12 +345,11 @@ program define projectbuilder, rclass
                     }
                     * A recorded value goes straight back into a local, so it
                     * must not be re-expanded on the way: -local x `"`mval'"'-
-                    * ate a recorded $ (silently, then wrote the damaged text
-                    * back out) and stopped dead on a recorded backtick, which
-                    * left the project permanently un-rebuildable.  Copy the
-                    * macro instead, and park the tildes exactly as the option
-                    * values above were parked.  The help file says this file
-                    * may be edited by hand, so it has to survive being edited.
+                    * would expand a recorded $ and stop on a recorded
+                    * backtick.  Copy the macro instead, and park the tildes
+                    * exactly as the option values above were parked.  The help
+                    * file says this file may be edited by hand, so any text
+                    * may be in it.
                     if strpos(`"`macval(mval)'"', char(96)) {
                         di as txt `"projectbuilder: dropping `mkey'= from _project_meta.txt (it contains a backtick)"'
                     }
@@ -1047,8 +1044,8 @@ program define projectbuilder, rclass
         else {
             di as txt "projectbuilder: rendering documentation with webdoc2 ..."
             * Quietly: _runall.do echoes its own source otherwise, and a
-            * webdoc2 failure ends in a bare r(601) that reads as a crash
-            * even though it is caught and the built-in HTML is kept.
+            * webdoc2 failure prints a bare r(601) even though it is caught
+            * and the built-in HTML is kept.
             * _runall.do cd's into _documentation; save and restore the cwd.
             * If the cwd has been deleted out from under the session, c(pwd)
             * comes back empty and a bare -cd ""- silently lands the user in
@@ -1129,9 +1126,7 @@ program define projectbuilder, rclass
         * There are raw files, but that does not mean the analytic file got
         * built: on an install without convertanything/combineall -- the
         * default state -- nothing is converted and nothing is combined.  The
-        * next steps used to say "Review 02_cleaned/<project>_analytic.dta"
-        * regardless, sending a first-time user to a file that was never
-        * created.  Say what is actually on disk.
+        * next steps therefore name only files that are on disk.
         capture confirm file `"`cleaned'/`proj_label'_analytic.dta"'
         local haveanalytic = (_rc == 0)
         di as txt `"  1. do "`code'/000_control.do"    (sets the path globals)"'
@@ -1279,8 +1274,7 @@ program define pb_count
     gettoken dir 0 : 0
     gettoken pat 0 : 0
     * -: dir- stops with r(601) when the path is missing or is not a
-    * directory, which used to abort the whole run from inside a counter.
-    * A folder we cannot list simply holds no files we can see.
+    * directory.  A folder we cannot list counts as having no files.
     capture local list : dir `"`dir'"' files `"`pat'"'
     if _rc {
         c_local `retname' 0

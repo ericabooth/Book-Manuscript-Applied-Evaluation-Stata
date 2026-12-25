@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0599: 44_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 568 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 572 (Chapter 12)
 * Claim: text: webdoc2 writes index.html with three wdiframe panels and the
 * stamp
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 ssc install googlechart, replace
 ssc install statashiny, replace
 ssc install webdoc, replace
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -44,7 +44,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_16 (44_ch12.tex:568)
+* -- earlier block 44_ch_16 (44_ch12.tex:572)
 if "$clean" == "" global clean "`c(pwd)'/clean"
 capture mkdir "$clean"
 * Globals keep their values for the whole Stata session, so show the

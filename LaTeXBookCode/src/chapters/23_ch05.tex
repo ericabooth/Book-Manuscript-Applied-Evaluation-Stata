@@ -11,7 +11,7 @@ Survey design begins before the download. In their account of tailored design, \
 \section{Pulling responses automatically}
 Once we script the response download, data held behind a vendor's login become files that we can rebuild on command. We take platforms in turn, from REDCap's single tokened request to Qualtrics's three-step export, and end on a Google Form shortcut that needs no API at all. If you adapt one of them to your own program's platform, you can rerun the pull any morning without opening a browser.
 
-Every major platform exposes an API\index{API (application programming interface)!survey platforms}, and the platforms differ mainly in how much setup each requires. REDCap\index{REDCap} needs one POST request (a web call that sends data in its body, here your token plus \texttt{content=record\&\allowbreak format=csv}), and the records come back in reply. Because REDCap usually runs on the institution's own server, the review boards that approve human-subjects handling tend to trust it. REDCap pulls are also straightforward to script: one \texttt{webapi post} call sends the token and the export format, and the \texttt{surveypull} box later in this chapter prints that call in full. Qualtrics\index{Qualtrics} uses a three-step export (request the file, poll until it is ready, and download it), because Qualtrics prepares large exports in the background and releases the file only when the export is finished.\marginnote{REDCap issues one project-scoped API token that identifies you and names the dataset. Qualtrics wants an account-wide \texttt{X-API-TOKEN} header plus a separate datacenter ID and survey ID, which makes three values to store instead of one.} SurveyMonkey pages through responses in bulk but caps API calls (a new private app starts at 500 a day at this writing). It also reserves response export, and API access for private apps, for paid plans, so we suggest you check your plan before offering a client a live feed. KoBoToolbox, common in field and humanitarian work, returns responses as JSON through an asset endpoint.
+Every major platform exposes an API\index{API (application programming interface)!survey platforms}, and the platforms differ mainly in how much setup each requires. REDCap\index{REDCap} needs one POST request (a web call that sends data in its body, here your token plus \texttt{content=record\&\allowbreak format=json}), and the records come back in reply. Because REDCap usually runs on the institution's own server, the review boards that approve human-subjects handling tend to trust it. REDCap pulls are also straightforward to script: one \texttt{webapi post} call sends the token and the export format, and the \texttt{surveypull} box later in this chapter prints that call in full. Qualtrics\index{Qualtrics} uses a three-step export (request the file, poll until it is ready, and download it), because Qualtrics prepares large exports in the background and releases the file only when the export is finished.\marginnote{REDCap issues one project-scoped API token that identifies you and names the dataset. Qualtrics wants an account-wide \texttt{X-API-TOKEN} header plus a separate datacenter ID and survey ID, which makes three values to store instead of one.} SurveyMonkey pages through responses in bulk but caps API calls (a new private app starts at 500 a day at this writing). It also reserves response export, and API access for private apps, for paid plans, so we suggest you check your plan before offering a client a live feed. KoBoToolbox, common in field and humanitarian work, returns responses as JSON through an asset endpoint.
 
 Before you script the full download, rehearse it on two respondents you can identify on the platform's dashboard. Pull only their records and check the export against the screen. Disagreements between export and dashboard cluster in multi-select fields, timestamps, and text with accented characters. We suggest you spend 10 minutes on the two known cases so that you can settle the export options while the stakes are still low.
 
@@ -37,7 +37,7 @@ Some survey exports represent each answer option in a separate indicator column,
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install undummy, ///
-    from("`gh'/undummy-stata-public/main/") replace force
+    from("`gh'/undummy-stata-public/main/") replace
 \end{verbatim}
 }
 The \texttt{undummy} command is the inverse of \texttt{tabulate, generate()}. On the classic \texttt{auto} data the round trip is one split and one recombine, and part~(b) of \texttt{ch05\_monitoring.do} runs the same lines:
@@ -213,7 +213,7 @@ Across waves, the same idea builds an instrument history: \texttt{surveytracker}
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{surveytracker} and \texttt{validemail}]
-\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). You can find \texttt{surveytracker} in the companion repository's \texttt{code/} folder and install \texttt{validemail} from SSC (\texttt{ssc install validemail}).
+\textbf{Integrated commands:} \texttt{surveytracker}\index{surveytracker@\texttt{surveytracker}} appends a wave-tagged snapshot of the instrument's metadata to a running tracker file, and it stops with an error if you log the same wave twice. For roster cleaning, \texttt{validemail}\index{validemail@\texttt{validemail}} validates an email variable in three tiers (format, live DNS/MX lookup, and disposable-provider detection). You can find \texttt{surveytracker} in the companion repository's \texttt{code/} folder and install \texttt{validemail} from SSC (\texttt{ssc install validemail}).
 \end{kaobox}
 \end{figure}
 
@@ -346,7 +346,7 @@ report the gap beside the response rate.
 }
 The ratio of 0.12 is the \enquote{Other} category's respondent share divided by its hypothetical target share, about 1.2~percent divided by 10~percent. It is not that group's response rate, which would require knowing the number of eligible people invited in that category. Check the category definitions and the source of the targets before interpreting the gap. On a live survey, the same line runs against the enrollment roster's margins, site by site, while the field period is still open and a targeted reminder can still close the gap.
 
-The next step depends on which branch of Figure~\ref{fig:ch05-reachtree} the result falls into, and the third branch calls for a report instead of a repair. If the gap is in traits you observed (site, race, age band), weighting may shrink it, provided every group you adjust on has some respondents. Rake respondents to target margins (with the community-contributed \texttt{ipfraking} command on SSC, with the official \texttt{svycal rake} command in Stata~18 or later, or with \texttt{nonresponse} if the frame is in hand), rerun headline estimates weighted and unweighted, and report the two sets. No weighting can fix a suspected gap in traits nobody measured, such as disengaged families or households with changed phone numbers, because you cannot weight on a variable you do not have. In the third branch the deliverable is the caveat, stated next to the response rate, with a bounded sensitivity check showing how far the missing group would have to differ to move the main finding. In all three branches, we suggest you put the table itself in the report, because a gap printed next to the rate is the minimum we recommend throughout this chapter.
+The next step depends on which branch of Figure~\ref{fig:ch05-reachtree} the result falls into, and the third branch calls for a report instead of a repair. If the gap is in traits you observed (site, race, age band), weighting may shrink it, provided every group you adjust on has some respondents. Rake respondents to target margins (with the community-contributed \texttt{ipfraking} command on SSC, with the official \texttt{svycal rake} command, or with \texttt{nonresponse} if the frame is in hand), rerun headline estimates weighted and unweighted, and report the two sets. No weighting can fix a suspected gap in traits nobody measured, such as disengaged families or households with changed phone numbers, because you cannot weight on a variable you do not have. In the third branch the deliverable is the caveat, stated next to the response rate, with a bounded sensitivity check showing how far the missing group would have to differ to move the main finding. In all three branches, we suggest you put the table itself in the report, because a gap printed next to the rate is the minimum we recommend throughout this chapter.
 
 \begin{figure*}[htbp]
 \centering
@@ -397,7 +397,7 @@ raking converged in 6 iteration(s); weights in w, range  0.72 to  1.77
 rerun the headline weighted and unweighted, and report both.
 \end{verbatim}
 }
-The \texttt{nonresponse} command is in the companion repository's \texttt{code/} folder. In Stata~18 and later, the official \texttt{svycal rake} command also rakes weights to known population totals.
+The \texttt{nonresponse} command is in the companion repository's \texttt{code/} folder. The official \texttt{svycal rake} command also rakes weights to known population totals.
 \end{kaobox}
 \end{figure}
 
@@ -547,7 +547,7 @@ Figure~\ref{fig:ch05-band}, produced by \texttt{surveymap band}, draws the journ
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\linewidth]{ch05_surveymap_band.png}
-\caption[Item status across the questionnaire]{Items in the simulated follow-up survey, in questionnaire order, with the 900 respondents divided into answered, declined, and not shown. For \texttt{wage}, the dark block is people who were never asked. For \texttt{hh\_income}, the mid-gray block is people who were asked and declined. A single overall missing percentage would blur these two reasons. The \texttt{surveymap} command scales the bands to the journal's counts instead of an assumed 100~percent, and a column that fails the balance check comes out visibly short. For a longer instrument, check the legibility of the labels and divide the chart into sections if necessary. Built by \texttt{ch05\_surveymap.do}.}
+\caption[Item status across the questionnaire]{Items in the simulated follow-up survey, in questionnaire order, with the 900 respondents divided into answered, declined, and not shown. For \texttt{wage}, the dark block is people who were never asked. For \texttt{hh\_income}, the mid-gray block is people who were asked and declined. A single overall missing percentage would blur these two reasons. The bands come from the journal's three counts. If the counts of any item do not add up to the sample, \texttt{surveymap band} prints a warning, because the column is still drawn at full height. For a longer instrument, check the legibility of the labels and divide the chart into sections if necessary. Built by \texttt{ch05\_surveymap.do}.}
 \label{fig:ch05-band}
 \end{figure*}
 
@@ -580,7 +580,7 @@ The codebook also serves readers beyond the analyst who runs it. The wave-over-w
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install cxchangelog, ///
-    from("`gh'/cxchangelog-stata-public/main/") replace force
+    from("`gh'/cxchangelog-stata-public/main/") replace
 \end{verbatim}
 }
 The demo crosswalk comes from the package's own test file. The companion do-file \texttt{ch05\_demo\_inputs.do} repeats that data step and writes \texttt{crosswalk\_w3.xlsx} and \texttt{crosswalk\_prior.xlsx} to the current folder, so the example reproduces from a clean install. Then point the command at the crosswalk and name the columns:
@@ -638,23 +638,24 @@ Evaluation rarely happens inside one software package. A statistician fits model
 
 The file formats everyone shares, CSV and Excel, store the \emph{values} but drop the labels, notes, and formats Stata keeps with them. If you export a labeled survey extract, the variable labels, the value labels that turn a \texttt{2} into \enquote{Disagree}, the display formats, the stored notes, and the \texttt{srctag} lineage (Chapter~\ref{ch:panels}) all stay behind, and what arrives in the collaborator's inbox is a grid of bare numbers. When the edited file comes back, someone has to restore the labels by hand, and that manual step is both tedious and the place where a value-label mapping gets transposed without anyone noticing.
 
-Roger Newson's \texttt{descsave} solved this problem for a single file, and \texttt{datadictionary} extends it to the full round trip. Add the \texttt{dofile()} option and, alongside the codebook, the command writes a do-file that reapplies every label, format, note, and characteristic the export dropped, so you relabel a returned file with a single \texttt{do} command instead of an afternoon of \texttt{label define} lines. The example uses a simulated staff extract, \texttt{staff.dta}, that \texttt{ch05\_demo\_inputs.do} also writes to the current folder. The codebook gets its own name, so it does not replace the three-wave workbook of Figure~\ref{fig:datadictionaryxlsx}:
+Roger Newson's \texttt{descsave} solved this problem for a single file, and \texttt{datadictionary} extends it to the full round trip. Add the \texttt{dofile()} option and, alongside the codebook, the command writes a do-file that reapplies each variable's labels, format, notes, and characteristics, so you relabel a returned file with a single \texttt{do} command instead of an afternoon of \texttt{label define} lines. The example uses a simulated staff extract, \texttt{staff.dta}, that \texttt{ch05\_demo\_inputs.do} also writes to the current folder. The codebook gets its own name, so it does not replace the three-wave workbook of Figure~\ref{fig:datadictionaryxlsx}:
 \par
 {\footnotesize
 \begin{verbatim}
 use staff, clear
 datadictionary, excel(staff_extract_codebook) ///
     dofile(staff_relabel) replace
-export delimited using staff.csv, nolabel replace
+export delimited using staff.csv, nolabel quote replace
 \end{verbatim}
 }
-The round trip depends on two choices in the block above. First, the relabel file is readable Stata. Every line that refers to a column is guarded by \texttt{capture}, with the \texttt{varabbrev} setting turned off, so a column the collaborator renamed or dropped is skipped and logged in the receipt instead of being matched to the wrong variable. Second, the \texttt{nolabel} option on the export sends numeric codes instead of label text, and the generated \texttt{label values} statements need those integers to reattach the labels. An export that sends the word \enquote{Disagree} brings the column back as a string without its numeric codes. Figure~\ref{fig:datadictionary-roundtrip} traces the full loop.
+The round trip depends on three choices in the block above. First, the relabel file is readable Stata. Every line that refers to a column is guarded by \texttt{capture}, with the \texttt{varabbrev} setting turned off, so a column the collaborator renamed or dropped is skipped and logged in the receipt instead of being matched to the wrong variable. Second, the \texttt{nolabel} option on the export sends numeric codes instead of label text, and the generated \texttt{label values} statements need those integers to reattach the labels. An export that sends the word \enquote{Disagree} brings the column back as a string without its numeric codes. Third, the \texttt{quote} option puts quotation marks around every text value, so a comment with a comma or a line break stays in one cell when the import below reads the file with \texttt{bindquote(strict)}. Figure~\ref{fig:datadictionary-roundtrip} traces the full loop.
 
 The receipt is the part that makes the loop safe to trust. Because a collaborator may rename a header, drop a column, or add a derived one, the do-file ends by comparing the columns it expected against the columns it found and printing what did not line up. In the companion do-file the collaborator renamed \texttt{q4} to \texttt{q4\_manage} and added a derived \texttt{overworked} column before returning the file as \texttt{staff\_edited.csv}. The \texttt{do} command echoes each line of the relabel file, so the excerpt below omits those echoed commands and keeps the receipt they print:
 \par
 {\codesmall
 \begin{verbatim}
-. import delimited using staff_edited.csv, varnames(1) case(preserve) clear
+. import delimited using staff_edited.csv, varnames(1) ///
+      case(preserve) bindquote(strict) clear
 (7 vars, 180 obs)
 
 . do staff_relabel
@@ -688,7 +689,7 @@ datadictionary relabel receipt
   \node[annot, below=0.12cm of out.south, text width=3.0cm] {values only:\\labels left behind};
   \node[annot, below=0.12cm of back.south, text width=3.2cm] {values back, perhaps\\with renamed columns};
 \end{tikzpicture}
-\caption[The label round-trip across programming languages]{The label round trip across programming languages. Data leave Stata as bare values and return with their labels restored. The \texttt{datadictionary} command writes the codebook and a \texttt{capture}-guarded relabel do-file, and \texttt{export delimited, nolabel} sends numeric codes a collaborator edits in R, Python, or Excel. On return, \texttt{do staff\_relabel.do} restores every label, format, note, and characteristic and prints a receipt naming any column that was renamed, dropped, or added. Export with \texttt{nolabel} so value labels have codes to reattach to.}
+\caption[The label round-trip across programming languages]{The label round trip across programming languages. Data leave Stata as bare values and return with their labels restored. The \texttt{datadictionary} command writes the codebook and a \texttt{capture}-guarded relabel do-file, and \texttt{export delimited, nolabel} sends numeric codes a collaborator edits in R, Python, or Excel. On return, \texttt{do staff\_relabel.do} restores each variable's labels, format, notes, and characteristics and prints a receipt naming any column that was renamed, dropped, or added. Export with \texttt{nolabel} so value labels have codes to reattach to.}
 \label{fig:datadictionary-roundtrip}
 \end{figure*}
 
@@ -704,7 +705,7 @@ The receipt reports \texttt{q4} as absent and \texttt{q4\_manage} and \texttt{ov
 ssc install datadictionary
 \end{verbatim}
 }
-It extends two community-contributed commands: Roger Newson's \texttt{descsave} (SSC), which writes a variable-level description dataset, and Kishor Das's \texttt{codebookout} (SSC), which exports names, labels, and types to Excel. The \texttt{datadictionary} command adds the cross-wave diff, the missingness grid, example values, and the \texttt{notes}/\texttt{srctag} harvest. The three demo wave files come from the package's own test battery, and \texttt{ch05\_demo\_inputs.do} writes them, so the worked example reproduces from a clean install.
+It extends two community-contributed commands: Roger Newson's \texttt{descsave} (SSC), which writes a variable-level description dataset, and Kishor Das's \texttt{codebookout} (SSC), which exports names, labels, and types to Excel. The \texttt{datadictionary} command adds the cross-wave diff, the percent missing in each wave, example values, and the \texttt{notes}/\texttt{srctag} harvest. The three demo wave files come from the package's own test battery, and \texttt{ch05\_demo\_inputs.do} writes them, so the worked example reproduces from a clean install.
 \end{kaobox}
 \end{figure}
 
@@ -721,7 +722,8 @@ We close where the chapter began, with the platform pull. The \texttt{surveypull
       token(YOURTOKEN) dryrun
 surveypull (dry run): the call it would make:
   webapi post using "https://redcap.youruni.edu/api/", ///
-      body("token=YOURTOKEN&content=record&format=csv")
+      headers("Content-Type:application/x-www-form-urlencoded") ///
+      body("token=YOURTOKEN&content=record&format=json")
 \end{verbatim}
 }
 The command is in the \texttt{code/} folder of the companion repository, and part (j) of \texttt{ch05\_monitoring.do} prints the Qualtrics sequence as well.

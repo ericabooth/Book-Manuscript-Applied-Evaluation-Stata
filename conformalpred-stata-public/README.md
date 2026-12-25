@@ -6,19 +6,20 @@ Split-conformal prediction intervals for Stata's `regress` and `poisson`.
 that do not rest on normal or homoskedastic errors. It randomly splits the
 estimation sample into a training half and a calibration half, refits the
 model on the training half, measures the absolute prediction errors on the
-calibration half, and widens every prediction by the calibration quantile of
-those errors. The output is two new variables — `cp_lower` and `cp_upper` by
-default — holding an interval for every observation the model can predict
-for, including observations whose outcome is missing (useful for scoring a
+calibration half, and puts a band of plus or minus the calibration quantile
+of those errors around every prediction. The output is two new variables,
+`cp_lower` and `cp_upper` by default, that contain the interval bounds for
+every observation the model can predict for, including observations whose outcome is missing (useful for scoring a
 holdout).
 
 The method is split-conformal prediction (Shafer & Vovk 2008). Its coverage
-guarantee is exact in finite samples and free of distributional assumptions:
-because a new observation drawn like the calibration data is equally likely
-to fall at any rank among the calibration errors, an interval of
+result is exact in finite samples and free of distributional assumptions:
+because the error of a new observation drawn like the calibration data is
+equally likely to have any rank among the calibration errors, an interval of
 plus-or-minus the ceil((1-alpha)(n+1))-th smallest calibration error covers
 the new outcome with probability at least 1-alpha. The only requirement is
-exchangeability — new points drawn like the calibration points.
+exchangeability, meaning that new points are drawn like the calibration
+points.
 
 Version 0.1.1 supports `regress` (intervals around the linear prediction)
 and `poisson` (intervals around the predicted count). Intervals have
@@ -32,9 +33,11 @@ you need reproducible bounds.
 From GitHub:
 
 ```stata
-net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace force
+net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace
 help conformalpred
 ```
+
+Requires Stata 16.0 or newer. No dependencies.
 
 ## Quick start
 
@@ -66,17 +69,25 @@ the generated variables (default `cp`).
 | `r(depvar)` | dependent variable |
 | `r(prefix)` | prefix of the generated bound variables |
 
-After the call, `e()` holds the training-half fit, not a full-sample fit.
+After the call, `e()` contains the training-half fit, not a full-sample fit.
 
 ## Changelog
 
-- 0.1.1 (2026-11-09): options inside `command()` now work. In 0.1.0 any
-  comma in `command()`, such as `vce(robust)` or `exposure()`, failed with
-  "option if not allowed" (r(198)) because the training refit appended
-  `if` after the options. The poisson help example now uses `nlsw88`
-  (the old `dollhill3` example had 10 observations and failed with the
-  documented seed). Results for commands without options are unchanged.
-- 0.1.0 (2026-07-06): first release.
+- **0.1.1** (2026-11-09): `command()` accepts estimation options such as
+  `vce(robust)` and `exposure()`.
+- **0.1.0** (2026-07-06): first release.
+
+## Companion book
+
+`conformalpred` is used in Chapter 7 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
+## Author
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
 
 ## License
 

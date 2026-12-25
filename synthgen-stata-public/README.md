@@ -1,6 +1,6 @@
 # synthgen
 
-Generate a rank-preserving **synthetic stand-in dataset** in Stata: a file that behaves like the source, so an outside collaborator can write and test code against realistic data while the real records never leave the secure environment. It draws new rows rather than copying source rows, but a drawn row can match a real record by chance, especially when the variables are coarse; each run counts how many do.
+Generate a rank-preserving **synthetic stand-in dataset** in Stata: a file that resembles the source in each variable's distribution and in the rank correlations between variables, so an outside collaborator can write and test code against realistic data while the real records never leave the secure environment. It draws new rows rather than copying source rows, but a drawn row can match a real record by chance, especially when the variables are coarse; each run counts how many do.
 
 ```stata
 sysuse nlsw88, clear
@@ -10,11 +10,11 @@ frame synth: summarize
 
 ## What it does
 
-- **Empirical margins, exactly.** Every synthetic value is a value observed in the source, drawn with the source's frequencies — minimums, maximums, and category codes are always respected, and value/variable labels travel with the file.
-- **Rank correlations preserved.** A Gaussian copula correlates normal scores on the source's complete cases and maps the joint draw back through each variable's empirical quantiles, so Spearman correlations survive.
+- **Empirical margins.** Every synthetic value is a value observed in the source, drawn at random with the source's frequencies, so minimums, maximums, and category codes are always respected, and value and variable labels are copied to the synthetic file. Means and shares differ from the source by chance, and the receipt reports the largest mean gap.
+- **Approximate rank correlations.** A Gaussian copula correlates normal scores on the source's complete cases and maps the joint draw back through each variable's empirical quantiles, so Spearman correlations are approximated, and the receipt reports the largest gap.
 - **Missingness re-imposed** per variable (independently; documented limitation).
-- **Loud refusals, no overrides.** String variables are refused (encode categories first); numeric variables whose nonmissing values are all distinct are refused as ID-shaped — synthetic identifiers are a re-identification hazard, not a feature. The rule looks only at distinctness, so a continuous variable whose values happen to be all distinct (for example `price` in `sysuse auto`) is refused too; leave it out of the varlist.
-- **A utility-and-safety receipt** on every run: worst standardized mean gap, worst pairwise rank-correlation gap, and the count of synthetic rows that exactly duplicate a real record — the number a data-sharing agreement's synthetic clause needs.
+- **Input checks with no override.** String variables are refused (encode categories first); numeric variables whose nonmissing values are all distinct are refused as ID-shaped, because synthetic identifiers are a re-identification hazard. The rule applies to variables with more than 10 nonmissing values and looks only at distinctness, so a continuous variable whose values happen to be all distinct (for example `price` in `sysuse auto`) is refused too; leave it out of the varlist.
+- **A utility-and-safety receipt** on every run: worst standardized mean gap, worst pairwise rank-correlation gap, and the count of synthetic rows that exactly duplicate a real record, which is the count to report in a data-sharing agreement's synthetic-release clause.
 
 ## Syntax and options
 
@@ -29,7 +29,7 @@ With no varlist, every numeric variable is used.
 | `saving(filename[, replace])` | write the synthetic rows to a `.dta` file (quote a path with spaces) |
 | `frame(name)` | copy the synthetic rows into a frame (not the current frame) |
 | `n(#)` | number of synthetic rows; default (or `n(0)`) is the source size; negative is an error |
-| `seed(#)` | random-number seed, for a reproducible draw |
+| `seed(#)` | random-number seed, for a reproducible draw; a positive integer (0 or a negative number is ignored) |
 | `noreport` | suppress the utility-and-safety receipt |
 
 At least one of `saving()` and `frame()` is required.
@@ -41,15 +41,15 @@ At least one of `saving()` and `frame()` is required.
 | `r(n)` | synthetic rows generated |
 | `r(k)` | variables synthesized |
 | `r(src_n)` | source observations used |
-| `r(cc_n)` | complete cases behind the correlation structure |
+| `r(cc_n)` | complete cases used to estimate the rank correlations |
 | `r(maxdmean)` | worst standardized mean gap |
-| `r(maxdrho)` | worst pairwise rank-correlation gap |
+| `r(maxdrho)` | worst pairwise rank-correlation gap, computed on normal scores (ranks turned into standard normal values) |
 | `r(dupes)` | synthetic rows duplicating a real record |
 
 ## Install
 
 ```stata
-net install synthgen, from("https://raw.githubusercontent.com/ericabooth/synthgen-stata-public/main/") replace force
+net install synthgen, from("https://raw.githubusercontent.com/ericabooth/synthgen-stata-public/main/") replace
 discard
 which synthgen
 help synthgen
@@ -69,23 +69,27 @@ do test_synthgen.do
 
 ## Changes
 
-- **1.0.3 (2026-12-11):** documentation only. The description no longer says the output contains none of the source's records; a drawn row can match a real record by chance, and each run counts those rows.
-- **1.0.2 (2026-11-09):** value labels are carried through a temporary file,
-  so no `synthgen_vl.do` is left in the temp folder and no `file ... saved`
-  lines print. `frame()` naming the current frame is refused before any work
-  (1.0.1 failed with r(110) after drawing). A negative `n()` is r(198). The
-  default varlist no longer prints a `ds` listing. The README gains the
-  options and stored-results tables, and the help and README say plainly that
-  the ID-shaped rule also refuses all-distinct continuous variables.
-- **1.0.1 (2026-11-09):** `saving()` accepts a path with spaces, quoted, with
-  or without `, replace`; 1.0.0 stopped with r(198) ("invalid 'dir'") and
-  wrote nothing. The filename and the `replace` suboption are checked before
-  any rows are drawn: an existing file without `replace` is r(602), and any
-  other suboption is r(198).
+- **1.0.3** (2026-12-11): documentation update. A drawn row can match a real record by chance, and each run counts those rows.
+- **1.0.2** (2026-11-09): value labels are copied without extra files or messages. `frame()` must name a frame other than the current one, and `n()` must be positive. The README lists the options and stored results.
+- **1.0.1** (2026-11-09): `saving()` accepts a path with spaces and `replace`, and is checked before any rows are drawn.
+- **1.0.0** (2026-07-30): first release.
+
+## Companion book
+
+`synthgen` is used in Chapter 14 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
 
 ## Authors
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
-Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC
+
+Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC (easohns@gmail.com)
 
 Issues and PRs welcome.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

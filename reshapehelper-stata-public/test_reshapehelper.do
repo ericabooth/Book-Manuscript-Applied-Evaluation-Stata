@@ -485,7 +485,7 @@ reshapehelper, to(wide)
 assert "`r(status)'" == "ok"
 assert r(tested) == 1
 
-* (k) REGRESSION (adversarial finding): a chained run followed by a
+* (k) A chained run followed by a
 *     single-step run must CLEAR the stale second-step global
 clear
 input famid ht_k1_t1 ht_k1_t2 ht_k2_t1 ht_k2_t2
@@ -533,8 +533,7 @@ reshapehelper, to(long) stubs(qqq) i(id)
 assert inlist("`r(status)'", "blocked", "needinfo")
 
 * ---------------------------------------------------------------------------
-* T22. REGRESSION (adversarial round 2): a double-quote inside a string j
-*      VALUE must not crash the caller (it broke the 32-char length test)
+* T22. A double-quote inside a string j VALUE is accepted
 * ---------------------------------------------------------------------------
 clear
 input id str8 size measure
@@ -562,8 +561,8 @@ assert _rc == 0
 assert inlist("`r(status)'", "ok", "blocked", "needinfo")
 
 * ---------------------------------------------------------------------------
-* T23. REGRESSION: the "i() still contains the factor" note must NOT fire on a
-*      terminal single-id panel (it was misreading the id as a leftover factor)
+* T23. The "i() still contains the factor" note must NOT fire on a
+*      terminal single-id panel
 * ---------------------------------------------------------------------------
 clear
 input id year inc
@@ -595,7 +594,7 @@ assert "`r(status)'" == "ok"
 assert `"`r(note)'"' != ""
 
 * ---------------------------------------------------------------------------
-* T24. REGRESSION: r(direction) only ever returns a DOCUMENTED value
+* T24. r(direction) only ever returns a DOCUMENTED value
 * ---------------------------------------------------------------------------
 clear
 input a b c
@@ -647,8 +646,8 @@ assert "`r(status)'" == "ok"
 assert "`r(sparse)'" == ""
 
 * ---------------------------------------------------------------------------
-* T26. REGRESSION (1.0.2): a failed dry-run verdict is text, not an error, so
-*      -quietly reshapehelper- prints nothing (1.0.1 leaked "FAILED110")
+* T26. A failed dry-run verdict is text, not an error, so
+*      -quietly reshapehelper- prints nothing
 * ---------------------------------------------------------------------------
 clear
 input id v v1 v2 v3

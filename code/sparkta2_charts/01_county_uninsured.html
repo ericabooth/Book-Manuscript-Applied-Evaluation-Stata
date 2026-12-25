@@ -95,7 +95,7 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 !function(n,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t(n.d3=n.d3||{})}(this,function(n){"use strict";function t(n){return n[0]}function r(n){return n[1]}var e=Math.PI/3,u=[0,e,2*e,3*e,4*e,5*e],o=function(){function n(n){var t,r={},e=[],u=n.length;for(t=0;t<u;++t)if(!isNaN(i=+d.call(null,o=n[t],t,n))&&!isNaN(c=+p.call(null,o,t,n))){var o,i,c,s=Math.round(c/=f),h=Math.round(i=i/a-(1&s)/2),l=c-s;if(3*Math.abs(l)>1){var v=i-h,M=h+(i<h?-1:1)/2,x=s+(c<s?-1:1),g=i-M,m=c-x;v*v+l*l>g*g+m*m&&(h=M+(1&s?1:-1)/2,s=x)}var y=h+"-"+s,j=r[y];j?j.push(o):(e.push(j=r[y]=[o]),j.x=(h+(1&s)/2)*a,j.y=s*f)}return e}function o(n){var t=0,r=0;return u.map(function(e){var u=Math.sin(e)*n,o=-Math.cos(e)*n,i=u-t,a=o-r;return t=u,r=o,[i,a]})}var i,a,f,c=0,s=0,h=1,l=1,d=t,p=r;return n.hexagon=function(n){return"m"+o(null==n?i:+n).join("l")+"z"},n.centers=function(){for(var n=[],t=Math.round(s/f),r=Math.round(c/a),e=t*f;e<l+i;e+=f,++t)for(var u=r*a+(1&t)*a/2;u<h+a/2;u+=a)n.push([u,e]);return n},n.mesh=function(){var t=o(i).slice(0,4).join("l");return n.centers().map(function(n){return"M"+n+"m"+t}).join("")},n.x=function(t){return arguments.length?(d=t,n):d},n.y=function(t){return arguments.length?(p=t,n):p},n.radius=function(t){return arguments.length?(i=+t,a=2*i*Math.sin(e),f=1.5*i,n):i},n.size=function(t){return arguments.length?(c=s=0,h=+t[0],l=+t[1],n):[h-c,l-s]},n.extent=function(t){return arguments.length?(c=+t[0][0],s=+t[0][1],h=+t[1][0],l=+t[1][1],n):[[c,s],[h,l]]},n.radius(1)};n.hexbin=o,Object.defineProperty(n,"__esModule",{value:!0})});
 </script>
 <script>
-/* sparkta2-engine 0.8.14 -- sparkta2_findfile reads this line; it must match the ado version */
+/* sparkta2-engine 0.8.15 -- sparkta2_findfile reads this line; it must match the ado version */
 /* sparkta2_engine.js -- D3 choropleth + bivariate + hexbin + points map engine
    Builds on:
      https://observablehq.com/@d3/bivariate-choropleth
@@ -118,15 +118,16 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
      - Export menu: PNG, SVG, CSV download + view-data table + print-to-PDF
      - Animate-on-view (IntersectionObserver-gated fade-in)
      - Small-multiples mode
-     - v0.8.0: overlay layers with checkbox toggles (boundary mesh of any
+     - Overlay layers with checkbox toggles (boundary mesh of any
        topo object, or client-side dissolve of the focused layer by a
-       data variable via topojson.merge), georeferenced raster image
-       layer, toggleable feature name labels; dashtab re-render protocol
-       (the page bootstrap calls sparkta2Render once per tab switch)
-     - v0.8.1: classification control (classes: quantile|jenks|equal|std,
-       or explicit breaks) for choropleth/bivariate/hexbin scales; miles
-       scale bar (zoom-aware) + north arrow furniture; per-overlay
-       color/width/dash styling
+       data variable via topojson.merge), with color, width, and dash
+       settings for each overlay
+     - Georeferenced raster image layer, toggleable feature name labels
+     - Dashtab re-render protocol (the page bootstrap calls sparkta2Render
+       once per tab switch)
+     - Classification control (classes: quantile|jenks|equal|std, or
+       explicit breaks) for choropleth/bivariate/hexbin scales
+     - Miles scale bar (follows the zoom) and north arrow
 */
 (function () {
   "use strict";
@@ -1316,6 +1317,27 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
         .text(lblTxt);
     }
 
+    // Length of a legend text in the 12px sans-serif that .legend text uses.
+    // It is measured on a canvas because an SVG text in a hidden tab or
+    // iframe measures 0.
+    var legendCtx = document.createElement("canvas").getContext("2d");
+    function legendLength(s) {
+      legendCtx.font = "12px sans-serif";
+      return legendCtx.measureText(s).width;
+    }
+
+    // Write an axis label of the bivariate legend, with its arrow, and return
+    // its length.  A label longer than maxLen ends in "…" and shows its full
+    // text on hover.
+    function axisLabel(textSel, label, maxLen) {
+      label = String(label);
+      var n = label.length, s = label + " →";
+      while (n > 1 && legendLength(s) > maxLen) s = label.slice(0, --n).trim() + "… →";
+      textSel.text(s);
+      if (n < label.length) textSel.append("title").text(label);
+      return legendLength(s);
+    }
+
     function drawLegend(panel, palette) {
       panel.gLegend.selectAll("*").remove();
       var lx = panel.w - panel.margin.right + 14;
@@ -1329,19 +1351,30 @@ h1{font-size:1.5rem;margin:0 0 4px;color:var(--ink);}
 
       if (palette.mode === "bivariate") {
         var k = Math.max(14, Math.min(24, Math.round((panel.margin.right - 60) / nBins)));
-        panel.gLegend.append("text").attr("x", 0).attr("y", -8)
+        var side = nBins * k;
+        var legendTitle = panel.gLegend.append("text").attr("x", 0).attr("y", -8)
           .attr("font-weight", 600).text("Bivariate scale");
         d3.cross(d3.range(nBins), d3.range(nBins)).forEach(function (pair) {
           var i = pair[0], j = pair[1];
           panel.gLegend.append("rect")
             .attr("x", i * k).attr("y", (nBins - 1 - j) * k)
             .attr("width", k).attr("height", k)
-            .attr("fill", biv[j * nBins + i]);
+            .attr("fill", biv[j + i * nBins]);   // i = x class, j = y class, as in colorFn
         });
-        panel.gLegend.append("text").attr("x", 0).attr("y", nBins * k + 14).text(palette.xLab + " →");
-        panel.gLegend.append("text")
-          .attr("transform", "translate(" + (nBins * k + 12) + "," + (nBins * k) + ") rotate(-90)")
-          .text(palette.yLab + " →");
+        axisLabel(panel.gLegend.append("text").attr("x", 0).attr("y", side + 14),
+          palette.xLab, panel.margin.right - 16);
+        // The y label rises from the foot of the squares.  If it is longer than
+        // they are, the squares move down by the difference, so that the label
+        // ends below the title.  It may use the height of the map, less the
+        // text under the squares.
+        var under = meta.zeroneutral ? 37 : 18;
+        var yLen = axisLabel(panel.gLegend.append("text")
+          .attr("transform", "translate(" + (side + 12) + "," + side + ") rotate(-90)"),
+          palette.yLab, Math.max(side, panel.h - ly - under));
+        if (yLen > side) {
+          legendTitle.attr("y", -8 - (yLen - side));
+          panel.gLegend.attr("transform", "translate(" + lx + "," + (ly + yLen - side) + ")");
+        }
         if (meta.zeroneutral) {
           panel.gLegend.append("rect")
             .attr("x", 0).attr("y", nBins * k + 24)
@@ -1989,515 +2022,515 @@ window.__SPARKTA2_TABS__ = [
 "bins":3,"width":960,"height":620
 },
 "controls":
-{"filters":[],"sliders":[],"tooltipvars":[{"var":"childpov","label":"Children in poverty (%)","numeric":1},{"var":"hhincome","label":"Median household income (\u0024)","numeric":1}],"overlays":[]},
+{"filters":[],"sliders":[],"tooltipvars":[{"var":"childpov","label":"Children in poverty (%)","numeric":1},{"var":"yrslost","label":"Premature death (YPLL per 100,000)","numeric":1}],"overlays":[]},
 "data":[
-        {"id":"48047","name":"Brooks","x":21.11348275,"t__childpov":47.1,"t__hhincome":35359}
+        {"id":"48047","name":"Brooks","x":21.11348275,"t__childpov":47.1,"t__yrslost":15148.866672}
 ,
-        {"id":"48507","name":"Zavala","x":20.43495046,"t__childpov":41.9,"t__hhincome":36237}
+        {"id":"48507","name":"Zavala","x":20.43495046,"t__childpov":41.9,"t__yrslost":13737.26679}
 ,
-        {"id":"48131","name":"Duval","x":23.32225914,"t__childpov":38.7,"t__hhincome":40539}
+        {"id":"48131","name":"Duval","x":23.32225914,"t__childpov":38.7,"t__yrslost":14315.6856}
 ,
-        {"id":"48387","name":"Red River","x":18.20411023,"t__childpov":27.3,"t__hhincome":47081}
+        {"id":"48387","name":"Red River","x":18.20411023,"t__childpov":27.3,"t__yrslost":17341.699892}
 ,
-        {"id":"48079","name":"Cochran","x":28.64030858,"t__childpov":38.6,"t__hhincome":45766}
+        {"id":"48079","name":"Cochran","x":28.64030858,"t__childpov":38.6,"t__yrslost":13493.425313}
 ,
-        {"id":"48247","name":"Jim Hogg","x":21.3346815,"t__childpov":42.4,"t__hhincome":43782}
+        {"id":"48247","name":"Jim Hogg","x":21.3346815,"t__childpov":42.4,"t__yrslost":12229.681188}
 ,
-        {"id":"48109","name":"Culberson","x":31.27548049,"t__childpov":33.7,"t__hhincome":52160}
+        {"id":"48109","name":"Culberson","x":31.27548049,"t__childpov":33.7,"t__yrslost":14904.886896}
 ,
-        {"id":"48107","name":"Crosby","x":24.48929961,"t__childpov":33.8,"t__hhincome":46457}
+        {"id":"48107","name":"Crosby","x":24.48929961,"t__childpov":33.8,"t__yrslost":14793.434744}
 ,
-        {"id":"48127","name":"Dimmit","x":21.50491046,"t__childpov":35,"t__hhincome":44312}
+        {"id":"48127","name":"Dimmit","x":21.50491046,"t__childpov":35,"t__yrslost":14330.948998}
 ,
-        {"id":"48403","name":"Sabine","x":21.32892277,"t__childpov":27.1,"t__hhincome":50564}
+        {"id":"48403","name":"Sabine","x":21.32892277,"t__childpov":27.1,"t__yrslost":16185.434367}
 ,
-        {"id":"48249","name":"Jim Wells","x":21.74316467,"t__childpov":36.3,"t__hhincome":48252}
+        {"id":"48249","name":"Jim Wells","x":21.74316467,"t__childpov":36.3,"t__yrslost":12923.064998}
 ,
-        {"id":"48385","name":"Real","x":25.03856041,"t__childpov":35.7,"t__hhincome":49467}
+        {"id":"48385","name":"Real","x":25.03856041,"t__childpov":35.7,"t__yrslost":13077.414181}
 ,
-        {"id":"48505","name":"Zapata","x":26.30560928,"t__childpov":47.1,"t__hhincome":39403}
+        {"id":"48505","name":"Zapata","x":26.30560928,"t__childpov":47.1,"t__yrslost":9455.0420399}
 ,
-        {"id":"48405","name":"San Augustine","x":25.25199861,"t__childpov":32.1,"t__hhincome":49591}
+        {"id":"48405","name":"San Augustine","x":25.25199861,"t__childpov":32.1,"t__yrslost":13888.967803}
 ,
-        {"id":"48463","name":"Uvalde","x":23.85704454,"t__childpov":38.7,"t__hhincome":48427}
+        {"id":"48463","name":"Uvalde","x":23.85704454,"t__childpov":38.7,"t__yrslost":11514.267388}
 ,
-        {"id":"48007","name":"Aransas","x":23.22621154,"t__childpov":30.2,"t__hhincome":60523}
+        {"id":"48007","name":"Aransas","x":23.22621154,"t__childpov":30.2,"t__yrslost":13926.966467}
 ,
-        {"id":"48433","name":"Stonewall","x":23.05159166,"t__childpov":19.6,"t__hhincome":53153}
+        {"id":"48433","name":"Stonewall","x":23.05159166,"t__childpov":19.6,"t__yrslost":17035.404877}
 ,
-        {"id":"48083","name":"Coleman","x":22.53054101,"t__childpov":27.3,"t__hhincome":45834}
+        {"id":"48083","name":"Coleman","x":22.53054101,"t__childpov":27.3,"t__yrslost":14527.216305}
 ,
-        {"id":"48315","name":"Marion","x":21.4583633,"t__childpov":31.6,"t__hhincome":47720}
+        {"id":"48315","name":"Marion","x":21.4583633,"t__childpov":31.6,"t__yrslost":13161.072387}
 ,
-        {"id":"48229","name":"Hudspeth","x":29.21632358,"t__childpov":48.6,"t__hhincome":39582}
+        {"id":"48229","name":"Hudspeth","x":29.21632358,"t__childpov":48.6,"t__yrslost":7605.4133602}
 ,
-        {"id":"48129","name":"Donley","x":22.8226887,"t__childpov":26,"t__hhincome":44866}
+        {"id":"48129","name":"Donley","x":22.8226887,"t__childpov":26,"t__yrslost":14420.541929}
 ,
-        {"id":"48243","name":"Jeff Davis","x":24.68694097,"t__childpov":36.6,"t__hhincome":58285}
+        {"id":"48243","name":"Jeff Davis","x":24.68694097,"t__childpov":36.6,"t__yrslost":11008.690863}
 ,
-        {"id":"48373","name":"Polk","x":20.22710029,"t__childpov":31,"t__hhincome":58894}
+        {"id":"48373","name":"Polk","x":20.22710029,"t__childpov":31,"t__yrslost":12725.371331}
 ,
-        {"id":"48241","name":"Jasper","x":19.52667374,"t__childpov":28.5,"t__hhincome":50763}
+        {"id":"48241","name":"Jasper","x":19.52667374,"t__childpov":28.5,"t__yrslost":13361.386268}
 ,
-        {"id":"48427","name":"Starr","x":28.99728046,"t__childpov":40,"t__hhincome":35758}
+        {"id":"48427","name":"Starr","x":28.99728046,"t__childpov":40,"t__yrslost":9549.1485331}
 ,
-        {"id":"48489","name":"Willacy","x":23.06668535,"t__childpov":36.4,"t__hhincome":41648}
+        {"id":"48489","name":"Willacy","x":23.06668535,"t__childpov":36.4,"t__yrslost":10644.485764}
 ,
-        {"id":"48445","name":"Terry","x":27.4674321,"t__childpov":30,"t__hhincome":46998}
+        {"id":"48445","name":"Terry","x":27.4674321,"t__childpov":30,"t__yrslost":12504.865437}
 ,
-        {"id":"48307","name":"McCulloch","x":24.52796894,"t__childpov":30.1,"t__hhincome":45915}
+        {"id":"48307","name":"McCulloch","x":24.52796894,"t__childpov":30.1,"t__yrslost":12441.259081}
 ,
-        {"id":"48349","name":"Navarro","x":24.46313774,"t__childpov":33.5,"t__hhincome":50822}
+        {"id":"48349","name":"Navarro","x":24.46313774,"t__childpov":33.5,"t__yrslost":11357.306157}
 ,
-        {"id":"48275","name":"Knox","x":25.73277503,"t__childpov":27.2,"t__hhincome":47207}
+        {"id":"48275","name":"Knox","x":25.73277503,"t__childpov":27.2,"t__yrslost":13231.203253}
 ,
-        {"id":"48351","name":"Newton","x":22.48310998,"t__childpov":29.1,"t__hhincome":47804}
+        {"id":"48351","name":"Newton","x":22.48310998,"t__childpov":29.1,"t__yrslost":12574.872533}
 ,
-        {"id":"48375","name":"Potter","x":24.44394971,"t__childpov":27.6,"t__hhincome":51028}
+        {"id":"48375","name":"Potter","x":24.44394971,"t__childpov":27.6,"t__yrslost":13004.931918}
 ,
-        {"id":"48025","name":"Bee","x":17.5409084,"t__childpov":32.3,"t__hhincome":48176}
+        {"id":"48025","name":"Bee","x":17.5409084,"t__childpov":32.3,"t__yrslost":11508.339592}
 ,
-        {"id":"48457","name":"Tyler","x":22.26295737,"t__childpov":25.4,"t__hhincome":50722}
+        {"id":"48457","name":"Tyler","x":22.26295737,"t__childpov":25.4,"t__yrslost":13613.205482}
 ,
-        {"id":"48067","name":"Cass","x":18.39985437,"t__childpov":27.4,"t__hhincome":54276}
+        {"id":"48067","name":"Cass","x":18.39985437,"t__childpov":27.4,"t__yrslost":12989.016008}
 ,
-        {"id":"48087","name":"Collingsworth","x":31.06096976,"t__childpov":26.1,"t__hhincome":52093}
+        {"id":"48087","name":"Collingsworth","x":31.06096976,"t__childpov":26.1,"t__yrslost":13327.560504}
 ,
-        {"id":"48407","name":"San Jacinto","x":23.26658557,"t__childpov":27,"t__hhincome":57855}
+        {"id":"48407","name":"San Jacinto","x":23.26658557,"t__childpov":27,"t__yrslost":13018.866083}
 ,
-        {"id":"48419","name":"Shelby","x":26.72813434,"t__childpov":27.4,"t__hhincome":51551}
+        {"id":"48419","name":"Shelby","x":26.72813434,"t__childpov":27.4,"t__yrslost":12859.990165}
 ,
-        {"id":"48153","name":"Floyd","x":25.70093458,"t__childpov":31.8,"t__hhincome":45784}
+        {"id":"48153","name":"Floyd","x":25.70093458,"t__childpov":31.8,"t__yrslost":11471.699665}
 ,
-        {"id":"48163","name":"Frio","x":23.55346865,"t__childpov":32.5,"t__hhincome":46769}
+        {"id":"48163","name":"Frio","x":23.55346865,"t__childpov":32.5,"t__yrslost":11187.183918}
 ,
-        {"id":"48023","name":"Baylor","x":18,"t__childpov":20.5,"t__hhincome":49059}
+        {"id":"48023","name":"Baylor","x":18,"t__childpov":20.5,"t__yrslost":14845.410063}
 ,
-        {"id":"48137","name":"Edwards","x":29.22776149,"t__childpov":36.2,"t__hhincome":50752}
+        {"id":"48137","name":"Edwards","x":29.22776149,"t__childpov":36.2,"t__yrslost":9916.6978545}
 ,
-        {"id":"48063","name":"Camp","x":20.72400868,"t__childpov":27.6,"t__hhincome":52919}
+        {"id":"48063","name":"Camp","x":20.72400868,"t__childpov":27.6,"t__yrslost":12507.818229}
 ,
-        {"id":"48437","name":"Swisher","x":28.51137015,"t__childpov":27.4,"t__hhincome":52148}
+        {"id":"48437","name":"Swisher","x":28.51137015,"t__childpov":27.4,"t__yrslost":12519.564752}
 ,
-        {"id":"48345","name":"Motley","x":17.44340879,"t__childpov":31.5,"t__hhincome":46320}
+        {"id":"48345","name":"Motley","x":17.44340879,"t__childpov":31.5,"t__yrslost":11180.972533}
 ,
-        {"id":"48225","name":"Houston","x":20.50379198,"t__childpov":29.2,"t__hhincome":49741}
+        {"id":"48225","name":"Houston","x":20.50379198,"t__childpov":29.2,"t__yrslost":11835.267245}
 ,
-        {"id":"48191","name":"Hall","x":28.52443609,"t__childpov":38.6,"t__hhincome":40677}
+        {"id":"48191","name":"Hall","x":28.52443609,"t__childpov":38.6,"t__yrslost":8834.8865364}
 ,
-        {"id":"48343","name":"Morris","x":17.95782225,"t__childpov":27.9,"t__hhincome":49847}
+        {"id":"48343","name":"Morris","x":17.95782225,"t__childpov":27.9,"t__yrslost":12000.517146}
 ,
-        {"id":"48105","name":"Crockett","x":27.33549959,"t__childpov":23.9,"t__hhincome":71851}
+        {"id":"48105","name":"Crockett","x":27.33549959,"t__childpov":23.9,"t__yrslost":13236.056198}
 ,
-        {"id":"48283","name":"La Salle","x":21.5862069,"t__childpov":36.4,"t__hhincome":40555}
+        {"id":"48283","name":"La Salle","x":21.5862069,"t__childpov":36.4,"t__yrslost":9317.0207867}
 ,
-        {"id":"48267","name":"Kimble","x":24.78519498,"t__childpov":31.8,"t__hhincome":51851}
+        {"id":"48267","name":"Kimble","x":24.78519498,"t__childpov":31.8,"t__yrslost":10630.759263}
 ,
-        {"id":"48391","name":"Refugio","x":19.80293663,"t__childpov":28.2,"t__hhincome":50936}
+        {"id":"48391","name":"Refugio","x":19.80293663,"t__childpov":28.2,"t__yrslost":11525.952922}
 ,
-        {"id":"48189","name":"Hale","x":24.22161714,"t__childpov":30.2,"t__hhincome":49571}
+        {"id":"48189","name":"Hale","x":24.22161714,"t__childpov":30.2,"t__yrslost":10802.364888}
 ,
-        {"id":"48455","name":"Trinity","x":20.33409565,"t__childpov":27.8,"t__hhincome":49629}
+        {"id":"48455","name":"Trinity","x":20.33409565,"t__childpov":27.8,"t__yrslost":11526.247083}
 ,
-        {"id":"48125","name":"Dickens","x":25.45787546,"t__childpov":26.1,"t__hhincome":47074}
+        {"id":"48125","name":"Dickens","x":25.45787546,"t__childpov":26.1,"t__yrslost":12050.440607}
 ,
-        {"id":"48495","name":"Winkler","x":23.38394115,"t__childpov":19.4,"t__hhincome":69775}
+        {"id":"48495","name":"Winkler","x":23.38394115,"t__childpov":19.4,"t__yrslost":14126.494946}
 ,
-        {"id":"48273","name":"Kleberg","x":21.02844466,"t__childpov":30.4,"t__hhincome":51342}
+        {"id":"48273","name":"Kleberg","x":21.02844466,"t__childpov":30.4,"t__yrslost":10642.065196}
 ,
-        {"id":"48207","name":"Haskell","x":24.75638662,"t__childpov":30.6,"t__hhincome":48587}
+        {"id":"48207","name":"Haskell","x":24.75638662,"t__childpov":30.6,"t__yrslost":10547.774895}
 ,
-        {"id":"48337","name":"Montague","x":21.68233735,"t__childpov":18.3,"t__hhincome":57076}
+        {"id":"48337","name":"Montague","x":21.68233735,"t__childpov":18.3,"t__yrslost":14359.957943}
 ,
-        {"id":"48291","name":"Liberty","x":23.2381331,"t__childpov":27.6,"t__hhincome":61880}
+        {"id":"48291","name":"Liberty","x":23.2381331,"t__childpov":27.6,"t__yrslost":11388.150315}
 ,
-        {"id":"48115","name":"Dawson","x":23.40680925,"t__childpov":27.9,"t__hhincome":48801}
+        {"id":"48115","name":"Dawson","x":23.40680925,"t__childpov":27.9,"t__yrslost":11147.747671}
 ,
-        {"id":"48327","name":"Menard","x":29.45103858,"t__childpov":34.7,"t__hhincome":44145}
+        {"id":"48327","name":"Menard","x":29.45103858,"t__childpov":34.7,"t__yrslost":8948.7621548}
 ,
-        {"id":"48347","name":"Nacogdoches","x":21.98546251,"t__childpov":28.9,"t__hhincome":51708}
+        {"id":"48347","name":"Nacogdoches","x":21.98546251,"t__childpov":28.9,"t__yrslost":10557.58631}
 ,
-        {"id":"48145","name":"Falls","x":20.29295589,"t__childpov":27.6,"t__hhincome":47534}
+        {"id":"48145","name":"Falls","x":20.29295589,"t__childpov":27.6,"t__yrslost":10932.712175}
 ,
-        {"id":"48377","name":"Presidio","x":38.71244635,"t__childpov":38.3,"t__hhincome":43666}
+        {"id":"48377","name":"Presidio","x":38.71244635,"t__childpov":38.3,"t__yrslost":7583.1679278}
 ,
-        {"id":"48293","name":"Limestone","x":22.31359649,"t__childpov":25.8,"t__hhincome":51357}
+        {"id":"48293","name":"Limestone","x":22.31359649,"t__childpov":25.8,"t__yrslost":11432.673669}
 ,
-        {"id":"48323","name":"Maverick","x":27.8749017,"t__childpov":30.7,"t__hhincome":43407}
+        {"id":"48323","name":"Maverick","x":27.8749017,"t__childpov":30.7,"t__yrslost":9885.8892828}
 ,
-        {"id":"48037","name":"Bowie","x":17.22408498,"t__childpov":25.7,"t__hhincome":52460}
+        {"id":"48037","name":"Bowie","x":17.22408498,"t__childpov":25.7,"t__yrslost":11413.010282}
 ,
-        {"id":"48215","name":"Hidalgo","x":32.04772381,"t__childpov":37.1,"t__hhincome":48825}
+        {"id":"48215","name":"Hidalgo","x":32.04772381,"t__childpov":37.1,"t__yrslost":7833.874647}
 ,
-        {"id":"48277","name":"Lamar","x":21.03446563,"t__childpov":22.6,"t__hhincome":62620}
+        {"id":"48277","name":"Lamar","x":21.03446563,"t__childpov":22.6,"t__yrslost":12333.445518}
 ,
-        {"id":"48429","name":"Stephens","x":24.13896827,"t__childpov":26,"t__hhincome":50710}
+        {"id":"48429","name":"Stephens","x":24.13896827,"t__childpov":26,"t__yrslost":11270.871278}
 ,
-        {"id":"48487","name":"Wilbarger","x":23.81330685,"t__childpov":24.1,"t__hhincome":52983}
+        {"id":"48487","name":"Wilbarger","x":23.81330685,"t__childpov":24.1,"t__yrslost":11824.882919}
 ,
-        {"id":"48111","name":"Dallam","x":32.35341109,"t__childpov":14.5,"t__hhincome":61636}
+        {"id":"48111","name":"Dallam","x":32.35341109,"t__childpov":14.5,"t__yrslost":14762.53748}
 ,
-        {"id":"48503","name":"Young","x":21.68776968,"t__childpov":22.2,"t__hhincome":58297}
+        {"id":"48503","name":"Young","x":21.68776968,"t__childpov":22.2,"t__yrslost":12332.671766}
 ,
-        {"id":"48483","name":"Wheeler","x":28.17337461,"t__childpov":21.8,"t__hhincome":55713}
+        {"id":"48483","name":"Wheeler","x":28.17337461,"t__childpov":21.8,"t__yrslost":12446.164459}
 ,
-        {"id":"48193","name":"Hamilton","x":22.84650259,"t__childpov":20.7,"t__hhincome":59753}
+        {"id":"48193","name":"Hamilton","x":22.84650259,"t__childpov":20.7,"t__yrslost":12777.337496}
 ,
-        {"id":"48321","name":"Matagorda","x":23.2065089,"t__childpov":27.2,"t__hhincome":58380}
+        {"id":"48321","name":"Matagorda","x":23.2065089,"t__childpov":27.2,"t__yrslost":10744.43575}
 ,
-        {"id":"48279","name":"Lamb","x":26.1431695,"t__childpov":25.5,"t__hhincome":53008}
+        {"id":"48279","name":"Lamb","x":26.1431695,"t__childpov":25.5,"t__yrslost":11211.071792}
 ,
-        {"id":"48017","name":"Bailey","x":28.45040593,"t__childpov":21.7,"t__hhincome":52751}
+        {"id":"48017","name":"Bailey","x":28.45040593,"t__childpov":21.7,"t__yrslost":12306.24223}
 ,
-        {"id":"48001","name":"Anderson","x":19.77071047,"t__childpov":22.2,"t__hhincome":60800}
+        {"id":"48001","name":"Anderson","x":19.77071047,"t__childpov":22.2,"t__yrslost":12110.523444}
 ,
-        {"id":"48219","name":"Hockley","x":25.20381215,"t__childpov":20.3,"t__hhincome":56923}
+        {"id":"48219","name":"Hockley","x":25.20381215,"t__childpov":20.3,"t__yrslost":12539.137046}
 ,
-        {"id":"48073","name":"Cherokee","x":24.24848178,"t__childpov":22.7,"t__hhincome":50351}
+        {"id":"48073","name":"Cherokee","x":24.24848178,"t__childpov":22.7,"t__yrslost":11728.183269}
 ,
-        {"id":"48305","name":"Lynn","x":22.13804714,"t__childpov":21.2,"t__hhincome":56754}
+        {"id":"48305","name":"Lynn","x":22.13804714,"t__childpov":21.2,"t__yrslost":12190.795457}
 ,
-        {"id":"48365","name":"Panola","x":19.42571364,"t__childpov":18.8,"t__hhincome":59772}
+        {"id":"48365","name":"Panola","x":19.42571364,"t__childpov":18.8,"t__yrslost":12926.221219}
 ,
-        {"id":"48183","name":"Gregg","x":22.00565922,"t__childpov":22.6,"t__hhincome":60932}
+        {"id":"48183","name":"Gregg","x":22.00565922,"t__childpov":22.6,"t__yrslost":11744.04363}
 ,
-        {"id":"48119","name":"Delta","x":17.17123936,"t__childpov":23.9,"t__hhincome":54587}
+        {"id":"48119","name":"Delta","x":17.17123936,"t__childpov":23.9,"t__yrslost":11307.537655}
 ,
-        {"id":"48049","name":"Brown","x":19.18079192,"t__childpov":25,"t__hhincome":53455}
+        {"id":"48049","name":"Brown","x":19.18079192,"t__childpov":25,"t__yrslost":10955.444949}
 ,
-        {"id":"48133","name":"Eastland","x":23.19487867,"t__childpov":20,"t__hhincome":53351}
+        {"id":"48133","name":"Eastland","x":23.19487867,"t__childpov":20,"t__yrslost":12478.743966}
 ,
-        {"id":"48371","name":"Pecos","x":24.72818762,"t__childpov":24,"t__hhincome":54003}
+        {"id":"48371","name":"Pecos","x":24.72818762,"t__childpov":24,"t__yrslost":11210.677204}
 ,
-        {"id":"48245","name":"Jefferson","x":22.68393268,"t__childpov":24,"t__hhincome":55065}
+        {"id":"48245","name":"Jefferson","x":22.68393268,"t__childpov":24,"t__yrslost":11126.479386}
 ,
-        {"id":"48465","name":"Val Verde","x":24.48719582,"t__childpov":29.9,"t__hhincome":52593}
+        {"id":"48465","name":"Val Verde","x":24.48719582,"t__childpov":29.9,"t__yrslost":9275.6732364}
 ,
-        {"id":"48155","name":"Foard","x":19.08396947,"t__childpov":27.6,"t__hhincome":47657}
+        {"id":"48155","name":"Foard","x":19.08396947,"t__childpov":27.6,"t__yrslost":9955.7755582}
 ,
-        {"id":"48005","name":"Angelina","x":22.51795765,"t__childpov":21.8,"t__hhincome":56825}
+        {"id":"48005","name":"Angelina","x":22.51795765,"t__childpov":21.8,"t__yrslost":11721.361789}
 ,
-        {"id":"48353","name":"Nolan","x":21.64584231,"t__childpov":25.3,"t__hhincome":50579}
+        {"id":"48353","name":"Nolan","x":21.64584231,"t__childpov":25.3,"t__yrslost":10582.374458}
 ,
-        {"id":"48213","name":"Henderson","x":21.69117647,"t__childpov":19.9,"t__hhincome":62843}
+        {"id":"48213","name":"Henderson","x":21.69117647,"t__childpov":19.9,"t__yrslost":12218.658017}
 ,
-        {"id":"48395","name":"Robertson","x":19.27321871,"t__childpov":26.6,"t__hhincome":57796}
+        {"id":"48395","name":"Robertson","x":19.27321871,"t__childpov":26.6,"t__yrslost":10120.38592}
 ,
-        {"id":"48233","name":"Hutchinson","x":19.89472425,"t__childpov":16.5,"t__hhincome":65019}
+        {"id":"48233","name":"Hutchinson","x":19.89472425,"t__childpov":16.5,"t__yrslost":13242.830981}
 ,
-        {"id":"48217","name":"Hill","x":21.56151969,"t__childpov":20.6,"t__hhincome":57566}
+        {"id":"48217","name":"Hill","x":21.56151969,"t__childpov":20.6,"t__yrslost":11923.406491}
 ,
-        {"id":"48399","name":"Runnels","x":21.58786798,"t__childpov":24.2,"t__hhincome":52729}
+        {"id":"48399","name":"Runnels","x":21.58786798,"t__childpov":24.2,"t__yrslost":10769.757983}
 ,
-        {"id":"48197","name":"Hardeman","x":27.36498731,"t__childpov":24.8,"t__hhincome":49539}
+        {"id":"48197","name":"Hardeman","x":27.36498731,"t__childpov":24.8,"t__yrslost":10547.862672}
 ,
-        {"id":"48089","name":"Colorado","x":23.04884189,"t__childpov":21.2,"t__hhincome":59711}
+        {"id":"48089","name":"Colorado","x":23.04884189,"t__childpov":21.2,"t__yrslost":11584.708321}
 ,
-        {"id":"48409","name":"San Patricio","x":20.66527783,"t__childpov":23.7,"t__hhincome":62919}
+        {"id":"48409","name":"San Patricio","x":20.66527783,"t__childpov":23.7,"t__yrslost":10750.861764}
 ,
-        {"id":"48331","name":"Milam","x":20.78807133,"t__childpov":24.6,"t__hhincome":54667}
+        {"id":"48331","name":"Milam","x":20.78807133,"t__childpov":24.6,"t__yrslost":10436.109281}
 ,
-        {"id":"48135","name":"Ector","x":25.25612128,"t__childpov":20.7,"t__hhincome":64868}
+        {"id":"48135","name":"Ector","x":25.25612128,"t__childpov":20.7,"t__yrslost":11614.593195}
 ,
-        {"id":"48389","name":"Reeves","x":22.70672159,"t__childpov":28.4,"t__hhincome":53969}
+        {"id":"48389","name":"Reeves","x":22.70672159,"t__childpov":28.4,"t__yrslost":9223.813411}
 ,
-        {"id":"48355","name":"Nueces","x":21.15617217,"t__childpov":25.3,"t__hhincome":60250}
+        {"id":"48355","name":"Nueces","x":21.15617217,"t__childpov":25.3,"t__yrslost":10181.333351}
 ,
-        {"id":"48227","name":"Howard","x":20.61591104,"t__childpov":22.4,"t__hhincome":59598}
+        {"id":"48227","name":"Howard","x":20.61591104,"t__childpov":22.4,"t__yrslost":11054.506934}
 ,
-        {"id":"48203","name":"Harrison","x":19.54960482,"t__childpov":22.7,"t__hhincome":64636}
+        {"id":"48203","name":"Harrison","x":19.54960482,"t__childpov":22.7,"t__yrslost":10929.140491}
 ,
-        {"id":"48461","name":"Upton","x":22.32438396,"t__childpov":22.5,"t__hhincome":61607}
+        {"id":"48461","name":"Upton","x":22.32438396,"t__childpov":22.5,"t__yrslost":10967.330927}
 ,
-        {"id":"48475","name":"Ward","x":23.18643358,"t__childpov":19.7,"t__hhincome":60775}
+        {"id":"48475","name":"Ward","x":23.18643358,"t__childpov":19.7,"t__yrslost":11824.898891}
 ,
-        {"id":"48123","name":"DeWitt","x":20.88778262,"t__childpov":25.6,"t__hhincome":55525}
+        {"id":"48123","name":"DeWitt","x":20.88778262,"t__childpov":25.6,"t__yrslost":9993.7553649}
 ,
-        {"id":"48151","name":"Fisher","x":17.57575758,"t__childpov":24.7,"t__hhincome":57867}
+        {"id":"48151","name":"Fisher","x":17.57575758,"t__childpov":24.7,"t__yrslost":10246.853668}
 ,
-        {"id":"48363","name":"Palo Pinto","x":21.41291002,"t__childpov":23.8,"t__hhincome":56809}
+        {"id":"48363","name":"Palo Pinto","x":21.41291002,"t__childpov":23.8,"t__yrslost":10485.627936}
 ,
-        {"id":"48271","name":"Kinney","x":14.74480151,"t__childpov":27.7,"t__hhincome":52609}
+        {"id":"48271","name":"Kinney","x":14.74480151,"t__childpov":27.7,"t__yrslost":9220.1802172}
 ,
-        {"id":"48335","name":"Mitchell","x":17.22580645,"t__childpov":23,"t__hhincome":48378}
+        {"id":"48335","name":"Mitchell","x":17.22580645,"t__childpov":23,"t__yrslost":10648.76454}
 ,
-        {"id":"48361","name":"Orange","x":16.00033929,"t__childpov":18.6,"t__hhincome":63901}
+        {"id":"48361","name":"Orange","x":16.00033929,"t__childpov":18.6,"t__yrslost":12006.426715}
 ,
-        {"id":"48061","name":"Cameron","x":30.07656942,"t__childpov":30.1,"t__hhincome":49583}
+        {"id":"48061","name":"Cameron","x":30.07656942,"t__childpov":30.1,"t__yrslost":8423.7457497}
 ,
-        {"id":"48411","name":"San Saba","x":27.56605691,"t__childpov":27.9,"t__hhincome":51350}
+        {"id":"48411","name":"San Saba","x":27.56605691,"t__childpov":27.9,"t__yrslost":8993.8101141}
 ,
-        {"id":"48253","name":"Jones","x":19.21651222,"t__childpov":23.1,"t__hhincome":51894}
+        {"id":"48253","name":"Jones","x":19.21651222,"t__childpov":23.1,"t__yrslost":10476.75556}
 ,
-        {"id":"48313","name":"Madison","x":24.07427169,"t__childpov":21.3,"t__hhincome":53906}
+        {"id":"48313","name":"Madison","x":24.07427169,"t__childpov":21.3,"t__yrslost":10962.415339}
 ,
-        {"id":"48093","name":"Comanche","x":22.945825,"t__childpov":25,"t__hhincome":51559}
+        {"id":"48093","name":"Comanche","x":22.945825,"t__childpov":25,"t__yrslost":9766.6725223}
 ,
-        {"id":"48415","name":"Scurry","x":22.32492558,"t__childpov":21,"t__hhincome":60387}
+        {"id":"48415","name":"Scurry","x":22.32492558,"t__childpov":21,"t__yrslost":10860.999039}
 ,
-        {"id":"48179","name":"Gray","x":25.35104364,"t__childpov":19.7,"t__hhincome":50648}
+        {"id":"48179","name":"Gray","x":25.35104364,"t__childpov":19.7,"t__yrslost":11191.349322}
 ,
-        {"id":"48297","name":"Live Oak","x":23.54709419,"t__childpov":26.8,"t__hhincome":58576}
+        {"id":"48297","name":"Live Oak","x":23.54709419,"t__childpov":26.8,"t__yrslost":8929.9561161}
 ,
-        {"id":"48051","name":"Burleson","x":21.89491573,"t__childpov":22.2,"t__hhincome":62095}
+        {"id":"48051","name":"Burleson","x":21.89491573,"t__childpov":22.2,"t__yrslost":10296.914823}
 ,
-        {"id":"48299","name":"Llano","x":22.93406277,"t__childpov":22.7,"t__hhincome":59528}
+        {"id":"48299","name":"Llano","x":22.93406277,"t__childpov":22.7,"t__yrslost":10128.22922}
 ,
-        {"id":"48011","name":"Armstrong","x":16.73758865,"t__childpov":13.6,"t__hhincome":67548}
+        {"id":"48011","name":"Armstrong","x":16.73758865,"t__childpov":13.6,"t__yrslost":12902.654753}
 ,
-        {"id":"48501","name":"Yoakum","x":28.16922614,"t__childpov":18.1,"t__hhincome":62748}
+        {"id":"48501","name":"Yoakum","x":28.16922614,"t__childpov":18.1,"t__yrslost":11498.93055}
 ,
-        {"id":"48059","name":"Callahan","x":18.35471427,"t__childpov":20.5,"t__hhincome":63836}
+        {"id":"48059","name":"Callahan","x":18.35471427,"t__childpov":20.5,"t__yrslost":10705.677794}
 ,
-        {"id":"48481","name":"Wharton","x":23.57463922,"t__childpov":21.1,"t__hhincome":57487}
+        {"id":"48481","name":"Wharton","x":23.57463922,"t__childpov":21.1,"t__yrslost":10502.163565}
 ,
-        {"id":"48161","name":"Freestone","x":20.90813832,"t__childpov":19.1,"t__hhincome":56372}
+        {"id":"48161","name":"Freestone","x":20.90813832,"t__childpov":19.1,"t__yrslost":11114.876636}
 ,
-        {"id":"48499","name":"Wood","x":22.58537804,"t__childpov":18.4,"t__hhincome":57504}
+        {"id":"48499","name":"Wood","x":22.58537804,"t__childpov":18.4,"t__yrslost":11328.721613}
 ,
-        {"id":"48075","name":"Childress","x":21.54722354,"t__childpov":25.2,"t__hhincome":49200}
+        {"id":"48075","name":"Childress","x":21.54722354,"t__childpov":25.2,"t__yrslost":9150.1611665}
 ,
-        {"id":"48317","name":"Martin","x":23.90169639,"t__childpov":18.4,"t__hhincome":73315}
+        {"id":"48317","name":"Martin","x":23.90169639,"t__childpov":18.4,"t__yrslost":11229.177272}
 ,
-        {"id":"48289","name":"Leon","x":22.8740223,"t__childpov":21.8,"t__hhincome":56749}
+        {"id":"48289","name":"Leon","x":22.8740223,"t__childpov":21.8,"t__yrslost":10112.842765}
 ,
-        {"id":"48095","name":"Concho","x":17.37340469,"t__childpov":35.8,"t__hhincome":51191}
+        {"id":"48095","name":"Concho","x":17.37340469,"t__childpov":35.8,"t__yrslost":5673.3898507}
 ,
-        {"id":"48141","name":"El Paso","x":23.51846279,"t__childpov":28.7,"t__hhincome":53441}
+        {"id":"48141","name":"El Paso","x":23.51846279,"t__childpov":28.7,"t__yrslost":7874.0588557}
 ,
-        {"id":"48101","name":"Cottle","x":19.35797665,"t__childpov":31.7,"t__hhincome":45351}
+        {"id":"48101","name":"Cottle","x":19.35797665,"t__childpov":31.7,"t__yrslost":6932.6399995}
 ,
-        {"id":"48485","name":"Wichita","x":17.85401151,"t__childpov":20.7,"t__hhincome":56634}
+        {"id":"48485","name":"Wichita","x":17.85401151,"t__childpov":20.7,"t__yrslost":10326.314503}
 ,
-        {"id":"48185","name":"Grimes","x":22.23734349,"t__childpov":20.8,"t__hhincome":61188}
+        {"id":"48185","name":"Grimes","x":22.23734349,"t__childpov":20.8,"t__yrslost":10259.332562}
 ,
-        {"id":"48441","name":"Taylor","x":18.86480406,"t__childpov":19.5,"t__hhincome":61798}
+        {"id":"48441","name":"Taylor","x":18.86480406,"t__childpov":19.5,"t__yrslost":10622.928254}
 ,
-        {"id":"48459","name":"Upshur","x":19.07037488,"t__childpov":21.4,"t__hhincome":59690}
+        {"id":"48459","name":"Upshur","x":19.07037488,"t__childpov":21.4,"t__yrslost":10021.935738}
 ,
-        {"id":"48057","name":"Calhoun","x":20.0201651,"t__childpov":23.5,"t__hhincome":62742}
+        {"id":"48057","name":"Calhoun","x":20.0201651,"t__childpov":23.5,"t__yrslost":9353.2075765}
 ,
-        {"id":"48069","name":"Castro","x":26.44341801,"t__childpov":21.5,"t__hhincome":59958}
+        {"id":"48069","name":"Castro","x":26.44341801,"t__childpov":21.5,"t__yrslost":9897.8256811}
 ,
-        {"id":"48479","name":"Webb","x":29.68503603,"t__childpov":27.2,"t__hhincome":56289}
+        {"id":"48479","name":"Webb","x":29.68503603,"t__childpov":27.2,"t__yrslost":8126.4426607}
 ,
-        {"id":"48177","name":"Gonzales","x":26.7920755,"t__childpov":22.9,"t__hhincome":57523}
+        {"id":"48177","name":"Gonzales","x":26.7920755,"t__childpov":22.9,"t__yrslost":9430.0909887}
 ,
-        {"id":"48013","name":"Atascosa","x":22.01021421,"t__childpov":22.6,"t__hhincome":59817}
+        {"id":"48013","name":"Atascosa","x":22.01021421,"t__childpov":22.6,"t__yrslost":9455.0012002}
 ,
-        {"id":"48401","name":"Rusk","x":20.30096909,"t__childpov":22.1,"t__hhincome":55085}
+        {"id":"48401","name":"Rusk","x":20.30096909,"t__childpov":22.1,"t__yrslost":9577.1456767}
 ,
-        {"id":"48117","name":"Deaf Smith","x":27.85076531,"t__childpov":22,"t__hhincome":55565}
+        {"id":"48117","name":"Deaf Smith","x":27.85076531,"t__childpov":22,"t__yrslost":9556.8058796}
 ,
-        {"id":"48255","name":"Karnes","x":19.67021173,"t__childpov":25.1,"t__hhincome":61860}
+        {"id":"48255","name":"Karnes","x":19.67021173,"t__childpov":25.1,"t__yrslost":8500.5246679}
 ,
-        {"id":"48043","name":"Brewster","x":24.98939929,"t__childpov":21.4,"t__hhincome":52388}
+        {"id":"48043","name":"Brewster","x":24.98939929,"t__childpov":21.4,"t__yrslost":9644.7148465}
 ,
-        {"id":"48449","name":"Titus","x":26.83010654,"t__childpov":22.1,"t__hhincome":58411}
+        {"id":"48449","name":"Titus","x":26.83010654,"t__childpov":22.1,"t__yrslost":9395.5588689}
 ,
-        {"id":"48199","name":"Hardin","x":16.34901095,"t__childpov":16.7,"t__hhincome":70432}
+        {"id":"48199","name":"Hardin","x":16.34901095,"t__childpov":16.7,"t__yrslost":11001.147523}
 ,
-        {"id":"48065","name":"Carson","x":17.06349206,"t__childpov":12.4,"t__hhincome":71902}
+        {"id":"48065","name":"Carson","x":17.06349206,"t__childpov":12.4,"t__yrslost":12250.513281}
 ,
-        {"id":"48359","name":"Oldham","x":15.1563753,"t__childpov":28.4,"t__hhincome":66411}
+        {"id":"48359","name":"Oldham","x":15.1563753,"t__childpov":28.4,"t__yrslost":7230.1198187}
 ,
-        {"id":"48159","name":"Franklin","x":15.59363525,"t__childpov":19.9,"t__hhincome":56623}
+        {"id":"48159","name":"Franklin","x":15.59363525,"t__childpov":19.9,"t__yrslost":9847.5994594}
 ,
-        {"id":"48303","name":"Lubbock","x":17.38243561,"t__childpov":18.2,"t__hhincome":59138}
+        {"id":"48303","name":"Lubbock","x":17.38243561,"t__childpov":18.2,"t__yrslost":10361.676405}
 ,
-        {"id":"48265","name":"Kerr","x":22.548225,"t__childpov":19.2,"t__hhincome":59619}
+        {"id":"48265","name":"Kerr","x":22.548225,"t__childpov":19.2,"t__yrslost":10036.31939}
 ,
-        {"id":"48467","name":"Van Zandt","x":20.6765833,"t__childpov":17.4,"t__hhincome":57706}
+        {"id":"48467","name":"Van Zandt","x":20.6765833,"t__childpov":17.4,"t__yrslost":10590.618657}
 ,
-        {"id":"48379","name":"Rains","x":24.55294999,"t__childpov":20.5,"t__hhincome":45419}
+        {"id":"48379","name":"Rains","x":24.55294999,"t__childpov":20.5,"t__yrslost":9508.5043035}
 ,
-        {"id":"48035","name":"Bosque","x":21.64373642,"t__childpov":18.9,"t__hhincome":61048}
+        {"id":"48035","name":"Bosque","x":21.64373642,"t__childpov":18.9,"t__yrslost":10003.195379}
 ,
-        {"id":"48333","name":"Mills","x":27.48447205,"t__childpov":23.2,"t__hhincome":58068}
+        {"id":"48333","name":"Mills","x":27.48447205,"t__childpov":23.2,"t__yrslost":8551.4340163}
 ,
-        {"id":"48469","name":"Victoria","x":20.3931237,"t__childpov":19.7,"t__hhincome":67905}
+        {"id":"48469","name":"Victoria","x":20.3931237,"t__childpov":19.7,"t__yrslost":9597.8914845}
 ,
-        {"id":"48175","name":"Goliad","x":20.16483516,"t__childpov":21.4,"t__hhincome":62841}
+        {"id":"48175","name":"Goliad","x":20.16483516,"t__childpov":21.4,"t__yrslost":9024.5697005}
 ,
-        {"id":"48169","name":"Garza","x":23.20067739,"t__childpov":27.1,"t__hhincome":50255}
+        {"id":"48169","name":"Garza","x":23.20067739,"t__childpov":27.1,"t__yrslost":7240.8890379}
 ,
-        {"id":"48165","name":"Gaines","x":32.45481167,"t__childpov":19.3,"t__hhincome":62465}
+        {"id":"48165","name":"Gaines","x":32.45481167,"t__childpov":19.3,"t__yrslost":9602.6975484}
 ,
-        {"id":"48015","name":"Austin","x":21.94315375,"t__childpov":23.6,"t__hhincome":68630}
+        {"id":"48015","name":"Austin","x":21.94315375,"t__childpov":23.6,"t__yrslost":8248.9924027}
 ,
-        {"id":"48435","name":"Sutton","x":23.75565611,"t__childpov":21.6,"t__hhincome":68838}
+        {"id":"48435","name":"Sutton","x":23.75565611,"t__childpov":21.6,"t__yrslost":8835.1401168}
 ,
-        {"id":"48239","name":"Jackson","x":20.89341953,"t__childpov":19.7,"t__hhincome":61953}
+        {"id":"48239","name":"Jackson","x":20.89341953,"t__childpov":19.7,"t__yrslost":9396.9761097}
 ,
-        {"id":"48201","name":"Harris","x":23.7609256,"t__childpov":24.6,"t__hhincome":68748}
+        {"id":"48201","name":"Harris","x":23.7609256,"t__childpov":24.6,"t__yrslost":7723.9077569}
 ,
-        {"id":"48055","name":"Caldwell","x":25.41209151,"t__childpov":20.7,"t__hhincome":60833}
+        {"id":"48055","name":"Caldwell","x":25.41209151,"t__childpov":20.7,"t__yrslost":8907.333058}
 ,
-        {"id":"48231","name":"Hunt","x":20.46335249,"t__childpov":17,"t__hhincome":68019}
+        {"id":"48231","name":"Hunt","x":20.46335249,"t__childpov":17,"t__yrslost":10048.479856}
 ,
-        {"id":"48223","name":"Hopkins","x":22.6103978,"t__childpov":18,"t__hhincome":64249}
+        {"id":"48223","name":"Hopkins","x":22.6103978,"t__childpov":18,"t__yrslost":9608.8524226}
 ,
-        {"id":"48237","name":"Jack","x":24.54603377,"t__childpov":18.5,"t__hhincome":54132}
+        {"id":"48237","name":"Jack","x":24.54603377,"t__childpov":18.5,"t__yrslost":9361.5629314}
 ,
-        {"id":"48309","name":"McLennan","x":19.52804488,"t__childpov":19.3,"t__hhincome":63160}
+        {"id":"48309","name":"McLennan","x":19.52804488,"t__childpov":19.3,"t__yrslost":9084.0960658}
 ,
-        {"id":"48029","name":"Bexar","x":18.91103409,"t__childpov":21.5,"t__hhincome":65839}
+        {"id":"48029","name":"Bexar","x":18.91103409,"t__childpov":21.5,"t__yrslost":8348.7584197}
 ,
-        {"id":"48027","name":"Bell","x":15.40307498,"t__childpov":19.5,"t__hhincome":62412}
+        {"id":"48027","name":"Bell","x":15.40307498,"t__childpov":19.5,"t__yrslost":8915.5168867}
 ,
-        {"id":"48287","name":"Lee","x":22.90668989,"t__childpov":18,"t__hhincome":65911}
+        {"id":"48287","name":"Lee","x":22.90668989,"t__childpov":18,"t__yrslost":9294.3822943}
 ,
-        {"id":"48147","name":"Fannin","x":19.9571983,"t__childpov":17.8,"t__hhincome":60959}
+        {"id":"48147","name":"Fannin","x":19.9571983,"t__childpov":17.8,"t__yrslost":9268.7946853}
 ,
-        {"id":"48019","name":"Bandera","x":20.80356558,"t__childpov":19.3,"t__hhincome":69284}
+        {"id":"48019","name":"Bandera","x":20.80356558,"t__childpov":19.3,"t__yrslost":8781.4534817}
 ,
-        {"id":"48281","name":"Lampasas","x":19.41956694,"t__childpov":18.7,"t__hhincome":67917}
+        {"id":"48281","name":"Lampasas","x":19.41956694,"t__childpov":18.7,"t__yrslost":8947.1547671}
 ,
-        {"id":"48077","name":"Clay","x":17.32755323,"t__childpov":15.2,"t__hhincome":66085}
+        {"id":"48077","name":"Clay","x":17.32755323,"t__childpov":15.2,"t__yrslost":9866.1980815}
 ,
-        {"id":"48451","name":"Tom Green","x":20.18910363,"t__childpov":16.8,"t__hhincome":60348}
+        {"id":"48451","name":"Tom Green","x":20.18910363,"t__childpov":16.8,"t__yrslost":9255.6865233}
 ,
-        {"id":"48081","name":"Coke","x":20.35469569,"t__childpov":21,"t__hhincome":43774}
+        {"id":"48081","name":"Coke","x":20.35469569,"t__childpov":21,"t__yrslost":7906.2288684}
 ,
-        {"id":"48325","name":"Medina","x":18.88945665,"t__childpov":17.2,"t__hhincome":70313}
+        {"id":"48325","name":"Medina","x":18.88945665,"t__childpov":17.2,"t__yrslost":9072.749272}
 ,
-        {"id":"48341","name":"Moore","x":31.05722071,"t__childpov":14.1,"t__hhincome":66583}
+        {"id":"48341","name":"Moore","x":31.05722071,"t__childpov":14.1,"t__yrslost":9997.7549277}
 ,
-        {"id":"48369","name":"Parmer","x":28.61127956,"t__childpov":18.5,"t__hhincome":57786}
+        {"id":"48369","name":"Parmer","x":28.61127956,"t__childpov":18.5,"t__yrslost":8581.8048964}
 ,
-        {"id":"48477","name":"Washington","x":19.97976339,"t__childpov":18.6,"t__hhincome":66911}
+        {"id":"48477","name":"Washington","x":19.97976339,"t__childpov":18.6,"t__yrslost":8534.0342167}
 ,
-        {"id":"48097","name":"Cooke","x":22.11664093,"t__childpov":19,"t__hhincome":66466}
+        {"id":"48097","name":"Cooke","x":22.11664093,"t__childpov":19,"t__yrslost":8361.4684612}
 ,
-        {"id":"48113","name":"Dallas","x":24.15477248,"t__childpov":20.1,"t__hhincome":70871}
+        {"id":"48113","name":"Dallas","x":24.15477248,"t__childpov":20.1,"t__yrslost":8009.8722582}
 ,
-        {"id":"48423","name":"Smith","x":21.18409219,"t__childpov":16.5,"t__hhincome":67978}
+        {"id":"48423","name":"Smith","x":21.18409219,"t__childpov":16.5,"t__yrslost":9090.8789833}
 ,
-        {"id":"48471","name":"Walker","x":20.06036825,"t__childpov":21.2,"t__hhincome":53301}
+        {"id":"48471","name":"Walker","x":20.06036825,"t__childpov":21.2,"t__yrslost":7617.6069598}
 ,
-        {"id":"48103","name":"Crane","x":25.31396208,"t__childpov":15.6,"t__hhincome":67889}
+        {"id":"48103","name":"Crane","x":25.31396208,"t__childpov":15.6,"t__yrslost":9351.7971318}
 ,
-        {"id":"48181","name":"Grayson","x":19.43981711,"t__childpov":14.6,"t__hhincome":66141}
+        {"id":"48181","name":"Grayson","x":19.43981711,"t__childpov":14.6,"t__yrslost":9643.0535411}
 ,
-        {"id":"48003","name":"Andrews","x":24.30093209,"t__childpov":15.4,"t__hhincome":68998}
+        {"id":"48003","name":"Andrews","x":24.30093209,"t__childpov":15.4,"t__yrslost":9348.7287457}
 ,
-        {"id":"48473","name":"Waller","x":23.76281113,"t__childpov":18.2,"t__hhincome":75223}
+        {"id":"48473","name":"Waller","x":23.76281113,"t__childpov":18.2,"t__yrslost":8259.5336848}
 ,
-        {"id":"48021","name":"Bastrop","x":22.81216458,"t__childpov":17.5,"t__hhincome":73403}
+        {"id":"48021","name":"Bastrop","x":22.81216458,"t__childpov":17.5,"t__yrslost":8377.4105465}
 ,
-        {"id":"48357","name":"Ochiltree","x":31.57460841,"t__childpov":15.6,"t__hhincome":69383}
+        {"id":"48357","name":"Ochiltree","x":31.57460841,"t__childpov":15.6,"t__yrslost":8936.9443756}
 ,
-        {"id":"48149","name":"Fayette","x":20.49489569,"t__childpov":15.4,"t__hhincome":70476}
+        {"id":"48149","name":"Fayette","x":20.49489569,"t__childpov":15.4,"t__yrslost":8898.2582714}
 ,
-        {"id":"48413","name":"Schleicher","x":29.65266978,"t__childpov":22.7,"t__hhincome":54168}
+        {"id":"48413","name":"Schleicher","x":29.65266978,"t__childpov":22.7,"t__yrslost":6477.8094082}
 ,
-        {"id":"48221","name":"Hood","x":17.73541427,"t__childpov":13,"t__hhincome":75545}
+        {"id":"48221","name":"Hood","x":17.73541427,"t__childpov":13,"t__yrslost":9342.5487078}
 ,
-        {"id":"48167","name":"Galveston","x":16.08111987,"t__childpov":15,"t__hhincome":75947}
+        {"id":"48167","name":"Galveston","x":16.08111987,"t__childpov":15,"t__yrslost":8638.9008741}
 ,
-        {"id":"48099","name":"Coryell","x":15.15454604,"t__childpov":15.8,"t__hhincome":63428}
+        {"id":"48099","name":"Coryell","x":15.15454604,"t__childpov":15.8,"t__yrslost":8126.5690316}
 ,
-        {"id":"48329","name":"Midland","x":18.51710594,"t__childpov":13.9,"t__hhincome":81187}
+        {"id":"48329","name":"Midland","x":18.51710594,"t__childpov":13.9,"t__yrslost":8705.8460539}
 ,
-        {"id":"48295","name":"Lipscomb","x":28.87383573,"t__childpov":18.3,"t__hhincome":70236}
+        {"id":"48295","name":"Lipscomb","x":28.87383573,"t__childpov":18.3,"t__yrslost":7223.6897567}
 ,
-        {"id":"48235","name":"Irion","x":18.74497184,"t__childpov":10.3,"t__hhincome":77768}
+        {"id":"48235","name":"Irion","x":18.74497184,"t__childpov":10.3,"t__yrslost":9591.4639004}
 ,
-        {"id":"48257","name":"Kaufman","x":19.00644984,"t__childpov":11.8,"t__hhincome":92814}
+        {"id":"48257","name":"Kaufman","x":19.00644984,"t__childpov":11.8,"t__yrslost":8985.6084392}
 ,
-        {"id":"48143","name":"Erath","x":21.52736904,"t__childpov":15,"t__hhincome":60093}
+        {"id":"48143","name":"Erath","x":21.52736904,"t__childpov":15,"t__yrslost":7983.4715531}
 ,
-        {"id":"48383","name":"Reagan","x":22.53767964,"t__childpov":15.4,"t__hhincome":83195}
+        {"id":"48383","name":"Reagan","x":22.53767964,"t__childpov":15.4,"t__yrslost":7849.8817077}
 ,
-        {"id":"48045","name":"Briscoe","x":27.0018622,"t__childpov":20.1,"t__hhincome":53208}
+        {"id":"48045","name":"Briscoe","x":27.0018622,"t__childpov":20.1,"t__yrslost":6382.1193238}
 ,
-        {"id":"48285","name":"Lavaca","x":19.09428645,"t__childpov":16.5,"t__hhincome":58400}
+        {"id":"48285","name":"Lavaca","x":19.09428645,"t__childpov":16.5,"t__yrslost":7400.9253724}
 ,
-        {"id":"48319","name":"Mason","x":28.6966046,"t__childpov":21.2,"t__hhincome":59129}
+        {"id":"48319","name":"Mason","x":28.6966046,"t__childpov":21.2,"t__yrslost":5875.3741609}
 ,
-        {"id":"48251","name":"Johnson","x":19.38656715,"t__childpov":12.8,"t__hhincome":76747}
+        {"id":"48251","name":"Johnson","x":19.38656715,"t__childpov":12.8,"t__yrslost":8395.3210471}
 ,
-        {"id":"48053","name":"Burnet","x":21.66217877,"t__childpov":13.9,"t__hhincome":74897}
+        {"id":"48053","name":"Burnet","x":21.66217877,"t__childpov":13.9,"t__yrslost":8027.3621277}
 ,
-        {"id":"48031","name":"Blanco","x":20.01135718,"t__childpov":13.3,"t__hhincome":82236}
+        {"id":"48031","name":"Blanco","x":20.01135718,"t__childpov":13.3,"t__yrslost":7847.9693106}
 ,
-        {"id":"48497","name":"Wise","x":20.87711435,"t__childpov":11.6,"t__hhincome":80096}
+        {"id":"48497","name":"Wise","x":20.87711435,"t__childpov":11.6,"t__yrslost":8307.1373402}
 ,
-        {"id":"48493","name":"Wilson","x":16.90035346,"t__childpov":13.1,"t__hhincome":79432}
+        {"id":"48493","name":"Wilson","x":16.90035346,"t__childpov":13.1,"t__yrslost":7786.3466031}
 ,
-        {"id":"48071","name":"Chambers","x":15.35910312,"t__childpov":10.8,"t__hhincome":102146}
+        {"id":"48071","name":"Chambers","x":15.35910312,"t__childpov":10.8,"t__yrslost":8500.0344722}
 ,
-        {"id":"48439","name":"Tarrant","x":19.87434139,"t__childpov":13.9,"t__hhincome":76285}
+        {"id":"48439","name":"Tarrant","x":19.87434139,"t__childpov":13.9,"t__yrslost":7503.7835531}
 ,
-        {"id":"48041","name":"Brazos","x":18.19750931,"t__childpov":17.4,"t__hhincome":60355}
+        {"id":"48041","name":"Brazos","x":18.19750931,"t__childpov":17.4,"t__yrslost":6094.8924358}
 ,
-        {"id":"48139","name":"Ellis","x":18.91235208,"t__childpov":12.1,"t__hhincome":89314}
+        {"id":"48139","name":"Ellis","x":18.91235208,"t__childpov":12.1,"t__yrslost":7378.0578673}
 ,
-        {"id":"48417","name":"Shackelford","x":24.29647245,"t__childpov":19.5,"t__hhincome":64690}
+        {"id":"48417","name":"Shackelford","x":24.29647245,"t__childpov":19.5,"t__yrslost":5065.4903805}
 ,
-        {"id":"48039","name":"Brazoria","x":15.63715212,"t__childpov":12.6,"t__hhincome":86197}
+        {"id":"48039","name":"Brazoria","x":15.63715212,"t__childpov":12.6,"t__yrslost":7202.1441722}
 ,
-        {"id":"48187","name":"Guadalupe","x":14.84529076,"t__childpov":13.1,"t__hhincome":86043}
+        {"id":"48187","name":"Guadalupe","x":14.84529076,"t__childpov":13.1,"t__yrslost":7042.4861835}
 ,
-        {"id":"48009","name":"Archer","x":18.98624185,"t__childpov":11.8,"t__hhincome":72062}
+        {"id":"48009","name":"Archer","x":18.98624185,"t__childpov":11.8,"t__yrslost":7405.4745528}
 ,
-        {"id":"48447","name":"Throckmorton","x":24.21805183,"t__childpov":19,"t__hhincome":50997}
+        {"id":"48447","name":"Throckmorton","x":24.21805183,"t__childpov":19,"t__yrslost":5154.1917212}
 ,
-        {"id":"48425","name":"Somervell","x":18.06816686,"t__childpov":13.4,"t__hhincome":75568}
+        {"id":"48425","name":"Somervell","x":18.06816686,"t__childpov":13.4,"t__yrslost":6704.1121025}
 ,
-        {"id":"48171","name":"Gillespie","x":23.78575143,"t__childpov":13.5,"t__hhincome":77013}
+        {"id":"48171","name":"Gillespie","x":23.78575143,"t__childpov":13.5,"t__yrslost":6554.3649971}
 ,
-        {"id":"48367","name":"Parker","x":16.86915108,"t__childpov":10,"t__hhincome":95277}
+        {"id":"48367","name":"Parker","x":16.86915108,"t__childpov":10,"t__yrslost":7187.9808055}
 ,
-        {"id":"48381","name":"Randall","x":15.72875187,"t__childpov":8.4,"t__hhincome":77066}
+        {"id":"48381","name":"Randall","x":15.72875187,"t__childpov":8.4,"t__yrslost":7638.1800775}
 ,
-        {"id":"48339","name":"Montgomery","x":17.90496156,"t__childpov":10.8,"t__hhincome":95241}
+        {"id":"48339","name":"Montgomery","x":17.90496156,"t__childpov":10.8,"t__yrslost":6844.2171284}
 ,
-        {"id":"48211","name":"Hemphill","x":25.32942899,"t__childpov":15.4,"t__hhincome":73212}
+        {"id":"48211","name":"Hemphill","x":25.32942899,"t__childpov":15.4,"t__yrslost":5348.9488869}
 ,
-        {"id":"48195","name":"Hansford","x":29.73471742,"t__childpov":16.2,"t__hhincome":69064}
+        {"id":"48195","name":"Hansford","x":29.73471742,"t__childpov":16.2,"t__yrslost":5040.1082434}
 ,
-        {"id":"48091","name":"Comal","x":14.8217636,"t__childpov":8.8,"t__hhincome":92979}
+        {"id":"48091","name":"Comal","x":14.8217636,"t__childpov":8.8,"t__yrslost":7063.6041367}
 ,
-        {"id":"48421","name":"Sherman","x":32.74753536,"t__childpov":15.3,"t__hhincome":73395}
+        {"id":"48421","name":"Sherman","x":32.74753536,"t__childpov":15.3,"t__yrslost":4410.5292935}
 ,
-        {"id":"48453","name":"Travis","x":15.00004355,"t__childpov":11.7,"t__hhincome":95151}
+        {"id":"48453","name":"Travis","x":15.00004355,"t__childpov":11.7,"t__yrslost":5448.1369757}
 ,
-        {"id":"48205","name":"Hartley","x":19.5018398,"t__childpov":8.8,"t__hhincome":84165}
+        {"id":"48205","name":"Hartley","x":19.5018398,"t__childpov":8.8,"t__yrslost":6267.9578491}
 ,
-        {"id":"48209","name":"Hays","x":16.39284327,"t__childpov":7.9,"t__hhincome":89074}
+        {"id":"48209","name":"Hays","x":16.39284327,"t__childpov":7.9,"t__yrslost":5529.2375793}
 ,
-        {"id":"48259","name":"Kendall","x":15.93431215,"t__childpov":9.1,"t__hhincome":120238}
+        {"id":"48259","name":"Kendall","x":15.93431215,"t__childpov":9.1,"t__yrslost":5155.5558279}
 ,
-        {"id":"48157","name":"Fort Bend","x":13.726476,"t__childpov":9.5,"t__hhincome":105583}
+        {"id":"48157","name":"Fort Bend","x":13.726476,"t__childpov":9.5,"t__yrslost":5014.4124196}
 ,
-        {"id":"48121","name":"Denton","x":12.07958124,"t__childpov":8.4,"t__hhincome":102711}
+        {"id":"48121","name":"Denton","x":12.07958124,"t__childpov":8.4,"t__yrslost":4910.2907405}
 ,
-        {"id":"48397","name":"Rockwall","x":12.80644305,"t__childpov":6,"t__hhincome":124291}
+        {"id":"48397","name":"Rockwall","x":12.80644305,"t__childpov":6,"t__yrslost":5456.4379636}
 ,
-        {"id":"48491","name":"Williamson","x":13.33058008,"t__childpov":6.5,"t__hhincome":101891}
+        {"id":"48491","name":"Williamson","x":13.33058008,"t__childpov":6.5,"t__yrslost":4840.5626178}
 ,
-        {"id":"48085","name":"Collin","x":10.90315825,"t__childpov":4.9,"t__hhincome":113943}
+        {"id":"48085","name":"Collin","x":10.90315825,"t__childpov":4.9,"t__yrslost":4439.9191984}
 ,
-        {"id":"48261","name":"Kenedy","x":46.32352941,"t__childpov":15.3,"t__hhincome":43274}
+        {"id":"48261","name":"Kenedy","x":46.32352941,"t__childpov":15.3,"t__yrslost":null}
 ,
-        {"id":"48301","name":"Loving","x":4.91803279,"t__childpov":7.1,"t__hhincome":94716}
+        {"id":"48301","name":"Loving","x":4.91803279,"t__childpov":7.1,"t__yrslost":null}
 ,
-        {"id":"48311","name":"McMullen","x":21.36563877,"t__childpov":19,"t__hhincome":67525}
+        {"id":"48311","name":"McMullen","x":21.36563877,"t__childpov":19,"t__yrslost":null}
 ,
-        {"id":"48263","name":"Kent","x":9.17107584,"t__childpov":15.5,"t__hhincome":58118}
+        {"id":"48263","name":"Kent","x":9.17107584,"t__childpov":15.5,"t__yrslost":null}
 ,
-        {"id":"48393","name":"Roberts","x":15.78947368,"t__childpov":13.3,"t__hhincome":70814}
+        {"id":"48393","name":"Roberts","x":15.78947368,"t__childpov":13.3,"t__yrslost":null}
 ,
-        {"id":"48173","name":"Glasscock","x":26.20967742,"t__childpov":12.3,"t__hhincome":96533}
+        {"id":"48173","name":"Glasscock","x":26.20967742,"t__childpov":12.3,"t__yrslost":null}
 ,
-        {"id":"48431","name":"Sterling","x":21.51360544,"t__childpov":17.1,"t__hhincome":75895}
+        {"id":"48431","name":"Sterling","x":21.51360544,"t__childpov":17.1,"t__yrslost":null}
 ,
-        {"id":"48269","name":"King","x":26.7281106,"t__childpov":9.7,"t__hhincome":87856}
+        {"id":"48269","name":"King","x":26.7281106,"t__childpov":9.7,"t__yrslost":null}
 ,
-        {"id":"48033","name":"Borden","x":12.65822785,"t__childpov":17.5,"t__hhincome":75186}
+        {"id":"48033","name":"Borden","x":12.65822785,"t__childpov":17.5,"t__yrslost":null}
 ,
-        {"id":"48443","name":"Terrell","x":23.5908142,"t__childpov":23,"t__hhincome":47969}
+        {"id":"48443","name":"Terrell","x":23.5908142,"t__childpov":23,"t__yrslost":null}
 ]}}
 
 ];

@@ -1,8 +1,8 @@
 * test_riskscan.do -- test battery for riskscan v0.1.0
-* Run from any scratch directory:  stata-mp -b do test_riskscan.do
+* Run from the package folder:  stata-mp -b do test_riskscan.do
 * All paths live in globals set here; nothing below is hard-coded.
 
-global pkgroot "/Users/ebooth/Documents/GitHub/Book Manuscript:Applied Evaluation-Stata/riskscan-stata-public"
+global pkgroot "`c(pwd)'"
 
 clear all
 set more off

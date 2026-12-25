@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0579: 44_ch_10__as_printed
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 263 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 262 (Chapter 12)
 * Variant: the excerpt as printed: the compare panel needs metric and v from
 * the elided reshape (text: 'The block below is an excerpt ... reshapes the
 * data for the compare panel')
@@ -30,7 +30,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace force
+net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -42,7 +42,7 @@ global figures "$root/figures"
 foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
-* -- earlier block 44_ch_09 (44_ch12.tex:229)
+* -- earlier block 44_ch_09 (44_ch12.tex:228)
 sysuse auto, clear
 collapse (mean) price mpg weight, by(foreign)
 

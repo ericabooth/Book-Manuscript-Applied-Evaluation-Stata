@@ -1,17 +1,13 @@
-# Manuscript source (durable copy)
+# Manuscript source
 
-The book is written as one file per chapter and assembled into
-`../main.tex`. This folder is the authoritative, version-controlled copy of
-that source. (It previously lived only in a scratch directory under
-`/private/tmp`, which the OS prunes — six files were lost that way once.)
+The book is written as one file per chapter and assembled into `../main.tex`.
+Edit the files here, never `main.tex`: the assemble step overwrites it.
 
-- `chapters/` one .tex per chapter/part/appendix; `ASSEMBLY_ORDER.txt` fixes the order
-- `00_preamble.tex` the preamble (packages, kaobook styles, tikz styles, amsmath)
-- `bib_fragments/` per-chapter biblatex fragments, merged into `../main.bib`
-- `assemble.sh` concatenates in ASSEMBLY_ORDER into `main_assembled.tex`
+- `chapters/`: one `.tex` file per chapter, plus the front matter, the part openers,
+  and the appendices; `ASSEMBLY_ORDER.txt` sets the order
+- `00_preamble.tex`: the preamble (packages, `kaobook` styles, TikZ styles)
+- `bib_fragments/`: the references of each chapter, merged into `../main.bib`
+- `assemble.sh`: joins the files in that order into `main_assembled.tex`
+- `bbl_add.py`: adds an entry to `../main.bbl` on a machine where biber does not run
 
-Rebuild:
-```
-bash assemble.sh && cp main_assembled.tex ../main.tex
-cd .. && pdflatex main && biber main && makeindex main.idx && pdflatex main && pdflatex main
-```
+[`../BUILD.md`](../BUILD.md) gives the build commands and the checks to run afterward.

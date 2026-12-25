@@ -106,10 +106,12 @@ Use `_runall.do` from Stata; `run_all.sh` is for macOS and Linux. On Windows:
 - A Command Prompt window opens briefly for each script.
 - Use a temporary folder whose path has no spaces. When it has one (as when
   the Windows user name has a space), Stata's Python link and R do not start,
-  so the Chapter 12 `dashboardbuilder` scripts and the R scripts in Chapters 4
-  and 15 fail, and `getcensus` (Chapter 3) and `statplot` (Chapter 9) stop at
-  a path without quotes. Point `TEMP` at a folder such as `C:\statatemp`
-  before you start Stata. Spaces in the book's own folder are fine.
+  so the scripts for the streaming sieve (Chapter 4), `dashboardbuilder`
+  (Chapter 12), and `driftcheck` (Chapter 13 and Appendix F) fail, as do the R
+  scripts in Chapters 4 and 15. `getcensus` (Chapter 3) and `statplot`
+  (Chapter 9) stop at a path without quotes. Point `TEMP` at a folder such as
+  `C:\statatemp` before you start Stata. Spaces in the book's own folder are
+  fine.
 
 ### Optional settings
 
@@ -159,7 +161,7 @@ failed. Names and numbers must still match.
 
 StataNow 19.5 (MP) and Stata 16.1 (MP), macOS, also from a copy with Windows
 (CRLF) line endings and spaces in the folder names. With a space in the
-temporary folder's path, the 20 scripts that use the tools in the last
-Windows note fail, and every other script passes or skips. The Windows steps
-above follow Stata's and Microsoft's documentation; they have not yet been
+temporary folder's path, the scripts that use the tools in the last Windows
+note fail, and every other script passes or skips. The Windows steps above
+follow Stata's and Microsoft's documentation; they have not yet been
 run on Windows.

@@ -8,15 +8,15 @@ statistics proposed by Nakagawa and Schielzeth (2013): the **marginal**
 R-squared, the share of outcome variance explained by the fixed effects
 alone, and the **conditional** R-squared, the share explained by the
 fixed and random effects together. These give a single, comparable
-answer to "how much does this model explain?" — a question `mixed`
-itself does not answer, since it reports no R-squared.
+answer to the question of how much of the outcome variance the model
+explains. `mixed` itself reports no R-squared.
 
 The command builds the statistics from three pieces: the variance of
 the fixed-portion linear predictor over the estimation sample, the sum
 of the random-effect variance components, and the residual variance.
 Variance components are read from `estat sd`, and `hlmr2` accepts both
 the `sd()` and `var()` parameter labels that different Stata versions
-produce, so the same do-file runs anywhere. Models with one or more
+produce, so the same do-file runs across Stata versions. Models with one or more
 nested random-effects levels are supported (for example, students
 within campuses within districts). All results are stored in `r()`, so
 the statistics are easy to collect across many models in a loop.
@@ -30,7 +30,7 @@ the command easy to sanity-check against `estat icc`.
 From GitHub:
 
 ```stata
-net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace force
+net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace
 help hlmr2
 ```
 
@@ -73,7 +73,7 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
 - Linear `mixed` models only; `melogit`, `mepoisson`, and other
   generalized linear mixed models are not supported.
 - For random-slope models, `hlmr2` sums the variance components and
-  ignores their covariances — an approximation of the exact formula
+  ignores their covariances. This approximates the exact formula
   (Johnson 2014). A note is printed when random slopes are detected.
   Crossed effects (`|| _all: R.x`) are intercepts and do not trigger it.
 - `hlmr2` must run on the data `mixed` was fit on. If observations were
@@ -82,15 +82,9 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
 
 ## Changelog
 
-- 0.1.2 (2026-11-09): stop with error 459 when the estimation sample has
-  changed since `mixed` (it used to compute Var(xb) on the remaining
-  rows with no warning). Crossed random effects (`|| _all: R.x`) no
-  longer print the random-slopes note. The test battery finds the
-  package folder itself instead of using a hard-coded path.
-- 0.1.1 (2026-11-09): read the `estat sd` estimates from `r(b)` instead
-  of `r(table)`. Stata 16 returns only `r(b)` and `r(V)` there, so
-  0.1.0 failed on Stata 16 with error 498. Results are unchanged on
-  Stata 17 and later.
+- 0.1.2 (2026-11-09): stops with error 459 when the estimation sample has
+  changed since `mixed`. The random-slopes note prints only for random slopes.
+- 0.1.1 (2026-11-09): supports Stata 16.
 - 0.1.0 (2026-07-06): first release.
 
 ## References
@@ -106,6 +100,14 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Eric A. Booth.
 
-## Authors
+## Companion book
+
+`hlmr2` is used in Chapter 7 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
+## Author
 
 Eric A. Booth, Sr Researcher, Texas 2036. Support: eric.a.booth@gmail.com

@@ -133,8 +133,8 @@ frame drop _jr
 assert `ns' == 0
 assert `nw' == 3
 * text: 'each step that loses 5 percent or more of its rows passes and
-* counts as a warning, and the build halts if ... dropping 35 percent or more': the
-* boundaries are inclusive, checked on mergemap's own grading program
+* counts as a warning, and the run ends with an error if ... dropping 35 percent
+* or more': the boundaries are inclusive, checked on mergemap's own grading program
 global MM_R_WARN ".05"
 global MM_R_STOP ".35"
 _mm_sev 35 100

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0595: 44_ch_14
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 531 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 530 (Chapter 12)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -33,7 +33,7 @@ if c(stata_version) < 17 {
 
 * Packages this block uses, installed into the empty folder above
 ssc install googlechart, replace
-net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 ssc install statashiny, replace
 
 * ==================== Setup the block relies on ====================

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0596: 44_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 531 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 530 (Chapter 12)
 * Claim: text: ch12_portal.do stores the charts path in the global charts and
 * creates it
 * Run with _runall.do or run_all.sh, which start this file in a new empty

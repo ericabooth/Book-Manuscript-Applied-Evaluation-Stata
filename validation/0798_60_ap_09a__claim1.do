@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0798: 60_ap_09a__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 337 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 335 (Appendices)
 * Claim: text: kappa 0.801, AC1 0.803, Wilson interval 58.4 to 91.9 percent,
 * Stuart-Maxwell p = 0.558
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,11 +29,11 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace force
+net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * ==================== The block as printed =========================
 local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, from("`gh'/driftcheck-stata-public/main/") replace force
+net install driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
 net get driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
 import delimited using driftcheck_key.csv, clear
 driftcheck freeze using notes_ref, note("checked")

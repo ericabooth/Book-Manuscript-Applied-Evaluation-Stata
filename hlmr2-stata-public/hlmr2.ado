@@ -4,10 +4,10 @@
 *!            Evolution 4(2): 133-142.
 * version 16.0: needs -estat sd- after -mixed-.  Reads r(b), which
 * -estat sd- returns in Stata 16 and later (r(table) is 17+ only).
-* 0.1.1  09nov2026  read r(b) instead of r(table) so hlmr2 runs on Stata 16
-* 0.1.2  09nov2026  stop with error 459 when data were dropped after mixed
-*                   (Var(xb) would come from a different sample); crossed
-*                   effects (|| _all: R.x) no longer trigger the slopes note
+* 0.1.2  09nov2026  stops with error 459 when data were dropped after mixed; the
+*                   slopes note prints only for random slopes
+* 0.1.1  09nov2026  supports Stata 16
+* 0.1.0  06jul2026  first release
 
 program define hlmr2, rclass
     version 16.0

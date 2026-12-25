@@ -208,6 +208,18 @@ transformation.
 {synopt :{cmd:r(base)}}name of the first dummy in {it:varlist}, whose type and variable label anchor the result{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:undummy} is used in Chapter 5 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {marker author}{...}
 {title:Author}
 

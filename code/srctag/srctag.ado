@@ -1,22 +1,15 @@
-*! version 2.0.3  Eric A. Booth and Elizabeth Teas  26nov2026
+*! version 2.0.4  Eric A. Booth and Elizabeth Teas  10dec2026
 *! srctag: stamp variables with their source lineage in characteristics
-*! v2.0.3 the apply receipt fits in 80 columns: long lines continue on the
-*!        next line, and the list of skipped variables wraps.
-*! v2.0.2 every write of source_vintage (vintage(), key(source_vintage),
-*!        apply) also writes src_vintage, the structured schema's name for
-*!        the vintage, which 2.0.0 stopped writing; codebooks read it.
-*!        The apply receipt splits the two src_vintage-row cases: the
-*!        benign duplicate (value matches source_vintage) is skipped
-*!        silently, and a disagreement is discarded with a warning that
-*!        names the rows and says to edit source_vintage instead.
-*!        -key(src_vintage)- sets only src_vintage; source_vintage is not
-*!        backfilled.  Use -vintage()- or -key(source_vintage)- to set both.
-*! v2.0.1 keeps a $ inside tag text (OData/Socrata ?$where= URLs, "$USD"):
-*!        stamping, show, and the sources manifest expand tag text through
-*!        macval(), so nothing is macro-expanded away.
-*! v2.0.0 merges the structured-field schema (src_agency, src_dataset,
-*!        src_url, src_vintage, src_category, key/value) and the show
-*!        subcommand into the v1 source/vintage/notes front door.
+* 2.0.4  10dec2026  plainer messages and help
+* 2.0.3  26nov2026  the apply receipt fits in 80 columns
+* 2.0.2  20nov2026  every write of source_vintage (vintage(), key(source_vintage),
+*                   apply) also writes src_vintage, the structured schema's name
+*                   for the vintage; -key(src_vintage)- sets only src_vintage.
+*                   apply skips a src_vintage row whose value matches
+*                   source_vintage, and warns, naming the row, when they differ
+* 2.0.1  09nov2026  tag text may contain $
+* 2.0.0  08aug2026  structured-field schema (src_agency, src_dataset, src_url,
+*                   src_vintage, src_category, key/value), show, apply
 program define srctag, rclass
     version 16.0
 
@@ -107,7 +100,7 @@ program define srctag, rclass
 
     * Build the (characteristic, value) pairs this call writes.  source(),
     * vintage(), and notes() are the v1 names the book prints; the src_*
-    * fields are the structured schema.  Both live side by side.
+    * fields are the structured schema.  A call can write both.
     local npairs 0
     if `"`macval(source)'"' != "" {
         local ++npairs
@@ -159,7 +152,7 @@ program define srctag, rclass
         forvalues j = 1/`npairs' {
             local cur : char `v'[`pc`j'']
             if `"`macval(cur)'"' != "" & `"`macval(cur)'"' != `"`macval(pv`j')'"' & "`replace'" == "" {
-                di as err `"srctag: `v' already carries `pc`j'' (`macval(cur)'); add replace to overwrite"'
+                di as err `"srctag: `v' already has `pc`j'' (`macval(cur)'); add replace to overwrite"'
                 exit 110
             }
         }
@@ -239,7 +232,7 @@ program define srctag_show_one
         di as txt "  src_url" _col(20) ": " as res `"{browse "`macval(u)'":`macval(u)'}"'
     }
 
-    * anything else the variable carries, shown so nothing hides
+    * list the variable's other characteristics too, so none goes unseen
     local core source source_vintage source_notes src_agency src_dataset ///
         src_vintage src_category src_url
     local cnames : char `v'[]
@@ -305,7 +298,7 @@ program define srctag_apply, rclass
         capture frame `fr': confirm string variable `need', exact
         if _rc {
             frame drop `fr'
-            di as err "srctag apply: the file must hold string variables varname,"
+            di as err "srctag apply: the file must contain string variables varname,"
             di as err "              charname, and value -- the layout that"
             di as err "              srcfind's saving() writes"
             exit 198
@@ -316,9 +309,9 @@ program define srctag_apply, rclass
     * so when a variable has a source_vintage row, that row sets both names
     * and the variable's src_vintage row is discarded; otherwise an unedited
     * src_vintage row could undo a corrected source_vintage.  Mark each row
-    * with whether its variable has a source_vintage row, and carry the
-    * source_vintage row's value forward so the receipt can tell a benign
-    * duplicate from a discarded disagreement.
+    * with whether its variable has a source_vintage row, and copy that
+    * row's value onto every row of the same variable, so the receipt can
+    * tell a benign duplicate from a discarded disagreement.
     tempvar ord isv hassv svval
     frame `fr' {
         gen long `ord' = _n

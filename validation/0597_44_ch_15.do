@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0597: 44_ch_15
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 552 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 551 (Chapter 12)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -71,13 +71,18 @@ replace completed = 100*completed
 * ==================== The block as printed =========================
 * 3. INTERACTIVE: statashiny drill-down dashboard
 use "$clean/sites.dta", clear
+summarize completed, meanonly
+local rate = round(100*r(mean), .1)
+collapse (mean) completed, by(site)
+replace completed = 100*completed
+label variable completed "Completed (%)"
 statashiny, title("Site Outcomes") replace
 statashiny cards, output(val) ///
     label("Completion") suffix("%")
 statashiny tbl, output(table) label("By site") ///
     vars(site completed)
-statashiny cut, input(num) label("Cutoff (%)") ///
-    val(50) min(0) max(100) step(5)
+statashiny, calc( ///
+    "document.getElementById('cards').innerHTML = `rate';")
 statashiny, build export("$charts/dashboard.html")
 
 * ==================== Checks on what the text says =================

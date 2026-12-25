@@ -6,36 +6,25 @@
 *!   Outcomes Research Methodology, https://doi.org/10.1007/s10742-026-00403-x
 * version 16.0: needs only invibeta()/invgammap() and standard syntax
 * machinery, all available since well before Stata 16.
-* 0.1.2  09nov2026  ci() is parsed as a string, so an explicit ci(0) is
-*                   rejected like ci(100) instead of meaning "no interval"
-* 0.1.3  09dec2026  rel() may not reuse the generate() name or its _lb/_ub
-*                   names (it used to leave generate() behind on error);
-*                   the test battery checks reference values computed
-*                   outside Stata and tests each input check on its own
-* 0.2.0  11dec2026  new options (a minor release under semantic versioning),
-*                   from the published paper (Field, Malone, Dong, Booth, and Hastings 2026):
-*                   adams() writes the Adams (2009) signal-to-noise
-*                   reliability for comparison; threshold() with pbelow()
-*                   writes each unit's posterior probability of a true rate
-*                   below the threshold; minrel() reports the caseload that
-*                   reaches a target reliability, n >= M*rel/(1 - rel)
-* 0.2.1  19dec2026  fixes: ebbeta data with all zero (or all full) counts
-*                   exit 459 instead of falling back to a Beta(1, 1) prior
-*                   centered at 0.5; the floor on the between-unit variance is
-*                   relative (1e-6 times pbar(1 - pbar) for ebbeta, 1e-6 times
-*                   rbar^2 for ebgamma), so a small real variance of a rare
-*                   rate is no longer raised to 1e-6 and ebgamma results no
-*                   longer depend on the units of the exposure; ebbeta prints
-*                   a note when the floor applies; whole-number id() values
-*                   print in full; an id() value with a double quote no
-*                   longer breaks the summary line
-* 0.3.0  19dec2026  new options: method(ml) fits the prior by maximum
-*                   likelihood (beta-binomial for ebbeta, negative binomial
-*                   for ebgamma), as the paper's R code does; method(mm), the
-*                   method of moments, stays the default; prior(# #) supplies
-*                   alpha and beta; new stored results r(M), r(sd),
-*                   r(method), r(floor), r(fallback), and with method(ml)
-*                   r(ll) and r(converged); a note for fewer than 20 units
+* 0.3.0  19dec2026  method(ml) fits the prior by maximum likelihood (beta-binomial
+*                   for ebbeta, negative binomial for ebgamma), as the paper's R
+*                   code does; method(mm), the method of moments, stays the
+*                   default; prior(# #) supplies alpha and beta; r(M), r(sd),
+*                   r(method), r(floor), r(fallback), and with method(ml) r(ll)
+*                   and r(converged); a note for fewer than 20 units
+* 0.2.1  19dec2026  the floor on the between-unit variance is relative (1e-6 times
+*                   pbar(1 - pbar) for ebbeta, 1e-6 times rbar^2 for ebgamma);
+*                   ebbeta data with all zero (or all full) counts exit 459; a
+*                   note when the floor applies; whole-number id() in full
+* 0.2.0  11dec2026  options from the published paper (Field, Malone, Dong, Booth,
+*                   and Hastings 2026): adams() writes the Adams (2009) signal-
+*                   to-noise reliability; threshold() with pbelow() writes each
+*                   unit's posterior probability of a true rate below the
+*                   threshold; minrel() reports the caseload that reaches a
+*                   target reliability, n >= M*rel/(1 - rel)
+* 0.1.3  09dec2026  rel() needs a name of its own
+* 0.1.2  09nov2026  ci() takes values between 0 and 100
+* 0.1.1  06jul2026  first public release
 program define rateshrink, rclass
     version 16.0
     syntax [if] [in], Success(varname numeric) Denominator(varname numeric) ///

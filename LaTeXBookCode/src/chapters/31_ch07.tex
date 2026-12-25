@@ -220,7 +220,7 @@ The moment estimator above is the teaching version, written out so the blend is 
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install rateshrink, ///
-    from("`gh'/rateshrink-stata-public/main/") replace force
+    from("`gh'/rateshrink-stata-public/main/") replace
 \end{verbatim}
 }
 Give it the successes, the denominator, and a name for the shrunken column. The \texttt{ci()} option adds a posterior interval, and \texttt{rel()} writes each unit's reliability.
@@ -448,7 +448,7 @@ The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package a
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install conformalpred, ///
-    from("`gh'/conformalpred-stata-public/main/") replace force
+    from("`gh'/conformalpred-stata-public/main/") replace
 \end{verbatim}
 }
 Pass the estimation command in the \texttt{command()} option and set the miscoverage rate in the \texttt{alpha()} option (\texttt{alpha(0.1)} targets 90~percent coverage).
@@ -543,7 +543,7 @@ The ICC comes back as 0.089, so about 9~percent of the wage variance left after 
 \begin{verbatim}
 local gh "https://raw.githubusercontent.com/ericabooth"
 net install hlmr2, ///
-    from("`gh'/hlmr2-stata-public/main/") replace force
+    from("`gh'/hlmr2-stata-public/main/") replace
 \end{verbatim}
 }
 Run the command without arguments immediately after \texttt{mixed}. It reads the stored variance components and prints both measures.
@@ -598,7 +598,7 @@ Applied Example~\ref{ae:ch07-scorecard} runs the chapter's safeguards through on
 \textbf{Scenario.} A caregiver-support program runs at 50 sites, most of them small. Each quarter the evaluator delivers one scorecard: an engagement score from a six-item survey scale, a completion rate per site, and a population claim about the families served. The board wants a site ranking, while the director wants to know whether next year's evaluation can detect the improvement the program hopes for.
 
 \medskip
-\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the people served. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our first shrinkage simulation, a seven-case site with zero completions moves to 0.160. With \texttt{rel()}, \texttt{rateshrink} prints each site's reliability beside the rate, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74~percent, and a two-point gain at only 41~percent, so the proposal commits only to the effect the design can find. Two newer checks run alongside these. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) shows where the next case is likely to fall, for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of residual variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
+\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the people served. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our first shrinkage simulation, a seven-case site with zero completions moves to 0.160. With \texttt{rel()}, \texttt{rateshrink} writes each site's reliability to a new variable, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74~percent, and a two-point gain at only 41~percent, so the proposal commits only to the effect the design can find. Two newer checks run alongside these. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) shows where the next case is likely to fall, for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of residual variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.} The funder in this chapter's opening needed to know how uncertain a small site's completion rate was before using it in a ranking. That rate can now go out with its reliability and uncertainty beside it. So can a scale score, with its item checks, and a weighted estimate, with its survey design. A power calculation done before enrollment shows you the smallest effect a study can detect. With prediction intervals and variance components you can answer two other questions: where the next case will fall, and how much of the variation in an outcome lies between sites. These checks document the limits of the numbers you will compare in Chapter~\ref{ch:claims}, but none of them removes the need to match the eventual claim to the study design.

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0589: 44_ch_11__claim1
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 300 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 299 (Chapter 12)
 * Claim: text: the webdoc2 embed is one wdiframe line with height(720),
 * without title or loading attributes
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -30,7 +30,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
 ssc install webdoc, replace
-net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace force
+net install webdoc2, from("https://raw.githubusercontent.com/ericabooth/webdoc2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
