@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0503: 42_ch_08__sticky_header
-* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 288 (Chapter 10)
+* Book: LaTeXBookCode/src/chapters/42_ch10.tex, line 287 (Chapter 10)
 * Variant: text: the header row stays visible as the reader scrolls
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

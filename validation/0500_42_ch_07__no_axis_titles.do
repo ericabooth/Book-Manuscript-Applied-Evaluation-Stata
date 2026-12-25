@@ -76,7 +76,6 @@ label values highunins hu
 googlechart child_poverty premature_death,       ///
     name(usps) over(highunins)                    ///
     sizevar(pct_rural) time(year) type(bubble)    ///
-    tooltipvars(uninsured)                         ///
     download datatable downloadpos(below) ///
     title("Child poverty vs premature death (press Play: 2016 to 2025)") ///
     width(920) height(720) noopen                 ///
