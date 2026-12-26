@@ -1,12 +1,15 @@
-*! version 1.0.0  Eric A. Booth  29jul2026
+*! version 1.0.1  Eric A. Booth  27dec2026
 *! nonresponse: frame-vs-respondent diagnosis plus raking weights, on a frame file with a response flag
 program define nonresponse, rclass
     version 16.0
     syntax varname(numeric) [if] [in], FRame(varlist numeric) ///
         [GENerate(name) TOLerance(real 0.0005) ITERate(integer 50) noREPort noMODel]
 
-    marksample touse
-    markout `touse' `frame'
+    if "`generate'" != "" confirm new variable `generate'
+    marksample touse, novarlist
+    quietly count if `touse'
+    local Nall = r(N)
+    markout `touse' `varlist' `frame'
     local resp `varlist'
     capture assert inlist(`resp', 0, 1) if `touse'
     if _rc {
@@ -31,7 +34,7 @@ program define nonresponse, rclass
             exit 198
         }
         foreach l of local levs {
-            quietly count if `touse' & `resp' == 1 & `v' == `l'
+            quietly count if `touse' & `resp' == 1 & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
             if r(N) == 0 {
                 di as error "nonresponse: no responders in `v' == `l';" ///
                     " raking cannot recover a category nobody answered from"
@@ -52,25 +55,24 @@ program define nonresponse, rclass
     local rn ""
     local i = 0
     local maxgap = 0
-    local maxlab ""
+    local maxi = 0
     foreach v of local frame {
         local vlab : value label `v'
         quietly levelsof `v' if `touse', local(levs)
         foreach l of local levs {
             local ++i
-            quietly count if `touse' & `v' == `l'
+            quietly count if `touse' & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
             local fpct = 100*r(N)/`Nfr'
-            quietly count if `touse' & `resp' == 1 & `v' == `l'
+            quietly count if `touse' & `resp' == 1 & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
             local rpct = 100*r(N)/`Nre'
             matrix `T'[`i',1] = `rpct'
             matrix `T'[`i',2] = `fpct'
             matrix `T'[`i',3] = `rpct' - `fpct'
-            local lab "`l'"
-            if "`vlab'" != "" local lab : label `vlab' `l'
-            local rn `"`rn' "`v'=`lab'""'
+            mata: _nr_label("`vlab'", "`l'", "`v'=", "`i'", 21)
+            local rn `"`rn' "`name`i''""'
             if abs(`rpct'-`fpct') > abs(`maxgap') {
                 local maxgap = `rpct' - `fpct'
-                local maxlab "`v'=`lab'"
+                local maxi = `i'
             }
         }
     }
@@ -88,7 +90,6 @@ program define nonresponse, rclass
 
     * -- raking: iterate proportional fitting to the frame margins -------------
     if "`generate'" != "" {
-        confirm new variable `generate'
         tempvar w
         quietly gen double `w' = 1 if `touse' & `resp' == 1
         local converged = 0
@@ -97,14 +98,14 @@ program define nonresponse, rclass
             foreach v of local frame {
                 quietly levelsof `v' if `touse', local(levs)
                 foreach l of local levs {
-                    quietly count if `touse' & `v' == `l'
+                    quietly count if `touse' & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
                     local ftarg = r(N)/`Nfr'
                     quietly summarize `w' if `touse' & `resp' == 1
                     local wtot = r(sum)
-                    quietly summarize `w' if `touse' & `resp' == 1 & `v' == `l'
+                    quietly summarize `w' if `touse' & `resp' == 1 & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
                     local wcur = cond(r(N) > 0, r(sum), 0) / `wtot'
                     local f = `ftarg'/`wcur'
-                    quietly replace `w' = `w'*`f' if `touse' & `resp' == 1 & `v' == `l'
+                    quietly replace `w' = `w'*`f' if `touse' & `resp' == 1 & (`v' == `l' | (`v' != int(`v') & reldif(`v', `l') < 1e-14))
                     if abs(`f'-1) > `maxadj' local maxadj = abs(`f'-1)
                 }
             }
@@ -135,12 +136,15 @@ program define nonresponse, rclass
         di as txt %-22s "category" %10s "resp %" %10s "frame %" %9s "gap pp"
         di as txt "{hline 58}"
         forvalues r = 1/`rows' {
-            local lab : word `r' of `rn'
-            di as txt %-22s abbrev(`"`lab'"',21) as res %10.1f `T'[`r',1] ///
+            di as txt %-22s `"`macval(cell`r')'"' as res %10.1f `T'[`r',1] ///
                 %10.1f `T'[`r',2] %9.1f `T'[`r',3]
         }
         di as txt "{hline 58}"
-        di as txt "largest gap: " as res %4.1f `maxgap' as txt " pp on " as res `"`maxlab'"'
+        di as txt "largest gap: " as res %4.1f `maxgap' as txt " pp on " as res `"`macval(show`maxi')'"'
+        if `Nall' > `Nfr' {
+            di as txt "note: " as res `Nall' - `Nfr' as txt " row(s) with a missing" ///
+                " response flag or frame value are left out."
+        }
         if "`generate'" != "" {
             di as txt "raking converged in " as res `iters' as txt " iteration(s);" ///
                 " weights in {bf:`generate'}, range " ///
@@ -158,4 +162,39 @@ program define nonresponse, rclass
         return scalar wmin  = `wmin'
         return scalar wmax  = `wmax'
     }
+end
+
+version 16.0
+mata:
+// one category of a table: its printed cell and a legal matrix row name
+void _nr_label(string scalar vlab, string scalar lev, string scalar pre,
+               string scalar i, real scalar width)
+{
+    string scalar s, n, one
+    s = ""
+    if (vlab != "") {
+        if (st_vlexists(vlab)) s = st_vlmap(vlab, strtoreal(lev))
+    }
+    if (s == "") {
+        // a stored decimal prints as .1, not .1000000014901161
+        s = strofreal(strtoreal(lev), "%9.0g")
+        if (!strpos(lev, ".") | floatround(strtoreal(s)) != floatround(strtoreal(lev))) s = lev
+    }
+    s = pre + s
+    st_local("show" + i, s)
+    st_local("cell" + i, udstrlen(s) <= width ? s :
+        abbrev(subinstr(s, ".", ""), width))
+    // quotes and macro characters cannot be part of a row name; 32 is the limit
+    n = ustrregexra(s, "[\x22\x60]|\x24(?=[A-Za-z_{])", "")
+    n = strtrim(usubstr(n, 1, 32))
+    one = st_tempname()
+    st_matrix(one, 0)
+    if (_stata("matrix rownames " + one + " = " + char(34) + n + char(34), 1)) {
+        n = strtrim(subinstr(subinstr(n, ".", ""), ":", ""))
+        if (_stata("matrix rownames " + one + " = " + char(34) + n + char(34), 1)) {
+            n = "category" + i
+        }
+    }
+    st_local("name" + i, n)
+}
 end

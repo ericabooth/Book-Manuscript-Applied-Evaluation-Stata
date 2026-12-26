@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.5  26dec2026}{...}
+{* *! version 2.0.8  27dec2026}{...}
 {viewerjumpto "Syntax" "combineall##syntax"}{...}
 {viewerjumpto "Description" "combineall##description"}{...}
 {viewerjumpto "Engine options" "combineall##engine"}{...}
@@ -9,7 +9,7 @@
 {viewerjumpto "Examples" "combineall##examples"}{...}
 {viewerjumpto "Remarks and limits" "combineall##remarks"}{...}
 {hline}
-help for {hi:combineall}{right:v2.0.5}
+help for {hi:combineall}{right:v2.0.8}
 {hline}
 
 {title:Title}
@@ -91,11 +91,10 @@ filename, sorts the files by year, applies only the renames whose
 and appends everything into one harmonized panel.
 
 {pstd}
-Under {cmd:map()}, every rename is written down twice.  The map CSV is the
-human-readable record of the harmonization decisions, and each renamed
+Under {cmd:map()}, the map CSV records the harmonization decisions, and each renamed
 variable has a {help char:characteristic},
 {cmd:char} {it:varname}{cmd:[source]}, recording the original name, source
-file, and year, so the provenance is stored in the panel itself.  After stacking,
+file, and year, so the source is stored in the panel itself.  After stacking,
 {cmd:combineall} prints a harmonization table (each final variable by the
 years in which it has data) and lists any file where a mapped {it:oldname}
 covered by the window was absent.  That absence is a report, not an error,
@@ -116,25 +115,35 @@ converts each file to {cmd:.dta} in {cmd:directory()} and combines nothing.
 {opt directory(path)} names the folder containing the input files.  The
 default is the current working directory.  The output {cmd:using} file is
 excluded from the input list by name: any input file whose name, without
-its extension, matches the {cmd:using} file's name is skipped, whatever
-folder the output is in.  So an output saved inside {cmd:directory()} is
+its extension, matches the {cmd:using} file's name is skipped with a note,
+whatever folder the output is in.  So an output saved inside {cmd:directory()} is
 not re-consumed on a second run, but an output named after one of the
-inputs leaves that input out.
+inputs leaves that input out and, with {opt replace}, overwrites it when both
+are in the same folder.  An output name that differs from the name of a {cmd:.dta}
+input only in case stops the run with error 602 where the file system treats the two
+as one file (macOS and Windows).  Files are
+read in the order in which Stata lists the folder, which can differ between
+computers; {opt map()} sorts them by year.  A file name that Stata would change
+when it expands macros ({cmd:$} before a letter, an underscore, or a brace, or any
+backtick) stops the run with error 198.
 
 {phang}
 {opt replace} overwrites the {cmd:using} output file.  Without it,
-{cmd:combineall} does not overwrite an existing output; it stops with error 198.
+{cmd:combineall} does not overwrite an existing output; it stops with error 198
+({cmd:cmethod(convertonly)} writes no output file, so it does not check for one).
 {opt replace} also covers the converted copies that {opt keepconverted} and
 {cmd:cmethod(convertonly)} leave in {cmd:directory()}: if a {cmd:.dta} file of the
 same name exists there and {opt replace} is not given, {cmd:combineall} stops with
-error 602 before it writes anything.
+error 602 before it writes anything.  A copy never replaces another input
+file or the combined file, with or without {opt replace}.
 
 {phang}
 {opt keepconverted} keeps the intermediate converted {cmd:.dta} copies
 (named {it:prefix}{it:filestem}{it:suffix}{cmd:.dta}) after
-combining.  Without it the copies are temporary files, except under
-{cmd:filetype(dta)}, where they are always kept; with no {cmd:prefix()}
-or {cmd:suffix()} there, the copies are the source files themselves.
+combining.  Without it the copies are temporary files, and the input files
+are only read.  Under {cmd:filetype(dta)}, use {cmd:prefix()} or {cmd:suffix()}
+with {opt keepconverted}: a copy that would have the name of its own source file
+replaces that file when {opt replace} is given.
 {cmd:cmethod(convertonly)} implies {cmd:keepconverted}; in v1.0.0 the two
 had to be specified together.
 
@@ -146,8 +155,8 @@ had to be specified together.
 
 {phang}
 {opt mvars(varlist)} names the key variables for {cmd:merge} or
-{cmd:joinby}; required with those methods.  The keys are created as empty
-string variables in the seed master, so they must be strings in every input
+{cmd:joinby}; required with those methods.  The keys are string
+variables in the seed master, so they must be strings in every input
 file; see {help combineall##remarks:Remarks and limits}.
 
 {phang}
@@ -158,6 +167,7 @@ file; see {help combineall##remarks:Remarks and limits}.
 {phang}
 Any other option legal for {help append}, {help merge}, or {help joinby}
 passes through, for example {cmd:unmatched(both)} for {cmd:joinby}.
+{cmd:cmethod(convertonly)} accepts no other options.
 Option names that {cmd:combineall} uses itself are not passed on: {cmd:replace}
 always means overwrite the {cmd:using} output, so {cmd:merge}'s
 {cmd:update replace} reaches {help merge} as {cmd:update} alone.  Each file
@@ -167,7 +177,9 @@ rows; filter on the {cmd:_}{it:filestem} match variables afterward instead.
 {dlgtab:file-handling options}
 
 {phang}
-{opt filetype(ext)} sets which files are swept up, by extension.
+{opt filetype(ext)} sets which files are read, by extension.  A file whose
+extension differs only in upper or lower case, such as {cmd:B.CSV}, is not read, and
+a note names it.  Hidden {cmd:._} files and Excel {cmd:~$} lock files are skipped.
 {cmd:csv} (default), {cmd:txt}, {cmd:raw}, {cmd:out}, {cmd:log}, and any
 unrecognized extension are read with {help import delimited}
 ({cmd:bindquote(strict)}, so a quoted field that contains a line break,
@@ -187,7 +199,8 @@ row;
 
 {phang}
 {opt fileid(newvar)} creates {it:newvar} containing each observation's
-source filename, for example {cmd:enr_2019.csv}.
+source filename, for example {cmd:enr_2019.csv}.  If a file already has a
+variable of that name with other contents, {cmd:combineall} stops with r(110).
 
 {phang}
 {opt delimiter(char)} sets the text delimiter: {cmd:comma} (default),
@@ -247,17 +260,19 @@ existing files.  Periods are removed from both.
 
 {phang}
 {opt tostring} converts every variable to string during conversion, for
-files whose types wobble across sources.  The conversion is lossy for
+files whose types differ across sources.  The conversion is lossy for
 numeric variables.  Each variable is passed to
 {help tostring:tostring} {it:varname}{cmd:, force replace usedisplayformat},
 and {cmd:usedisplayformat} is the catch: a value is written as its display
 format renders it, not at full numeric precision.  A double with the value 1/3
 under the default {cmd:%10.0g} format becomes the string {cmd:.33333333},
 and {help destring} cannot recover the digits that were dropped.
+A variable that holds whole numbers only and has a general format keeps every
+digit, so a ten-digit id is written in full.
 {cmd:force} allows that lossy conversion to proceed, and {cmd:combineall}
 runs the conversion quietly, so {cmd:tostring}'s own loss-of-information
 message is never displayed.  Reserve {cmd:tostring} for identifier-like
-columns whose storage type wobbles across files, not for measured
+columns whose storage type differs across files, not for measured
 quantities you intend to analyze at full precision.
 
 {phang}
@@ -319,8 +334,9 @@ equals its {it:newname} simply checks that the variable is present (useful with
 {cmd:strict}).
 
 {pstd}
-Matching is exact and case-sensitive, and text files are imported with case
-preserved; write the map in the case the source files use.  Keep the map
+Matching is exact and case-sensitive.  The variable names of text files are read in
+lower case, as {help import delimited} does, so write {it:oldname} in lower case for
+them; {cmd:.dta} and Excel files keep the case of their names.  Keep the map
 file outside {cmd:directory()} (or use a different extension than
 {cmd:filetype()}), or it will be swept up as an input file.
 
@@ -349,14 +365,6 @@ demand, so a {help mkdir} precedes every block that writes into a
 subdirectory; {cmd:capture} is used so a block also survives a second run,
 when the folder already exists.
 
-{pstd}
-Each block builds its inputs in a folder of its own on purpose.  Under
-{cmd:filetype(dta)} with no {cmd:prefix()} or {cmd:suffix()} the "converted"
-copy is the source file itself, so a block that adds {cmd:fileid()} writes
-that column back into the files it read, and a later command pointed at the
-same folder would silently inherit it; see
-{help combineall##remarks:Remarks and limits}.
-
 {pstd}{bf:Convert every CSV in a folder to .dta} (converted copies are
 named {cmd:z}{it:name}{cmd:.dta}):{p_end}
 
@@ -368,9 +376,7 @@ named {cmd:z}{it:name}{cmd:.dta}):{p_end}
 {phang2}{cmd:. combineall, cmethod(convertonly) directory("raw/") prefix(z) replace}{p_end}
 
 {pstd}{bf:Append every .dta file in a folder}, tagging each row with its
-source file.  Because {cmd:filetype(dta)} rewrites the sources in place,
-this block leaves {cmd:srcfile} behind in {cmd:pieces/part1.dta} and
-{cmd:pieces/part2.dta}:{p_end}
+source file:{p_end}
 
 {phang2}{cmd:. capture mkdir "pieces"}{p_end}
 {phang2}{cmd:. capture mkdir "built"}{p_end}
@@ -381,9 +387,7 @@ this block leaves {cmd:srcfile} behind in {cmd:pieces/part1.dta} and
 {phang2}{cmd:. combineall using "built/all.dta", cmethod(append) directory("pieces/") filetype(dta) fileid(srcfile) replace}{p_end}
 
 {pstd}{bf:Merge every file on a string key}, with one match-status variable
-per file.  The key must be a string in every input file.  This block builds
-a fresh fixture in {cmd:keys/} rather than reusing {cmd:pieces/}, which the
-block above rewrote when it added {cmd:srcfile}:{p_end}
+per file.  The key must be a string in every input file:{p_end}
 
 {phang2}{cmd:. capture mkdir "keys"}{p_end}
 {phang2}{cmd:. capture mkdir "built"}{p_end}
@@ -397,8 +401,8 @@ block above rewrote when it added {cmd:srcfile}:{p_end}
 {phang2}{cmd:. save "keys/mileage.dta", replace}{p_end}
 {phang2}{cmd:. combineall using "built/wide.dta", cmethod(merge) directory("keys/") filetype(dta) mvars(campusid) _merge replace}{p_end}
 
-{pstd}{bf:Stack yearly vintages with a rename map.}  Build two tiny yearly
-files whose price column changes name, write a two-line map, and stack.
+{pstd}{bf:Stack yearly vintages with a rename map.}  Build two small yearly
+files whose price column changes name, write a map, and stack.
 The 2019 file calls the column {cmd:price}; the 2020 vintage renamed it
 {cmd:price_usd}, and the map folds it back:{p_end}
 
@@ -470,8 +474,10 @@ current data and writes the combined dataset to disk.  Load it with
 {pstd}
 {bf:Appends use force.}  The 2011 engine appends with {cmd:force}, so a
 variable that is string in one file and numeric in another is coerced (the
-offending values become missing) rather than stopping with an error.  This
-engine behavior is kept in v2.0.0, including under {cmd:map()}.  Check the
+offending values become missing) rather than stopping with an error, including under
+{cmd:map()}.  A note names each such variable and its file.  A
+variable that has no values in the files read so far takes the type of the next
+file, so no values are lost.  Check the
 harmonization table for unexpected gaps.  Importing everything as strings
 with {cmd:tostring} and then applying {help destring} deliberately is one
 way around the coercion, but that round trip is itself lossy.
@@ -483,7 +489,7 @@ identifier-like columns.
 
 {pstd}
 {bf:Merge and joinby keys must be strings.}  The engine seeds an empty
-master whose key variables are created as empty strings; a numeric key in
+master whose key variables are strings; a numeric key in
 the input files stops the first merge with a type mismatch (r(106)).
 Convert keys to string in the sources, or combine with
 {cmd:cmethod(append)} and reshape afterward.
@@ -495,11 +501,19 @@ nothing, a plain {cmd:joinby} drops everything.  Pass
 the seed row itself before saving.
 
 {pstd}
-{bf:filetype(dta) can rewrite sources in place.}  With {cmd:filetype(dta)}
-and empty {cmd:prefix()}/{cmd:suffix()}, the "converted" copy is the source
-file itself, so {cmd:fileid()}, {cmd:tostring}, or {cmd:map()} renames are
-written back into the source files.  Specify {cmd:prefix()} or
-{cmd:suffix()} to keep the originals pristine.
+{bf:Input files are only read}, also under {cmd:filetype(dta)}.  To change
+{cmd:.dta} files in place, use {cmd:cmethod(convertonly)} or {opt keepconverted}
+with {opt replace} and no {cmd:prefix()} or {cmd:suffix()}.
+
+{pstd}
+{bf:Long numbers and leading zeros in text files.}  A column of digits is read as
+a number, so {cmd:00501} becomes 501, and a whole number with more than about 16
+digits is rounded.  {helpb convertanything} (SSC) keeps such columns as text.
+
+{pstd}
+{bf:Excel files and value labels.}  Only the first sheet of a workbook is read.
+When files define a value label of the same name differently, the definition from
+the first file is kept, as with {help append}.
 
 {pstd}
 {bf:One year per file.}  The harmonization layer stamps one year per file,
@@ -508,9 +522,8 @@ upstream.  A file that already contains a variable named {cmd:year} stops
 with an error and a hint to move it aside with a map row.
 
 {pstd}
-{bf:If strict (or any error) fires mid-run}, the partially combined
-{cmd:using} file may remain on disk; rerun with {cmd:replace} after fixing
-the problem.
+{bf:If the run stops with an error}, the {cmd:using} file is not written, and an
+earlier {cmd:using} file stays as it was.
 
 {pstd}
 {bf:Not yet handled:} recursing into subdirectories, and filenames whose
@@ -540,9 +553,8 @@ Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC {break}
 easohns@gmail.com {break}
 
 {pstd}
-combineall v1.0.0 was first released in April 2011; v2.0.0 (2026) folds in
-the vintage-harmonization layer developed for the authors'
-applied-evaluation book.  MIT-licensed.
+combineall v1.0.0 was first released in April 2011; v2.0.0 (2026) added
+the harmonization options.  MIT-licensed.
 
 {title:Also see}
 

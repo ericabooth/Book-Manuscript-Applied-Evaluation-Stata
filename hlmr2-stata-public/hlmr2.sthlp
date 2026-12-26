@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.2  2026-11-09}{...}
+{* *! version 0.1.3  2026-12-27}{...}
 {viewerjumpto "Syntax" "hlmr2##syntax"}{...}
 {viewerjumpto "Description" "hlmr2##description"}{...}
 {viewerjumpto "Options" "hlmr2##options"}{...}
@@ -43,9 +43,9 @@ Nakagawa and Schielzeth (2013) for a linear multilevel (mixed-effects)
 model fit by {helpb mixed}.  The {bf:marginal} R-squared is the share of
 total outcome variance explained by the fixed effects alone; the
 {bf:conditional} R-squared is the share explained by the fixed and
-random effects together.  Both are built from three pieces: the variance
+random effects together.  Both are built from the variance
 of the fixed-portion linear predictor over the estimation sample, the sum
-of the random-effect variance components, and the residual variance.
+of the random-effect variances, and the residual variance.
 
 {pstd}
 The variance components are read from {cmd:estat sd}, and {cmd:hlmr2}
@@ -89,7 +89,7 @@ across Stata versions.{p_end}
 {synopt :{cmd:r(var_f)}}variance of the fixed-portion linear predictor{p_end}
 {synopt :{cmd:r(var_ran)}}sum of the random-effect variance components{p_end}
 {synopt :{cmd:r(var_e)}}residual variance{p_end}
-{synopt :{cmd:r(N)}}number of observations in the estimation sample{p_end}
+{synopt :{cmd:r(N)}}number of observations in the estimation sample (the sum of the weights after {cmd:fweight}s){p_end}
 {synopt :{cmd:r(depvar)}}name of the dependent variable (macro){p_end}
 {p2colreset}{...}
 
@@ -147,7 +147,14 @@ models weights the components by the covariate values (Johnson 2014).
 {cmd:hlmr2} prints a note when it detects random slopes.  It
 does not implement the Johnson (2014) correction.  Crossed random
 effects written as {cmd:|| _all: R.}{it:varname} are random intercepts,
-not slopes, and do not trigger the note.
+not slopes, and do not trigger the note.  Under
+{cmd:covariance(identity)} and {cmd:covariance(exchangeable)}, the random
+effects of a level share one variance, and the sum counts it once for each
+effect.
+
+{pstd}
+{bf:Weights.}  If you gave {cmd:mixed} frequency or sampling weights at any
+level, {cmd:hlmr2} uses their product as the weight in Var(xb).
 
 {pstd}
 {bf:The estimation sample must be intact.}  {cmd:hlmr2} computes Var(xb)
@@ -155,9 +162,9 @@ over {cmd:e(sample)}.  If observations were dropped after {cmd:mixed},
 that sample no longer matches the sample used to estimate the variance
 components, so
 {cmd:hlmr2} exits with error 459 when the remaining estimation-sample
-count differs from {cmd:e(N)}.  Refit the model first.  (The check is
-skipped for weighted fits, where {cmd:e(N)} need not equal the
-observation count.)
+count differs from {cmd:e(N)}.  Refit the model first.  The check
+covers dropped observations, not edited values.  It is skipped after
+{cmd:pweight}s.
 
 {pstd}
 {bf:Linear models only.}  {cmd:hlmr2} supports {helpb mixed} (linear

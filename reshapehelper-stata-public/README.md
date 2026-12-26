@@ -16,7 +16,8 @@ it never modifies your data.
 ## What it does
 
 1. **Scans variable names** for wide patterns: numeric suffixes
-   (`inc80 inc81`), string suffixes (`bp_before bp_after`), a j buried
+   (`inc80 inc81`, or `q01 q02`, for which the suggestion uses a string j),
+   string suffixes (`bp_before bp_after`), a j buried
    mid-name (`inc80r`, the `@` notation), a j in the *prefix*
    (`qld_p nsw_p vic_p`), and doubly-wide names containing two indices
    (`ht_k1_t2`).
@@ -55,16 +56,14 @@ From SSC:
 ssc install reshapehelper
 ```
 
-From GitHub (version 1.0.2, the latest):
+From GitHub (version 1.0.5, the latest):
 
 ```stata
 net install reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/") replace
 help reshapehelper
 ```
 
-The package ships `reshapehelper.pkg` and `stata.toc`, so Stata's installer
-copies the command and its help file in one call; no manual `adopath` step is
-needed. To pull a local copy of the worked examples, `net get` the ancillary
+To get a local copy of the worked examples, `net get` the ancillary
 do-file:
 
 ```stata
@@ -133,14 +132,13 @@ reshapehelper [long|wide] [varlist] [, to(long|wide) i(varlist)
 
 Everything is optional; a bare `reshapehelper` diagnoses the data in memory.
 See `help reshapehelper` for every option, and run
-`example_reshapehelper.do` for a seventeen-scenario tour (five tiers) from
-the textbook case to inconsistent stubs, the `inc2` trap, prefix-j names,
+`example_reshapehelper.do` for worked examples, from the textbook case to inconsistent stubs, the `inc2` trap, prefix-j names,
 crossed factors, duplicate (i, j) pairs, wide-long panels, doubly-wide
 names, long-long → wide-wide, and the transpose case.
 
 The globals mirror the **last run**: a run with no second step clears
 `$reshapehelper_cmd2`, and a run that ends in the checklist clears both, so
-a stale command from an earlier dataset can never fire in a pipeline.
+a command suggested for an earlier dataset is not run by mistake.
 
 ## Stored results
 
@@ -172,13 +170,24 @@ a stale command from an earlier dataset can never fire in a pipeline.
 - **One dimension per pass.** Doubly-wide names get the two-step chain;
   anything deeper gets the chain plus a rerun of `reshapehelper` on the
   intermediate result. It is meant to be rerun until it prints no further note.
-- Probes and the dry run use the first `sample(#)` rows (default 500), so a
+- Probes and the dry run use the first `sample(#)` rows (default 500). Sort
+  long data by the identifier first, or raise `sample()`. A
   pathology that first appears deep in a tall dataset can escape the
   diagnosis. After your own failed attempt, `reshape error` lists the
   offending observations.
 
 ## Changes
 
+- **1.0.5** (2026-12-27): an id-like variable that identifies the rows with any
+  possible j is suggested as `i()` before other variables. `notest` adds
+  `string` when the suffixes of `stubs()` are text.
+- **1.0.4** (2026-12-27): `j()` lists its values when another variable also
+  fits a stub (`quality` beside `q01 q02`). Variables with id-like names are
+  tried first as `i()`. `to(long)` gives both steps for doubly-wide names.
+- **1.0.3** (2026-12-27): mid-name stubs (`inc80r`, `ue80r`) and doubly-wide
+  names that share an index go in one suggestion. Suffixes with leading zeros
+  get a string j. `j()` names the new variable of the first step in a
+  doubly-wide layout.
 - **1.0.2** (2026-11-14): `quietly reshapehelper` prints nothing. The help
   file covers option abbreviations, the `.smcl` extension that `smcl()` adds,
   which returned macros appear only when they apply, and the 60-value ceiling

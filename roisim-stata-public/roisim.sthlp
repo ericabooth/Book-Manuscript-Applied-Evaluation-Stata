@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.1  2026-11-09}{...}
+{* *! version 0.1.3  2026-12-27}{...}
 {viewerjumpto "Syntax" "roisim##syntax"}{...}
 {viewerjumpto "Description" "roisim##description"}{...}
 {viewerjumpto "Options" "roisim##options"}{...}
@@ -67,11 +67,11 @@ The command also runs a one-way sensitivity sweep: every input is held at
 its central value while one input at a time swings from the low to the
 high end of its plausible range, and the resulting swings in ROI are
 sorted longest first.  {cmd:saving()} writes that table to a CSV file
-ready for a tornado bar chart, which shows stakeholders the two or three
-assumptions that move the ROI most.
+ready for a tornado bar chart, which shows stakeholders the assumptions
+that move the ROI most.
 
 {pstd}
-{cmd:roisim} touches no data in memory, ships no datasets, and makes no
+{cmd:roisim} does not change the data in memory, includes no datasets, and makes no
 network calls.  All results are left in {cmd:r()}.  It requires Stata 16
 or newer.
 
@@ -102,7 +102,7 @@ already in dollars).  Annual benefit =
 {phang}{cmd:discount(}{it:#}{cmd:)} fixes the annual rate used to bring
 future benefits back to present value.  The discount rate is a value
 judgment expressed as a number, so consider reporting results at
-two or three rates, or pass {cmd:discountrange(}{it:low high}{cmd:)} to
+more than one rate, or pass {cmd:discountrange(}{it:low high}{cmd:)} to
 draw the rate uniformly in each replication and add it to the tornado
 sweep.{p_end}
 
@@ -195,7 +195,7 @@ four with both ranges supplied.  {cmd:r(n_swept)} records the count.
 {synopt :{cmd:r(saving)}}CSV path, when {cmd:saving()} was given{p_end}
 
 {p2col 5 22 26 2: Matrices}{p_end}
-{synopt :{cmd:r(pct)}}1 x 9 row of the nine percentiles{p_end}
+{synopt :{cmd:r(pct)}}1 x 9 row of the percentiles{p_end}
 {synopt :{cmd:r(tornado)}}{cmd:r(n_swept)} x 6: low, central, high, roi_low, roi_high, swing{p_end}
 {p2colreset}{...}
 
@@ -237,7 +237,7 @@ participants, total cost between $150,000 and $210,000:{p_end}
 {pstd}
 Fix the accounting perspective before reaching for this command: whose
 costs and whose benefits count changes every input.  Report the result at
-two or three discount rates rather than defending one.  Also report the
+more than one discount rate rather than defending one.  Also report the
 share of draws with ROI below zero rather than rounding it away; a funder
 needs to see even a small share of losing draws to plan honestly.
 

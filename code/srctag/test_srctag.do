@@ -1,4 +1,4 @@
-* test_srctag.do -- behavioral contract for srctag + srcfind v2.0.5
+* test_srctag.do -- behavioral contract for srctag + srcfind v2.0.8
 * Run from the directory that contains srctag.ado and srcfind.ado:
 *   do test_srctag.do
 clear all

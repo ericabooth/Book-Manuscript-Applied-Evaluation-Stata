@@ -13,7 +13,7 @@ missing on one column is still a findable cell.
 
 Removing names and ID numbers is not de-identification. A record that is
 unique on four ordinary columns is still findable by anyone who knows
-those four facts, and combinations of ordinary columns single people out
+those facts, and combinations of ordinary columns single people out
 far more often than intuition suggests. With `riskscan`, a data steward,
 an evaluator, and a lawyer can all read the same counts before they
 decide whether a file is safe to share. With `sensitive()` it adds an
@@ -29,7 +29,11 @@ ask for a flag.
 
 ## Install
 
-From GitHub:
+```stata
+ssc install riskscan
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install riskscan, from("https://raw.githubusercontent.com/ericabooth/riskscan-stata-public/main/") replace
@@ -74,6 +78,10 @@ riskscan varlist [if] [in] [, k(#) flag(newvar) sensitive(varname) detail]
 | `r(kthreshold)` | the threshold used |
 | `r(l1_cells)` | cells with a single sensitive value (only with `sensitive()`) |
 | `r(varlist)` | the quasi-identifiers scanned (macro) |
+
+## Changelog
+
+- 0.1.0 (2026-07-06): first release.
 
 ## Companion book
 

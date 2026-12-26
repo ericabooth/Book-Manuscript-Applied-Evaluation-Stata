@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.4 26dec2026 Eric A. Booth and Elizabeth Teas}{...}
+{* *! version 2.1.7 27dec2026 Eric A. Booth and Elizabeth Teas}{...}
 {vieweralsosee "[P] file" "help file"}{...}
 {vieweralsosee "[D] copy" "help copy"}{...}
 {viewerjumpto "Syntax"            "projectbuilder##syntax"}{...}
@@ -92,7 +92,7 @@ do-files, and the documentation. See
 {title:Quick start}
 
 {pstd}
-Start one of two ways. If the data has not arrived yet, build the folder
+If the data has not arrived yet, build the folder
 now:{p_end}
 {cmd}{...}
         . projectbuilder MyProject, description("What this project is for")
@@ -133,7 +133,7 @@ folder. Everything is written by the command itself with
 behaves the same on macOS, Windows, and Linux.{p_end}
 
 {pstd}
-There are two ways to use it. In {bf:Workflow A} the data exists now, so you
+In {bf:Workflow A} the data exists now, so you
 point {opt data()} at local files and/or {opt url()} at a source address;
 {cmd:projectbuilder} copies the files in, converts them, combines them into one
 analytic file, and builds the documentation. In {bf:Workflow B} you scaffold
@@ -180,7 +180,10 @@ project is for.{p_end}
 {phang}
 {opt url(string)} records a source URL. The fetch is written into
 {cmd:100_data_download.do} so it is reproducible, and it is attempted once at
-scaffold time; if the address is reachable the file is saved in {cmd:01_raw/}.{p_end}
+scaffold time and again on every {opt rebuild}; if the address is reachable the
+file is saved in {cmd:01_raw/}. If it is not, a file fetched earlier stays as it
+is. If the fetched file differs from the one already there, the earlier file is
+first copied to {cmd:01_raw/_archive/}, with the date and time in its name.{p_end}
 
 {phang}
 {opt data(string)} names one local file, or one folder of files, to copy into
@@ -189,7 +192,11 @@ scaffold time; if the address is reachable the file is saved in {cmd:01_raw/}.{p
 already have on disk. It takes a single path: wildcards are not expanded and a
 space-separated list is not split, so {cmd:data("*.csv")} looks for a file
 literally named {cmd:*.csv}, does not find one, and says so. Point it at the
-folder instead. A relative path is read from the current directory.{p_end}
+folder instead. Only files directly in the folder are copied; if it has
+subfolders, a note gives their number. When {cmd:01_raw/} already has a different
+file of the same name, that file is first copied to {cmd:01_raw/_archive/}, with
+the date and time in its name, and then replaced. A relative path is read from
+the current directory.{p_end}
 
 {phang}
 {opt topic(string)}, {opt publicfacing(string)}, {opt timeline(string)}, and
@@ -202,7 +209,7 @@ does not matter, and surrounding spaces are trimmed.{p_end}
 {cmd:400_data_profiler.do}. Each is capped at 10 items, with a note when
 trimmed. Both are recorded as {it:strings}, not validated as varlists: at
 scaffold time the analytic file usually does not exist yet, so there is nothing
-to validate against. Two consequences follow. Names are written through
+to validate against. Names are written through
 verbatim, so abbreviations and wildcards such as {cmd:pri*} are recorded but
 never expanded. Names that turn out not to exist are not an error either: the
 generated profiler tests each name with {helpb confirm:confirm variable} and
@@ -416,11 +423,21 @@ by extension. A {cmd:README.txt} or a notes file next to the data is
 therefore read as a dataset and appended into the analytic file, and a
 {cmd:.pdf} or a file with no extension is skipped without comment. Two files
 whose names differ only by extension, such as {cmd:report.csv} and
-{cmd:report.xlsx}, both convert to {cmd:report.dta} and the second overwrites
-the first. When the converted count does not match the raw count,
+{cmd:report.xlsx}, become {cmd:report_csv.dta} and {cmd:report_xlsx.dta}, and
+both are appended. When the converted count is below the raw count,
 {cmd:projectbuilder} says so; {cmd:r(nraw)} and {cmd:r(nconverted)} let a
-script check the same thing. Put documentation in {cmd:_documentation/} and
+script check the same thing. A {cmd:.dta} that an earlier run left in
+{cmd:01_raw/_converted/} is also appended, so {cmd:projectbuilder} names each
+one; delete those that you do not want. Files in a subfolder of {cmd:01_raw/}
+are converted but are not in the analytic file, and {cmd:projectbuilder} says so;
+put every file that belongs in the analytic file directly in {cmd:01_raw/}. Put documentation in {cmd:_documentation/} and
 leave {cmd:01_raw/} for data.{p_end}
+
+{pstd}
+A variable should have the same type in all raw files. If it is text in one
+converted file and numeric in another, {cmd:combineall} keeps one type and leaves
+the values from the other files missing. {cmd:projectbuilder} prints the names of
+such variables in red before the append.{p_end}
 
 {pstd}
 The analytic file is a straight append of the converted files and contains no
@@ -452,7 +469,8 @@ one) for project folders (any folder that contains
 catalog page with each project's name, description, topic, creation date,
 public-facing flag, and a link to its documentation site. {opt title()}
 names the page (default "Project catalog"). Rerun it after any project
-changes; it stores {cmd:r(nprojects)} and {cmd:r(catalog)}. A first-level
+changes; it replaces the catalog that it wrote before, and stops with error 602
+if a file with one of those names came from somewhere else. It stores {cmd:r(nprojects)} and {cmd:r(catalog)}. A first-level
 folder without the metadata file is searched one level down, so a project
 made with the {it:source}/{it:subsource} form ({cmd:projectbuilder Agency/Extract})
 is cataloged as {cmd:Agency/Extract}; folders with no metadata at either level
@@ -514,10 +532,14 @@ After {cmd:projectbuilder MyProject} you have:{p_end}
 
 {pstd}
 The {cmd:_archive/} folders are made for your convenience.
-{cmd:projectbuilder} writes to only one of them: {opt rebuild} copies the
-previous analytic file to {cmd:02_cleaned/_archive/}. No copy is kept of a
-do-file that {opt replace} overwrites, or of the analytic file when you run
-{cmd:200_data_management.do} yourself. Move anything you want to keep before running
+{cmd:projectbuilder} writes to them only when it is about to replace a file of
+yours: the previous analytic file goes to {cmd:02_cleaned/_archive/}, a raw file
+that {opt data()} or {opt url()} replaces goes to {cmd:01_raw/_archive/}, and a
+{cmd:Readme.md} or {cmd:website/index.html} that you had in a folder that
+{cmd:projectbuilder} did not make goes to {cmd:_documentation/_archive/}. No copy is kept of a
+do-file that {opt replace} overwrites, of the analytic file when you run
+{cmd:200_data_management.do} yourself, or of a raw file when you run
+{cmd:100_data_download.do} yourself. Move anything you want to keep before running
 {opt replace}, or keep {cmd:_code/} under version control.{p_end}
 
 {pstd}
@@ -558,7 +580,8 @@ already on record. A {it:non-empty} option on the current call always wins, so
 one is treated as not supplied: {cmd:rebuild topic("")} does not clear the
 topic, it re-reads the recorded one. To clear a value, delete it from
 {cmd:_project_meta.txt}, which is plain text and meant to be edited
-directly.{p_end}
+directly. Each run writes the file again with only the keys listed above, so
+comments and other lines that you add to it are not kept.{p_end}
 
 {pstd}
 The same file also contains one {cmd:rawsig=} line per raw file: the file's
@@ -624,14 +647,13 @@ when they are in fact unchanged.{p_end}
 {title:Your data in memory}
 
 {pstd}
-{cmd:projectbuilder} leaves the dataset in memory exactly as it found it. That
-is worth stating because the automatic pass does load data: {cmd:convertanything}
+{cmd:projectbuilder} leaves the dataset in memory exactly as it found it. The automatic pass does load data: {cmd:convertanything}
 runs with {cmd:clear}, and {cmd:combineall} does its own {cmd:use} and
-{cmd:save}. The command wraps that pass in {helpb preserve}, so a scaffold or a
+{cmd:save}. The command wraps that pass, and the {opt builddocs} render, in {helpb preserve}, so a scaffold or a
 refresh in the middle of an analysis session does not cost you your data.{p_end}
 
 {pstd}
-Two consequences follow. Nothing you have in memory is written into the
+Nothing you have in memory is written into the
 project, so the analytic file is built only from what is on disk in
 {cmd:01_raw/}. And because {helpb preserve} writes a temporary copy, a
 {opt rebuild} while a very large dataset is loaded costs one round trip to
@@ -643,12 +665,14 @@ disk; {opt noautoconvert} skips the pass, and with it the preserve.{p_end}
 
 {pstd}
 The free-text options are written into do-files and documentation pages, so
-three characters need care.{p_end}
+these characters need care.{p_end}
 
 {phang}
 {bf:Backtick.} Rejected, with an error naming the option, because a backtick
 opens a macro reference that Stata cannot close. The check runs before any
-folder is made. Type an apostrophe instead.{p_end}
+folder is made. Type an apostrophe instead. A file in {opt data()} or
+{cmd:01_raw/} with a backtick in its name also stops the command, before
+anything is written; rename the file.{p_end}
 
 {phang}
 {bf:Dollar sign.} Stata expands globals while it parses the command line, so
@@ -656,7 +680,15 @@ folder is made. Type an apostrophe instead.{p_end}
 {cmd:$M} already gone. This is true of every Stata command and cannot be
 fixed here. Write {cmd:\$M}, or put the value in
 {cmd:_documentation/_project_meta.txt} by hand, where it is read back
-literally and survives every later {opt rebuild}.{p_end}
+literally and survives every later {opt rebuild}. A project name, {opt path()}, or
+{opt data()} that contains a dollar sign followed by a letter is rejected with
+error 198.{p_end}
+
+{phang}
+{bf:Comment marks.} A description, URL, or note may contain them, as in
+{cmd:description("all files in raw/*.csv")}. In the comment lines of the
+do-files, {cmd:/*} is written as {cmd:/ *} and {cmd:///} as {cmd:// /}, so that the
+lines after them still run.{p_end}
 
 {phang}
 {bf:Tilde.} Passes through unchanged, including in a URL such as
@@ -789,7 +821,7 @@ was:{p_end}
         . projectbuilder Ex01Feed, rebuild topic("procurement")
 {txt}{...}
 
-{pstd}Refresh and reset the numbered do-files to the shipped templates,
+{pstd}Refresh and reset the numbered do-files to the original templates,
 discarding your edits to them:{p_end}
 {cmd}{...}
         . projectbuilder Ex01Feed, rebuild replace
@@ -823,7 +855,7 @@ adds a dated copy of the analytic file to {cmd:02_cleaned/_archive/}:{p_end}
           3. {c )-}
 {txt}{...}
 
-{pstd}Scaffold and ingest in one call: copy a folder of files in, record every
+{pstd}Scaffold and ingest together: copy a folder of files in, record every
 piece of metadata at once, and seed the profiler. This reuses the {cmd:drop}
 folder made two examples above:{p_end}
 {cmd}{...}

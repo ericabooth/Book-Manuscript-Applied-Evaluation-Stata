@@ -1,5 +1,14 @@
-*! version 1.0.2  20261114  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 1.0.5  20261227  Eric A. Booth, Sr Researcher, Texas 2036
 *! reshapehelper: diagnose the data and SUGGEST (never run) the likely reshape
+* 1.0.5  27dec2026  i() is an id-like name whenever one identifies the rows with
+*                   any j candidate; notest adds string for text suffixes
+* 1.0.4  27dec2026  j() lists its values when another variable also fits a
+*                   stub; variables with id-like names are tried first as i();
+*                   to(long) gives both steps for doubly-wide names
+* 1.0.3  27dec2026  mid-name stubs and doubly-wide names that share an index
+*                   go in one suggestion; suffixes with leading zeros get a
+*                   string j; j() names the first new index of a doubly-wide
+*                   layout
 * 1.0.2  14nov2026  quietly suppresses all output; help covers option
 *                   abbreviations, smcl() naming, and the j ceiling
 * 1.0.1  09nov2026  documentation update
@@ -26,9 +35,14 @@ program define reshapehelper, rclass
         local rest `"`anything'"'
         gettoken tk rest : rest
         while "`tk'" != "" {
+            local isdir 0
+            if inlist("`tk'", "long", "wide") {
+                capture confirm variable `tk', exact
+                if _rc local isdir 1
+            }
             capture unab chk : `tk'
-            if !_rc local scanvars `scanvars' `chk'
-            else if inlist("`tk'", "long", "wide") {
+            if !_rc & !`isdir' local scanvars `scanvars' `chk'
+            else if `isdir' {
                 if "`to'" != "" & "`to'" != "`tk'" {
                     di as err "you typed `tk' but also to(`to'); pick one"
                     exit 198
@@ -51,18 +65,25 @@ program define reshapehelper, rclass
         exit 198
     }
     if "`global'" == "" local global reshapehelper_cmd
+    if strlen("`global'") > 31 {
+        di as err "global() must be at most 31 characters, because a second command is stored in the same name followed by 2"
+        exit 198
+    }
     if c(k) == 0 | _N == 0 {
         di as err "no data in memory to diagnose"
         exit 2000
     }
-    if `"`smcl'"' != "" {
+    if `"`macval(smcl)'"' != "" {
+        mata: _rh_plain("smcl")
         if lower(substr(`"`smcl'"', -5, .)) != ".smcl" local smcl `"`smcl'.smcl"'
-        if "`replace'" == "" {
-            capture confirm new file `"`smcl'"'
-            if _rc {
-                di as err `"smcl file `smcl' already exists; specify replace"'
-                exit 602
-            }
+        capture confirm new file `"`smcl'"'
+        if _rc & _rc != 602 {
+            di as err `"cannot write to `smcl'; check the folder in smcl()"'
+            exit _rc
+        }
+        if _rc & "`replace'" == "" {
+            di as err `"smcl file `smcl' already exists; specify replace"'
+            exit 602
         }
     }
 
@@ -285,8 +306,16 @@ program define reshapehelper, rclass
     * 32-char limit would make a name-keyed local ("dist_<name>") illegal.
     * Skips strL; caps at 80 vars.  A variable absent from dvlist simply has
     * no distinct-count info and drops out of i/j candidacy.
+    * Names without digits come first, so that an id stored after many
+    * numbered columns is still probed.
     local dvlist ""
+    local plainv ""
+    local numdv ""
     foreach v of local allv {
+        if regexm("`v'", "[0-9]") local numdv `numdv' `v'
+        else                      local plainv `plainv' `v'
+    }
+    foreach v in `plainv' `numdv' {
         local ty : type `v'
         if "`ty'" == "strL" continue
         if `: word count `dvlist'' >= 80 continue, break
@@ -301,6 +330,7 @@ program define reshapehelper, rclass
 
     * ---- i candidates: unique in sample, or declared, or name-prior ----------
     local icands ""
+    local idfirst `xtpanel'
     if "`i'" != "" local icands `i'
     else {
         if "`xtpanel'" != "" local icands `xtpanel'
@@ -309,11 +339,17 @@ program define reshapehelper, rclass
             if `dpos' == 0 continue
             local nm = lower("`v'")
             local prior = regexm("`nm'", "(^|_)(id|code|fips|ssn|key)$|^id|id$|county|state|dist|inst|firm|person|hh|fam|stu|patient")
+            if `prior' local idfirst `idfirst' `v'
             if `dist`dpos'' == `NS' local icands `icands' `v'
             else if `prior' local icands `icands' `v'
         }
         if "`svypsu'" != "" local icands `icands' `svypsu'
         local icands : list uniq icands
+        * declared and id-like names come before other unique variables
+        local idfirst `idfirst' `svypsu'
+        local idfirst : list uniq idfirst
+        local unamed : list icands - idfirst
+        local icands `idfirst' `unamed'
     }
 
     * ---- j candidates (for long->wide): low cardinality, time-ish names ------
@@ -377,7 +413,25 @@ program define reshapehelper, rclass
     }
     local sparsecand ""
     local sparsej ""
+    * id-like names first, with every j candidate, before any other variable
+    if "`i'" == "" {
+        foreach jv of local jcands {
+            foreach iv of local idfirst {
+                if "`iv'" == "`jv'" continue
+                local dpos : list posof "`iv'" in dvlist
+                if `dpos' == 0 continue
+                if `dist`dpos'' > `NS'/2 continue
+                capture isid `iv' `jv'
+                if _rc continue
+                local longi `iv'
+                local longj `jv'
+                continue, break
+            }
+            if "`longi'" != "" continue, break
+        }
+    }
     foreach jv of local jcands {
+        if "`longi'" != "" continue, break
         foreach iv of local ipool2 {
             if "`iv'" == "`jv'" continue
             capture isid `iv' `jv'
@@ -445,8 +499,9 @@ program define reshapehelper, rclass
     local longjudge = ("`longi'" != "")
 
     if "`to'" == "long" {
-        if `widejudge' local direction wide2long
-        else           local direction none_for_long
+        if "`dblgroups'" != "" & "`stubs'" == "" local direction doubly
+        else if `widejudge' local direction wide2long
+        else                local direction none_for_long
     }
     else if "`to'" == "wide" {
         if `longjudge' | "`j'" != ""   local direction long2wide
@@ -454,7 +509,7 @@ program define reshapehelper, rclass
         else                           local direction none_for_wide
     }
     else {
-        if `widejudge' & "`dblgroups'" != "" local direction doubly
+        if `widejudge' & "`dblgroups'" != "" & "`stubs'" == "" local direction doubly
         else if `widejudge'                  local direction wide2long
         else if `longjudge'                  local direction long2wide
         else                                 local direction unknown
@@ -480,8 +535,6 @@ program define reshapehelper, rclass
     * ---------- 5a. WIDE -> LONG ---------------------------------------------
     if "`direction'" == "wide2long" {
         * strongest pattern family: numeric > @ > string suffix > prefix-j
-        * (a doubly-wide layout also matches the numeric scan; the single-step
-        *  suggestion it yields is the correct FIRST of the two chained steps)
         local family ""
         if "`numgroups'" != ""      local family num
         else if "`atgroups'" != ""  local family at
@@ -492,6 +545,7 @@ program define reshapehelper, rclass
         * stub list + j metadata per family
         local jstring ""
         local sufset ""
+        local leadzero 0
         if "`family'" == "num" {
             * merge groups whose suffix sets match, or overlap in >=2 places
             * with one set containing the other (reshape long fills the gaps
@@ -548,6 +602,20 @@ program define reshapehelper, rclass
             foreach d of local sufset {
                 local stubvars `stubvars' `at_pre`g1''`d'`at_suf`g1''
             }
+            * other @-groups with the same suffix set go in the same command
+            local ref : list sort sufset
+            foreach g of local atgroups {
+                if `g' == `g1' continue
+                local u : list uniq at_digs`g'
+                local u : list sort u
+                local same : list ref === u
+                if `same' {
+                    local usestubs "`usestubs' `at_pre`g''@`at_suf`g''"
+                    foreach d of local u {
+                        local stubvars `stubvars' `at_pre`g''`d'`at_suf`g''
+                    }
+                }
+            }
         }
         else if "`family'" == "str" {
             local g1 : word 1 of `strgroups'
@@ -597,12 +665,34 @@ program define reshapehelper, rclass
         }
         else if "`family'" == "user" {
             local usestubs `stubs'
+            local usersufs ""
             local stubvars ""
             foreach s of local stubs {
                 local s2 : subinstr local s "@" "*", all
                 capture unab got : `s2'*
                 if !_rc local stubvars `stubvars' `got'
+                * a leading zero in the suffix (q01) needs a string j
+                if _rc == 0 {
+                    local at = strpos("`s'", "@")
+                    local s3 "`s'"
+                    local s4 ""
+                    if `at' {
+                        local s3 = substr("`s'", 1, `at' - 1)
+                        local s4 = substr("`s'", `at' + 1, .)
+                    }
+                    foreach v of local got {
+                        if regexm("`v'", "^`s3'0[0-9]+`s4'$") local leadzero 1
+                        if regexm("`v'", "^`s3'([0-9]+)`s4'$") {
+                            local x = regexs(1)
+                            local usersufs `usersufs' `x'
+                        }
+                    }
+                }
             }
+        }
+        local usersufs : list uniq usersufs
+        foreach x of local sufset {
+            if regexm("`x'", "^0[0-9]") local leadzero 1
         }
 
         * i for wide->long: must uniquely identify rows; exclude stub vars
@@ -665,14 +755,14 @@ program define reshapehelper, rclass
             else if "`family'" == "pfx"              local usej j
             else if "`jstring'" != ""                local usej period
             foreach cand in `usej' j _j {
-                capture confirm variable `cand'
+                capture confirm variable `cand', exact
                 if _rc {
                     local usej `cand'
                     continue, break
                 }
             }
         }
-        capture confirm variable `usej'
+        capture confirm variable `usej', exact
         if !_rc local usej _j
 
         * suffix-numbers-may-be-items caution
@@ -697,8 +787,50 @@ program define reshapehelper, rclass
             }
         }
 
+        * with a numeric j, reshape reads 01 as 1 and leaves the columns behind
+        if `leadzero' & "`jstring'" == "" {
+            local jstring " string"
+            if "`note'" != "" local note "`note'; "
+            local note "`note'suffixes have leading zeros, so j(`usej') is a string variable; destring it afterward if you want numbers"
+        }
+
+        * without a dry run to find it, add string for text suffixes of stubs()
+        if "`notest'" != "" & "`family'" == "user" & "`jstring'" == "" ///
+            & "`stubvars'" != "" & "`usersufs'" == "" local jstring " string"
+
+        * with a string j, reshape reads every variable that fits a stub as a
+        * column (quality, beside q01 q02), so j() then lists its values
+        local jvals ""
+        if "`jstring'" != "" {
+            if "`family'" == "user" local sufset `usersufs'
+            local fits ""
+            foreach s of local usestubs {
+                local at = strpos("`s'", "@")
+                local s3 "`s'"
+                local s4 ""
+                if `at' {
+                    local s3 = substr("`s'", 1, `at' - 1)
+                    local s4 = substr("`s'", `at' + 1, .)
+                }
+                foreach v of local allv {
+                    if strlen("`v'") <= strlen("`s3'`s4'") continue
+                    if substr("`v'", 1, strlen("`s3'")) != "`s3'" continue
+                    if "`s4'" != "" & substr("`v'", -strlen("`s4'"), .) != "`s4'" continue
+                    local x = substr("`v'", strlen("`s3'") + 1, strlen("`v'") - strlen("`s3'`s4'"))
+                    local known : list x in sufset
+                    if !`known' local fits `fits' `v'
+                }
+            }
+            if "`fits'" != "" & "`sufset'" != "" {
+                local jvals " `sufset'"
+                local fits : list uniq fits
+                if "`note'" != "" local note "`note'; "
+                local note "`note'j() lists its values because the stubs also match `fits'"
+            }
+        }
+
         if "`usei'" != "" & "`usestubs'" != "" {
-            local cmd "reshape long `usestubs', i(`usei') j(`usej')`jstring'"
+            local cmd "reshape long `usestubs', i(`usei') j(`usej'`jvals')`jstring'"
             local status ok
         }
         else if "`usestubs'" != "" {
@@ -715,15 +847,40 @@ program define reshapehelper, rclass
         local d1s : list uniq db_d1s`g1'
         local d1s : list sort d1s
         local d2s : list uniq db_d2s`g1'
-        * step 1: long over the LAST digit run; one stub per first-index value
+        local d2s : list sort d2s
+        * step 1: long over the LAST digit run; one stub per first-index value.
+        * Other doubly-wide names with the same indices go in the same commands.
         local st1 ""
-        foreach d of local d1s {
-            local st1 `st1' `p1'`d'`md'
+        local st2 ""
+        foreach g of local dblgroups {
+            local u1 : list uniq db_d1s`g'
+            local u2 : list uniq db_d2s`g'
+            local same1 : list d1s === u1
+            local same2 : list d2s === u2
+            if !(`same1' & `same2') continue
+            foreach d of local d1s {
+                local st1 `st1' `db_p1`g''`d'`db_mid`g''
+            }
+            local st2 `st2' `db_p1`g''@`db_mid`g''
+        }
+        * leading zeros in an index need a string j
+        local js1 ""
+        local js2 ""
+        foreach x of local d2s {
+            if regexm("`x'", "^0[0-9]") local js1 " string"
+        }
+        foreach x of local d1s {
+            if regexm("`x'", "^0[0-9]") local js2 " string"
         }
         * i: unique row id
         if "`i'" != "" local usei `i'
         else {
-            foreach iv of local icands {
+            local dblvars ""
+            foreach v of local allv {
+                if regexm("`v'", "^(.*[^0-9])([0-9]+)([^0-9]+)([0-9]+)$") local dblvars `dblvars' `v'
+            }
+            local ipool : list icands - dblvars
+            foreach iv of local ipool {
                 capture isid `iv'
                 if !_rc {
                     local usei `iv'
@@ -731,15 +888,20 @@ program define reshapehelper, rclass
                 }
             }
         }
-        local j2 time
-        capture confirm variable `j2'
-        if !_rc local j2 _t
+        local j2 _jj
+        foreach cand in `j' time _t _j {
+            capture confirm variable `cand', exact
+            if _rc {
+                local j2 `cand'
+                continue, break
+            }
+        }
         local j1 grp
-        capture confirm variable `j1'
+        capture confirm variable `j1', exact
         if !_rc local j1 _g
         if "`usei'" != "" {
-            local cmd  "reshape long `st1', i(`usei') j(`j2')"
-            local cmd2 "reshape long `p1'@`md', i(`usei' `j2') j(`j1')"
+            local cmd  "reshape long `st1', i(`usei') j(`j2')`js1'"
+            local cmd2 "reshape long `st2', i(`usei' `j2') j(`j1')`js2'"
             local usestubs "`st1'"
             local usej "`j2' then `j1'"
             local status ok
@@ -833,9 +995,8 @@ program define reshapehelper, rclass
                 local ini : list v in usei
                 if `ini' | "`v'" == "`usej'" continue
                 tempvar w
-                capture confirm string variable `v'
-                if !_rc quietly bysort `usei' (`v'): gen byte `w' = (`v'[1] != `v'[_N])
-                else    quietly bysort `usei' (`v'): gen byte `w' = (`v'[1] != `v'[_N]) & !(missing(`v'[1]) & missing(`v'[_N]))
+                * reshape's own rule: any difference counts, . against .a too
+                quietly bysort `usei' (`v'): gen byte `w' = (`v'[1] != `v'[_N])
                 quietly count if `w'
                 if r(N) > 0 local usestubs `usestubs' `v'
                 else        local consts `consts' `v'
@@ -856,7 +1017,7 @@ program define reshapehelper, rclass
                     if r(N) > 0 {
                         local preline `"replace `usej' = subinstr(`usej', " ", "_", .)"'
                         quietly replace `usej' = subinstr(`usej', " ", "_", .)
-                        local note "j values contained spaces; the first line below cleans them (reshape refuses a string j with spaces)"
+                        local note "j values contained spaces; the first command line cleans them (reshape refuses a string j with spaces)"
                     }
                 }
                 else {
@@ -984,16 +1145,10 @@ program define reshapehelper, rclass
             local shovars `shovars' `v'
         }
     }
-    _rh_snap, vars(`shovars') rows(3)
-    local b_hdr `"`r(hdr)'"'
-    local b_n   = r(n)
-    forvalues r = 1/`b_n' {
-        local b_l`r' `"`r(l`r')'"'
-    }
+    mata: _rh_snap("b", "`shovars'", 3)
     local b_obs = _N
 
     * ---- the dry run: run suggestion on the sample, iterate on failures ------
-    local a_hdr ""
     local a_n 0
     if "`cmd'" != "" & "`notest'" == "" {
         if `"`preline'"' != "" quietly capture `preline'
@@ -1008,7 +1163,7 @@ program define reshapehelper, rclass
             * 109 string j w/o -string-; 498 string suffixes read as all-missing
             * j in reshape long; 110 j name already exists; 111 no xij found /
             * string j with spaces; 9 uniqueness & constancy failures)
-            if inlist(`lastrc', 109, 498) & strpos("`cmd'", " string") == 0 {
+            if inlist(`lastrc', 109, 498) & strpos("`cmd'", " string") == 0 & "`direction'" != "long2wide" {
                 local cmd "`cmd' string"
                 continue
             }
@@ -1016,11 +1171,19 @@ program define reshapehelper, rclass
                 * proposed j name collides with an existing variable
                 if "`usej'" != "_j" local usej _j
                 else                local usej _jj
-                local cmd "reshape long `usestubs', i(`usei') j(`usej')`jstring'"
+                local cmd "reshape long `usestubs', i(`usei') j(`usej'`jvals')`jstring'"
                 continue
             }
             if `lastrc' == 111 & "`direction'" != "long2wide" {
                 local diagmsg "reshape found no variables matching stub(s) `usestubs' (r(111) no xij variables); check the naming with: describe `: word 1 of `usestubs''*"
+                continue, break
+            }
+            if "`direction'" == "long2wide" & inlist(`lastrc', 198, 498) {
+                quietly count if missing(`usej')
+                if r(N) > 0 local diagmsg "j(`usej') is missing in `r(N)' sample rows, and reshape wide needs a j value in every row; fill in or drop those rows"
+                else if "`maxlen'" == "1" local diagmsg "a stub plus a j value is longer than the 32 characters Stata allows in a variable name; rename the long variables first"
+                else if "`jstring'" == "" local diagmsg "a value of j(`usej') cannot be part of a variable name (a negative number, for example); recode it or name another j()"
+                else local diagmsg "a value of j(`usej') cannot be part of a variable name (a hyphen or other punctuation, for example); clean it first, e.g. replace `usej' = strtoname(`usej')"
                 continue, break
             }
             if `lastrc' == 9 & "`direction'" == "long2wide" {
@@ -1032,6 +1195,22 @@ program define reshapehelper, rclass
                     local ndup = r(N)
                     local diagmsg "`ndup' sample rows share the same (i, j): reshape wide cannot place two values in one cell. Check: duplicates report `usei' `usej' - then drop true duplicates, collapse repeated measures, add the distinguishing variable to i(), or fold a second factor into j: egen newj = concat(`usej' otherfactor), p(_) - and reshape on j(newj) string. After your own failed try, -reshape error- lists the offending rows"
                     drop `dtag'
+                }
+                * no duplicates: a variable left out of the command varies
+                if _rc == 0 & "`ndup'" == "0" {
+                    local vary ""
+                    foreach v of local allv {
+                        local inc : list v in usestubs
+                        local ini : list v in usei
+                        if `inc' | `ini' | "`v'" == "`usej'" continue
+                        tempvar w
+                        quietly bysort `usei' (`v'): gen byte `w' = (`v'[1] != `v'[_N])
+                        quietly count if `w'
+                        if r(N) > 0 local vary `vary' `v'
+                        drop `w'
+                    }
+                    local diagmsg "not constant within i(`usei') and not in the command: `vary'. Add these variables to the list before the comma, or drop them"
+                    continue, break
                 }
                 local aug 0
                 foreach av of local jcands {
@@ -1085,12 +1264,7 @@ program define reshapehelper, rclass
                 local in1 : list v in avars
                 if !`in1' local avars `avars' `v'
             }
-            _rh_snap, vars(`avars') rows(3)
-            local a_hdr `"`r(hdr)'"'
-            local a_n   = r(n)
-            forvalues r = 1/`a_n' {
-                local a_l`r' `"`r(l`r')'"'
-            }
+            mata: _rh_snap("a", "`avars'", 3)
         }
         else if "`status'" == "ok" {
             local status blocked
@@ -1104,7 +1278,7 @@ program define reshapehelper, rclass
     * 7. Emit
     * =========================================================================
     di as txt _n "{hline 70}"
-    di as txt "reshapehelper 1.0.2 " as txt "{c |} " as res `NFULL' as txt " obs, " ///
+    di as txt "reshapehelper 1.0.5 " as txt "{c |} " as res `NFULL' as txt " obs, " ///
         as res `KFULL' as txt " vars" _c
     if "`xtpanel'`xttime'" != "" di as txt " {c |} xtset: " as res "`xtpanel' `xttime'" _c
     if "`svypsu'" != "" di as txt " {c |} svy psu: " as res "`svypsu'" _c
@@ -1123,10 +1297,12 @@ program define reshapehelper, rclass
 
     * ---- the diagram -----------------------------------------------------------
     if `b_n' > 0 {
-        local shape1 = cond("`direction'" == "long2wide", "long", "wide")
+        local shape1 ""
+        if "`direction'" == "long2wide" local shape1 " (long)"
+        else if inlist("`direction'", "wide2long", "doubly") local shape1 " (wide)"
         local bmore = cond(`b_obs' > `b_n', "more", "")
-        di as txt _n "  NOW (`shape1'): " as res `b_obs' as txt " sample obs"
-        _rh_box, hdr(`"`b_hdr'"') n(`b_n') l1(`"`b_l1'"') l2(`"`b_l2'"') l3(`"`b_l3'"') `bmore'
+        di as txt _n "  NOW`shape1': " as res `b_obs' as txt " sample obs"
+        mata: _rh_box("b", "`bmore'")
     }
     if `tested' & `a_n' > 0 {
         di as txt "        {c |}"
@@ -1140,7 +1316,7 @@ program define reshapehelper, rclass
         local amore = cond(`resultN' > `a_n', "more", "")
         di as txt "  AFTER (`shape2'): " as res `resultN' as txt " obs, " ///
             as res `resultK' as txt " vars  " as res "[dry run: OK]"
-        _rh_box, hdr(`"`a_hdr'"') n(`a_n') l1(`"`a_l1'"') l2(`"`a_l2'"') l3(`"`a_l3'"') `amore'
+        mata: _rh_box("a", "`amore'")
     }
 
     * ---- verdict + suggestion ----------------------------------------------------
@@ -1176,6 +1352,7 @@ program define reshapehelper, rclass
             local smclout `"`smclout'reshapehelper_suggestion.smcl"'
         }
         else local smclout `"`smcl'"'
+        local haveout 0
         capture {
             tempname fh
             file open `fh' using `"`smclout'"', write text replace
@@ -1188,11 +1365,10 @@ program define reshapehelper, rclass
             file write `fh' "{txt}{hline}" _n
             file write `fh' "{txt}also stored in r(cmd) and " _char(36) "`global'" _n
             file close `fh'
+            local haveout 1
         }
         * only advertise the file if it was actually written (smcl() can name an
         * unwritable directory; the write above is captured)
-        capture confirm file `"`smclout'"'
-        local haveout = (_rc == 0)
         di as txt ""
         * click-to-RUN links.  A link is emitted only when it is safe to click:
         * the command carries no double-quote, and there is no pre-clean line it
@@ -1210,6 +1386,7 @@ program define reshapehelper, rclass
         }
         di as txt  `"  stored: r(cmd)  and  "' _char(36) `"`global'"'
         if `haveout' return local smcl `"`smclout'"'
+        else if `"`smcl'"' != "" di as err `"  the suggestion could not be written to `smclout'"'
     }
     else {
         * ---- needinfo: no suggestion, so the mirror globals are cleared too ---
@@ -1223,13 +1400,16 @@ program define reshapehelper, rclass
         if "`sparsecand'" != "" & "`usei'" == "" {
             di as txt _n "  {bf:possible cause: sparse units.}  " as res "`sparsecand'" ///
                 as txt " together with " as res "`sparsej'" as txt " does uniquely"
-            di as txt "  identify the rows, but each unit appears only about once, so it was"
-            di as txt "  set aside as an unlikely identifier.  If this is a genuinely sparse"
-            di as txt "  panel (most units observed once, a few repeated), that is a valid but"
-            di as txt "  unusual design.  Then either:"
+            di as txt "  identify the rows, but the units have fewer than two rows each on"
+            di as txt "  average, so it was set aside as an unlikely identifier.  If the panel"
+            di as txt "  really is sparse (or has two waves, and some units miss one), either:"
             di as txt "    - force it: " as res "reshapehelper, to(wide) i(`sparsecand') j(`sparsej')"
             di as txt "    - or confirm there are repeats to widen at all: " ///
                 as res "duplicates report `sparsecand'"
+            if `NFULL' > `NS' {
+                di as txt "  Only the first `NS' of `NFULL' rows were examined; to see more rows per unit,"
+                di as txt "  sort the data by " as res "`sparsecand'" as txt " or raise sample(), then rerun."
+            }
             di as txt "  If instead most rows should share an id, the real identifier may be"
             di as txt "  missing or mis-typed (e.g. a name with trailing spaces); clean it first."
         }
@@ -1318,70 +1498,84 @@ end
 
 
 * -----------------------------------------------------------------------------
-* _rh_snap: capture header + up to rows() formatted lines of vars() from the
-* data in memory.  Cells are fixed 9 wide; strings truncated to 8 chars.
+* _rh_snap(): put a header and up to rows formatted lines of vars, from the
+* data in memory, in the caller's locals <pre>_hdr, <pre>_n, <pre>_l1, ...
+* Cells are 9 wide; strings are cut to 8 characters.
+* _rh_box(): draw those lines in a box.
+* Both are in Mata so that cell values never pass through macro expansion.
 * -----------------------------------------------------------------------------
-program define _rh_snap, rclass
-    version 16.0
-    syntax , VARS(varlist) ROWS(integer)
+mata:
+// stop when the value of an option contains a character that Stata would expand
+void _rh_plain(string scalar opts)
+{
+    string rowvector o
+    string scalar    s
+    real scalar      i
 
-    local hdr ""
-    foreach v of local vars {
-        local vn = abbrev("`v'", 8)
-        local hdr `"`hdr'`vn'"'
-        local pad = 9 - strlen("`vn'")
-        forvalues p = 1/`pad' {
-            local hdr `"`hdr' "'
+    o = tokens(opts)
+    for (i = 1; i <= cols(o); i++) {
+        s = st_local(o[i])
+        if (strpos(s, char(96)) | regexm(s, "[" + char(36) + "]([A-Za-z_]|" + char(123) + ")")) {
+            errprintf("%s() may not contain a backtick or a dollar sign followed by a letter\n", o[i])
+            exit(198)
         }
     }
-    local n = min(`rows', _N)
-    forvalues r = 1/`n' {
-        local line ""
-        foreach v of local vars {
-            capture confirm string variable `v'
-            if !_rc {
-                local cell = substr(`v'[`r'], 1, 8)
-                * a cell value can carry a " or ` (inch marks, coded text);
-                * scrub the quote characters so re-expansion of the assembled
-                * line cannot unbalance quotes or start a phantom macro
-                local cell : subinstr local cell `"""' "'", all
-                local cell : subinstr local cell "`=char(96)'" "'", all
+}
+
+void _rh_snap(string scalar pre, string scalar vars, real scalar rows)
+{
+    string rowvector v
+    string scalar    s, line
+    real scalar      n, r, j, c
+
+    v = tokens(vars)
+    n = min((rows, st_nobs()))
+    line = ""
+    for (j=1; j<=cols(v); j++) {
+        s = abbrev(v[j], 8)
+        line = line + s + (9 - udstrlen(s))*" "
+    }
+    st_local(pre + "_hdr", line)
+    st_local(pre + "_n", strofreal(n))
+    for (r=1; r<=n; r++) {
+        line = ""
+        for (j=1; j<=cols(v); j++) {
+            if (st_isstrvar(v[j])) {
+                s = udsubstr(st_sdata(r, v[j]), 1, 8)
+                for (c=0; c<32; c++) s = subinstr(s, char(c), " ")
             }
-            else {
-                local cell = strofreal(`v'[`r'], "%8.0g")
-                local cell = strtrim("`cell'")
-            }
-            local line `"`macval(line)'`macval(cell)'"'
-            local pad = 9 - strlen(`"`macval(cell)'"')
-            if `pad' < 1 local pad 1
-            forvalues p = 1/`pad' {
-                local line `"`macval(line)' "'
-            }
+            else s = strtrim(strofreal(st_data(r, v[j]), "%8.0g"))
+            line = line + s + max((9 - udstrlen(s), 1))*" "
         }
-        return local l`r' `"`macval(line)'"'
+        st_local(pre + "_l" + strofreal(r), line)
     }
-    return local hdr `"`hdr'"'
-    return scalar n = `n'
-end
+}
 
+void _rh_box(string scalar pre, string scalar more)
+{
+    string scalar hdr, s
+    real scalar   w, n, r
 
-* -----------------------------------------------------------------------------
-* _rh_box: draw a boxed snapshot from _rh_snap output
-* -----------------------------------------------------------------------------
-program define _rh_box
-    version 16.0
-    syntax , HDR(string) N(integer) [ L1(string) L2(string) L3(string) MORE ]
-    local w = strlen(`"`hdr'"') + 2
-    if `w' > 74 local w 74
-    local dash : di _dup(`w') "-"
-    di as txt "  +`dash'+"
-    di as txt "  | " as txt `"`= substr(`"`hdr'"', 1, 72)'"' as txt " |"
-    forvalues r = 1/`n' {
-        local pad = `w' - 2 - strlen(`"`l`r''"')
-        local sp ""
-        if `pad' > 0 local sp : di _dup(`pad') " "
-        di as txt "  | " as res `"`= substr(`"`l`r''"', 1, 72)'"' `"`sp'"' as txt " |"
+    hdr = st_local(pre + "_hdr")
+    n   = strtoreal(st_local(pre + "_n"))
+    w   = min((udstrlen(hdr) + 2, 74))
+    displayas("txt")
+    printf("  +%s+\n", w*"-")
+    printf("  | %s |\n", udsubstr(hdr, 1, 72))
+    for (r=1; r<=n; r++) {
+        s = udsubstr(st_local(pre + "_l" + strofreal(r)), 1, 72)
+        s = s + max((w - 2 - udstrlen(s), 0))*" "
+        s = subinstr(s, "{", char(1))
+        s = subinstr(s, "}", "{c )-}")
+        s = subinstr(s, char(1), "{c -(}")
+        displayas("txt")
+        printf("  | ")
+        displayas("res")
+        printf("%s", s)
+        displayas("txt")
+        printf(" |\n")
     }
-    if "`more'" != "" di as txt "  | ..." _col(`= `w' + 3') " |"
-    di as txt "  +`dash'+"
+    if (more != "") printf("  | ...%s |\n", max((w - 5, 0))*" ")
+    printf("  +%s+\n", w*"-")
+}
 end

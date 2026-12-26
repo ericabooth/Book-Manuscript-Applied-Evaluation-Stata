@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.5 25dec2026 Eric A. Booth and Elizabeth Teas}{...}
+{* *! version 2.0.8 27dec2026 Eric A. Booth and Elizabeth Teas}{...}
 {vieweralsosee "srcfind" "help srcfind"}{...}
 {vieweralsosee "[P] char" "help char"}{...}
 {vieweralsosee "[D] notes" "help notes"}{...}
@@ -61,7 +61,7 @@ the sources once at import, and months later
 using the file itself rather than anyone's memory.{p_end}
 
 {pstd}
-{cmd:srctag} writes two schemas, and a call can use both. The simple one
+{cmd:srctag} writes a simple schema and a structured one, and a call can use both. The simple one
 is {opt source()},
 {opt vintage()}, and {opt notes()}, which write the {cmd:source},
 {cmd:source_vintage}, and {cmd:source_notes} characteristics. The
@@ -85,12 +85,18 @@ do-file rerunnable top to bottom.{p_end}
 {pstd}
 Each distinct {opt source()} value is also added to a dataset-level
 manifest in {cmd:_dta[sources]}, which lists every source
-stamped in this file ({cmd:char list _dta[sources]}).  After {cmd:merge}, only
-the master file's list is kept.{p_end}
+stamped in this file ({cmd:char list _dta[sources]}).  After {cmd:merge} or
+{cmd:append}, only the master file's list is kept, and a variable that is in both
+files keeps the master file's tags.{p_end}
 
 
 {marker options}{...}
 {title:Options}
+
+{pstd}
+To keep quotation marks inside the text of an option, enclose the text in
+compound double quotes: {cmd:notes(`"he said "hi" there"')}. Otherwise Stata
+removes them.{p_end}
 
 {phang}
 {opt source(text)} records the origin in the variable's {cmd:source}
@@ -152,13 +158,13 @@ and {cmd:value}, one row per tag; {cmd:file}, if present, is ignored),
 so the review loop is: export the tags, let a reviewer correct them in
 the Data Editor or a spreadsheet, apply the corrections. The overwrite
 guard still applies: a row that would {it:change} an existing tag is held back
-unless {cmd:replace} is given, and a receipt reports what happened to every row:
+unless {cmd:replace} is given (with {cmd:replace}, a row whose {cmd:value} is
+empty removes the tag), and a receipt reports what happened to every row:
 applied, already current, held, or skipped (variable not in memory, or an
 invalid characteristic name). A variable's {cmd:source_vintage} row also
 sets its {cmd:src_vintage}; its own {cmd:src_vintage} row is discarded,
-and the receipt reports it in one of two ways: as a silent skip when the row's
-value already matches the {cmd:source_vintage} row, or as a warning naming
-the row when the two disagree. To change the vintage, edit the
+and the receipt counts it as skipped when its value matches the
+{cmd:source_vintage} row, and names it in a warning when the values disagree. To change the vintage, edit the
 {cmd:source_vintage} row. An applied {cmd:source} value joins the
 {cmd:_dta[sources]} manifest. Stored results:
 {cmd:r(n_applied)}, {cmd:r(n_same)}, {cmd:r(n_held)},
@@ -176,7 +182,7 @@ covers the data the tags describe.{p_end}
 {cmd:srctag verify} recomputes the signature and compares. If the data
 have changed since signing, it stops with error 459: the lineage tags may
 describe data that no longer exists. Put it at the top of an analysis
-do-file and stale provenance is caught instead of trusted. With no stored
+do-file to stop the analysis when the data have changed. With no stored
 signature it stops with error 198 and says to run {cmd:srctag sign}
 first.{p_end}
 
@@ -188,8 +194,7 @@ first.{p_end}
 {cmd:srctag} needs nothing beyond Stata 16: no other package is
 required, and {cmd:sign}/{cmd:verify} use Stata's own
 {helpb datasignature}. {bf:srcfind} is included in this package and is the
-reader for everything {cmd:srctag} writes; one install provides both
-commands (see {helpb srcfind} for the search, audit, and export side of
+reader for everything {cmd:srctag} writes (see {helpb srcfind} for the search, audit, and export side of
 the workflow). The optional companion packages below extend what you can do
 with the tags.{p_end}
 
@@ -249,8 +254,7 @@ codebook:{p_end}
 other direction. It writes a relabel do-file that snapshots the current
 metadata (labels, formats, notes, and
 {it:all variable characteristics, lineage tags included}), so when the data go out as a bare CSV to a
-collaborator in R, Python, or Excel and come back edited, one {cmd:do}
-restores every tag exactly as stamped:{p_end}
+collaborator in R, Python, or Excel and come back edited, running that do-file restores every tag exactly as stamped:{p_end}
 
 {cmd}{...}
         . datadictionary, dofile("relabel.do")
@@ -290,7 +294,7 @@ instead.){p_end}
 {txt}{...}
 
 {pstd}
-The last two lines matter: re-sign so the signing timestamp postdates the
+Sign again so that the signing timestamp is later than the
 corrections, and rebuild the codebook so what people read matches what
 the file now contains. If a relabel do-file exists (from
 {cmd:datadictionary, dofile()}), regenerate it too, because an old one would
@@ -300,7 +304,8 @@ restore the uncorrected tags on the next data round trip.{p_end}
 {marker examples}{...}
 {title:Examples}
 
-{pstd}Every example runs as written, top to bottom.{p_end}
+{pstd}Run the examples in order. The lines marked as errors stop a do-file, so put
+{cmd:capture noisily} before them there.{p_end}
 
 {pstd}Stamp two variables with a source and vintage, then read the stamps
 back:{p_end}

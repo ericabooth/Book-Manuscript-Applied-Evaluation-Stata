@@ -3,15 +3,13 @@
 Nakagawa marginal and conditional R-squared after `mixed` in Stata.
 
 `hlmr2` is a postestimation command for linear multilevel
-(mixed-effects) models fit by `mixed`. It computes the two R-squared
+(mixed-effects) models fit by `mixed`. It computes the R-squared
 statistics proposed by Nakagawa and Schielzeth (2013): the **marginal**
 R-squared, the share of outcome variance explained by the fixed effects
 alone, and the **conditional** R-squared, the share explained by the
-fixed and random effects together. These give a single, comparable
-answer to the question of how much of the outcome variance the model
-explains. `mixed` itself reports no R-squared.
+fixed and random effects together. `mixed` itself reports no R-squared.
 
-The command builds the statistics from three pieces: the variance of
+The command builds the statistics from the variance of
 the fixed-portion linear predictor over the estimation sample, the sum
 of the random-effect variance components, and the residual variance.
 Variance components are read from `estat sd`, and `hlmr2` accepts both
@@ -27,7 +25,11 @@ the command easy to sanity-check against `estat icc`.
 
 ## Install
 
-From GitHub:
+```stata
+ssc install hlmr2
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace
@@ -68,7 +70,7 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
 | `r(N)` | observations in the estimation sample |
 | `r(depvar)` | dependent variable name (macro) |
 
-## Limitations (v0.1.2)
+## Limitations (v0.1.3)
 
 - Linear `mixed` models only; `melogit`, `mepoisson`, and other
   generalized linear mixed models are not supported.
@@ -80,10 +82,13 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
   uses their simple mean, not weighted by group size, and prints a note.
 - `hlmr2` must run on the data `mixed` was fit on. If observations were
   dropped afterwards, it stops with error 459 instead of computing
-  Var(xb) on a different sample (unweighted fits).
+  Var(xb) on a different sample. The check is skipped after `pweight`s.
 
 ## Changelog
 
+- 0.1.3 (2026-12-27): under `covariance(identity)` and `covariance(exchangeable)`,
+  the shared variance counts once for each random effect. `Var(xb)` uses the
+  frequency or sampling weights given to `mixed`.
 - 0.1.2 (2026-11-09): stops with error 459 when the estimation sample has
   changed since `mixed`. The random-slopes note prints only for random slopes.
 - 0.1.1 (2026-11-09): supports Stata 16.

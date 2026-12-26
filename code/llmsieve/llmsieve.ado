@@ -1,4 +1,4 @@
-*! version 1.0.2  Eric A. Booth  06dec2026
+*! version 1.0.3  Eric A. Booth  27dec2026
 *! 1.0.2: gendelta() and genflag() abbreviate to gend() and genf()
 *! 1.0.1: closing note on what a low delta measures
 *! llmsieve: convergence delta between two LLM passes; route unstable rows to humans
@@ -6,6 +6,15 @@ program define llmsieve, rclass
     version 16.0
     syntax varlist(min=2 max=2 string) [if] [in], ///
         [THREShold(real 0.15) GENDelta(name) GENFlag(name) noREPort]
+
+    if "`gendelta'" != "" confirm new variable `gendelta'
+    if "`genflag'" != "" {
+        confirm new variable `genflag'
+        if "`genflag'" == "`gendelta'" {
+            di as error "llmsieve: gendelta() and genflag() both name `genflag'"
+            exit 110
+        }
+    }
 
     marksample touse, novarlist
     quietly count if `touse'
@@ -33,7 +42,9 @@ program define llmsieve, rclass
             " (N = " as res `N' as txt ")"
         di as txt "  mean delta " as res %6.3f `mean' ///
             as txt ", max " as res %6.3f `max'
-        di as txt "  rows above threshold(" as res %4.2f `threshold' ///
+        local ttxt = cond(reldif(`threshold', round(`threshold', .01)) < 1e-12, ///
+            strofreal(`threshold', "%4.2f"), strofreal(`threshold', "%9.0g"))
+        di as txt "  rows above threshold(" as res "`ttxt'" ///
             as txt "), routed to human review: " as res `nflag' ///
             as txt " of " as res `N'
         di as txt "  a low delta measures stability, not correctness;"
@@ -41,12 +52,10 @@ program define llmsieve, rclass
     }
 
     if "`gendelta'" != "" {
-        confirm new variable `gendelta'
         quietly gen double `gendelta' = `delta'
         label variable `gendelta' "llmsieve: normalized edit distance"
     }
     if "`genflag'" != "" {
-        confirm new variable `genflag'
         quietly gen byte `genflag' = `flag'
         label variable `genflag' "llmsieve: route to human review"
     }
@@ -85,15 +94,20 @@ real scalar _llmsieve_lev(string scalar s, string scalar t)
 {
     real scalar n, m, i, j, cost
     real rowvector prev, curr
+    string rowvector sc, tc
     n = ustrlen(s); m = ustrlen(t)
     if (n == 0) return(m)
     if (m == 0) return(n)
+    sc = J(1, n, "")
+    for (i = 1; i <= n; i++) sc[i] = usubstr(s, i, 1)
+    tc = J(1, m, "")
+    for (j = 1; j <= m; j++) tc[j] = usubstr(t, j, 1)
     prev = 0..m
     for (i = 1; i <= n; i++) {
         curr = J(1, m + 1, .)
         curr[1] = i
         for (j = 1; j <= m; j++) {
-            cost = (usubstr(s, i, 1) == usubstr(t, j, 1)) ? 0 : 1
+            cost = (sc[i] == tc[j]) ? 0 : 1
             curr[j + 1] = min((prev[j + 1] + 1, curr[j] + 1, prev[j] + cost))
         }
         prev = curr

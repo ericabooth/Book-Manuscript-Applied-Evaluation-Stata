@@ -77,7 +77,7 @@ foreach pkg in webapi googlechart googlesheets ///
 
 The 13 packages built alongside the book are in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`.
 
-Three packages install from GitHub with one line each, and `webdoc2` also needs `ssc install webdoc` first. For example:
+`sparkta2`, `webdoc2`, and `scrapessc` install from GitHub, and `webdoc2` also needs `ssc install webdoc` first. For example:
 
 ```stata
 net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace

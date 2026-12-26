@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.5 25dec2026 Eric A. Booth and Elizabeth Teas}{...}
+{* *! version 2.0.8 27dec2026 Eric A. Booth and Elizabeth Teas}{...}
 {vieweralsosee "srctag" "help srctag"}{...}
 {vieweralsosee "[P] char" "help char"}{...}
 {vieweralsosee "[D] lookfor" "help lookfor"}{...}
@@ -48,8 +48,8 @@
 {pstd}
 {cmd:srcfind} matches {it:pattern} against the lineage characteristics
 {helpb srctag} writes: the {cmd:source} slot plus every structured
-{cmd:src_*} field. The default match is case-insensitive and matches any
-part of the tag, so {cmd:srcfind dealer} finds a variable tagged
+{cmd:src_*} field. The default match is case-insensitive, ignores quotation
+marks, and matches any part of the tag, so {cmd:srcfind dealer} finds a variable tagged
 {cmd:dealer file 2026}. Each match prints beside its tag value and, in
 parentheses, its vintage:{p_end}
 
@@ -125,7 +125,8 @@ in-memory searches only.{p_end}
 row per matched variable per lineage characteristic, with columns
 {cmd:file}, {cmd:varname}, {cmd:charname}, and {cmd:value}. An untagged
 variable selected by {opt untagged} or {cmd:not} gets one row with empty
-{cmd:charname}. This is the machine-readable inventory; for a
+{cmd:charname}. With {opt dir()}, {it:filename} cannot be one of the scanned files.
+This is the machine-readable inventory; for a
 human-readable codebook see {helpb srctag}'s
 {help srctag##ecosystem:datadictionary recipe}.{p_end}
 
@@ -158,7 +159,8 @@ Matches print grouped under their file name:{p_end}
 
 {pstd}
 A file that cannot be read is reported and skipped rather than stopping
-the scan. {cmd:r(nfiles)} counts the files scanned and {cmd:r(files)}
+the scan. {cmd:r(nfiles)} counts the {cmd:.dta} files in the folder, including
+any that could not be read, and {cmd:r(files)}
 lists the ones with at least one match.{p_end}
 
 
@@ -169,8 +171,7 @@ lists the ones with at least one match.{p_end}
 A tag search finds every variable from a source only if every variable is
 tagged, and you can check that. {cmd:srcfind, untagged} lists the variables
 that have no lineage tag;
-an empty list means every variable has a tag. Two lines at the top of a
-do-file turn that check into an assertion:{p_end}
+an empty list means every variable has a tag. Put these lines at the top of a do-file to stop it when a variable has no tag:{p_end}
 
 {cmd}{...}
         . srcfind , untagged noreport
@@ -193,8 +194,7 @@ mode, tags that describe data that have since changed.{p_end}
 
 {pstd}
 {cmd:srcfind} needs nothing beyond Stata 16: the warehouse scan uses
-Stata's own {help frames}, and no other package is required. What it
-searches is written by two tools, and its results go both to other
+Stata's own {help frames}, and no other package is required. What it searches is written by {helpb srctag} and {cmd:combineall}, and its results go both to other
 commands and to people.{p_end}
 
 {pstd}
@@ -329,7 +329,7 @@ touching the data in memory, then act on what came back:{p_end}
 {synoptset 18 tabbed}{...}
 {p2col 5 18 22 2: Scalars}{p_end}
 {synopt:{cmd:r(n)}}number of matching variables (total across files with {opt dir()}){p_end}
-{synopt:{cmd:r(nfiles)}}({opt dir()}) number of files scanned{p_end}
+{synopt:{cmd:r(nfiles)}}({opt dir()}) number of {cmd:.dta} files in the folder{p_end}
 {synopt:{cmd:r(N_tags)}}({cmd:tags}) number of distinct tag names{p_end}
 {synopt:{cmd:r(N_values)}}({cmd:values}) number of distinct values{p_end}
 {p2col 5 18 22 2: Macros}{p_end}

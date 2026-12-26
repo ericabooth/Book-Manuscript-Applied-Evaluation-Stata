@@ -1,5 +1,11 @@
-*! version 2.0.5  Eric A. Booth and Elizabeth Teas  25dec2026
+*! version 2.0.8  Eric A. Booth and Elizabeth Teas  27dec2026
 *! srctag: stamp variables with their source lineage in characteristics
+* 2.0.8  27dec2026  a variable may be named sign or verify; the links in show
+*                   search text that begins with an apostrophe or contains
+*                   quotation marks; apply accepts any text in a row
+* 2.0.7  27dec2026  apply reports a row that names two variables as skipped
+* 2.0.6  27dec2026  value() takes text with or without quotation marks, as the
+*                   other options do; apply reads tags of any length
 * 2.0.5  25dec2026  the links in show search the notes, and values that contain a
 *                   comma
 * 2.0.4  10dec2026  plainer messages and help
@@ -19,7 +25,12 @@ program define srctag, rclass
     * sign stores a -datasignature- fingerprint beside the lineage tags;
     * verify recomputes it, so stale provenance (tags describing data that
     * has since changed) is caught instead of trusted.
+    * A subcommand word followed by a comma is a variable of that name.
     gettoken first rest : 0, parse(" ,")
+    * sign and verify take no arguments, so any word after them has the same effect.
+    gettoken second : rest, parse(" ,")
+    if `"`macval(second)'"' == "," local first ""
+    if inlist(lower(`"`first'"'), "sign", "verify") & `"`macval(second)'"' != "" local first ""
     if lower(`"`first'"') == "sign" {
         quietly datasignature
         char _dta[src_signature] `"`r(datasignature)'"'
@@ -86,7 +97,7 @@ program define srctag, rclass
         URL(string)          ///
         CATegory(string)     ///
         KEY(name)            ///
-        VALue(string asis)   ///
+        VALue(string)        ///
         replace              ///
         ]
 
@@ -180,7 +191,7 @@ program define srctag, rclass
     * block-form if: a one-line if re-expands its command, which would drop
     * a $ in the source text
     if `"`macval(source)'"' != "" {
-        srctag_addmani `"`macval(source)'"'
+        mata: srctag_mani(st_local("source"))
     }
 
     if `"`macval(source)'"' != "" {
@@ -217,8 +228,7 @@ program define srctag_show_one
             * the clickable command escapes $ and quotes the text, so the search
             * runs on the tag as it stands, commas included; srcfind reads the
             * notes only when char() names them
-            local qn = (strpos(`"`macval(cv)'"', char(34)) == 0)
-            local lk = `qn' * char(34) + subinstr(`"`macval(cv)'"', char(36), char(92) + char(36), .) + `qn' * char(34)
+            mata: st_local("lk", srctag_link(st_local("cv")))
             local lo = cond("`c'" == "source_notes", ", char(source_notes)", "")
             di as txt "  `c'" _col(20) ": " as res `"{stata `"srcfind `macval(lk)'`lo'"':`macval(cv)'}"'
         }
@@ -229,8 +239,7 @@ program define srctag_show_one
         * src_vintage normally repeats source_vintage, printed just above
         if "`c'" == "src_vintage" & `"`macval(cv)'"' == `"`macval(svin)'"' continue
         if `"`macval(cv)'"' != "" {
-            local qn = (strpos(`"`macval(cv)'"', char(34)) == 0)
-            local lk = `qn' * char(34) + subinstr(`"`macval(cv)'"', char(36), char(92) + char(36), .) + `qn' * char(34)
+            mata: st_local("lk", srctag_link(st_local("cv")))
             di as txt "  `c'" _col(20) ": " as res `"{stata `"srcfind `macval(lk)', char(`c')"':`macval(cv)'}"'
         }
     }
@@ -254,34 +263,6 @@ program define srctag_show_one
     di as txt "{hline 72}"
 end
 
-* ---- srctag_addmani: add one source to the _dta[sources] manifest --------
-*      Entries are separated by "; ".  Membership is checked entry by entry:
-*      a substring check would silently drop a new source that happens to be
-*      a substring of one already recorded ("dealer" after "dealer file").
-program define srctag_addmani
-    version 16.0
-    gettoken src 0 : 0
-    local mani : char _dta[sources]
-    local found 0
-    local rest2 `"`macval(mani)'"'
-    while `"`macval(rest2)'"' != "" {
-        local p = strpos(`"`macval(rest2)'"', "; ")
-        if `p' {
-            local seg   = substr(`"`macval(rest2)'"', 1, `p' - 1)
-            local rest2 = substr(`"`macval(rest2)'"', `p' + 2, .)
-        }
-        else {
-            local seg `"`macval(rest2)'"'
-            local rest2 ""
-        }
-        if `"`macval(seg)'"' == `"`macval(src)'"' local found 1
-    }
-    if !`found' {
-        local sep = cond(`"`macval(mani)'"' == "", "", "; ")
-        char _dta[sources] `"`macval(mani)'`sep'`macval(src)'"'
-    }
-end
-
 * ---- srctag_apply: fold edited lineage metadata back into the data -------
 *      Reads the layout srcfind's saving() writes: one row per variable per
 *      characteristic, string variables varname, charname, value (a file
@@ -295,10 +276,12 @@ program define srctag_apply, rclass
 
     tempname fr
     frame create `fr'
-    capture frame `fr': use `"`using'"', clear
+    frame `fr' {
+        capture use `"`macval(using)'"', clear
+    }
     if _rc {
         frame drop `fr'
-        di as err `"srctag apply: `using' could not be opened as a dataset"'
+        di as err `"srctag apply: `macval(using)' could not be opened as a dataset"'
         exit 601
     }
     foreach need in varname charname value {
@@ -321,10 +304,10 @@ program define srctag_apply, rclass
     * tell a benign duplicate from a discarded disagreement.
     tempvar ord isv hassv svval
     frame `fr' {
-        gen long `ord' = _n
-        gen byte `isv' = (charname == "source_vintage")
-        bysort varname (`isv'): gen byte `hassv' = `isv'[_N]
-        bysort varname (`isv'): gen strL `svval' = value[_N]
+        quietly gen long `ord' = _n
+        quietly gen byte `isv' = (charname == "source_vintage")
+        quietly bysort varname (`isv'): gen byte `hassv' = `isv'[_N]
+        quietly bysort varname (`isv'): gen strL `svval' = value[_N]
         sort `ord'
     }
 
@@ -348,12 +331,16 @@ program define srctag_apply, rclass
             local sv = `svval'[`i']
         }
         * rows with no charname are the untagged placeholders saving() writes
-        if "`c'" == "" {
+        if `"`macval(c)'"' == "" {
             local ++nblank
             continue
         }
-        if "`c'" == "src_vintage" & `h' {
-            if `"`macval(x)'"' == `"`macval(sv)'"' {
+        * names are checked in Mata: a row that a reviewer edited can contain
+        * any text
+        mata: srctag_row(st_local("v"), st_local("c"))
+        if `cok' & "`c'" == "src_vintage" & `h' {
+            mata: st_local("same", strofreal(st_local("x") == st_local("sv")))
+            if `same' {
                 local ++nmirror
             }
             else {
@@ -362,26 +349,25 @@ program define srctag_apply, rclass
             }
             continue
         }
-        capture confirm name `c'
-        if _rc {
+        if !`cok' {
             local ++nskipname
             continue
         }
-        capture confirm variable `v', exact
-        if _rc {
+        if !`vok' {
             local ++nskipvar
             if !`: list posof "`v'" in missvars' local missvars "`missvars' `v'"
             continue
         }
         local cur : char `v'[`c']
-        if `"`macval(cur)'"' == `"`macval(x)'"' {
+        mata: st_local("same", strofreal(st_local("cur") == st_local("x")))
+        if `same' {
             if "`c'" == "source_vintage" {
                 char `v'[src_vintage] `"`macval(x)'"'
             }
             local ++nsame
             continue
         }
-        if `"`macval(cur)'"' != "" & "`replace'" == "" {
+        if `: length local cur' & "`replace'" == "" {
             local ++nheld
             local held`nheld' "`v'[`c']"
             continue
@@ -390,8 +376,8 @@ program define srctag_apply, rclass
         if "`c'" == "source_vintage" {
             char `v'[src_vintage] `"`macval(x)'"'
         }
-        if "`c'" == "source" & `"`macval(x)'"' != "" {
-            srctag_addmani `"`macval(x)'"'
+        if "`c'" == "source" & `: length local x' {
+            mata: srctag_mani(st_local("x"))
         }
         local ++napplied
     }
@@ -449,4 +435,45 @@ program define srctag_apply, rclass
     return scalar n_skipped     = `nskipvar' + `nskipname'
     return scalar n_mirror      = `nmirror'
     return scalar n_mirror_diff = `nmirrordiff'
+end
+
+mata:
+// the quoted search text of a link: $ is escaped, and quotation marks and an
+// apostrophe at the start are left out, so that the link can be clicked
+string scalar srctag_link(string scalar s)
+{
+    string scalar t
+    t = subinstr(s, char(34), "")
+    while (substr(t, 1, 1) == char(39)) t = substr(t, 2, .)
+    return(char(34) + subinstr(t, char(36), char(92) + char(36)) + char(34))
+}
+
+// add one source to the _dta[sources] manifest.  Entries are separated by "; ",
+// and membership is checked entry by entry: a substring check would silently
+// drop a new source that is a substring of one already recorded ("dealer" after
+// "dealer file").  Both sides are closed with "; ", so a source that contains
+// "; " itself is found too.
+void srctag_mani(string scalar s)
+{
+    string scalar m
+    m = st_global("_dta[sources]")
+    if (strpos("; " + m + "; ", "; " + s + "; ")) return
+    st_global("_dta[sources]", m + (m == "" ? "" : "; ") + s)
+}
+
+// cok: c is a valid characteristic name; vok: v is a variable in memory.
+// Blanks around either name are ignored.  Quotation marks are taken out of
+// v, so that the receipt can print it.
+void srctag_row(string scalar v0, string scalar c0)
+{
+    string scalar v, c
+
+    v = strtrim(v0)
+    c = strtrim(c0)
+    st_local("c", c)
+    st_local("cok", strofreal(st_isname(c)))
+    if (!st_isname(c)) st_local("c", "")
+    st_local("vok", strofreal(st_isname(v) ? _st_varindex(v) < . : 0))
+    st_local("v", subinstr(subinstr(v, char(34), ""), char(96), ""))
+}
 end

@@ -70,12 +70,12 @@ Dong, {bf:Booth}, and Hastings (2026), {it:Health Services and Outcomes Research
 {help rateshrink##citation:Citation}.
 
 {pstd}
-Two models are available.  {cmd:type(ebbeta)} (the default) is Beta-binomial
+{cmd:type(ebbeta)} (the default) is Beta-binomial
 shrinkage for proportions, where {cmd:success()} out of {cmd:denominator()}
 trials is a fraction between 0 and 1.  {cmd:type(ebgamma)} is Poisson-gamma
 shrinkage for event rates with exposure denominators (events per
 person-year, per 1,000 residents, and so on), where {cmd:success()} may
-exceed {cmd:denominator()}.  In both cases the prior is estimated from the
+exceed {cmd:denominator()}.  Under either model the prior is estimated from the
 data, by the method of moments (the default) or by maximum likelihood with
 {cmd:method(ml)}, or supplied with {cmd:prior()}, and each shrunken rate is
 the posterior mean:

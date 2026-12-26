@@ -1,9 +1,12 @@
-*! version 0.1.2  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! hlmr2 : Nakagawa marginal and conditional R-squared after -mixed-
 *! Reference: Nakagawa & Schielzeth (2013), Methods in Ecology and
 *!            Evolution 4(2): 133-142.
 * version 16.0: needs -estat sd- after -mixed-.  Reads r(b), which
 * -estat sd- returns in Stata 16 and later (r(table) is 17+ only).
+* 0.1.3  27dec2026  covariance(identity) and covariance(exchangeable) count the
+*                   shared variance once for each random effect; Var(xb) uses
+*                   the frequency or sampling weights given to mixed
 * 0.1.2  09nov2026  stops with error 459 when data were dropped after mixed; the
 *                   slopes note prints only for random slopes
 * 0.1.1  09nov2026  supports Stata 16
@@ -32,7 +35,17 @@ program define hlmr2, rclass
     * ---- fixed-effects variance on the estimation sample ---------------
     tempvar xb
     quietly predict double `xb' if e(sample), xb
-    quietly summarize `xb' if e(sample)
+    * the weights given to mixed at all levels, as mixed stores them for margins
+    local wtype `"`e(marginswtype)'"'
+    local wexp  `"`e(marginswexp)'"'
+    if `"`wtype'"' == "" {
+        local wtype `"`e(wtype)'"'
+        local wexp  `"`e(wexp)'"'
+    }
+    local wt ""
+    if `"`wtype'"' == "fweight" local wt `"[fweight `wexp']"'
+    else if `"`wtype'"' != ""   local wt `"[aweight `wexp']"'
+    quietly summarize `xb' if e(sample) `wt'
     if r(N) == 0 {
         display as error "estimation sample not found; cannot compute Var(xb)"
         exit 2000
@@ -40,8 +53,9 @@ program define hlmr2, rclass
     local var_f = r(Var)
     local nobs  = r(N)
     * the estimation sample must still be intact; without weights e(N) is
-    * the observation count, so a mismatch means data changed after mixed
-    if `"`e(wtype)'"' == "" & `nobs' != e(N) {
+    * the observation count and with fweights it is their sum, so a mismatch
+    * means data changed after mixed
+    if inlist(`"`wtype'"', "", "fweight") & `nobs' != e(N) {
         display as error "the estimation sample has changed since {bf:mixed}: " ///
             "e(N) = " e(N) " but `nobs' estimation-sample observations remain"
         display as error "refit the model, or restore the data, before running {bf:hlmr2}"
@@ -127,7 +141,9 @@ void _hlmr2_calc(real scalar var_f, string scalar depvar,
 {
     real matrix   tbl
     string matrix stripe
-    real scalar   i, v, var_ran, var_e, total, nslopes, nresid
+    real scalar   i, v, var_ran, var_e, total, nslopes, nresid, b, left, times
+    string rowvector vartypes
+    real rowvector redim
     real colvector resid
     string scalar eq, param, inner
 
@@ -141,6 +157,15 @@ void _hlmr2_calc(real scalar var_f, string scalar depvar,
     var_ran = 0
     resid   = J(0, 1, .)
     nslopes = 0
+
+    // Random-effects blocks in order.  Under covariance(identity) and
+    // covariance(exchangeable) a block of q effects has one variance
+    // parameter that applies to each of them, so it counts q times.
+    vartypes = tokens(st_global("e(vartypes)"))
+    redim    = strtoreal(tokens(st_global("e(redim)")))
+    b        = 0
+    left     = 0
+    times    = 1
 
     for (i = 1; i <= cols(tbl); i++) {
         eq    = stripe[i, 1]
@@ -164,7 +189,17 @@ void _hlmr2_calc(real scalar var_f, string scalar depvar,
             resid = resid \ v
         }
         else {
-            var_ran = var_ran + v
+            while (left == 0 & b < cols(redim) & cols(redim) == cols(vartypes)) {
+                b++
+                times = 1
+                left  = redim[b]
+                if (left > 1 & anyof(("Identity", "Exchangeable"), vartypes[b])) {
+                    times = left
+                    left  = 1
+                }
+            }
+            if (left > 0) left--
+            var_ran = var_ran + times*v
             // crossed effects (|| _all: R.x) are labeled sd(R_x) or
             // sd(R.x); they are intercept-type, not slopes
             if (inner != "_cons" & substr(inner, 1, 2) != "R." &

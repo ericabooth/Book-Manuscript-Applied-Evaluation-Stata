@@ -8,19 +8,20 @@ as one-hot columns: `race_1`, `race_2`, ... in an administrative file, or
 one 0/1 column per answer choice in a Qualtrics-style export. For analysis in
 Stata you usually want the opposite shape: a single labeled categorical
 variable that works with factor-variable notation, `tabulate`, and graphs.
-`undummy` is the bridge back: it verifies that the dummies are mutually
+`undummy` verifies that the dummies are mutually
 exclusive, combines them into one variable with categories numbered 1, 2,
 ..., and attaches value labels taken from an existing label
 (`valuelab()`), from the dummy variable names (`varnames`), or under a new
 label name (`newvaluelab()`). It is the inverse of
 `tabulate, generate()`.
 
-Dummies may be numeric or string (values of `0`, `"0"`, `" "`, or `""`
-count as off), and a mixed set is allowed with `ignoretype`. The
+Dummies may be numeric or string (values of `0`, missing, `"0"`, `" "`, or
+`""` count as off), and a mixed set is allowed with `ignoretype`. The
 `checkdummies` option runs the mutual-exclusivity check alone, which is
 useful for telling a true single-select set apart from a
 check-all-that-apply block before committing to the transformation. By
-default the original dummies are dropped; `keepdummies` keeps them.
+default the original dummies are dropped; `keepdummies` keeps them, and it is
+required when `if` or `in` leaves out observations.
 
 ## Install
 
@@ -64,6 +65,8 @@ undummy varlist [if] [in] [, generate(newvar) valuelab(labelname)
   dummy is category 1 for numeric dummies, but the order reverses for
   string dummies (empty strings sort first). `varnames` labels each
   category by matching values, so it is correct under either ordering.
+- `newvaluelab()` must name a new value label (return code 110 otherwise),
+  and `valuelab()` must name an existing one (return code 111 otherwise).
 - Stored results: `r(k)` (number of categories), `r(generate)` (new
   variable name), `r(base)` (first dummy in the varlist).
 
@@ -79,6 +82,11 @@ then check the log for `r(NNN);` errors or failed assertions.
 
 ## Changelog
 
+- 1.1.4 (2026-12-27): `generate()` may be a long name with accented letters, and
+  a default-named value label that a variable uses in any label language is kept.
+- 1.1.3 (2026-12-27): every missing value, `.` and `.a`-`.z`, counts as off in
+  an all-numeric set, and the names in `valuelab()` and `newvaluelab()` are
+  checked before the dataset changes.
 - 1.1.2 (2026-12-26): a stop with error 459 leaves the dataset unchanged.
 - 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric dummy
   counts as off. Results can differ from 1.1.0 for such data.

@@ -1,5 +1,7 @@
-*! version 0.1.1  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! roisim: Monte Carlo return-on-investment simulation with tornado export
+* 0.1.3  27dec2026  saving() keeps a dollar sign in a file or folder name
+* 0.1.2  27dec2026  a space separates the tornado columns at every width
 * 0.1.1  09nov2026  saving() adds .csv when the file name has no extension, and
 *                   accepts compound quotes
 * 0.1.0  06jul2026  first release
@@ -104,24 +106,28 @@ program define roisim, rclass
 
     * parse saving(filename[, replace])
     local dosave 0
-    if `"`saving'"' != "" {
-        local 0 `"`saving'"'
+    if `"`macval(saving)'"' != "" {
+        local 0 `"`macval(saving)'"'
         syntax [anything] [, replace]
         * a quoted name (plain or compound quotes) is taken as one token;
         * an unquoted name keeps any spaces
         gettoken svfile svrest : anything, qed(svquoted)
-        if !`svquoted' | `"`svrest'"' != "" {
-            local svfile = subinstr(`"`anything'"', `"""', "", .)
+        if !`svquoted' | `"`macval(svrest)'"' != "" {
+            local svfile = subinstr(`"`macval(anything)'"', `"""', "", .)
         }
-        if `"`svfile'"' == "" {
+        if `"`macval(svfile)'"' == "" {
             di as err "saving() requires a filename"
             exit 198
         }
         * add .csv only when the file name itself has no extension; a dot
         * in a folder name does not count
         mata: st_local("svext", pathsuffix(st_local("svfile")))
-        if `"`svext'"' == "" local svfile `"`svfile'.csv"'
-        if "`replace'" == "" confirm new file `"`svfile'"'
+        if `"`macval(svext)'"' == "" {
+            local svfile `"`macval(svfile)'.csv"'
+        }
+        if "`replace'" == "" {
+            confirm new file `"`macval(svfile)'"'
+        }
         local dosave 1
     }
 
@@ -190,7 +196,7 @@ program define roisim, rclass
     * ---------------------------------------------------- write tornado CSV
     if `dosave' {
         tempname fh
-        file open `fh' using `"`svfile'"', write text replace
+        file open `fh' using `"`macval(svfile)'"', write text replace
         file write `fh' "input,low,central,high,roi_low,roi_high,swing" _n
         local rnames : rownames `T'
         forvalues i = 1/`nswept' {
@@ -251,12 +257,23 @@ program define roisim, rclass
     local rnames : rownames `T'
     forvalues i = 1/`nswept' {
         local rn : word `i' of `rnames'
-        di as txt %10s "`rn'" as res ///
-            %11.0g el(`T',`i',1) %11.0g el(`T',`i',3) ///
-            %11.3f el(`T',`i',4) %11.3f el(`T',`i',5) ///
-            %9.3f  el(`T',`i',6)
+        * a number that fills its whole column is shown in a shorter format,
+        * so that a space always separates it from the column before it
+        foreach j in 1 3 4 5 6 {
+            local wd = cond(`j' == 6, 9, 11)
+            local fm = cond(`j' < 4, "%11.0g", "%`wd'.3f")
+            local c`j' : display `fm' el(`T',`i',`j')
+            if strlen(strtrim("`c`j''")) >= `wd' {
+                local c`j' : display %`=`wd'-1'.0g el(`T',`i',`j')
+            }
+            local c`j' = strtrim("`c`j''")
+        }
+        di as txt %10s "`rn'" as res %11s "`c1'" %11s "`c3'" ///
+            %11s "`c4'" %11s "`c5'" %9s "`c6'"
     }
-    if `dosave' di as txt "  tornado table saved to " as res `"`svfile'"'
+    if `dosave' {
+        di as txt "  tornado table saved to " as res `"`macval(svfile)'"'
+    }
     di
 
     * ---------------------------------------------------- returns
@@ -293,7 +310,9 @@ program define roisim, rclass
     return scalar njoiners    = `njoiners'
     return scalar value       = `value'
     return local  cmd "roisim"
-    if `dosave' return local saving `"`svfile'"'
+    if `dosave' {
+        return local saving `"`macval(svfile)'"'
+    }
     return matrix pct     = `pct'
     return matrix tornado = `T'
 end

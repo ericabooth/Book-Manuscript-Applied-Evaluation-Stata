@@ -15,11 +15,11 @@ fewer cases a unit has, the stronger the pull: the rate of a site with 5
 cases is pulled hard toward the average, while the rate of a site with 500
 barely moves.
 
-Two models are built in. The default, `type(ebbeta)`, is Beta-binomial
+The default, `type(ebbeta)`, is Beta-binomial
 shrinkage for proportions (successes out of trials). `type(ebgamma)` is
 Poisson-gamma shrinkage for event rates with exposure denominators
 (events per person-year, per 1,000 residents, and so on), where the count
-may exceed the denominator. In both cases the prior is estimated from the
+may exceed the denominator. Under either model the prior is estimated from the
 data, by the method of moments (the default) or by maximum likelihood with
 `method(ml)`, or supplied with `prior(# #)`; each shrunken rate is the
 posterior mean (an
@@ -27,7 +27,7 @@ exact precision-weighted blend of the unit's raw rate and the grand mean),
 and `ci(#)` adds equal-tailed posterior interval variables. With
 `type(ebbeta)`, `rel(newvar)` also generates each unit's Beta-binomial
 reliability, n/(n + alpha + beta), which is the weight on the unit's own
-raw rate in the posterior mean. Three more `type(ebbeta)` options follow
+raw rate in the posterior mean. The other `type(ebbeta)` options follow
 the published methods paper (Field, Malone, Dong, **Booth**, and Hastings 2026, below): `adams(newvar)`
 writes the Adams (2009) signal-to-noise reliability for comparison,
 `threshold(#)` with `pbelow(newvar)` writes each unit's posterior
@@ -52,7 +52,11 @@ order does not depend mostly on chance variation in small caseloads.
 
 ## Install
 
-From GitHub:
+```stata
+ssc install rateshrink
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
@@ -191,7 +195,7 @@ argument (`stata-mp -b do test_rateshrink.do "<package folder>"`). Stata
 names the batch log after the last argument, so read `<package folder>.log`
 (for a clone, `rateshrink-stata-public.log`).
 
-`rateshrink_faults.txt` lists twenty faults for
+`rateshrink_faults.txt` lists faults for
 [`tripcheck`](https://github.com/ericabooth/tripcheck-stata-public) to plant
 in `rateshrink.ado` one at a time, to check that the tests catch them:
 
@@ -199,7 +203,7 @@ in `rateshrink.ado` one at a time, to check that the tests catch them:
 tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink_faults.txt)
 ```
 
-`verify_rateshrink.do` goes further, in four parts: (A) on the example data
+`verify_rateshrink.do` goes further: (A) on the example data
 of the methods paper, it compares every result with an R reference
 (`verify_rateshrink_reference.R`, which needs the R packages VGAM and
 readxl), for `method(mm)`, `method(ml)`, and `prior()`, and for

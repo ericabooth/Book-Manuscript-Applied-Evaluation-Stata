@@ -1,9 +1,9 @@
 {smcl}
-{* *! version 1.0.1  05dec2026}{...}
+{* *! version 1.0.2  27dec2026}{...}
 {title:Title}
 
 {p2colset 5 20 22 2}{...}
-{p2col :{cmd:likertscale} {hline 2}}Scale construction in one auditable step: index, alpha, percent-agree{p_end}
+{p2col :{cmd:likertscale} {hline 2}}Row-mean index, Cronbach's alpha, and percent-agree variables for a battery of items{p_end}
 {p2colreset}{...}
 
 {title:Syntax}
@@ -15,7 +15,7 @@
 {title:Description}
 
 {pstd}
-{cmd:likertscale} computes, in one command a reviewer can audit, a row-mean
+{cmd:likertscale} computes a row-mean
 index across the items, Cronbach's alpha for the battery, and one labeled
 0/100 percent-agree variable per item (100 when the answer counts as
 agreement, so the variable's mean is the percent who agree; top-two-box by
@@ -34,13 +34,16 @@ reverses a negatively correlated item while the index averages it as coded.
 
 {title:Options}
 
-{phang}{opt agree(numlist)} names the response values that count as agreement; default is the top two points of the observed range.{p_end}
+{phang}{opt agree(numlist)} names the response values that count as agreement, as integers of 1 or more; default is the largest value observed in any item and the value one below it.
+Name the values for a yes/no battery, where that default counts every answer (a note says so), and wherever the top answer may not occur in the data.{p_end}
 {phang}{opt genstub(stub)} prefixes the percent-agree variables; default {cmd:agree}.{p_end}
 {phang}{opt index(newvar)} names the row-mean index; default {cmd:scaleindex}.{p_end}
-{phang}{opt noalpha} skips the reliability step.{p_end}
+{phang}{opt noalpha} skips the reliability step, which needs at least two items that vary; without them {cmd:alpha} stops the command before any variable is made.{p_end}
 {phang}{opt noreport} suppresses the printed summary; the stored results are still left behind.{p_end}
 
 {title:Example}
+
+{pstd}Five items coded 1 to 5, where 4 and 5 are agreement:{p_end}
 
 {phang2}{cmd:. likertscale q1 q2 q3 q4 q5, agree(4 5)}{p_end}
 
@@ -48,10 +51,10 @@ reverses a negatively correlated item while the index averages it as coded.
 
 {synoptset 18 tabbed}{...}
 {p2col 5 18 22 2: Scalars}{p_end}
-{synopt:{cmd:r(N)}, {cmd:r(items)}, {cmd:r(alpha)}}respondents who answered at least one item, item count, reliability{p_end}
+{synopt:{cmd:r(N)}, {cmd:r(items)}, {cmd:r(alpha)}}respondents who answered at least one item, item count, reliability (missing with {opt noalpha}){p_end}
 {p2col 5 18 22 2: Macros}{p_end}
 {synopt:{cmd:r(agree)}, {cmd:r(index)}, {cmd:r(agreevars)}}settings and variables built{p_end}
 
 {title:Author}
 
-{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.
+{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.{p_end}

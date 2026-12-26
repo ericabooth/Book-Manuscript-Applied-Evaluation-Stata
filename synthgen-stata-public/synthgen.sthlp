@@ -1,7 +1,7 @@
 {smcl}
-{* *! version 1.0.4 25dec2026}{...}
+{* *! version 1.0.7 27dec2026}{...}
 {hi:help synthgen}{...}
-{right:v 1.0.4}
+{right:v 1.0.7}
 {hline}
 
 {title:Title}
@@ -42,11 +42,17 @@ variables is approximated through their rank (Spearman) correlations: normal
 scores are correlated on the source's complete cases, a joint normal sample is
 drawn with that structure, and each margin is mapped back through the source
 variable's empirical quantiles.  Each variable's missing-value share is then
-re-imposed independently.  Value and variable labels are copied over, and
-the data label marks the file as synthetic.
+re-imposed independently; extended missing values ({cmd:.a} to {cmd:.z}) become
+{cmd:.} in the synthetic rows.  Value and variable labels are copied over, and
+the data label marks the file as synthetic.  Display formats are not copied, so a
+date shows as a number until you format it.
 
 {pstd}
-{cmd:synthgen} stops with an error on two kinds of input, and no option
+The source needs at least 10 observations and, with more than one variable, at
+least 10 complete cases; otherwise {cmd:synthgen} stops with error 2001.
+
+{pstd}
+{cmd:synthgen} refuses string variables and identifiers, and no option
 overrides the check.  String variables are refused (encode a category first;
 a string identifier would copy real identifiers into the synthetic file).  Any
 numeric variable whose nonmissing values are all distinct is refused as
@@ -63,9 +69,10 @@ variable out of the varlist.
 {phang}
 {opt saving(filename[, replace])} writes the synthetic rows to a {bf:.dta}
 file ({bf:.dta} is added when {it:filename} has no extension).  Quote a
-{it:filename} that contains spaces.  {cmd:replace} is the only suboption;
+{it:filename} that contains spaces or commas.  {cmd:replace} is the only suboption;
 without it an existing file is an error (602), checked before any rows are
-drawn.  A leading {cmd:~} is expanded from {cmd:HOME}.
+drawn.  With it, the named file is overwritten, even if it is the source file, so
+give the synthetic file its own name.  A leading {cmd:~} is expanded from {cmd:HOME}.
 
 {phang}
 {opt frame(name)} copies the synthetic rows into a frame, replacing it if it
@@ -111,8 +118,12 @@ disclosure assessment of that file supports it.
 
 {pstd}
 Limitations: associations are approximated through rank
-correlations, so strongly non-monotone relationships are attenuated;
-missingness is re-imposed independently per variable, so missingness patterns
+correlations, so strongly non-monotone relationships are attenuated.  Correlations
+that involve a variable with few distinct values are also weaker than in the
+source, because tied values share one normal score: in a test with 0/1
+variables, a correlation of 0.80 in the source was 0.58 in the synthetic rows.
+{cmd:r(maxdrho)} reports the largest gap.
+Missingness is re-imposed independently per variable, so missingness patterns
 that depend on other variables are not reproduced.
 
 
@@ -137,7 +148,8 @@ that depend on other variables are not reproduced.
 {synopt:{cmd:r(cc_n)}}complete cases used to estimate the rank correlations{p_end}
 {synopt:{cmd:r(maxdmean)}}worst standardized mean gap{p_end}
 {synopt:{cmd:r(maxdrho)}}worst pairwise rank-correlation gap, on normal
-scores{p_end}
+scores; missing when no pair has a correlation in both the source and the
+synthetic rows (one variable, or constant variables){p_end}
 {synopt:{cmd:r(dupes)}}synthetic rows duplicating a real record{p_end}
 
 

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.2  06dec2026}{...}
+{* *! version 1.0.3  27dec2026}{...}
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -26,7 +26,8 @@ distance between the two answers divided by the length of the longer one, so
 0 means identical and 1 means every character had to change.  Distances and lengths count
 Unicode characters, so an accented letter is one character.  Rows whose delta
 exceeds {opt threshold()} are the unstable cases, the ones to spend human
-review on; a delta equal to the threshold is not flagged.
+review on; a delta equal to the threshold is not flagged.  Two empty answers
+count as identical, and an empty answer beside a text has a delta of 1.
 
 {pstd}
 A low delta measures {it:stability}, not correctness: two LLMs that share
@@ -59,4 +60,4 @@ check against human gold-standard codes, with kappa, in the design.
 
 {title:Author}
 
-{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.
+{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.{p_end}

@@ -1,4 +1,4 @@
-*! version 1.0.1  Eric A. Booth  05dec2026
+*! version 1.0.2  Eric A. Booth  27dec2026
 *! 1.0.1: a respondent who skipped an item stays in; the index averages the
 *!   items answered, and only respondents who answered none are left out.
 *! likertscale: scale construction in one auditable step: index, alpha, percent-agree
@@ -27,30 +27,23 @@ program define likertscale, rclass
             if r(min) < `lo' | `lo' >= . local lo = r(min)
         }
         local agree "`=`hi'-1' `hi'"
-    }
-    local acut : word 1 of `agree'
-
-    * row-wise index
-    if "`index'" == "" local index scaleindex
-    confirm new variable `index'
-    quietly egen `index' = rowmean(`varlist') if `touse'
-    label variable `index' "Row-mean index of `K' items"
-
-    * top-box percent-agree companions
-    if "`genstub'" == "" local genstub agree
-    local made ""
-    local i = 0
-    foreach v of local varlist {
-        local ++i
-        confirm new variable `genstub'`i'
-        quietly gen byte `genstub'`i' = 0 if `touse' & !missing(`v')
-        foreach a of local agree {
-            quietly replace `genstub'`i' = 100 if `touse' & `v' == `a'
+        if `lo' >= `hi' - 1 {
+            di as txt "note: agree = {`agree'} covers every answer in the data," ///
+                " so each percent-agree variable is 100;"
+            di as txt "      name the values that count as agreement in agree()."
         }
-        local vl : variable label `v'
-        if `"`vl'"' == "" local vl "`v'"
-        label variable `genstub'`i' `"% agree: `vl'"'
-        local made "`made' `genstub'`i'"
+    }
+
+    if "`index'" == "" local index scaleindex
+    if "`genstub'" == "" local genstub agree
+    * every name is checked before any variable is made
+    confirm new variable `index'
+    forvalues i = 1/`K' {
+        confirm new variable `genstub'`i'
+        if "`genstub'`i'" == "`index'" {
+            di as error "likertscale: index() and genstub() both name `index'"
+            exit 110
+        }
     }
 
     * reliability
@@ -58,6 +51,26 @@ program define likertscale, rclass
     if "`alpha'" != "noalpha" {
         quietly alpha `varlist' if `touse'
         local a = r(alpha)
+    }
+
+    * row-wise index
+    quietly egen `index' = rowmean(`varlist') if `touse'
+    label variable `index' "Row-mean index of `K' items"
+
+    * top-box percent-agree companions
+    local made ""
+    local i = 0
+    foreach v of local varlist {
+        local ++i
+        quietly gen byte `genstub'`i' = 0 if `touse' & !missing(`v')
+        foreach a1 of local agree {
+            * decimal codes such as .5 or 1.7 are matched within float precision
+            quietly replace `genstub'`i' = 100 if `touse' & (`v' == `a1' ///
+                | (`v' != int(`v') & reldif(`v', `a1') < 1e-6))
+        }
+        * the label keeps to the 80 characters that Stata allows
+        mata: _ls_label("`v'", "`genstub'`i'")
+        local made "`made' `genstub'`i'"
     }
 
     if "`report'" != "noreport" {
@@ -82,4 +95,15 @@ program define likertscale, rclass
     return local  agree  "`agree'"
     return local  index  "`index'"
     return local  agreevars "`made'"
+end
+
+version 16.0
+mata:
+void _ls_label(string scalar from, string scalar to)
+{
+    string scalar s
+    s = st_varlabel(from)
+    if (s == "") s = from
+    st_varlabel(to, usubstr("% agree: " + s, 1, 80))
+}
 end

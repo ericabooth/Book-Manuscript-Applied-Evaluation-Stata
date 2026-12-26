@@ -1,4 +1,4 @@
-*! version 1.0.2  Eric A. Booth  24dec2026
+*! version 1.0.3  Eric A. Booth  27dec2026
 *! surveypull: platform-aware survey downloads built on webapi (REDCap live; Qualtrics dry-run)
 program define surveypull, rclass
     version 16.0
@@ -19,14 +19,18 @@ program define surveypull, rclass
         if "`clear'" != "" local cmd `"`cmd' clear"'
         return local cmd `"`cmd'"'
         local save ""
-        if `"`saving'"' != "" local save `"save "`saving'"`=cond("`replace'"!="",", replace","")'"'
-        return local save `"`save'"'
+        if `"`saving'"' != "" {
+            local save `"save "`macval(saving)'"`=cond("`replace'"!="",", replace","")'"'
+        }
+        return local save `"`macval(save)'"'
         if "`dryrun'" != "" {
             di as txt "surveypull (dry run): the call it would make:"
             di as res `"  webapi post using "`url'", ///"'
             di as res `"      headers("`hdr'") ///"'
             di as res `"      body("`body'")`=cond("`clear'"!=""," clear","")'"'
-            if `"`save'"' != "" di as res `"  `save'"'
+            if `"`save'"' != "" {
+                di as res `"  `macval(save)'"'
+            }
             exit
         }
         capture which webapi
@@ -35,10 +39,16 @@ program define surveypull, rclass
                 "(ssc install webapi); or add {bf:dryrun}"
             exit 111
         }
+        * an existing file is found before the request is sent
+        if `"`saving'"' != "" & "`replace'" == "" {
+            mata: st_local("out", pathsuffix(st_local("saving")) == "" ? ///
+                st_local("saving") + ".dta" : st_local("saving"))
+            confirm new file `"`macval(out)'"'
+        }
         `cmd'
         return scalar N = _N
         if `"`save'"' != "" {
-            `save'
+            save `"`macval(saving)'"', `replace'
         }
         di as txt "surveypull: " as res _N as txt " records pulled from REDCap"
     }

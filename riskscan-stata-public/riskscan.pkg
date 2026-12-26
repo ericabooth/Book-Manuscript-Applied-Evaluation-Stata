@@ -1,14 +1,14 @@
 v 3
-d riskscan: k-anonymity re-identification scan
+d riskscan: scan a dataset for k-anonymity re-identification risk
 d
-d riskscan measures how exposed a de-identified dataset still is.
-d It groups records by every combination of the quasi-identifiers
-d you name, computes the cell size k for each record, and reports
-d distinct cells, unique records (k=1), records below a threshold
-d (default k<5), and a cell-size distribution. Options add an
-d l-diversity check on a sensitive variable, a flag variable for
-d at-risk records, and a listing of the smallest cells. Returned
-d scalars let a do-file gate a data release programmatically.
+d riskscan measures how exposed a de-identified dataset still is. It
+d groups records by every combination of the named quasi-identifiers,
+d computes each record's cell size k, and reports distinct cells, unique
+d records, records below a threshold (default k < 5), and a cell-size
+d distribution. Options add an l-diversity check on a sensitive variable,
+d a flag variable for at-risk records, and a listing of the smallest
+d cells; returned scalars let a do-file decide whether a file can be
+d released.
 d
 d Requires: Stata 16.0 or newer. No other dependencies; the
 d command reads only the data in memory and makes no network
@@ -17,7 +17,7 @@ d
 d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261221
+d Distribution-Date: 20261227
 d
 f riskscan.ado
 f riskscan.sthlp

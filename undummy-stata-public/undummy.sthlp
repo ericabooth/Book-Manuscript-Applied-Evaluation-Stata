@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.1.2  2026-12-26}{...}
+{* *! version 1.1.4  2026-12-27}{...}
 {viewerjumpto "Syntax" "undummy##syntax"}{...}
 {viewerjumpto "Description" "undummy##description"}{...}
 {viewerjumpto "Options" "undummy##options"}{...}
@@ -57,7 +57,8 @@ label name that you specify.
 
 {pstd}
 A dummy counts as "switched on" for an observation when it is non-zero and
-non-missing.  Numeric zeros and string values of {cmd:"0"}, {cmd:" "}, or
+non-missing.  Numeric zeros, numeric missing values ({cmd:.} and
+{cmd:.a}-{cmd:.z}), and string values of {cmd:"0"}, {cmd:" "}, or
 {cmd:""} count as off.  Before combining, {cmd:undummy} verifies that no
 observation in the sample has more than one dummy switched on and exits
 with an error if the set is not mutually exclusive; {cmd:checkdummies}
@@ -67,7 +68,11 @@ receive their own (unlabeled) category, and observations outside the
 
 {pstd}
 By default the original dummies are dropped after the categorical variable
-is created; specify {cmd:keepdummies} to keep them.  The new variable
+is created; specify {cmd:keepdummies} to keep them.  When {it:if} or
+{it:in} leaves out observations, {cmd:keepdummies} is required, because the
+new variable is missing there and dropping the dummies would lose their
+values.  If {cmd:undummy} stops with an error, the dataset is
+unchanged.  The new variable
 gets the variable label of the first dummy in {it:varlist}, when one
 exists.
 
@@ -85,19 +90,22 @@ dataset.
 {phang}
 {opt checkdummies} reports whether the dummies are mutually exclusive and
 then stops.  No variable is created and the dummies are not dropped.  If
-the check fails, {cmd:undummy} exits with return code 459, so the option
-can gate a do-file:  {cmd:capture undummy ..., checkdummies} followed by a
+two dummies are switched on in the same observation, {cmd:undummy} exits
+with return code 459, and if no dummy is ever switched on, with return code
+2000, so the option can gate a do-file:  {cmd:capture undummy ..., checkdummies} followed by a
 test of {cmd:_rc}.
 
 {phang}
 {opt keepdummies} keeps the original dummy variables.  By default they are
-dropped once the categorical variable has been created.
+dropped once the categorical variable has been created.  It is required when
+{it:if} or {it:in} leaves out observations.
 
 {dlgtab:Labeling}
 
 {phang}
 {opt valuelab(labelname)} attaches the existing value label {it:labelname}
-to the new variable.  You are responsible for making the label's integer
+to the new variable; a name that is not defined exits with return code 111.
+You are responsible for making the label's integer
 codes match the category numbering, which follows the sort order of the
 dummy set (see {it:Remarks}).  {cmd:valuelab()} should not be combined with
 {cmd:varnames} or {cmd:newvaluelab()}; if both are given, {cmd:valuelab()}
@@ -112,8 +120,10 @@ value (the usual 0/1 coding qualifies).
 {phang}
 {opt newvaluelab(labelname)} stores the labels constructed by
 {cmd:varnames} (or, without {cmd:varnames}, labels equal to the category
-numbers) under the value label {it:labelname}.  The default label name is
-{cmd:undummylab_}{it:newvar}.
+numbers) under the value label {it:labelname}.  If {it:labelname} already
+exists, {cmd:undummy} exits with return code 110.  The default label name is
+{cmd:undummylab_}{it:newvar}, cut to 32 characters; a label of that name
+is replaced only if no variable uses it.
 
 {dlgtab:Types}
 
@@ -135,7 +145,7 @@ platforms often deliver categorical information as one-hot columns:
 answer choice in a Qualtrics-style export.  For analysis in Stata you usually
 want the opposite shape: one labeled categorical variable that works
 with {help fvvarlist:factor-variable notation}, {cmd:tabulate}, and
-graphs.  {cmd:undummy} is the bridge back.  It is also the inverse of
+graphs.  {cmd:undummy} is the inverse of
 {cmd:tabulate, generate()}, which turns a categorical variable into
 dummies.
 
@@ -144,8 +154,10 @@ dummies.
 {cmd:egen, group()} in the sort order of the dummy set, after zeros are
 recoded to missing.  For numeric dummies, missing sorts last, so the
 category defined by the first dummy in {it:varlist} is numbered 1, the
-second 2, and so on.  For string dummies the empty string sorts first, so
-the numbering runs in the reverse order of {it:varlist}.  When the labels
+second 2, and so on, and observations with nothing switched on come last.
+For string dummies the empty string sorts first, so those observations come
+first and the numbering runs in the reverse order of {it:varlist}.  A dummy
+that takes more than one non-zero value defines one category for each value.  When the labels
 matter, use {cmd:varnames} (which maps each dummy to its category by
 value, so it is correct under either ordering) rather than relying on the
 numbering.
@@ -182,7 +194,8 @@ transformation.
 {phang2}{cmd:. label define originlab 1 "Domestic" 2 "Foreign"}{p_end}
 {phang2}{cmd:. undummy fd1 fd2, generate(origin) valuelab(originlab) keepdummies}{p_end}
 
-{pstd}Check a one-hot race extract before converting it:{p_end}
+{pstd}Check a one-hot race extract before converting it (put your own variable
+names in place of {cmd:race_1-race_7}, and of {cmd:q12_a q12_b q12_c} below):{p_end}
 
 {phang2}{cmd:. undummy race_1-race_7, checkdummies}{p_end}
 {phang2}{cmd:. undummy race_1-race_7, generate(race) varnames newvaluelab(racelab)}{p_end}
@@ -201,7 +214,7 @@ transformation.
 
 {synoptset 15 tabbed}{...}
 {p2col 5 15 19 2: Scalars}{p_end}
-{synopt :{cmd:r(k)}}number of categories in the new variable{p_end}
+{synopt :{cmd:r(k)}}number of categories in the new variable, including the one for observations with nothing switched on{p_end}
 
 {p2col 5 15 19 2: Macros}{p_end}
 {synopt :{cmd:r(generate)}}name of the created variable{p_end}

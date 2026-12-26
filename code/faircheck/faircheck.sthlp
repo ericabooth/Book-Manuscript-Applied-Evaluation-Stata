@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  26nov2026}{...}
+{* *! version 1.0.2  27dec2026}{...}
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -23,8 +23,10 @@ false-positive rate (of those who do not, the share it selects), and
 precision (of those it selects, the share who truly qualify).  It
 then reports the selection-rate parity ratio (the lowest group's selection
 rate over the highest group's, the four-fifths screen) and the largest
-cross-group gaps in TPR and FPR.  Both variables must be 0/1.  The last line of the output states a result
-that matters in any audit: when base rates differ across groups, a prediction
+cross-group gaps in TPR and FPR.  Both variables must be 0/1.  TPR is undefined
+(missing) in a group where nobody truly qualifies, and FPR where everybody
+does; a gap is missing unless at least two groups have the rate.  The end of
+the output states a result that matters in any audit: when base rates differ across groups, a prediction
 that is not perfectly accurate cannot have equal TPR, equal FPR, and equal precision
 in every group at once, so the choice of which error to equalize is a policy
 decision to make openly.
@@ -46,12 +48,12 @@ the four-fifths screen.{p_end}
 {synoptset 18 tabbed}{...}
 {p2col 5 18 22 2: Scalars}{p_end}
 {synopt:{cmd:r(N)}, {cmd:r(groups)}}sample and group count{p_end}
-{synopt:{cmd:r(tpr_gap)}, {cmd:r(fpr_gap)}}largest cross-group gaps{p_end}
-{synopt:{cmd:r(parity_ratio)}}lowest over highest selection rate{p_end}
-{synopt:{cmd:r(parity_flag)}}1 if the parity ratio is below {opt ratio()}{p_end}
+{synopt:{cmd:r(tpr_gap)}, {cmd:r(fpr_gap)}}largest cross-group gaps, or missing{p_end}
+{synopt:{cmd:r(parity_ratio)}}lowest over highest selection rate; missing if no row is selected{p_end}
+{synopt:{cmd:r(parity_flag)}}1 if the parity ratio is below {opt ratio()}, 0 if not, missing if undefined{p_end}
 {p2col 5 18 22 2: Matrices}{p_end}
 {synopt:{cmd:r(table)}}N, base rate, selection rate, TPR, FPR, and precision, one row per group{p_end}
 
 {title:Author}
 
-{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.
+{pstd}Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.{p_end}

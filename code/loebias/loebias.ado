@@ -1,4 +1,4 @@
-*! version 1.0.2  Eric A. Booth  11dec2026
+*! version 1.0.3  Eric A. Booth  27dec2026
 *! loebias: level-of-effort sensitivity: does the estimate stabilize as later attempts arrive?
 program define loebias, rclass
     version 16.0
@@ -32,7 +32,7 @@ program define loebias, rclass
     local lastchg = .
     foreach k of local levs {
         local ++i
-        quietly summarize `y' if `touse' & `attempts' <= `k'
+        quietly summarize `y' if `touse' & (`attempts' <= `k' | (`attempts' != int(`attempts') & reldif(`attempts', `k') < 1e-14))
         matrix `T'[`i',1] = `k'
         matrix `T'[`i',2] = r(N)
         matrix `T'[`i',3] = r(mean)
@@ -49,7 +49,7 @@ program define loebias, rclass
         di as txt %14s "attempts <= k" %8s "N" %14s "estimate"
         di as txt "{hline 46}"
         forvalues r = 1/`K' {
-            di as txt %14.0f `T'[`r',1] as res %8.0fc `T'[`r',2] %14.4f `T'[`r',3]
+            di as txt %14.0g `T'[`r',1] as res %8.0fc `T'[`r',2] %14.4f `T'[`r',3]
         }
         di as txt "{hline 46}"
         di as txt "last-step change: " as res %6.2f `chgpp' as txt " `unit'" ///

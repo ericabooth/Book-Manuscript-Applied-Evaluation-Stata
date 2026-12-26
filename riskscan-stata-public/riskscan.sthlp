@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  2026-11-14}{...}
+{* *! version 0.1.0  2026-07-06}{...}
 {viewerjumpto "Syntax" "riskscan##syntax"}{...}
 {viewerjumpto "Description" "riskscan##description"}{...}
 {viewerjumpto "Options" "riskscan##options"}{...}
@@ -35,7 +35,8 @@
 {varlist} names the quasi-identifiers: the ordinary columns (race, marital
 status, industry, ...) whose combination could single a person out.
 Missing values count as a level, so a group of records missing on one
-column is still a cell.
+column is still a cell.  Each extended missing value ({cmd:.a}, {cmd:.b},
+and so on) is a level of its own.
 
 
 {marker description}{...}
@@ -105,17 +106,17 @@ confidential.{p_end}
 The scan implements the standard k-anonymity recipe: an
 {helpb egen}{cmd:, group(}{it:varlist}{cmd:) missing} over the
 quasi-identifiers followed by a {cmd:bysort} cell count, so its numbers
-match a hand-rolled check line for line.  What it adds is the reporting
+match those commands typed by hand.  {cmd:riskscan} adds the reporting
 (the cell-size distribution, the unique-record count, the l-diversity
 check) and the returned scalars, which let a do-file test programmatically
 whether a file meets the release threshold.
 
 {pstd}
-Two follow-up moves usually empty the {it:k}=1 bin: coarsen the
+To empty the {it:k}=1 bin, coarsen the
 highest-cardinality column first (detailed industry or occupation codes,
 single years of age, five-digit ZIP), then suppress the few singletons
-that remain.  Re-run {cmd:riskscan} after each change; the point of the
-returned scalars is to make that loop scriptable.
+that remain.  Re-run {cmd:riskscan} after each change; a do-file can test
+the returned scalars each time.
 
 
 {marker examples}{...}
@@ -158,6 +159,12 @@ returned scalars is to make that loop scriptable.
 {p2col 5 18 22 2: Macros}{p_end}
 {synopt:{cmd:r(varlist)}}the quasi-identifiers scanned{p_end}
 {p2colreset}{...}
+
+
+{title:Changes}
+
+{pstd}
+0.1.0 (6 July 2026): first release.{p_end}
 
 
 {title:Companion book}

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.2  06dec2026}{...}
+{* *! version 1.0.3  27dec2026}{...}
 {title:Title}
 
 {p2colset 5 24 26 2}{...}
@@ -24,9 +24,9 @@ open-ended responses).
 Text sent from your machine to a hosted language model cannot be recalled,
 so find personally identifiable information before the API call.
 {cmd:ai_privacy_gate} scans string variables for six likely-PII pattern
-classes: Social Security numbers, phone numbers, email addresses, numeric
-month/day/year dates (slash or dash), a limited street-address pattern,
-and tagged record numbers ({cmd:MRN:}, {cmd:Case #}).  It reports
+classes: Social Security numbers with dashes, 10-digit phone numbers with
+separators, email addresses, numeric month/day/year dates with a four-digit
+year (slash or dash), a limited street-address pattern, and tagged record numbers ({cmd:MRN:}, {cmd:Case #}).  It reports
 flagged-row counts by class.
 
 {pstd}
@@ -99,4 +99,4 @@ for routing flagged rows to local-only handling.
 {title:Author}
 
 {pstd}
-Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.
+Eric A. Booth.  Companion tool to {it:Applied Program Evaluation Using Stata}.{p_end}

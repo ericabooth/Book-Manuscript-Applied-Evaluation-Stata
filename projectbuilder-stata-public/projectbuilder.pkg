@@ -1,50 +1,25 @@
 v 3
 d projectbuilder: scaffold a data-analysis project folder with a numbered do-file pipeline
 d
-d projectbuilder builds a project folder in one command: a raw-data
-d folder, an analytic-data folder, an output folder, a documentation
-d folder, and a numbered do-file pipeline (000_control through
-d 600_analysis). A control file holds every path in one place and can
-d run the whole pipeline. If you already have the data, point data() at
-d local files or url() at a source address and projectbuilder copies it
-d in and writes a documentation page; with the optional convertanything
-d and combineall installed it also converts each raw file and appends
-d them into one analytic file. If the data comes later, scaffold now and rerun
-d with rebuild on every refresh; rebuild never overwrites a do-file you
-d have edited unless you add replace. The tool is self-contained (every
-d file is written by the program, no template folder), uses only Stata's
-d cross-platform file commands, and never overwrites an existing project.
-d
-d Optional companions add power when installed but are never required:
-d convertanything, combineall, srctag/srcfind, datadictionary, and
-d descsave (all on SSC), and webdoc2 (author's GitHub; needs webdoc,
-d which is on SSC).
+d projectbuilder creates a project folder for a data analysis: folders for
+d raw data, analytic data, output, and documentation, and a numbered set
+d of do-files (000_control through 600_analysis). The control file stores
+d the paths and can run every step. data() copies local files into the raw
+d folder, and url() downloads a file. With convertanything and combineall
+d installed, projectbuilder also converts the raw files and appends them
+d into an analytic file. rebuild repeats those steps when the data change.
+d It keeps a dated copy of any raw or analytic file that it replaces, and
+d it leaves a do-file that you have edited as it is unless you add
+d replace. Optional companions are used only when they are installed:
+d convertanything, combineall, srctag, datadictionary, and descsave from
+d SSC, and webdoc2 from the author's GitHub page. The data in memory are
+d not changed.
 d
 d Requires: Stata 16.0 or newer.
 d
 d The command leaves the dataset in memory untouched.
 d
-d v2.1.4: rebuild copies the analytic file to 02_cleaned/_archive/, with
-d the date and time in the name, before it writes a new one.
-d
-d v2.1.3: the links in the sitebuild catalog pages work for project
-d names with spaces, parentheses, and other special characters.
-d
-d v2.1.2: sitebuild also catalogs Source/Subsource projects one level
-d down; the version stamped into generated files is current.
-d
-d v2.1.1: a leading ~ in path(), sitebuild path(), and data() means the
-d home folder rather than a folder named ~ under the current directory.
-d
-d v2.1.0: the webdoc2 documentation render is self-contained (a fallback
-d header ships inside every project; no extra fetch or adopath step); the
-d new sitebuild subcommand writes a catalog page across every project
-d under a folder; the new check subcommand reports every optional
-d companion in one table with clickable install commands; the generated
-d control file logs per-stage runtimes to run_log.txt; and raw files are
-d checksummed so a rebuild reports which are new, changed, or unchanged.
-d
-d A test battery ships with the package as an ancillary file; retrieve it
+d The ancillary file test_projectbuilder.do tests the package; retrieve it
 d with -net get projectbuilder- and run it with
 d -do test_projectbuilder.do-.
 d
@@ -52,7 +27,7 @@ d Authors: Eric A. Booth, Sr Researcher, Texas 2036
 d          Elizabeth Teas, Sr Research Scientist, Far Harbor, LLC
 d Support: eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261226
+d Distribution-Date: 20261227
 d
 f projectbuilder.ado
 f projectbuilder.sthlp
