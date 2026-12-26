@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0548: 43_ch_14
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 332 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 331 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -123,7 +123,6 @@ restore
 googlesheets addchart using "$SS", ///
     sheet("Top15 uninsured") type(bar) ///
     domain(A2:A16) series(B2:B16) ///
-    names("Uninsured (%)") ///
     title("States with the highest uninsured rate") ///
     xlabel("Uninsured (%)") legendpos(NONE) ///
     targetsheet("Top15 uninsured") anchor(D2) ///
@@ -132,7 +131,7 @@ googlesheets addchart using "$SS", ///
 * ==================== The block as printed =========================
 googlesheets addchart using "$SS", ///
     sheet("CHR states 2025") type(scatter) ///
-    domain(E2:E52) series(F2:F52) names("State") ///
+    domain(E2:E52) series(F2:F52) ///
     title("Higher income, fewer years of life lost") ///
     xlabel("Median household income (USD)") ///
     ylabel("Years of life lost per 100,000") ///

@@ -124,7 +124,6 @@ restore
 googlesheets addchart using "$SS", ///
     sheet("Top15 uninsured") type(bar) ///
     domain(A2:A16) series(B2:B16) ///
-    names("Uninsured (%)") ///
     title("States with the highest uninsured rate") ///
     xlabel("Uninsured (%)") legendpos(NONE) ///
     targetsheet("Top15 uninsured") anchor(D2) ///
