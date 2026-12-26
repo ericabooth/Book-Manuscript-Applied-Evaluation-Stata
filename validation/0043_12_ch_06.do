@@ -159,8 +159,8 @@ capture noisily {
     use "CountyBudgets/02_cleaned/CountyBudgets_analytic.dta", clear
     assert _N == 8
     confirm variable dept total_spend fy
-    * "Every folder also gets an empty _archive/ subfolder, which projectbuilder
-    * never writes to"
+    * "Each of the five working folders also has an _archive/ subfolder, which
+    * starts empty"
     foreach d in "" 01_raw/ 02_cleaned/ 03_output/ _code/ _documentation/ {
         local a "CountyBudgets/`d'_archive"
         mata: st_local("n", strofreal(rows(dir(st_local("a"), "files", "*")) + rows(dir(st_local("a"), "dirs", "*"))))

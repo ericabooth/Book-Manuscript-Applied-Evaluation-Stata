@@ -2,7 +2,7 @@
 * Validation script 0042: 12_ch_05__fresh_install
 * Book: LaTeXBookCode/src/chapters/12_ch02.tex, line 191 (Chapter 2)
 * Variant: text: ssc install projectbuilder installs the command from SSC, the
-* v2.0.1 release whose summary the text prints (net)
+* v2.1.4 release whose summary the text prints (net)
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
 * if it reaches its last line.
@@ -113,7 +113,7 @@ _return restore _vblock
 findfile projectbuilder.ado
 assert strpos(`"`r(fn)'"', c(sysdir_plus)) == 1
 * the SSC release is the one the printed summary block shows
-mata: st_local("v", strofreal(strpos(cat(st_global("r(fn)"))[1], "*! version 2.0.1 ") == 1))
+mata: st_local("v", strofreal(strpos(cat(st_global("r(fn)"))[1], "*! version 2.1.4 ") == 1))
 assert `v' == 1
 
 display as result "VALIDATION PASSED: 12_ch_05__fresh_install"
