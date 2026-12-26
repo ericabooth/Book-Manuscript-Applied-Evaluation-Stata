@@ -66,21 +66,24 @@ Chapter~\ref{ch:claims} develops difference-in-differences (Section~\ref{sec:did
 \pagelayout{margin}
 \setchapterstyle{kao}
 \chapter{The book's toolkit}\label{app:toolkit}
-Use this appendix to find a tool from the book and the chapter that uses it. We list our packages and the other utilities the book relies on. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. The \texttt{nearmrg} command began as a 2003 package by Michael Blasnik and Katherine Smith, which Booth rewrote. Twenty of our packages named in this book were on SSC when it went to press, and one \texttt{ssc install} line installs each of them. The loop below installs 18. The other two, \texttt{googlesheets} (Chapter~\ref{ch:sheets}) and \texttt{dashboardbuilder} (Chapter~\ref{ch:portals}), are on SSC as well, and their boxes print the GitHub lines that the companion \texttt{01\_install.do} uses. That do-file installs every package in the loop except \texttt{validemail}, which no companion do-file calls. To install all 18, run the loop from a do-file. Like \texttt{01\_install.do}, it skips any package that Stata already finds:
+Use this appendix to find a tool from the book and the chapter that uses it. We list our packages and the other utilities the book relies on. Each tool name is paired with its purpose, so if you remember what a tool does but not its name, you can find both. Eric A. Booth wrote the authors' packages, with Elizabeth Teas as co-author of \texttt{combineall}, \texttt{datadictionary}, \texttt{editanything}, \texttt{projectbuilder}, \texttt{srctag} (with \texttt{srcfind}), and \texttt{synthgen}, and Nicholas J. Cox as co-author of \texttt{statplot}. The \texttt{nearmrg} command began as a 2003 package by Michael Blasnik and Katherine Smith, which Booth rewrote. All but three of our packages named in this book are on SSC, and one \texttt{ssc install} line installs each of them. The loop below installs all 33. Run it from a do-file. Like the companion \texttt{01\_install.do}, it skips any package that Stata already finds:
 \par
 {\footnotesize
 \begin{verbatim}
-foreach pkg in webapi googlechart statashiny            ///
-    projectbuilder combineall convertanything           ///
-    datadictionary reshapehelper statplot srctag        ///
-    surveymap nearmrg validemail writeinput             ///
-    editanything usepackage importr mergemap {
+foreach pkg in webapi googlechart googlesheets          ///
+    statashiny dashboardbuilder projectbuilder          ///
+    combineall convertanything datadictionary           ///
+    reshapehelper statplot srctag surveymap nearmrg     ///
+    validemail writeinput editanything usepackage       ///
+    importr mergemap cxchangelog undummy rateshrink     ///
+    conformalpred hlmr2 roisim suppress riskscan        ///
+    synthgen peerpick tripcheck driftcheck datadeposit {
     capture which `pkg'
     if _rc ssc install `pkg', replace
 }
 \end{verbatim}
 }
-Every other package installs from the authors' GitHub, and some of them may also be on SSC by the time you read this. Install each of them with a \texttt{net install} line like the one below, swapping in the repository name for each package:
+Two of these packages have example files that the chapters use. Add the \texttt{all} option to copy them into your working folder, as Section~\ref{ch08-sec:peers} shows for \texttt{peerpick} and Chapter~\ref{ch:ai} shows for \texttt{driftcheck}. The other three packages, \texttt{sparkta2}, \texttt{webdoc2}, and \texttt{scrapessc}, install from the authors' GitHub with a \texttt{net install} line like the one below. For the other two, swap in the package name in both places:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -89,17 +92,14 @@ net install sparkta2, ///
     from("`gh'/sparkta2-stata-public/main/") replace
 \end{verbatim}
 }
-A few of these packages need a note beyond that line:
+Two of the three need a note beyond that line:
 \begin{itemize}
-    \item \texttt{sparkta2-stata-public} (the first call of each kind downloads the drawing code and the boundary file it needs, as described in Section~\ref{sec:sparkta2})
-    \item \texttt{webdoc2-stata-public} (also needs \texttt{ssc install webdoc}, and an optional \texttt{net get webdoc2} copies its editable header template; the box in Chapter~\ref{ch:portals} shows all three lines)
-    \item \texttt{datadeposit} (the repository has no \texttt{-stata-public} suffix because it also contains the R and Python packages, and Section~\ref{sec:deposit} gives the install line)
-    \item \texttt{peerpick-stata-public} (add \texttt{net get peerpick} from the same address to copy its example county data into your working folder, as Section~\ref{ch08-sec:peers} shows)
-    \item \texttt{driftcheck-stata-public} (add \texttt{net get driftcheck} from the same address to copy the example files of Chapter~\ref{ch:ai} into your working folder)
+    \item \texttt{sparkta2} (the first call of each kind downloads the drawing code and the boundary file it needs, as described in Section~\ref{sec:sparkta2})
+    \item \texttt{webdoc2} (also needs \texttt{ssc install webdoc}, and an optional \texttt{net get webdoc2} copies its editable header template; the box in Chapter~\ref{ch:portals} shows all three lines)
 \end{itemize}
 The companion \texttt{01\_install.do} installs all of the packages that our companion code calls.
 
-The 10 commands in the companion repository's \texttt{code/} folder, listed below, are not packages, so neither line installs them. Each one has its own subfolder of \texttt{code/}, and Stata finds it once that subfolder is on the ado-path. Run the loop below from \texttt{code/}, the folder the companion do-files run from, to add all 10 for the current session. The same loop is in \texttt{00\_control.do}. To add them every time Stata starts, put the loop in your \texttt{profile.do} and replace \texttt{c(pwd)} with the full path of \texttt{code/}:
+The 10 commands in the companion repository's \texttt{code/} folder, listed below, are not packages, so \texttt{ssc install} and \texttt{net install} do not find them. Each one has its own subfolder of \texttt{code/}, and Stata finds it once that subfolder is on the ado-path. Run the loop below from \texttt{code/}, the folder the companion do-files run from, to add all 10 for the current session. The same loop is in \texttt{00\_control.do}. To add them every time Stata starts, put the loop in your \texttt{profile.do} and replace \texttt{c(pwd)} with the full path of \texttt{code/}:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -115,7 +115,7 @@ The companion do-files that call these commands add the folders themselves, so t
 \paragraph{Published packages and companion commands.}
 \begin{itemize}\RaggedRight% long code names leave gaps in justified lines
     \item \texttt{webapi}: fetch an authenticated JSON web API into Stata as a dataset, using only Python's standard library (Chapters~\ref{ch:apis}, \ref{ch:surveys}, and~\ref{ch:portals}).
-    \item \textbf{The 13 packages built for this book}, each in its own GitHub repository (the names end in \texttt{-stata-public}) with tests and help (\texttt{projectbuilder}, \texttt{combineall}, \texttt{datadictionary}, and \texttt{reshapehelper} are available on SSC as well): \texttt{projectbuilder} (scaffold the Chapter~\ref{ch:workshop} project layout; also Chapter~\ref{ch:panels}), \texttt{combineall} (append, merge, or convert a whole folder, with vintage-aware harmonization; Chapters~\ref{ch:apis}, \ref{ch:noapi}, and~\ref{ch:panels}), \texttt{cxchangelog} (cross-wave survey codebooks), \texttt{datadictionary} (the over-time data codebook: per-wave stats, missingness, value-label diffs, Excel export), and \texttt{undummy} (recombine one-hot columns into one categorical), all in Chapter~\ref{ch:surveys}, with \texttt{datadictionary} in Chapters~\ref{ch:panels} and~\ref{ch:ai} as well; \texttt{reshapehelper} (diagnose the data and suggest the likely \texttt{reshape} command, Chapter~\ref{ch:panels}); \texttt{rateshrink} (empirical-Bayes rate stabilization; also the tested command in Chapter~\ref{ch:tools}), \texttt{conformalpred} (distribution-free prediction intervals), and \texttt{hlmr2} (Nakagawa multilevel $R^2$), all in Chapter~\ref{ch:trust}; \texttt{roisim} (Monte Carlo ROI), in Chapter~\ref{ch:claims}; and \texttt{suppress} (small-cell and complementary suppression), \texttt{riskscan} ($k$-anonymity scan), and \texttt{synthgen} (synthetic stand-ins that approximate rank associations, with fidelity and match diagnostics), all in Chapter~\ref{ch:sharing}.
+    \item \textbf{The 13 packages built for this book}, each on SSC, with tests and help: \texttt{projectbuilder} (scaffold the Chapter~\ref{ch:workshop} project layout; also Chapter~\ref{ch:panels}), \texttt{combineall} (append, merge, or convert a whole folder, with vintage-aware harmonization; Chapters~\ref{ch:apis}, \ref{ch:noapi}, and~\ref{ch:panels}), \texttt{cxchangelog} (cross-wave survey codebooks), \texttt{datadictionary} (the over-time data codebook: per-wave stats, missingness, value-label diffs, Excel export), and \texttt{undummy} (recombine one-hot columns into one categorical), all in Chapter~\ref{ch:surveys}, with \texttt{datadictionary} in Chapters~\ref{ch:panels} and~\ref{ch:ai} as well; \texttt{reshapehelper} (diagnose the data and suggest the likely \texttt{reshape} command, Chapter~\ref{ch:panels}); \texttt{rateshrink} (empirical-Bayes rate stabilization; also the tested command in Chapter~\ref{ch:tools}), \texttt{conformalpred} (distribution-free prediction intervals), and \texttt{hlmr2} (Nakagawa multilevel $R^2$), all in Chapter~\ref{ch:trust}; \texttt{roisim} (Monte Carlo ROI), in Chapter~\ref{ch:claims}; and \texttt{suppress} (small-cell and complementary suppression), \texttt{riskscan} ($k$-anonymity scan), and \texttt{synthgen} (synthetic stand-ins that approximate rank associations, with fidelity and match diagnostics), all in Chapter~\ref{ch:sharing}.
     \item \textbf{Ten commands in the companion repository's \texttt{code/} folder}, each with its own help file and test battery: \texttt{reachcheck} (respondents against target margins), \texttt{surveypull} (platform pulls, dry-run first), \texttt{nonresponse} (frame gaps, response model, raking weights), \texttt{loebias} (level-of-effort sensitivity), \texttt{surveytracker} (wave-tagged instrument snapshots), and \texttt{likertscale} (index, alpha, and percent-agree in one step), all in Chapter~\ref{ch:surveys}; \texttt{ai\_privacy\_gate} (a formatted-identifier pattern screen), \texttt{llmsieve} (convergence-delta routing), and \texttt{faircheck} (group-wise parity and error audit), all in Chapter~\ref{ch:ai}; and \texttt{rawsweep} (intake manifest with sampled pattern flags, Chapter~\ref{ch:sharing}).
     \item \texttt{surveymap}: for each survey item, who answered, who declined, and who was never shown it, with flow and band maps of the questionnaire (Chapter~\ref{ch:surveys}).
     \item \texttt{srctag} and \texttt{srcfind}: stamp each variable with its source lineage, then search, audit, and export the tags. One SSC package installs both commands (Chapter~\ref{ch:panels}).
@@ -412,7 +412,7 @@ Every worked example in this book runs on data you can put your hands on, and th
 \toprule
 Data & Where it comes from & One row per & Chapters \\
 \midrule
-\texttt{auto} & Comes with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & \ref{ch:noapi}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:claims}, \ref{ch:portals}, \ref{ch:tools} \\
+\texttt{auto} & Comes with Stata (\texttt{sysuse auto}); 1978 automobile listings & car model & \ref{ch:embedded}, \ref{ch:noapi}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:claims}, \ref{ch:portals}, \ref{ch:tools} \\
 \texttt{nlsw88} & Comes with Stata (\texttt{sysuse nlsw88}); 1988 NLS extract of working women & woman, age 34--46 & \ref{ch:embedded}, \ref{ch:workshop}, \ref{ch:surveys}, \ref{ch:panels}, \ref{ch:trust}, \ref{ch:claims}, \ref{ch:graphs}, \ref{ch:ai}, \ref{ch:sharing}, \ref{ch:tools} \\
 \texttt{nlswork} & Stata's website (\texttt{webuse nlswork}); NLS of Young Women panel, 1968--1988 & woman-year & \ref{ch:panels} \\
 \texttt{nhanes2f} & Stata's website (\texttt{webuse nhanes2f}); NHANES~II with survey design variables & respondent & \ref{ch:trust} \\

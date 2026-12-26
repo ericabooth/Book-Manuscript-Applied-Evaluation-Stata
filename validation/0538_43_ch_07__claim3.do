@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0538: 43_ch_07__claim3
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 216 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 214 (Chapter 11)
 * Claim: text: dataset order, header in row 1, rows 2 to 52, income in E, YPLL
 * in F, uninsured in H
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,17 +33,14 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
 * -- earlier block 43_ch_04 (43_ch11.tex:155)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace
-* -- earlier block 43_ch_05 (43_ch11.tex:194)
+ssc install googlesheets
+* -- earlier block 43_ch_05 (43_ch11.tex:192)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT
 local gstoken : env GS_TOKEN
@@ -68,12 +65,12 @@ copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")
-* -- earlier block 43_ch_06 (43_ch11.tex:206)
+* -- earlier block 43_ch_06 (43_ch11.tex:204)
 capture googlesheets deletesheet, spreadsheet("$SS") ///
     title("CHR states 2025")
 googlesheets addsheet, spreadsheet("$SS") ///
     title("CHR states 2025")
-* -- earlier block 43_ch_07 (43_ch11.tex:216)
+* -- earlier block 43_ch_07 (43_ch11.tex:214)
 googlesheets export using "$SS", ///
     sheet("CHR states 2025") firstrow(variables)
 

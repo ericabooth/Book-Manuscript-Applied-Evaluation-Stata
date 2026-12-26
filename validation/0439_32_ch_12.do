@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0439: 32_ch_12
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 327 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 325 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -41,10 +40,13 @@ foreach f in raw clean output figures {
     capture mkdir "${`f'}"
 }
 * -- earlier block 32_ch_10 (32_ch08.tex:305)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install peerpick, from("`gh'/peerpick-stata-public/main/") replace
-net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
-* -- earlier block 32_ch_11 (32_ch08.tex:314)
+* If SSC does not list peerpick yet, install it from its repository
+capture noisily ssc install peerpick, all replace
+if _rc {
+    net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
+    net get peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
+}
+* -- earlier block 32_ch_11 (32_ch08.tex:312)
 use tx_counties, clear
 peerpick pov lpop hisp medage, id(fips5) focal(48479) ///
     name(county_name) strata(metro) k(10) outcome(unins)

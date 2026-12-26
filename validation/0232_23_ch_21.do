@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0232: 23_ch_21
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 581 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 579 (Chapter 5)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -37,9 +36,11 @@ sysdir set PERSONAL "$VALDIR/ado/personal/"
 
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install cxchangelog, ///
-    from("`gh'/cxchangelog-stata-public/main/") replace
+* If SSC does not list cxchangelog yet, install it from its repository
+capture noisily ssc install cxchangelog
+if _rc {
+    net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 preserve

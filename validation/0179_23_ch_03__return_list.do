@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0179: 23_ch_03__return_list
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Variant: text: return list right after undummy reports r(k), r(base),
 * r(generate)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0229: 23_ch_18__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 488 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 486 (Chapter 5)
 * Claim: text: put the columns in question order with the order command or an
 * explicit varlist
 * Run with _runall.do or run_all.sh, which start this file in a new empty

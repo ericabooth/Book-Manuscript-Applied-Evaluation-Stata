@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0382: 31_ch_10__claim1
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 308 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 306 (Chapter 7)
 * Claim: text: the MDE at 80 percent power is about 3.2 points
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0384: 31_ch_10__claim3
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 308 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 306 (Chapter 7)
 * Claim: margin: the wild cluster bootstrap is wildbootstrap, in Stata 18 and
 * later (present on 19.5)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

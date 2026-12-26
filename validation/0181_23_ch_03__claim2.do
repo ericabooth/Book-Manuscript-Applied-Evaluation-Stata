@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0181: 23_ch_03__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Claim: text: undummy refuses a check-all-that-apply set instead of
 * collapsing it
 * Run with _runall.do or run_all.sh, which start this file in a new empty

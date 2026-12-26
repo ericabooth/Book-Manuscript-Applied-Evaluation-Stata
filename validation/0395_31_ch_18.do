@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0395: 31_ch_18
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 544 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 540 (Chapter 7)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -40,9 +39,11 @@ capture mkdir "$VALDIR/plus_net"
 sysdir set PLUS "$VALDIR/plus_net/"
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install hlmr2, ///
-    from("`gh'/hlmr2-stata-public/main/") replace
+* If SSC does not list hlmr2 yet, install it from its repository
+capture noisily ssc install hlmr2
+if _rc {
+    net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 preserve

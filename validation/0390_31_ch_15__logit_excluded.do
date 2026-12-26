@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0390: 31_ch_15__logit_excluded
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 462 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 458 (Chapter 7)
 * Variant: margin: conformalpred excludes logit by design
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

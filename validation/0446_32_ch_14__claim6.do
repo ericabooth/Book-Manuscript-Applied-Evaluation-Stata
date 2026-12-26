@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0446: 32_ch_14__claim6
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: text: the balance table gives a standardized difference for every
 * covariate, and peerpick stability re-picks the list once per covariate
 * removed

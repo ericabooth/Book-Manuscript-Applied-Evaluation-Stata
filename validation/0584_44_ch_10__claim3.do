@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0584: 44_ch_10__claim3
-* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 262 (Chapter 12)
+* Book: LaTeXBookCode/src/chapters/44_ch12.tex, line 260 (Chapter 12)
 * Claim: margin: truepdf receipt note; pdf uses window.print() and loads
 * nothing
 * Run with _runall.do or run_all.sh, which start this file in a new empty

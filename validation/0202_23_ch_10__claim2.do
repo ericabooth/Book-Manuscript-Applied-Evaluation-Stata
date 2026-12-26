@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0202: 23_ch_10__claim2
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 249 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 247 (Chapter 5)
 * Claim: text: its options are agree(), genstub(), index(), noalpha, and
 * noreport
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_09 (23_ch05.tex:227)
+* -- earlier block 23_ch_09 (23_ch05.tex:225)
 clear
 set seed 20260704
 set obs 320                        // 40 respondents x 8 sites

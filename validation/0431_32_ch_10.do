@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -42,9 +41,12 @@ foreach f in raw clean output figures {
 }
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install peerpick, from("`gh'/peerpick-stata-public/main/") replace
-net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
+* If SSC does not list peerpick yet, install it from its repository
+capture noisily ssc install peerpick, all replace
+if _rc {
+    net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
+    net get peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 foreach f in tx_counties.dta tx_county_panel.dta us_states.dta peerpick_examples.do peerpick_test01_methods.do peerpick_test02_panel_subcommands.do peerpick_test03_regressions.do peerpick_test04_v020.do peerpick_test05_pruning.do peerpick_test06_v021.do peerpick_test07_v030.do peerpick_test08_matches.do peerpick_test09_validate.do peerpick_runall.do peer_simulator.html {

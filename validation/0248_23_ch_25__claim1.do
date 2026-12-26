@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0248: 23_ch_25__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 645 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 641 (Chapter 5)
 * Claim: text: an export that sends label text brings the column back as a
 * string
 * Run with _runall.do or run_all.sh, which start this file in a new empty

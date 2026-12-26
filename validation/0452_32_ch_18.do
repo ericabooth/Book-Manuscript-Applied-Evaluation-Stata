@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0452: 32_ch_18
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 467 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 465 (Chapter 8)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -42,9 +41,11 @@ foreach f in raw clean output figures {
 }
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install roisim, ///
-    from("`gh'/roisim-stata-public/main/") replace
+* If SSC does not list roisim yet, install it from its repository
+capture noisily ssc install roisim
+if _rc {
+    net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 preserve

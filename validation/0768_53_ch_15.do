@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0768: 53_ch_15
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 520 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 518 (Chapter 15)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,12 +28,13 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install datadeposit, ///
-    from("`gh'/datadeposit/main/") replace
+* If SSC does not list datadeposit yet, install it from its repository
+capture noisily ssc install datadeposit
+if _rc {
+    net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 preserve

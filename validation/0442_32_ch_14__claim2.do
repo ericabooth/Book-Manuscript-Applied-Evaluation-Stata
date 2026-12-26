@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0442: 32_ch_14__claim2
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: text: 'The command checks the path before doing any work, so without
 * the ledger folder it stops with error 603 and names the missing folder'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

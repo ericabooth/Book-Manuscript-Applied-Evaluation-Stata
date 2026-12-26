@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0383: 31_ch_10__claim2
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 308 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 306 (Chapter 7)
 * Claim: Exercise 4 and the first lever: the N for the three-point effect is
 * above the budgeted 300
 * Run with _runall.do or run_all.sh, which start this file in a new empty

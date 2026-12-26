@@ -133,7 +133,7 @@ Age (years)                 & 47.56  & 42.24  & $-5.33$ \\
 
 The direction of the gap shows the weights working. Older adults, who were oversampled, have more hypertension, so the raw average overstates the population rate, and weighting brings the average back down.\marginnote{The gap is large enough to change decisions. A state health office reporting \enquote{42\% of adults have high blood pressure} when the weighted figure is 37\% would overstate the rate by five percentage points, enough to misdirect a screening budget for a population of millions.} Funders and boards want to make claims about the people the program serves, and the unweighted rate describes only those who answered.
 
-Give the program officer the finding and the license together: \enquote{37\% is the rate for the people we serve; 42\% describes only who answered.} Compare weighted and unweighted figures before quoting either. If weighting barely moves the estimate, say so. That stability shows limited sensitivity to these particular weights, although bias from differences the weights do not capture may remain. If weighting moves the estimate this much, lead with the weighted number and put the unweighted one in an appendix. Inspect the distribution of relative weights and the effective sample size before publishing. Absolute weight values depend on their normalization, so read a weight of 40 against the mean weight rather than on its own. If a few respondents dominate the weighted estimate, investigate their cells and compare results under a documented trimming rule.
+Give the program officer the finding and the license together: \enquote{37\% is the rate for the population; 42\% describes only who answered.} Compare weighted and unweighted figures before quoting either. If weighting barely moves the estimate, say so. That stability shows limited sensitivity to these particular weights, although bias from differences the weights do not capture may remain. If weighting moves the estimate this much, lead with the weighted number and put the unweighted one in an appendix. Inspect the distribution of relative weights and the effective sample size before publishing. Absolute weight values depend on their normalization, so read a weight of 40 against the mean weight rather than on its own. If a few respondents dominate the weighted estimate, investigate their cells and compare results under a documented trimming rule.
 
 \section{Stabilizing noisy small-site rates}\label{sec:shrink}
 Rates computed on tiny denominators swing widely by construction, and in an evaluation these swings drive real funding and blame. A single failure at a five-person clinic can drop the clinic to the bottom of a ranking that a funder uses to set its budget, even though five cases give almost no information about the clinic's true completion rate. We steady such rates with empirical Bayes shrinkage\index{empirical Bayes shrinkage}, which pulls extreme low-$N$ rates toward the grand mean in proportion to how little data support them. A site with five cases is pulled hard toward the average, while a site with five hundred cases barely moves.\marginnote{Shrinkage is often described as \enquote{borrowing strength,} because a small site's rate is estimated partly from the distribution of all sites. The same machinery lies behind Stein's paradox, the 1950s finding that pooling several noisy estimates beats taking each one at face value. James and Stein gave the result an explicit shrink-toward-the-center form in 1961.} We keep each site's observed rate and report the adjusted estimate beside it, so readers can see how much pooling changed the result.
@@ -214,13 +214,11 @@ twoway (function y = x, range(0 `pmax')                   ///
 The moment estimator above is the teaching version, written out so the blend is visible. The \texttt{rateshrink}\index{rateshrink@\texttt{rateshrink}} package does the same empirical-Bayes fit in one command, adds a posterior interval, and reports a per-unit reliability that is the same shrinkage factor under a different name.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{rateshrink}]
-\textbf{Integrated command:} \texttt{rateshrink} fits empirical-Bayes (Beta-binomial or Poisson-gamma) shrinkage estimates that stabilize noisy local rates for dashboards and benchmarking. Install it from the book's public repository:
+\textbf{Integrated command:} \texttt{rateshrink} fits empirical-Bayes (Beta-binomial or Poisson-gamma) shrinkage estimates that stabilize noisy local rates for dashboards and benchmarking. Install it from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install rateshrink, ///
-    from("`gh'/rateshrink-stata-public/main/") replace
+ssc install rateshrink
 \end{verbatim}
 }
 Give it the successes, the denominator, and a name for the shrunken column. The \texttt{ci()} option adds a posterior interval, and \texttt{rel()} writes each unit's reliability.
@@ -442,13 +440,11 @@ The \texttt{conformalpred}\index{conformalpred@\texttt{conformalpred}} package a
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{conformalpred}]
-\textbf{Integrated command:} \texttt{conformalpred} builds split-conformal prediction intervals for \texttt{regress} or \texttt{poisson} fits. The command splits the sample into training and calibration halves and writes lower and upper bounds for every observation. Install \texttt{conformalpred} from the book's public repository:
+\textbf{Integrated command:} \texttt{conformalpred} builds split-conformal prediction intervals for \texttt{regress} or \texttt{poisson} fits. The command splits the sample into training and calibration halves and writes lower and upper bounds for every observation. Install \texttt{conformalpred} from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install conformalpred, ///
-    from("`gh'/conformalpred-stata-public/main/") replace
+ssc install conformalpred
 \end{verbatim}
 }
 Pass the estimation command in the \texttt{command()} option and set the miscoverage rate in the \texttt{alpha()} option (\texttt{alpha(0.1)} targets 90~percent coverage).
@@ -537,13 +533,11 @@ estat icc
 The ICC comes back as 0.089, so about 9~percent of the wage variance left after grade and age is between industries and 91~percent is within them. Industry comparisons are possible but modest, and most of the remaining variation is individual. The \texttt{hlmr2}\index{hlmr2@\texttt{hlmr2}} package then computes the Nakagawa variance-explained pair from the same fitted model without a second estimation step.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{hlmr2}]
-\textbf{Integrated command:} \texttt{hlmr2} reports the marginal and conditional $R^2$ of Nakagawa and Schielzeth for the multilevel model most recently fit by \texttt{mixed}. Install the package from the book's public repository:
+\textbf{Integrated command:} \texttt{hlmr2} reports the marginal and conditional $R^2$ of Nakagawa and Schielzeth for the multilevel model most recently fit by \texttt{mixed}. Install the package from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install hlmr2, ///
-    from("`gh'/hlmr2-stata-public/main/") replace
+ssc install hlmr2
 \end{verbatim}
 }
 Run the command without arguments immediately after \texttt{mixed}. It reads the stored variance components and prints both measures.
@@ -598,7 +592,7 @@ Applied Example~\ref{ae:ch07-scorecard} runs the chapter's safeguards through on
 \textbf{Scenario.} A caregiver-support program runs at 50 sites, most of them small. Each quarter the evaluator delivers one scorecard: an engagement score from a six-item survey scale, a completion rate per site, and a population claim about the families served. The board wants a site ranking, while the director wants to know whether next year's evaluation can detect the improvement the program hopes for.
 
 \medskip
-\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the people served. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our first shrinkage simulation, a seven-case site with zero completions moves to 0.160. With \texttt{rel()}, \texttt{rateshrink} writes each site's reliability to a new variable, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74~percent, and a two-point gain at only 41~percent, so the proposal commits only to the effect the design can find. Two newer checks run alongside these. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) shows where the next case is likely to fall, for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of residual variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
+\textbf{The build.} Run the safeguards in the order the calendar needs them. At the pilot stage, run \texttt{alpha} with the \texttt{item} option on the six-item scale. A whole-scale alpha of 0.76 hides a dead item, and dropping that item lifts reliability to 0.79, enough for cohort comparisons but not for individual-level flags. Before quoting population rates, declare the survey design with \texttt{svyset} and compare weighted and unweighted estimates. In our NHANES~II demonstration, raw and weighted means were 0.42 and 0.37, and only the weighted figure describes the population. Before any ranking goes out, stabilize small-site rates with \texttt{rateshrink}. In our first shrinkage simulation, a seven-case site with zero completions moves to 0.160. With \texttt{rel()}, \texttt{rateshrink} writes each site's reliability to a new variable, and sites below an agreed reliability floor stay out of the bottom-five list. Before pricing next year's study, put the budget on the power curve. At $N=300$ our design detects a four-point gain at 93~percent power, a three-point gain at 74~percent, and a two-point gain at only 41~percent, so the proposal commits only to the effect the design can find. Two newer checks run alongside these. A conformal band ($\pm 5.77$ wage-dollars in this chapter's example) shows where the next case is likely to fall, for cases that resemble the calibration sample. The ICC (0.089 here) gives the share of residual variation that lies between sites. It describes clustering and does not justify a ranking on its own. Each check adds a line to the scorecard's methods note, so the answers are on file when the skeptical program officer from the chapter's opening asks.
 \end{appliedexample}
 
 \paragraph{Where this leaves you.} The funder in this chapter's opening needed to know how uncertain a small site's completion rate was before using it in a ranking. That rate can now go out with its reliability and uncertainty beside it. So can a scale score, with its item checks, and a weighted estimate, with its survey design. A power calculation done before enrollment shows you the smallest effect a study can detect. With prediction intervals and variance components you can answer two other questions: where the next case will fall, and how much of the variation in an outcome lies between sites. These checks document the limits of the numbers you will compare in Chapter~\ref{ch:claims}, but none of them removes the need to match the eventual claim to the study design.

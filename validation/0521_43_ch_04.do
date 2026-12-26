@@ -32,7 +32,6 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -40,9 +39,7 @@ global output "$VALDIR/output"
 capture mkdir "$output"
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace
+ssc install googlesheets
 
 * ==================== Checks on what the text says =================
 which googlesheets

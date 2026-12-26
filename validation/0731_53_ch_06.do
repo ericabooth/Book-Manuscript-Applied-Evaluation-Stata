@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0731: 53_ch_06
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 249 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 247 (Chapter 15)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,13 +28,14 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- earlier block 53_ch_05 (53_ch15.tex:239)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install rateshrink, ///
-    from("`gh'/rateshrink-stata-public/main/") replace
+* If SSC does not list rateshrink yet, install it from its repository
+capture noisily ssc install rateshrink
+if _rc {
+    net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+}
 
 * ==================== The block as printed =========================
 clear

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0189: 23_ch_05__claim4
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 97 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 95 (Chapter 5)
 * Claim: Exercise 4: the guard bysort site: assert _N == 6 stops the run
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -32,7 +32,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_04 (23_ch05.tex:81)
+* -- earlier block 23_ch_04 (23_ch05.tex:79)
 clear
 set seed 20260704
 set obs 48

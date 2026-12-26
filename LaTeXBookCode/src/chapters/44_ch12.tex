@@ -205,16 +205,14 @@ We suggest you avoid this trap by treating the dashboard as an artifact instead 
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{dashboardbuilder}]
-\textbf{Integrated command:} \texttt{dashboardbuilder}. The command builds self-contained interactive KPI dashboards (tiles; line, bar, horizontal-bar, bullet-compare, and table panels; tabs; a unit selector with a reference benchmark; per-panel CSV downloads and PNG downloads of charts) from a panel-by-panel grammar: \texttt{init}, then \texttt{tab} and \texttt{panel} calls, then \texttt{build}. It requires Stata~16 or later and a Python~3 that is visible to Stata (standard library only; \texttt{python query} shows whether Stata can find one, and \texttt{set python\_exec} sets the path to yours). The figures and returned results in this section come from version 1.3.5, which installs from our GitHub repository:
+\textbf{Integrated command:} \texttt{dashboardbuilder}. The command builds self-contained interactive KPI dashboards (tiles; line, bar, horizontal-bar, bullet-compare, and table panels; tabs; a unit selector with a reference benchmark; per-panel CSV downloads and PNG downloads of charts) from a panel-by-panel grammar: \texttt{init}, then \texttt{tab} and \texttt{panel} calls, then \texttt{build}. It requires Stata~16 or later and a Python~3 that is visible to Stata (standard library only; \texttt{python query} shows whether Stata can find one, and \texttt{set python\_exec} sets the path to yours). The figures and returned results in this section come from version 1.3.5. Install the current version from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install dashboardbuilder, ///
-    from("`gh'/dashboardbuilder-stata-public/main/") replace
+ssc install dashboardbuilder
 \end{verbatim}
 }
-The same version is on SSC (\texttt{ssc install dashboardbuilder}). To see which version you have installed, type \texttt{which dashboardbuilder}.
+To see which version you have installed, type \texttt{which dashboardbuilder}.
 \end{kaobox}
 \end{figure}
 

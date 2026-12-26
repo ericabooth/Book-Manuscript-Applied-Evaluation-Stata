@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0391: 31_ch_15__alpha_02
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 462 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 458 (Chapter 7)
 * Variant: text: 'Raising the alpha() value buys a tighter band that misses
 * more often'
 * Run with _runall.do or run_all.sh, which start this file in a new empty

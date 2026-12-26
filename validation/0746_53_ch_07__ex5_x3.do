@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0746: 53_ch_07__ex5_x3
-* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 313 (Chapter 15)
+* Book: LaTeXBookCode/src/chapters/53_ch15.tex, line 311 (Chapter 15)
 * Variant: Exercise 5: with x^3 in the loop body, the bench file's assert
 * comparing the columns stops the run
 * Run with _runall.do or run_all.sh, which start this file in a new empty

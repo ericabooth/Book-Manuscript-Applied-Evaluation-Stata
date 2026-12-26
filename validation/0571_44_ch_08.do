@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -42,9 +41,7 @@ foreach f in raw clean output figures {
 }
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install dashboardbuilder, ///
-    from("`gh'/dashboardbuilder-stata-public/main/") replace
+ssc install dashboardbuilder
 
 * ==================== Checks on what the text says =================
 preserve

@@ -79,6 +79,7 @@ then check the log for `r(NNN);` errors or failed assertions.
 
 ## Changelog
 
+- 1.1.2 (2026-12-26): a stop with error 459 leaves the dataset unchanged.
 - 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric dummy
   counts as off. Results can differ from 1.1.0 for such data.
 - 1.1.0 (2026-07-06): public release.

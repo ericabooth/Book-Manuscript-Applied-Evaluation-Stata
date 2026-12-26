@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0665: 51_ch_24b__claim1
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 787 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 781 (Chapter 13)
 * Claim: text: the later batch agrees on 16 of 20 notes, changed three, and
 * returned no code for note 16
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -29,19 +29,19 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
 foreach t in ai_privacy_gate llmsieve faircheck {
     adopath ++ "$BOOKROOT/code/`t'"
 }
-* -- earlier block 51_ch_24a (51_ch13.tex:772)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
-net get driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
+* -- earlier block 51_ch_24a (51_ch13.tex:770)
+* If SSC does not list driftcheck yet, install it from its repository
+capture noisily ssc install driftcheck, all replace
+if _rc {
+    net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+    net get driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+}
 
 * ==================== The block as printed =========================
 import delimited using driftcheck_key.csv, clear

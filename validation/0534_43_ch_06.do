@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0534: 43_ch_06
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 206 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 204 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -32,17 +32,14 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
 * -- earlier block 43_ch_04 (43_ch11.tex:155)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace
-* -- earlier block 43_ch_05 (43_ch11.tex:194)
+ssc install googlesheets
+* -- earlier block 43_ch_05 (43_ch11.tex:192)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT
 local gstoken : env GS_TOKEN

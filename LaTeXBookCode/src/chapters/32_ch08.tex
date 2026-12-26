@@ -298,16 +298,14 @@ With the ledger, forking paths become a record instead of a temptation. Every pa
 \subsection{Choosing the comparison pool, the factors, and the method}\label{ch08-sec:peers}
 Every comparison in this chapter, causal or descriptive, rests on a choice that reports rarely state: which units the focal unit is compared with. A county's uninsured rate is high or low only relative to some set of counties, and three separate decisions produce that set. The \emph{pool} is who may be a candidate at all: every county in the state, only metro counties, or only the counties in the same accountability group. The \emph{factors} are the variables on which \enquote{similar} is measured. The \emph{method} is the rule that turns similarity on those factors into a group: the 10 nearest by a distance metric, every unit in the same typology cell, or a list someone published. Agencies routinely fix one of the three and leave the others open, and a dashboard's \enquote{similar districts} is usually a typology cell whose factors were chosen years ago. Naming the three lets you say which was your choice and which was handed to you, and it shows a reader what would have to change for the comparison to come out differently. The matching literature treats the same decisions under the names covariate selection, caliper, and distance metric \parencite{stuart2010matching}. Pool, factors, and method are the plainer terms for a meeting.
 
-The \texttt{peerpick}\index{peerpick@\texttt{peerpick}} command keeps the three apart, so you can state each one and vary it one at a time. Install it alongside the other tools. Its example data come with it:\marginnote{Parts~(e) and~(g) of \texttt{ch08\_did.do} run every \texttt{peerpick} and \texttt{roisim} call in this chapter, including the ones the text quotes without printing, and check each number reported here. Part~(e) works in a scratch folder, \texttt{ch08\_peerpick}, in Stata's temporary directory, so the example files are not written to \texttt{code/}.}
+The \texttt{peerpick}\index{peerpick@\texttt{peerpick}} command keeps the three apart, so you can state each one and vary it one at a time. Install it from SSC. Its example data come with it:\marginnote{Parts~(e) and~(g) of \texttt{ch08\_did.do} run every \texttt{peerpick} and \texttt{roisim} call in this chapter, including the ones the text quotes without printing, and check each number reported here. Part~(e) works in a scratch folder, \texttt{ch08\_peerpick}, in Stata's temporary directory, so the example files are not written to \texttt{code/}.}
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install peerpick, from("`gh'/peerpick-stata-public/main/") replace
-net get peerpick, from("`gh'/peerpick-stata-public/main/") replace
+ssc install peerpick, all replace
 \end{verbatim}
 }
-The \texttt{net get} line copies the example data, an example do-file, nine test do-files with a do-file that runs them, and an HTML simulator into the current folder. The numbers in this section come from \texttt{peerpick} 0.3.0 (24~December 2026) and the example file released with it. The repository has no release tags, so these lines install the current version, and a later release may print different numbers. The example file contains all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2025 release, 2023 data) and several features of the 2019 to 2023 American Community Survey, four of which the call below uses. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the 10 nearest by Mahalanobis distance:
+The \texttt{all} option also copies the example data, an example do-file, nine test do-files with a do-file that runs them, and an HTML simulator into the current folder. The numbers in this section come from \texttt{peerpick} 0.3.0 (24~December 2026) and the example file released with it. SSC serves only the current version, and a later release may print different numbers. The example file contains all 254 Texas counties, with the proportion of adults 18 to 64 without health insurance (CDC PLACES, 2025 release, 2023 data) and several features of the 2019 to 2023 American Community Survey, four of which the call below uses. Webb County, on the border at Laredo, has an uninsured rate of 36.2~percent. A report would ask where this rate stands among similar counties, and the call below states all three decisions as options. Metro counties form the pool (the \texttt{strata(metro)} option), the factors are poverty rate, log population, percent Hispanic, and median age, and the method is the 10 nearest by Mahalanobis distance:
 \par
 {\footnotesize
 \begin{verbatim}
@@ -460,13 +458,11 @@ For routine ROI pricing, \texttt{roisim} runs the whole simulation, tornado swee
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[htp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{roisim}]
-\textbf{Integrated command:} \texttt{roisim}\index{roisim@\texttt{roisim}} runs the ROI Monte Carlo of this section. We wrote the loop out by hand so you can see the machinery once, but for monthly pricing you want the same answer in one line. The command takes the effect estimate and its standard error, a cost range, and the discount and horizon ranges, draws each input 10,000 times, and returns the ROI percentiles, the break-even probability, and the tornado sweep as saved results. Install it from the book's repository:
+\textbf{Integrated command:} \texttt{roisim}\index{roisim@\texttt{roisim}} runs the ROI Monte Carlo of this section. We wrote the loop out by hand so you can see the machinery once, but for monthly pricing you want the same answer in one line. The command takes the effect estimate and its standard error, a cost range, and the discount and horizon ranges, draws each input 10,000 times, and returns the ROI percentiles, the break-even probability, and the tornado sweep as saved results. Install it from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install roisim, ///
-    from("`gh'/roisim-stata-public/main/") replace
+ssc install roisim
 \end{verbatim}
 }
 \end{kaobox}

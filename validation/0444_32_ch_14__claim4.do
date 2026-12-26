@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0444: 32_ch_14__claim4
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: margin note: 'A collinear covariate is left out of the distance after
 * a printed note'; a doubled price column leaves the ranking and distances
 * unchanged

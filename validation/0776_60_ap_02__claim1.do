@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0776: 60_ap_02__claim1
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 87 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 90 (Appendices)
 * Claim: Appendix A (60_appendices.tex:15): Stata 16.1 labels nlsw88's union
 * in lowercase, and its describe lays out the column titles differently
 * Run with _runall.do or run_all.sh, which start this file in a new empty

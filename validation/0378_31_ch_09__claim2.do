@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0378: 31_ch_09__claim2
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 233 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 231 (Chapter 7)
 * Claim: margin: 'The rel() option of rateshrink is defined for the
 * Beta-binomial model only'
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -35,7 +35,7 @@ net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rates
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 31_ch_09 (31_ch07.tex:233)
+* -- earlier block 31_ch_09 (31_ch07.tex:231)
 * simulated: 50 sites
 clear
 set seed 20260706

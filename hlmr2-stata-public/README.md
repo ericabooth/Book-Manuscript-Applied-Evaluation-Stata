@@ -76,6 +76,8 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
   ignores their covariances. This approximates the exact formula
   (Johnson 2014). A note is printed when random slopes are detected.
   Crossed effects (`|| _all: R.x`) are intercepts and do not trigger it.
+- For models with several residual variances (`residuals(, by())`), `hlmr2`
+  uses their simple mean, not weighted by group size, and prints a note.
 - `hlmr2` must run on the data `mixed` was fit on. If observations were
   dropped afterwards, it stops with error 459 instead of computing
   Var(xb) on a different sample (unweighted fits).

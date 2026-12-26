@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0177: 23_ch_03__keepdummies
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Variant: text: the two dummies are dropped unless you add the keepdummies
 * option
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0239: 23_ch_22__claim5
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 590 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 586 (Chapter 5)
 * Claim: text: the demo crosswalk comes from the package's own test file (read
 * from GitHub when the script runs), and ch05_demo_inputs.do repeats that data
 * step

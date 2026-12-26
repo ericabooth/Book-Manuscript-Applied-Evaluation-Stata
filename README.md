@@ -59,25 +59,31 @@ Every code block printed in the book also has its own check in [`validation/`](v
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. Twenty were on SSC in December 2026 and install in one line each; others may have been added since. For two of them, `googlesheets` (Chapter 11) and `dashboardbuilder` (Chapter 12), the book prints the GitHub lines that `code/01_install.do` uses. This loop, run from a do-file, installs the other 18 and, like `code/01_install.do`, skips any package that Stata already finds. (`01_install.do` installs every package in this loop except `validemail`, which no companion do-file calls.)
+The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. All of them install from SSC except `sparkta2`, `webdoc2`, and `scrapessc`. This loop, run from a do-file, installs all 33 SSC packages and, like `code/01_install.do`, skips any package that Stata already finds:
 
 ```stata
-foreach pkg in webapi googlechart statashiny ///
-    projectbuilder combineall convertanything datadictionary reshapehelper ///
-    statplot srctag surveymap nearmrg validemail writeinput ///
-    editanything usepackage importr mergemap {
+foreach pkg in webapi googlechart googlesheets ///
+    statashiny dashboardbuilder projectbuilder ///
+    combineall convertanything datadictionary ///
+    reshapehelper statplot srctag surveymap nearmrg ///
+    validemail writeinput editanything usepackage ///
+    importr mergemap cxchangelog undummy rateshrink ///
+    conformalpred hlmr2 roisim suppress riskscan ///
+    synthgen peerpick tripcheck driftcheck datadeposit {
     capture which `pkg'
     if _rc ssc install `pkg', replace
 }
 ```
 
-The 13 packages built alongside the book are in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`. Four of them (`combineall`, `datadictionary`, `projectbuilder`, and `reshapehelper`) are among the 20 on SSC; the other nine install from GitHub with one line each, for example:
+The 13 packages built alongside the book are in the `*-stata-public/` folders of this repository, each with its ado-file, help file, and test battery: `combineall`, `conformalpred`, `cxchangelog`, `datadictionary`, `hlmr2`, `projectbuilder`, `rateshrink`, `reshapehelper`, `riskscan`, `roisim`, `suppress`, `synthgen`, and `undummy`.
+
+Three packages install from GitHub with one line each, and `webdoc2` also needs `ssc install webdoc` first. For example:
 
 ```stata
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace
 ```
 
-Other packages, such as `sparkta2`, `webdoc2`, `peerpick`, `tripcheck`, `driftcheck`, `datadeposit`, `googlesheets`, and `dashboardbuilder`, install the same way from their own repositories on [github.com/ericabooth](https://github.com/ericabooth), with the exceptions Appendix C lists: the `datadeposit` repository has no `-stata-public` suffix, because it also contains the R and Python packages, and `webdoc2` needs `ssc install webdoc` first. [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
+A few packages are new to SSC in early 2027. If SSC does not list one yet, `code/01_install.do` installs it from its repository on [github.com/ericabooth](https://github.com/ericabooth). [`code/01_install.do`](code/01_install.do) installs every package the companion do-files call. Appendix C of the book lists the authors' packages and the other utilities the book relies on, with the chapter that teaches each.
 
 ## Repository layout
 

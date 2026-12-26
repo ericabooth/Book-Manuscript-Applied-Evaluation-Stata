@@ -1,5 +1,6 @@
 *! undummy -- recombine a set of dummy/indicator variables into one categorical variable
-*! version 1.1.1  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+*! version 1.1.2  26dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* 1.1.2  26dec2026  error 459 leaves the dataset unchanged
 * 1.1.1  09nov2026  with ignoretype, missing numeric dummies (. and .a-.z) count as
 *                   off
 * 1.1.0  06jul2026  public release
@@ -127,6 +128,7 @@ program define undummy, rclass sortpreserve
 			qui levelsof `mz' if !mi(`j') & `touse', local(jlev)
 			if `:word count `jlev'' > 1 {
 				di as err "undummy: dummy variable {bf:`jorig'} takes more than one non-zero value; values within each dummy must be constant to label the result"
+				drop `mz'
 				exit 459
 			}
 			if `"`jlev'"' != "" {

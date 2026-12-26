@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -40,9 +39,11 @@ capture mkdir "$VALDIR/plus_net"
 sysdir set PLUS "$VALDIR/plus_net/"
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install rateshrink, ///
-    from("`gh'/rateshrink-stata-public/main/") replace
+* If SSC does not list rateshrink yet, install it from its repository
+capture noisily ssc install rateshrink
+if _rc {
+    net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 preserve

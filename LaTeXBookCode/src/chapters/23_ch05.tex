@@ -31,13 +31,11 @@ The two commands load all responses to date as an ordinary Stata dataset, and re
 Some survey exports represent each answer option in a separate indicator column, coded 1 when selected and 0 otherwise. The layout depends on the platform and export settings. Keep those columns when respondents may select several options, because each column records a separate answer. When the question permits exactly one choice, you can instead combine the columns into a labeled categorical variable after checking that each responding row selects only one option. Rebuilding that categorical variable by hand, an \texttt{egen group()} followed by a stack of \texttt{cond()} and \texttt{label define} lines, is the small error-prone chore that \texttt{undummy}\index{undummy@\texttt{undummy}} does in one line. For mutually exclusive indicators, \texttt{undummy} reverses Stata's \texttt{tabulate, generate()} command.
 
 \begin{kaobox}[frametitle=Package Integration: \texttt{undummy}]
-\textbf{Integrated command:} \texttt{undummy} recombines a set of mutually exclusive dummy variables into one categorical variable. With the \texttt{varnames} option it labels each category with the name of the dummy that defined it, and without that option the categories are numbered and have no value label. Install with the house idiom of Appendix~\ref{app:toolkit}:
+\textbf{Integrated command:} \texttt{undummy} recombines a set of mutually exclusive dummy variables into one categorical variable. With the \texttt{varnames} option it labels each category with the name of the dummy that defined it, and without that option the categories are numbered and have no value label. Install it from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install undummy, ///
-    from("`gh'/undummy-stata-public/main/") replace
+ssc install undummy
 \end{verbatim}
 }
 The \texttt{undummy} command is the inverse of \texttt{tabulate, generate()}. On the classic \texttt{auto} data the round trip is one split and one recombine, and part~(b) of \texttt{ch05\_monitoring.do} runs the same lines:
@@ -574,13 +572,11 @@ The codebook also serves readers beyond the analyst who runs it. The wave-over-w
 \suppressfloats[t]% the box goes after its lead-in, never above it on the same page
 \begin{figure}[tp]
 \begin{kaobox}[frametitle=Package Integration: \texttt{cxchangelog}]
-\textbf{Integrated command:} \texttt{cxchangelog}\index{cxchangelog@\texttt{cxchangelog}} regenerates a cross-wave survey codebook from a long-format crosswalk of the instrument (one row per concept per wave). Install the package with the house idiom:
+\textbf{Integrated command:} \texttt{cxchangelog}\index{cxchangelog@\texttt{cxchangelog}} regenerates a cross-wave survey codebook from a long-format crosswalk of the instrument (one row per concept per wave). Install the package from SSC:
 \par
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install cxchangelog, ///
-    from("`gh'/cxchangelog-stata-public/main/") replace
+ssc install cxchangelog
 \end{verbatim}
 }
 The demo crosswalk comes from the package's own test file. The companion do-file \texttt{ch05\_demo\_inputs.do} repeats that data step and writes \texttt{crosswalk\_w3.xlsx} and \texttt{crosswalk\_prior.xlsx} to the current folder, so the example reproduces from a clean install. Then point the command at the crosswalk and name the columns:

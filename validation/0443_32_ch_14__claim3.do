@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0443: 32_ch_14__claim3
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: text: with a ledger folder (capture mkdir ledger creates one),
 * ledger(ledger/twins.csv) writes one row for every car: status (focal, peer,
 * or candidate not picked), the reason, rank and distance, and the settings of

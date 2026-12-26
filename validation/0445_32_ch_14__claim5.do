@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0445: 32_ch_14__claim5
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: text: strata() and caliper() state who may be a twin; the units line
 * counts the candidates each rule removed; peerpick stability re-picks the
 * list with one covariate removed at a time

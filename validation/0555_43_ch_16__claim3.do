@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0555: 43_ch_16__claim3
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 363 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 361 (Chapter 11)
 * Claim: text: with no Form Responses 1 tab both Form imports stop with an
 * error
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,17 +33,14 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
 * -- earlier block 43_ch_04 (43_ch11.tex:155)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace
-* -- earlier block 43_ch_05 (43_ch11.tex:194)
+ssc install googlesheets
+* -- earlier block 43_ch_05 (43_ch11.tex:192)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT
 local gstoken : env GS_TOKEN

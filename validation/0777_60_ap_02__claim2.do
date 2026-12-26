@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0777: 60_ap_02__claim2
-* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 87 (Appendices)
+* Book: LaTeXBookCode/src/chapters/60_appendices.tex, line 90 (Appendices)
 * Claim: Appendix C (60_appendices.tex:66, 97): 01_install.do installs the
 * packages the companion do-files call and leaves out validemail
 * Run with _runall.do or run_all.sh, which start this file in a new empty

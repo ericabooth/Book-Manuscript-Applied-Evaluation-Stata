@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0393: 31_ch_16__claim1
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 494 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 490 (Chapter 7)
 * Claim: Exercise 8: a hand-picked gold subset leaves the bias; the interval
 * no longer covers 0.30
 * Run with _runall.do or run_all.sh, which start this file in a new empty

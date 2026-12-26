@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0180: 23_ch_03__claim1
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Claim: text: on a set that is not mutually exclusive undummy exits with
 * r(459)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

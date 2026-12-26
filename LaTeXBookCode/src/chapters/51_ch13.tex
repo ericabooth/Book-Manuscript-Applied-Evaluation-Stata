@@ -173,14 +173,12 @@ You learn little from a tripwire that has never fired, because the log of a chec
 \textbf{Integrated command:} \texttt{tripcheck}\index{tripcheck@\texttt{tripcheck}} runs a do-file of checks on the data in memory, then plants one defect at a time in a copy of the data and runs the checks again in a new batch session of Stata. A defect counts as caught when the checks stop with an error. With the \texttt{auto} option, \texttt{tripcheck} writes the defects itself: a duplicated record, a missing record, an empty dataset, and, for each numeric variable named in \texttt{vars()}, a missing value, a value far too large, a negative value (if the variable has none), the numbers stored as text, and the variable dropped. \texttt{tripcheck} leaves your files and the data in memory unchanged.
 
 \medskip
-\textbf{Install (house idiom).}
+\textbf{Install.}
 \par
 % blockid: 51_ch_05a
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install tripcheck, ///
-    from("`gh'/tripcheck-stata-public/main/") replace
+ssc install tripcheck
 \end{verbatim}
 }
 
@@ -764,16 +762,12 @@ The cache freezes the answers you already have, but each new batch still goes to
 \textbf{Integrated command:} \texttt{driftcheck}\index{driftcheck@\texttt{driftcheck}} saves checked answers as a reference dataset and compares later answers with it. When you save the reference with \texttt{driftcheck freeze}, the command stores a data signature with it, so a later comparison stops if the reference file was edited by accident or saved over. \texttt{driftcheck labels} compares category answers row by row, reports the share that agree and Cohen's kappa, $\kappa=(p_o-p_e)/(1-p_e)$, where $p_o$ is the agreement among rows coded in both and $p_e=\sum_c p^{\text{ref}}_c\,p^{\text{now}}_c$ is the agreement expected by chance from the two shares in each code $c$, both computed on those rows. It stops the run when the share that agree falls below \texttt{minagree()}. \texttt{driftcheck values} compares numbers in the same way, and a value passes when $|x^{\text{now}}-x^{\text{ref}}|\le\tau\max(1,|x^{\text{ref}}|)$ for the tolerance $\tau$, so the tolerance is absolute near zero and relative for large values.
 
 \medskip
-\textbf{Install (house idiom).} \texttt{driftcheck} needs Python linked to Stata (Appendix~\ref{app:setup}). The \texttt{net get} line copies the package's example files into the current folder. This section uses two of them. \texttt{driftcheck\_key.csv} contains 20 case notes with barrier codes that a person checked, and \texttt{driftcheck\_rerun.csv} contains example codes for the same notes, standing in for a later batch from an LLM.
+\textbf{Install.} \texttt{driftcheck} needs Python linked to Stata (Appendix~\ref{app:setup}). The \texttt{all} option copies the package's example files into the current folder. This section uses two of them. \texttt{driftcheck\_key.csv} contains 20 case notes with barrier codes that a person checked, and \texttt{driftcheck\_rerun.csv} contains example codes for the same notes, standing in for a later batch from an LLM.
 \par
 % blockid: 51_ch_24a
 {\footnotesize
 \begin{verbatim}
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
-net get driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
+ssc install driftcheck, all replace
 \end{verbatim}
 }
 \end{kaobox}

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0552: 43_ch_16
-* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 363 (Chapter 11)
+* Book: LaTeXBookCode/src/chapters/43_ch11.tex, line 361 (Chapter 11)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -32,17 +32,14 @@ if c(stata_version) < 17 {
 }
 
 * Packages this block uses, installed into the empty folder above
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
 global output "$VALDIR/output"
 capture mkdir "$output"
 * -- earlier block 43_ch_04 (43_ch11.tex:155)
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install googlesheets, ///
-    from("`gh'/googlesheets-stata-public/main/") replace
-* -- earlier block 43_ch_05 (43_ch11.tex:194)
+ssc install googlesheets
+* -- earlier block 43_ch_05 (43_ch11.tex:192)
 * The Google sign-in and a scratch spreadsheet, from the environment
 local gsclient : env GS_CLIENT
 local gstoken : env GS_TOKEN
@@ -67,15 +64,15 @@ copy "$BOOKROOT/code/data/chr_states_2025.csv" "$VALDIR/data/chr_states_2025.csv
 import delimited using ///
     "`c(pwd)'/data/chr_states_2025.csv", varnames(1) clear
 googlesheets ping, spreadsheet("$SS")
-* -- earlier block 43_ch_06 (43_ch11.tex:206)
+* -- earlier block 43_ch_06 (43_ch11.tex:204)
 capture googlesheets deletesheet, spreadsheet("$SS") ///
     title("CHR states 2025")
 googlesheets addsheet, spreadsheet("$SS") ///
     title("CHR states 2025")
-* -- earlier block 43_ch_07 (43_ch11.tex:216)
+* -- earlier block 43_ch_07 (43_ch11.tex:214)
 googlesheets export using "$SS", ///
     sheet("CHR states 2025") firstrow(variables)
-* -- earlier block 43_ch_08 (43_ch11.tex:227)
+* -- earlier block 43_ch_08 (43_ch11.tex:225)
 googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("A1:K1") ///
     bgcolor("#1F3864") fgcolor("#FFFFFF") bold ///
@@ -85,29 +82,29 @@ googlesheets format using "$SS", ///
     numfmt(`""$"#,##0"')
 googlesheets format using "$SS", ///
     sheet("CHR states 2025") range("H2:H52") numfmt("0.0")
-* -- earlier block 43_ch_09 (43_ch11.tex:245)
+* -- earlier block 43_ch_09 (43_ch11.tex:243)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M1) string("2025 County Health Rankings")
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M2) string("Built in Stata on `=c(current_date)'")
-* -- earlier block 43_ch_10 (43_ch11.tex:255)
+* -- earlier block 43_ch_10 (43_ch11.tex:253)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M3) string("Mean uninsured (%)")
 quietly summarize uninsured
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N3) value(`=round(r(mean),.1)')
-* -- earlier block 43_ch_11 (43_ch11.tex:266)
+* -- earlier block 43_ch_11 (43_ch11.tex:264)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M4) string("Max uninsured (%)")
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(N4) formula("=MAX(H2:H52)")
-* -- earlier block 43_ch_12 (43_ch11.tex:276)
+* -- earlier block 43_ch_12 (43_ch11.tex:274)
 correlate uninsured median_income ///
     premature_death child_poverty
 matrix C = r(C)
 googlesheets put using "$SS", sheet("CHR states 2025") ///
     cell(M6) matrix(C)
-* -- earlier block 43_ch_13 (43_ch11.tex:306)
+* -- earlier block 43_ch_13 (43_ch11.tex:304)
 preserve
     gsort -uninsured
     keep in 1/15
@@ -127,7 +124,7 @@ googlesheets addchart using "$SS", ///
     xlabel("Uninsured (%)") legendpos(NONE) ///
     targetsheet("Top15 uninsured") anchor(D2) ///
     width(620) height(420)
-* -- earlier block 43_ch_14 (43_ch11.tex:331)
+* -- earlier block 43_ch_14 (43_ch11.tex:329)
 googlesheets addchart using "$SS", ///
     sheet("CHR states 2025") type(scatter) ///
     domain(E2:E52) series(F2:F52) ///
@@ -137,7 +134,7 @@ googlesheets addchart using "$SS", ///
     legendpos(NONE) ///
     targetsheet("CHR states 2025") anchor(M11) ///
     width(620) height(400)
-* -- earlier block 43_ch_15 (43_ch11.tex:349)
+* -- earlier block 43_ch_15 (43_ch11.tex:347)
 googlesheets import using "$SS", ///
     sheet("CHR states 2025") range("A1:K") firstrow clear
 count

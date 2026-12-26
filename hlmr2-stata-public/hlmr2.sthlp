@@ -134,6 +134,12 @@ the conditional R-squared equals the intraclass correlation (compare
 combined correctly.
 
 {pstd}
+{bf:Several residual variances.}  When {cmd:mixed} is fit with
+{cmd:residuals(, by())}, the model has one residual variance per group.
+{cmd:hlmr2} uses their simple mean, without weighting by group size, and
+prints a note.
+
+{pstd}
 {bf:Random slopes.}  When the model includes random slopes, {cmd:hlmr2}
 sums the random-effect variance components and ignores their covariances.
 This is an approximation: the exact Nakagawa formula for random-slope

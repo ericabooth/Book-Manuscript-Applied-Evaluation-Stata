@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0178: 23_ch_03__no_varnames
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Variant: text: without varnames the categories are numbered and carry no
 * value label
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -49,7 +49,7 @@ so and points at `xpose` (`sxpose` for strings).
 `reshapehelper` is self-contained: the command and its help file, with no
 external Stata dependencies. It requires Stata 16.0 or newer.
 
-From SSC (version 1.0.0):
+From SSC:
 
 ```stata
 ssc install reshapehelper

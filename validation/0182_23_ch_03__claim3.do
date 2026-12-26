@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0182: 23_ch_03__claim3
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Claim: text: for string dummies the numbering runs in reverse order
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only

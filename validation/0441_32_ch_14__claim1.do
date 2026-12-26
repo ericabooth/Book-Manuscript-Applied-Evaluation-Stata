@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0441: 32_ch_14__claim1
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 348 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 346 (Chapter 8)
 * Claim: text: returns firms 2, 3, and 4; stddiff on market value -2.2, every
 * pre-period investment year below -1.2
 * Run with _runall.do or run_all.sh, which start this file in a new empty

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0396: 31_ch_19
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 556 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 550 (Chapter 7)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -34,7 +34,7 @@ net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stat
 * -- chapter setup
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
-* -- earlier block 31_ch_17 (31_ch07.tex:532)
+* -- earlier block 31_ch_17 (31_ch07.tex:528)
 sysuse nlsw88, clear
 mixed wage grade age || industry:
 estat icc

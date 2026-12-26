@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0449: 32_ch_15__ex5_tail
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 397 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 395 (Chapter 8)
 * Variant: exercise 5: with SD 1500 the median stays near 1.47 while the tenth
 * percentile drops below zero (was 0.40)
 * Run with _runall.do or run_all.sh, which start this file in a new empty

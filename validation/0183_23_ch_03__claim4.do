@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0183: 23_ch_03__claim4
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 47 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 45 (Chapter 5)
 * Claim: text: varnames matches each label to its dummy by name under either
 * numbering
 * Run with _runall.do or run_all.sh, which start this file in a new empty

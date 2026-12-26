@@ -29,12 +29,14 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
-net get driftcheck, from("`gh'/driftcheck-stata-public/main/") replace
+* If SSC does not list driftcheck yet, install it from its repository
+capture noisily ssc install driftcheck, all replace
+if _rc {
+    net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+    net get driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+}
 import delimited using driftcheck_key.csv, clear
 driftcheck freeze using notes_ref, note("checked")
 import delimited using driftcheck_rerun.csv, clear

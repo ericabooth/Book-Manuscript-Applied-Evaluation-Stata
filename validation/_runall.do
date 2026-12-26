@@ -31,6 +31,8 @@ version 16
 args first last
 if "`first'" == "" local first 0000
 if "`last'" == ""  local last 9999
+local first = substr("000`first'", -4, 4)     // 113 is read as 0113
+local last  = substr("000`last'", -4, 4)
 
 * The validation folder: the current folder, or BOOKROOT/validation
 local here "`c(pwd)'"
@@ -223,5 +225,9 @@ if `nfail' {
     display as text "Each failing script's folder and log are kept under `tmp'"
 }
 display as text "Results: `resf'"
+if `npass' + `nskip' + `nfail' == 0 {
+    display as error "No script has a number from `first' to `last'."
+    exit 601
+}
 display as result "RUNALL DONE: `npass' passed, `nskip' skipped, `nfail' failed" ///
     cond(`nnot', ", `nnot' not run", "")

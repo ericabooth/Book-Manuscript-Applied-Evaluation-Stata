@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0663: 51_ch_24a
-* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 772 (Chapter 13)
+* Book: LaTeXBookCode/src/chapters/51_ch13.tex, line 770 (Chapter 13)
 * Runs the block as printed, then checks the text's claims about it.
 * Run with _runall.do or run_all.sh, which start this file in a new empty
 * folder and set BOOKROOT to the book repository. The script passes only
@@ -28,7 +28,6 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -37,11 +36,12 @@ foreach t in ai_privacy_gate llmsieve faircheck {
 }
 
 * ==================== The block as printed =========================
-local gh "https://raw.githubusercontent.com/ericabooth"
-net install driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
-net get driftcheck, ///
-    from("`gh'/driftcheck-stata-public/main/") replace
+* If SSC does not list driftcheck yet, install it from its repository
+capture noisily ssc install driftcheck, all replace
+if _rc {
+    net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+    net get driftcheck, from("https://raw.githubusercontent.com/ericabooth/driftcheck-stata-public/main/") replace
+}
 
 * ==================== Checks on what the text says =================
 which driftcheck

@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0448: 32_ch_15__ex5_sd1500
-* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 397 (Chapter 8)
+* Book: LaTeXBookCode/src/chapters/32_ch08.tex, line 395 (Chapter 8)
 * Variant: exercise 5: widen the gain's SD to 1500 and rerun summarize roi,
 * detail
 * Run with _runall.do or run_all.sh, which start this file in a new empty

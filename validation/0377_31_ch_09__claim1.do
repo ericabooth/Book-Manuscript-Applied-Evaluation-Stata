@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0377: 31_ch_09__claim1
-* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 233 (Chapter 7)
+* Book: LaTeXBookCode/src/chapters/31_ch07.tex, line 231 (Chapter 7)
 * Claim: margin: 'If the sites vary too much to identify a prior at all, the
 * command says so and falls back to a uniform prior' (half the sites at 0
 * percent, half at 100)

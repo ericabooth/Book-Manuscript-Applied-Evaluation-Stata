@@ -1,6 +1,6 @@
 * ----------------------------------------------------------------------------
 * Validation script 0196: 23_ch_09__after_control_chart
-* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 227 (Chapter 5)
+* Book: LaTeXBookCode/src/chapters/23_ch05.tex, line 225 (Chapter 5)
 * Variant: the block's clear makes it independent of the 48-row control-chart
 * data left in memory
 * Run with _runall.do or run_all.sh, which start this file in a new empty
@@ -33,7 +33,7 @@ if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 sysdir set PLUS "$VALDIR/ado/plus/"
 sysdir set PERSONAL "$VALDIR/ado/personal/"
 
-* -- earlier block 23_ch_04 (23_ch05.tex:81)
+* -- earlier block 23_ch_04 (23_ch05.tex:79)
 clear
 set seed 20260704
 set obs 48
@@ -42,7 +42,7 @@ bysort site: gen week = _n       // 6 weeks each
 gen rate = 70 + rnormal(0, 6)    // target 70%
 replace rate = rate - 14 if inlist(site,3,6) & week>=4
 replace rate = min(max(rate,0),100)
-* -- earlier block 23_ch_05 (23_ch05.tex:97)
+* -- earlier block 23_ch_05 (23_ch05.tex:95)
 summarize rate
 local cl = 70
 local sd = r(sd)
