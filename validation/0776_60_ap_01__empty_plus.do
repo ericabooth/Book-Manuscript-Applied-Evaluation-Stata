@@ -33,9 +33,9 @@ if c(stata_version) < 17 {
 
 * Packages this block uses, installed into the empty folder above
 ssc install combineall, replace
-net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace
+ssc install conformalpred, replace
 ssc install convertanything, replace
-net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
+ssc install cxchangelog, replace
 net install dashboardbuilder, from("https://raw.githubusercontent.com/ericabooth/dashboardbuilder-stata-public/main/") replace
 net install datadeposit, from("https://raw.githubusercontent.com/ericabooth/datadeposit/main/") replace
 ssc install datadictionary, replace
@@ -43,22 +43,22 @@ net install driftcheck, from("https://raw.githubusercontent.com/ericabooth/drift
 ssc install editanything, replace
 ssc install googlechart, replace
 net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
-net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stata-public/main/") replace
+ssc install hlmr2, replace
 ssc install importr, replace
 ssc install mergemap, replace
 ssc install nearmrg, replace
 net install peerpick, from("https://raw.githubusercontent.com/ericabooth/peerpick-stata-public/main/") replace
 ssc install projectbuilder, replace
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+ssc install rateshrink, replace
 ssc install reshapehelper, replace
-net install riskscan, from("https://raw.githubusercontent.com/ericabooth/riskscan-stata-public/main/") replace
+ssc install riskscan, replace
 net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-stata-public/main/") replace
 ssc install srctag, replace
 ssc install statashiny, replace
 ssc install statplot, replace
 net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace
 ssc install surveymap, replace
-net install synthgen, from("https://raw.githubusercontent.com/ericabooth/synthgen-stata-public/main/") replace
+ssc install synthgen, replace
 net install tripcheck, from("https://raw.githubusercontent.com/ericabooth/tripcheck-stata-public/main/") replace
 net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-stata-public/main/") replace
 ssc install usepackage, replace

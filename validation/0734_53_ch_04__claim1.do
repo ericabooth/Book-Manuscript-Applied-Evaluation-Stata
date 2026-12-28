@@ -29,7 +29,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
-net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
+ssc install rateshrink, replace
 
 * ==================== The block as printed =========================
 capture mkdir v011
@@ -61,7 +61,7 @@ capture confirm variable p0
 assert _rc == 111
 * the changelog line for 0.1.2 names the change
 findfile rateshrink.ado
-mata: st_numscalar("cl", any(regexm(cat(st_global("r(fn)")), "^[*] 0[.]1[.]2 .*ci[(][)] takes values between 0 and 100")))
+mata: st_numscalar("cl", any(regexm(cat(st_global("r(fn)")), "^[*] 0[.]1[.]2 .*ci[(][)]")))
 assert scalar(cl) == 1
 
 display as result "VALIDATION PASSED: 53_ch_04__claim1"

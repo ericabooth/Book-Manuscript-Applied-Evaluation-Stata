@@ -30,6 +30,7 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
+ssc install cxchangelog, replace
 
 * ==================== Setup the block relies on ====================
 * -- chapter setup
@@ -41,11 +42,7 @@ sysdir set PERSONAL "$VALDIR/ado/personal/"
 capture ado uninstall cxchangelog
 capture which cxchangelog
 assert _rc
-* If SSC does not list cxchangelog yet, install it from its repository
-capture noisily ssc install cxchangelog
-if _rc {
-    net install cxchangelog, from("https://raw.githubusercontent.com/ericabooth/cxchangelog-stata-public/main/") replace
-}
+ssc install cxchangelog
 findfile cxchangelog.ado
 assert strpos(`"`r(fn)'"', `"$VALDIR"') == 1
 findfile cxchangelog.sthlp

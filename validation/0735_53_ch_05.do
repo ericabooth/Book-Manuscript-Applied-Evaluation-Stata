@@ -28,13 +28,10 @@ local py : env VALIDATION_PYTHON
 if `"`py'"' != "" & c(stata_version) < 17 capture python set exec `"`py'"'
 
 * Packages this block uses, installed into the empty folder above
+ssc install rateshrink, replace
 
 * ==================== The block as printed =========================
-* If SSC does not list rateshrink yet, install it from its repository
-capture noisily ssc install rateshrink
-if _rc {
-    net install rateshrink, from("https://raw.githubusercontent.com/ericabooth/rateshrink-stata-public/main/") replace
-}
+ssc install rateshrink
 
 * ==================== Checks on what the text says =================
 which rateshrink
