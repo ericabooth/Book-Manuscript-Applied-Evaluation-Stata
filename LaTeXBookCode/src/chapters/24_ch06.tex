@@ -991,6 +991,36 @@ graph export "ch06_missmap.png", replace width(2400)
 Build the same sorted bar chart for your own extract. The \texttt{misstable patterns} command shows which variables go missing together, and the bar chart puts the magnitude on one scale. Before you decide how to treat the missingness, the two views show you the variables with the largest gaps and the number of rows casewise deletion would lose.
 \end{vizcallout}
 
+Neither view shows when the gaps occur, so count the nonmissing values of each variable by year as well. The \texttt{if} condition limits this table to the panel's first seven survey years:
+\par
+% blockid: 24_ch_37
+{\footnotesize
+\begin{verbatim}
+webuse nlswork, clear
+tabstat ln_wage hours union if year <= 75, ///
+    by(year) statistics(n) nototal
+\end{verbatim}
+}
+\par
+% blockid: 24_ch_38
+{\footnotesize
+\begin{verbatim}
+    year |   ln_wage     hours     union
+---------+------------------------------
+      68 |      1375      1374         0
+      69 |      1232      1231         0
+      70 |      1686      1685       798
+      71 |      1851      1851       928
+      72 |      1693      1692      1244
+      73 |      1981      1981      1055
+      75 |      2141      2131         0
+----------------------------------------
+\end{verbatim}
+}
+No woman has a \texttt{union} value in 1968, 1969, or 1975. A regression that includes \texttt{union} leaves out all 4,748 rows from those years, and Stata does not warn you. After you fit a model, \texttt{tabulate year if e(sample)} lists the years it used.
+
+When a year has no values for a variable, open the raw file for that year. The survey may not have asked the question, or the file may store the variable as text. If you add that file to numeric data with \texttt{append} and its \texttt{force} option, Stata replaces the text with missing values. The \texttt{combineall} command does the same (Section~\ref{sec:ch04-combine}). In that case, convert the variable with \texttt{destring} and append the file again.
+
 A reader who can see how much of the data were missing, and where, can hold the analysis to account, whereas a silent \texttt{drop} leaves no record of the decision. Linkage error and attrition meet at this point. A missed link shows up as a missing cell in \texttt{misstable} output, as long as the merge kept the unmatched rows.\marginnote{\textcite{doidge2019linkage} treat missingness methods and linkage-error methods as one family for this reason.} Attrition shows up as rows that are not there, which \texttt{xtdescribe} reports and \texttt{misstable} cannot see, so read the two outputs together. The overlap also sets an order of operations for a refresh. When a variable's missingness jumps between vintages, read the concordance row for the merge that supplied that variable before reaching for imputation, because imputing over a broken join disguises a linkage failure as a statistical one.
 
 \paragraph{Where this leaves you.} You now have a panel, built from separate files, that an auditor could check. You can link records that share no common key, judge which fuzzy scorer to trust, and rerun the analysis at a stricter match threshold to see how much it leans on ambiguous links. You keep crosswalks and lineage as data, check new extracts with a rulebook, and read a build back from its own code to find where rows were lost. You can declare a panel with \texttt{xtset} and read its shape, test whether the units the panel loses differ at baseline from the ones it keeps, code transitions, weigh a database proposal with clear criteria, and report missingness openly. From here on you maintain the merge map and the match-rate concordance, so you can compare every refresh in the chapters ahead with the ones before it. In Chapter~\ref{ch:trust}, we check how far the numbers inside this panel can be trusted.
