@@ -53,27 +53,25 @@
 {title:Description}
 
 {pstd}
-{cmd:roisim} reports a program's return on investment as a distribution
-rather than a single ratio.  It draws each uncertain input many times, computes the return on
-investment for every draw, and reports the percentiles of the resulting
-distribution together with the break-even probability Pr(ROI > 0), the
-share of draws in which discounted benefits exceed the cost.  A median
-ROI of 1.5 with a tenth percentile of 0.4 shows a board that 9 in 10 draws
-return at least 40 cents net per dollar; the single ratio of 1.5 does not
-show that.
+{cmd:roisim} runs a Monte Carlo simulation of a program's return on
+investment (ROI).  It draws each uncertain input many times, computes the ROI
+for every draw, and reports the percentiles of the resulting distribution
+together with the break-even probability Pr(ROI > 0), the share of draws in
+which discounted benefits exceed the cost.  For example, a median ROI of 1.5
+with a tenth percentile of 0.4 means that 9 in 10 draws return at least 40
+cents net per dollar, which the single ratio of 1.5 does not show.
 
 {pstd}
-The command also runs a one-way sensitivity sweep: every input is held at
-its central value while one input at a time swings from the low to the
-high end of its plausible range, and the resulting swings in ROI are
-sorted longest first.  {cmd:saving()} writes that table to a CSV file
-ready for a tornado bar chart, which shows stakeholders the assumptions
-that move the ROI most.
+The command also runs a one-way sensitivity sweep.  It holds every input at
+its central value, moves one input at a time from the low to the high end of
+its plausible range, and sorts the resulting swings in ROI longest first.
+{cmd:saving()} writes that table to a CSV file for a tornado bar chart, which
+shows the assumptions that move the ROI most.
 
 {pstd}
-{cmd:roisim} does not change the data in memory, includes no datasets, and makes no
-network calls.  All results are left in {cmd:r()}.  It requires Stata 16
-or newer.
+{cmd:roisim} does not change the data in memory or use the network, and the
+package includes no datasets.  Results are stored in {cmd:r()}.  It requires
+Stata 16 or newer.
 
 
 {marker options}{...}
@@ -86,7 +84,7 @@ from Normal({it:effect}, {it:se}).  With {cmd:se(0)} the effect is held
 fixed, which isolates the uncertainty contributed by the other inputs.{p_end}
 
 {phang}{cmd:costlow(}{it:#}{cmd:)} and {cmd:costhigh(}{it:#}{cmd:)} bound
-the plausible {it:total} program cost; each replication draws the cost
+the plausible total program cost.  Each replication draws the cost
 uniformly between them.  Set both to the same value for a known cost.
 If your cost table is per seat, multiply by the number of seats first
 (or scale benefits with {cmd:njoiners()} and costs by hand, keeping the
@@ -100,8 +98,7 @@ already in dollars).  Annual benefit =
 {it:njoiners} x {it:value} x effect draw.{p_end}
 
 {phang}{cmd:discount(}{it:#}{cmd:)} fixes the annual rate used to bring
-future benefits back to present value.  The discount rate is a value
-judgment expressed as a number, so consider reporting results at
+future benefits back to present value.  The choice of a discount rate is a value judgment, so consider reporting results at
 more than one rate, or pass {cmd:discountrange(}{it:low high}{cmd:)} to
 draw the rate uniformly in each replication and add it to the tornado
 sweep.{p_end}
@@ -154,17 +151,16 @@ drawn each replication as well.
 {title:The tornado}
 
 {pstd}
-The distribution shows a board how uncertain the ROI is; the tornado shows
-which inputs move it most.  Every input is held at its central value
+The tornado table shows which inputs move the ROI most.  Every input is held at its central value
 (effect at {cmd:effect()}, cost at the midpoint of its bounds, discount
 and horizon at their fixed values or range midpoints, the horizon rounded
-to a whole year); then one input at a time swings to the low and high ends
-of its plausible range and the ROI is recomputed at each end.  The effect
+to a whole year).  Then one input at a time is moved to the low and high ends
+of its plausible range, and the ROI is recomputed at each end.  The effect
 swings across its 95% interval, {cmd:effect()} -/+ 1.96 x {cmd:se()}; cost
 across its bounds; discount and horizon across their ranges when
 {cmd:discountrange()} or {cmd:horizonrange()} is given.  A discount rate
 or horizon held fixed is omitted from the sweep.  The effect and cost rows
-are always there; the swing is zero for an effect with {cmd:se(0)} and for
+are always in the table; the swing is zero for an effect with {cmd:se(0)} and for
 a cost with equal bounds.  The tornado has two rows by default and up to
 four with both ranges supplied.  {cmd:r(n_swept)} records the count.
 
@@ -235,11 +231,11 @@ participants, total cost between $150,000 and $210,000:{p_end}
 {title:Remarks}
 
 {pstd}
-Fix the accounting perspective before reaching for this command: whose
-costs and whose benefits count changes every input.  Report the result at
-more than one discount rate rather than defending one.  Also report the
-share of draws with ROI below zero rather than rounding it away; a funder
-needs to see even a small share of losing draws to plan honestly.
+Decide on the accounting perspective (whose costs and whose benefits count)
+before you run the command, because the perspective changes every input.  Report the
+result at more than one discount rate.  Also report the share of draws with
+ROI below zero, even when it is small, because a funder needs that number to
+plan.
 
 {pstd}
 In this version the effect is Normal, the cost is Uniform, and the

@@ -40,9 +40,9 @@
 {pstd}
 {cmd:hlmr2} computes the marginal and conditional R-squared of
 Nakagawa and Schielzeth (2013) for a linear multilevel (mixed-effects)
-model fit by {helpb mixed}.  The {bf:marginal} R-squared is the share of
-total outcome variance explained by the fixed effects alone; the
-{bf:conditional} R-squared is the share explained by the fixed and
+model fit by {helpb mixed}.  The {it:marginal} R-squared is the share of
+total outcome variance explained by the fixed effects alone, and the
+{it:conditional} R-squared is the share explained by the fixed and
 random effects together.  Both are built from the variance
 of the fixed-portion linear predictor over the estimation sample, the sum
 of the random-effect variances, and the residual variance.
@@ -50,7 +50,7 @@ of the random-effect variances, and the residual variance.
 {pstd}
 The variance components are read from {cmd:estat sd}, and {cmd:hlmr2}
 accepts either the {cmd:sd(...)} or the {cmd:var(...)} parameter labels
-that different Stata versions produce, so the same do-file works across
+that different Stata versions produce, so the same do-file runs across
 versions.  It reads the estimates from {cmd:r(b)}, which {cmd:estat sd}
 returns in Stata 16 and later.  Models with one or more nested random-effects levels are
 supported (for example, students within schools within districts).
@@ -127,21 +127,18 @@ regions), with a wider display format:{p_end}
 {title:Remarks}
 
 {pstd}
-{bf:Intercept-only models and the ICC.}  In a model with no covariates,
-the fixed-portion variance is zero, so the marginal R-squared is zero and
-the conditional R-squared equals the intraclass correlation (compare
-{cmd:estat icc}).  This is a useful check that the pieces are being
-combined correctly.
+In a model with no covariates, the fixed-portion variance is zero, so the
+marginal R-squared is zero and the conditional R-squared equals the
+intraclass correlation.  You can therefore check {cmd:hlmr2} against
+{cmd:estat icc} after an intercept-only model.
 
 {pstd}
-{bf:Several residual variances.}  When {cmd:mixed} is fit with
-{cmd:residuals(, by())}, the model has one residual variance per group.
+When {cmd:mixed} is fit with {cmd:residuals(, by())}, the model has one residual variance per group.
 {cmd:hlmr2} uses their simple mean, without weighting by group size, and
 prints a note.
 
 {pstd}
-{bf:Random slopes.}  When the model includes random slopes, {cmd:hlmr2}
-sums the random-effect variance components and ignores their covariances.
+When the model includes random slopes, {cmd:hlmr2} sums the random-effect variance components and ignores their covariances.
 This is an approximation: the exact Nakagawa formula for random-slope
 models weights the components by the covariate values (Johnson 2014).
 {cmd:hlmr2} prints a note when it detects random slopes.  It
@@ -153,11 +150,11 @@ effects of a level share one variance, and the sum counts it once for each
 effect.
 
 {pstd}
-{bf:Weights.}  If you gave {cmd:mixed} frequency or sampling weights at any
+If you gave {cmd:mixed} frequency or sampling weights at any
 level, {cmd:hlmr2} uses their product as the weight in Var(xb).
 
 {pstd}
-{bf:The estimation sample must be intact.}  {cmd:hlmr2} computes Var(xb)
+{cmd:hlmr2} computes Var(xb)
 over {cmd:e(sample)}.  If observations were dropped after {cmd:mixed},
 that sample no longer matches the sample used to estimate the variance
 components, so
@@ -167,7 +164,7 @@ covers dropped observations, not edited values.  It is skipped after
 {cmd:pweight}s.
 
 {pstd}
-{bf:Linear models only.}  {cmd:hlmr2} supports {helpb mixed} (linear
+{cmd:hlmr2} supports {helpb mixed} (linear
 mixed models).  It does not support {cmd:melogit}, {cmd:mepoisson}, or
 other generalized linear mixed models, whose R-squared requires a
 distribution-specific residual variance term.

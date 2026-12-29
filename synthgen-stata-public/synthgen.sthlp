@@ -28,15 +28,16 @@ synthetic rows are written.  {it:varlist} defaults to every numeric variable.
 {cmd:synthgen} builds a synthetic dataset that resembles the source in each
 variable's distribution and in the rank correlations between variables, so an
 outside collaborator can write and test code against realistic data while the
-real records never leave the secure environment.  It draws new rows rather
-than copying source rows, but a drawn row can match a real record by chance,
+real records stay in the secure environment.  The rows are drawn, not copied from
+the source, but a drawn row can match a real record by chance,
 especially when the variables are coarse; each run counts how many do (see
 {help synthgen##receipt:The receipt} below).
 
 {pstd}
-The engine is a Gaussian copula with empirical margins.  Every synthetic value
+The method is a Gaussian copula with empirical margins.  Every synthetic value
 is a value that occurs in the source, drawn at random with the source's
-frequencies, so minimums, maximums, and category codes are always respected.
+frequencies.  No value falls outside the source's minimum and maximum, and no new
+category codes appear.
 Means and shares differ from the source by chance.  The association between
 variables is approximated through their rank (Spearman) correlations: normal
 scores are correlated on the source's complete cases, a joint normal sample is
@@ -55,9 +56,9 @@ least 10 complete cases; otherwise {cmd:synthgen} stops with error 2001.
 {cmd:synthgen} refuses string variables and identifiers, and no option
 overrides the check.  String variables are refused (encode a category first;
 a string identifier would copy real identifiers into the synthetic file).  Any
-numeric variable whose nonmissing values are all distinct is refused as
-ID-shaped: synthesizing an identifier would give fake records real-looking
-keys.  The rule applies to variables with more than 10 nonmissing values and
+numeric variable whose nonmissing values are all distinct is also refused,
+because it looks like an identifier, and a synthetic identifier would give fake
+records real-looking keys.  The rule applies to variables with more than 10 nonmissing values and
 looks only at distinctness, so it also
 refuses a continuous variable whose values happen to be all distinct, such as
 {cmd:price} in {cmd:sysuse auto} or a county-level average; leave such a
@@ -95,11 +96,12 @@ a positive integer; 0 or a negative number is ignored.
 {title:The receipt}
 
 {pstd}
-Every run prints (and returns) a utility-and-safety receipt: the worst
+Unless you give {cmd:noreport}, each run prints a utility-and-safety receipt: the worst
 standardized mean gap between source and synthetic variables, the worst gap
 in pairwise rank correlations, computed on normal scores (ranks turned into
 standard normal values), and the count of synthetic rows that duplicate
-a real record on the synthesized variables.  A duplicate is not automatically
+a real record on the synthesized variables.  The three numbers are returned in
+{cmd:r()} even with {cmd:noreport}.  A duplicate is not automatically
 a leak when the variables are coarse, but it is the first thing to check, and
 the count belongs in the data-sharing agreement's synthetic-release clause.
 
@@ -107,17 +109,16 @@ the count belongs in the data-sharing agreement's synthetic-release clause.
 {title:Remarks}
 
 {pstd}
-A synthetic file is for writing and testing code, not a substitute for the
-real analysis, and synthetic does not automatically mean safe: run a
-re-identification scan (for example {helpb riskscan}) on the synthetic file
-before you share it, inspect the rows the receipt counts as duplicates of a
-real record (a duplicate of a rare source combination is the risky kind), and
-describe in the sharing agreement the generator and the checks you ran.  Do
-not promise that no synthetic record corresponds to a real person unless a
+Use the synthetic file to write and test code, not as a substitute for the real
+analysis.  A synthetic file is not automatically safe to share.  Before you share
+it, run a re-identification scan on it (for example {helpb riskscan}) and inspect
+the rows the receipt counts as duplicates of a real record.  A duplicate of a rare
+combination in the source is the risky kind.  Describe in the sharing agreement
+the generator and the checks you ran.  Do not state that no synthetic record corresponds to a real person unless a
 disclosure assessment of that file supports it.
 
 {pstd}
-Limitations: associations are approximated through rank
+Associations are approximated through rank
 correlations, so strongly non-monotone relationships are attenuated.  Correlations
 that involve a variable with few distinct values are also weaker than in the
 source, because tied values share one normal score: in a test with 0/1

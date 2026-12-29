@@ -2,7 +2,7 @@
 {* *! version 1.0.5  2026-12-27}{...}
 {viewerjumpto "Syntax" "reshapehelper##syntax"}{...}
 {viewerjumpto "Description" "reshapehelper##description"}{...}
-{viewerjumpto "What you get back" "reshapehelper##output"}{...}
+{viewerjumpto "Output" "reshapehelper##output"}{...}
 {viewerjumpto "Options" "reshapehelper##options"}{...}
 {viewerjumpto "Examples" "reshapehelper##examples"}{...}
 {viewerjumpto "Stored results" "reshapehelper##results"}{...}
@@ -25,10 +25,10 @@
 {synoptset 20 tabbed}{...}
 {synopthdr}
 {synoptline}
-{syntab :Tell it what you know (all optional)}
-{synopt :{cmd:to(long}|{cmd:wide)}}the shape you want to END with; bare {cmd:long}/{cmd:wide} before the comma means the same thing{p_end}
+{syntab :Hints (all optional)}
+{synopt :{cmd:to(long}|{cmd:wide)}}the shape you want to end with; bare {cmd:long}/{cmd:wide} before the comma means the same thing{p_end}
 {synopt :{cmd:i(}{varlist}{cmd:)}}the identifier variable(s), if you know them{p_end}
-{synopt :{cmd:j(}{it:name}|{varname}{cmd:)}}going long: the NAME for the new j variable; going wide: the EXISTING j variable{p_end}
+{synopt :{cmd:j(}{it:name}|{varname}{cmd:)}}going long: the name for the new j variable; going wide: the existing j variable{p_end}
 {synopt :{opt stub:s(names)}}the variable stubs, with {cmd:@} allowed, when the scanner cannot find them{p_end}
 
 {syntab :Control}
@@ -53,69 +53,73 @@ search for i and j still uses every variable.{p_end}
 {title:Description}
 
 {pstd}
-{help reshape} is the Stata command analysts most often ask about on
+{cmd:reshapehelper} looks at the shape of the dataset in memory and suggests the
+likely {help reshape} command.  It never modifies your data, so you run the
+suggested command yourself.
+
+{pstd}
+{cmd:reshape} is the Stata command analysts most often ask about on
 discussion boards: is this data wide or long, which variables are i and j,
 where does the {cmd:string} option go, why r(9), why
 {it:no xij variables found}?
-{cmd:reshapehelper} reports the answers {it:before} anything is
-reshaped.  It never modifies your data.
+{cmd:reshapehelper} answers these questions before you reshape anything.
 
 {pstd}
 It works as follows:
 
-{phang2}1. {bf:Scan the variable names} for wide patterns: numeric suffixes
-({cmd:inc80 inc81}; with leading zeros, as in {cmd:q01 q02}, the suggestion
-uses a string j, because {cmd:reshape} reads a numeric 01 as 1), string
-suffixes after an underscore
-({cmd:bp_before bp_after}), a j buried mid-name ({cmd:inc80r}, the
-{cmd:@} notation), a j in the PREFIX ({cmd:qld_p nsw_p vic_p}), and
-doubly-wide names containing two indices ({cmd:ht_k1_t2}).  When another
+{phang2}1. It scans the variable names for wide patterns: numeric suffixes
+({cmd:inc80 inc81}), string suffixes after an underscore
+({cmd:bp_before bp_after}), a j in the middle of a name ({cmd:inc80r}, the
+{cmd:@} notation), a j in the prefix ({cmd:qld_p nsw_p vic_p}), and
+doubly-wide names containing two indices ({cmd:ht_k1_t2}).  When the numeric
+suffixes have leading zeros, as in {cmd:q01 q02}, the suggestion uses a string j,
+because {cmd:reshape} reads a numeric 01 as 1.  When another
 variable also fits a string stub ({cmd:quality} beside {cmd:q01 q02}), the
 suggestion lists the j values inside {cmd:j()}, so that {cmd:reshape} leaves
 that variable alone.{p_end}
 
-{phang2}2. {bf:Hunt for i and j}.  Declared structure comes first: an
+{phang2}2. It looks for i and j.  It starts with declared structure: an
 {help xtset} or {help tsset} panel and time variable and the {help svyset}
-primary sampling unit are taken as the analyst's own statement of the
-design.  Then come uniqueness tests ({help isid}), over id-looking variables
-with every possible j first and then over other variables, and, when those fail, bounded searches over single variables and pairs,
-which is how a compound i like (household, year) is found.{p_end}
+primary sampling unit are taken as your own statement of the design.  It then
+runs uniqueness tests ({help isid}), first over variables with id-like names,
+with every possible j, and then over other variables.  When those fail, it runs
+bounded searches over single variables and pairs.  The pairs are how it finds a
+compound i such as (household, year).{p_end}
 
-{phang2}3. {bf:Compose and dry-run the command} on up to {cmd:sample()} rows
-inside {cmd:preserve}/{cmd:restore}.  When the test fails, it iterates on
-reshape's own error codes: r(109)/r(498) add the {cmd:string} option,
-r(110) renames a colliding j, r(9) in a widening triggers a duplicates
-diagnosis and one attempt to extend i() with a distinguishing variable.{p_end}
+{phang2}3. It writes the command and runs it on up to {cmd:sample()} rows
+inside {cmd:preserve}/{cmd:restore}.  When this dry run fails, it uses
+reshape's error code to try again: r(109)/r(498) add the {cmd:string} option,
+r(110) renames a colliding j, and r(9) when going wide leads to a check for
+duplicates and one attempt to extend i() with a distinguishing variable.{p_end}
 
-{phang2}4. {bf:Report}, as described next.  For a doubly-wide layout it
-suggests (and tests) the two chained reshape commands.  When the job is
-really a transpose (observations stored as columns), it says so
-and points at {help xpose} ({cmd:sxpose} from SSC for string data).{p_end}
+{phang2}4. It prints the result, as described next.  For a doubly-wide layout it
+suggests and tests the two chained reshape commands.  When the layout needs a
+transpose (observations stored as columns), it tells you to use {help xpose}
+({cmd:sxpose} from SSC for string data).{p_end}
 
 
 {marker output}{...}
-{title:What you get back}
+{title:Output}
 
-{pstd}{bf:1. A diagram.}  A boxed before/after sketch in the style of the
-{help reshape} help file, built from your actual variable names and sample
-values.  The AFTER box is real: it shows the dry run's result, not a
-mock-up.{p_end}
+{pstd}The output starts with a boxed before/after diagram in the style of the
+{help reshape} help file, with your variable names and sample values.  The AFTER
+box is the result of the dry run.{p_end}
 
-{pstd}{bf:2. The suggested syntax, with a verdict.}  The command line(s),
-marked {bf:dry-run PASSED} or {bf:FAILED r(#)}, plus any {it:note} (for
+{pstd}Next comes the suggested syntax.  The command line(s) are
+marked {bf:dry-run PASSED} or {bf:FAILED r(#)}, with any {it:note} (for
 example, that i() keeps a time variable because the rows are a wide-long
 panel) and any {it:caution} (for example, mixed suffix widths that look
-like the {cmd:inc2}-beside-{cmd:inc80} false match).  When nothing can be
+like the {cmd:inc2}-beside-{cmd:inc80} false match).  When no command can be
 composed, you get a numbered checklist of what to fix or supply instead:
 confirm the row id, unify near-miss stubs, inspect duplicates, fold
 crossed factors into one j with {cmd:egen concat()}, or state {cmd:to()},
 {cmd:i()}, {cmd:j()} directly.{p_end}
 
-{pstd}{bf:3. The command, ready to use.}  Stored in {cmd:r(cmd)} (and
-{cmd:r(cmd2)} for a chained pair), in the global {cmd:$reshapehelper_cmd}
-(and {cmd:$reshapehelper_cmd2}), written unwrapped to a viewable SMCL file,
-and offered as click-to-run and click-to-view links in the Results window.
-Run it as-is with:{p_end}
+{pstd}The command is stored in {cmd:r(cmd)} (and {cmd:r(cmd2)} for a chained
+pair) and in the global {cmd:$reshapehelper_cmd} (and
+{cmd:$reshapehelper_cmd2}).  It is also written unwrapped to a SMCL file that
+you can view, and the Results window has links that run the command or open that
+file.  To run it as it is, type{p_end}
 
 {phang2}{cmd:. $reshapehelper_cmd}{p_end}
 
@@ -124,44 +128,45 @@ Run it as-is with:{p_end}
 {title:Options}
 
 {phang}{cmd:to(long|wide)} states the target shape.  Without it,
-{cmd:reshapehelper} infers direction from the evidence: wide naming
-patterns are evidence for {cmd:reshape long}; an (i, j) pair that uniquely
-identifies rows is evidence that the data are long, and the widening is offered instead.  A bare
-{cmd:long} or {cmd:wide} before the comma is shorthand for this option.{p_end}
+{cmd:reshapehelper} infers the direction from the data.  Wide naming
+patterns are evidence for {cmd:reshape long}.  An (i, j) pair that uniquely
+identifies rows is evidence that the data are long, and the widening is offered
+instead.  A bare {cmd:long} or {cmd:wide} before the comma is shorthand for this
+option.{p_end}
 
-{phang}{cmd:i(}{varlist}{cmd:)} names the identifier(s) and skips the i
-hunt.  Supply it whenever you know it; it is the single biggest help you
-can give.{p_end}
+{phang}{cmd:i(}{varlist}{cmd:)} names the identifier(s) and skips the search
+for i.  Supply it whenever you know it, because it helps more than any other
+option.{p_end}
 
-{phang}{cmd:j(}{it:name}|{varname}{cmd:)} is direction-dependent, exactly as
-in {help reshape}: going long it NAMES the new variable to create; going
-wide it names the EXISTING variable whose values become suffixes.  If a new
+{phang}{cmd:j(}{it:name}|{varname}{cmd:)} depends on the direction, as
+in {help reshape}.  Going long, it names the new variable to create.  Going
+wide, it names the existing variable whose values become suffixes.  If a new
 name you give is already a variable, the suggestion uses {cmd:_j} instead.
 For a doubly-wide layout it names the new variable of the first step.{p_end}
 
 {phang}{opt stub:s(names)} supplies the stubs when the scanner
 cannot find them, above all for bare string suffixes like
-{cmd:incm}/{cmd:incf}, which {cmd:reshapehelper} deliberately does not guess
-(the {help reshape} manual's own warning: beside an {cmd:agenda} variable, a
-greedy scan would read stub {cmd:age} with j {cmd:nda}).  With text suffixes,
+{cmd:incm}/{cmd:incf}, which {cmd:reshapehelper} does not guess.  The
+{help reshape} manual warns about such guesses: beside an {cmd:agenda} variable, a
+greedy scan would read stub {cmd:age} with j {cmd:nda}.  With text suffixes,
 {cmd:reshape} reads every variable that begins with a stub as one of its
 columns, so check the j values in the AFTER box.  {cmd:@} notation is
 allowed.{p_end}
 
 {phang}{opt samp:le(#)} caps the rows used for value probes and
 the dry run (default 500, minimum 10).  The suggestion is composed from the
-sample; on very tall data a larger sample makes the dry run more reliable at the cost of
-speed.{p_end}
+sample.  On very tall data a larger sample makes the dry run more reliable but
+slower.{p_end}
 
-{phang}{opt notes:t} skips the dry run; the suggestion is then composed from
-name patterns and identifier tests alone and printed unmarked.{p_end}
+{phang}{opt notes:t} skips the dry run.  The suggestion is then composed from
+name patterns and identifier tests alone and is marked {cmd:(not dry-run tested)}.{p_end}
 
-{phang}{cmd:smcl(}{it:filename}{cmd:)} and {cmd:replace} persist the
-unwrapped suggestion beyond the session; the default writes to a temp-dir
-file that the {it:click to VIEW} link opens.  A filename that does not
-already end in {cmd:.smcl} has that extension appended, so
-{cmd:smcl(mysuggestion)} writes {cmd:mysuggestion.smcl}; the path actually
-used is returned in {cmd:r(smcl)}.  Without {cmd:replace}, an existing file
+{phang}{cmd:smcl(}{it:filename}{cmd:)} and {cmd:replace} keep the
+unwrapped suggestion after the session ends.  The default is a file in the
+temporary directory, and the {it:click to VIEW} link opens that file.  A filename that
+does not already end in {cmd:.smcl} has that extension appended, so
+{cmd:smcl(mysuggestion)} writes {cmd:mysuggestion.smcl}.  The path used
+is returned in {cmd:r(smcl)}.  Without {cmd:replace}, an existing file
 is left alone and the command exits with return code 602.{p_end}
 
 {phang}{opt gl:obal(name)} renames the global that stores the
@@ -169,7 +174,7 @@ suggestion (a chained second step is stored in {it:name}{cmd:2}, so
 {it:name} may have at most 31 characters).{p_end}
 
 {phang}{opt d:etail} adds the scanner tallies and the i/j candidate lists to
-the header, which is useful when the suggestion surprises you.{p_end}
+the header.  Use it when the suggestion is not what you expected.{p_end}
 
 
 {marker examples}{...}
@@ -185,18 +190,18 @@ runnable versions of every tier are in {cmd:example_reshapehelper.do}, which
 {phang2}{txt:suggests and dry-runs} {cmd:reshape long inc, i(id) j(year)}{p_end}
 {phang2}{cmd:. $reshapehelper_cmd}{p_end}
 
-{pstd}Tier 2: string suffixes, {cmd:string} added for you:{p_end}
+{pstd}Tier 2: string suffixes, for which the suggestion includes {cmd:string}:{p_end}
 {phang2}{cmd:. sysuse bpwide, clear}{p_end}
 {phang2}{cmd:. reshapehelper}{p_end}
 {phang2}{txt:suggests} {cmd:reshape long bp_, i(patient) j(period) string}{p_end}
 
-{pstd}Tier 3: tell it what you want and let the dry run find the rest
-(here it discovers {cmd:string} by iterating on reshape's r(498)):{p_end}
+{pstd}Tier 3: hints for what you know, with the dry run finding the rest
+(here it adds {cmd:string} after reshape's r(498)):{p_end}
 {phang2}{cmd:. input id kids incm incf ...}{p_end}
 {phang2}{cmd:. reshapehelper, to(long) stubs(inc) i(id) j(sex)}{p_end}
 
-{pstd}Tier 4: duplicates block a widening; get the remedy menu, not a
-guess:{p_end}
+{pstd}Tier 4: duplicates that block a widening, for which you get a list of
+remedies:{p_end}
 {phang2}{cmd:. reshapehelper, to(wide)}{p_end}
 {phang2}{txt:diagnosis counts the (i, j) collisions and offers: duplicates report / collapse / sequence with bysort ... gen seq = _n / fold a factor into j with egen concat()}{p_end}
 
@@ -212,7 +217,7 @@ columns contain a second long dimension (note that i() keeps year):{p_end}
 {phang2}{txt:step 1} {cmd:reshape long ht_k1_t ht_k2_t, i(famid) j(time)}{p_end}
 {phang2}{txt:step 2} {cmd:reshape long ht_k@_t, i(famid time) j(grp)}{p_end}
 
-{pstd}The bundled {cmd:example_reshapehelper.do} runs from the textbook case through inconsistent stubs, the
+{pstd}{cmd:example_reshapehelper.do} covers the textbook case, inconsistent stubs, the
 {cmd:inc2} trap, prefix-j names, crossed factors, spaces in a string j,
 duplicate (i, j) pairs, doubly-wide names, long-long to wide-wide, and the
 transpose case.{p_end}
@@ -237,88 +242,83 @@ transpose case.{p_end}
 {synopt :{cmd:r(sparse)}}a would-be identifier that was set aside as too sparse (returned only when that is why no command was found){p_end}
 {p2colreset}{...}
 
-{pstd}A macro that does not apply to a run is not stored at all, so it is
-absent from {cmd:return list} rather than returned empty, and which macros
-survive varies with the run.  A {cmd:needinfo} run, for instance, has no
+{pstd}A macro that does not apply to a run is not stored, so it is
+absent from {cmd:return list}, and which macros
+are stored varies with the run.  A {cmd:needinfo} run, for instance, has no
 {cmd:r(cmd)} and no {cmd:r(smcl)}, yet may still return the piece it did
-identify in {cmd:r(j)} beside its {cmd:r(diagnosis)}.  Test a macro for
-emptiness rather than assume it is there.{p_end}
+identify in {cmd:r(j)} beside its {cmd:r(diagnosis)}.  Test whether a macro is
+empty before you use it.{p_end}
 
 {pstd}The suggestion is also stored in {cmd:$reshapehelper_cmd} (and
-{cmd:$reshapehelper_cmd2}); rename with {cmd:global()}.  The globals mirror
-the LAST run: a run with no second step clears the {cmd:2} global, and a
-run that ends in the checklist clears both, so a stale command from an
-earlier dataset can never fire.{p_end}
+{cmd:$reshapehelper_cmd2}), which you can rename with {cmd:global()}.  The globals
+always refer to the last run.  A run with no second step clears the {cmd:2}
+global, and a run that ends in the checklist clears both, so you do not run a
+command suggested for an earlier dataset by mistake.{p_end}
 
 
 {marker remarks}{...}
 {title:Remarks}
 
-{pstd}{bf:Suggestions are advisory.}  A dry run proves the command RUNS on a
-sample; only you can say whether the result MEANS what you need.  Built-in
-checks help: small numeric suffixes (none above 12) draw a
-caution that they may be item numbers rather than repeats over time, and
-mixed suffix widths (a stray {cmd:inc2} beside {cmd:inc80}{c 45}{cmd:inc82})
-draw a caution to restrict j explicitly or rename the stray, a case
-where reshape itself runs without error and silently builds a mostly-missing j
+{pstd}A dry run shows only that the command runs on a sample.  You still have to
+decide whether the result means what you need.  Small numeric suffixes (none above
+12) draw a caution that they may be item numbers and not repeats over time.
+Mixed suffix widths (a stray {cmd:inc2} beside {cmd:inc80}{c 45}{cmd:inc82})
+draw a caution to restrict j explicitly or rename the stray, because
+reshape itself runs without error there and silently builds a mostly-missing j
 group.{p_end}
 
-{pstd}{bf:Why a stub is sometimes rejected (name coincidences).}  A program
-reading only variable names cannot reliably tell a real stub from a
-coincidence.  With variables {cmd:incm} {cmd:incf} {cmd:uem} {cmd:uef}
-{cmd:agem} {cmd:agef} plus an unrelated {cmd:agenda}, an automatic split
-would decide the repeated values are {cmd:m}, {cmd:f}, and {cmd:nda} and
-read a stub {cmd:age} out of {cmd:agenda}, the greedy match that the
-{help reshape} manual itself warns about.  To avoid confidently-wrong
-suggestions, {cmd:reshapehelper} does not auto-detect bare letter-suffix
-stubs; you name the stub with {cmd:stubs()} and it works out the rest,
-including the {cmd:string} option, from the dry run.  Triple-nested single
-commands are likewise never suggested; doubly-wide names get the two-step
-chain, and deeper nesting gets the chain plus a rerun of
-{cmd:reshapehelper} on the intermediate result.{p_end}
+{pstd}A program that reads only variable names cannot reliably tell a real stub
+from a coincidence, so some stubs are not suggested.  With variables {cmd:incm}
+{cmd:incf} {cmd:uem} {cmd:uef} {cmd:agem} {cmd:agef} plus an unrelated
+{cmd:agenda}, an automatic split would decide the repeated values are {cmd:m},
+{cmd:f}, and {cmd:nda} and read a stub {cmd:age} out of {cmd:agenda}, the greedy
+match that the {help reshape} manual warns about.  For this reason
+{cmd:reshapehelper} does not auto-detect bare letter-suffix stubs.  You name the
+stub with {cmd:stubs()} and it works out the rest, including the {cmd:string}
+option, from the dry run.  It also never suggests a triple-nested single
+command.  Doubly-wide names get the two-step chain, and deeper nesting gets the
+chain plus a rerun of {cmd:reshapehelper} on the intermediate result.{p_end}
 
-{pstd}{bf:The identifier plausibility bar (and sparse panels).}  When it
-hunts for the row identifier, {cmd:reshapehelper} requires that a candidate
-{it:repeat}: each unit should appear in more than one row (once per year,
-wave, or condition), so a candidate that splits the sample into nearly as
-many groups as there are rows is set aside as an accident of the data rather
-than a design.  Concretely, the distinct groups must number at most half the
-rows examined.  On {cmd:sysuse auto} the rule sets aside {cmd:make}: it does
-pair with {cmd:mpg} to identify the rows uniquely, but it names a different
-car in every row, so the run ends in the checklist with {cmd:r(sparse)}
-reporting {cmd:make} rather than in a technically-valid but meaningless
-widening on {cmd:i(make) j(mpg)}.  The trade-off:
-a {it:sparse} panel, in which the units have fewer than two rows each on
-average, is sent to the checklist instead of getting a suggestion.  A two-wave
-panel in which some units miss a wave is one example.  When that happens the checklist says so by name and offers to
-force the identifier ({cmd:reshapehelper, i(}{it:thatvar}{cmd:) ...}); if
-most rows really should share an id, the true identifier may be missing or
-mis-typed (for example a name with trailing spaces), so clean it first.{p_end}
+{pstd}When it looks for the row identifier, {cmd:reshapehelper} requires that a
+candidate repeat, because each unit should appear in more than one row (once per
+year, wave, or condition).  The distinct groups must number at most half the rows
+examined.  A candidate that splits the sample into nearly as many groups as there
+are rows is set aside as an accident of the data.  On {cmd:sysuse auto} the rule
+sets aside {cmd:make}.  That variable does pair with {cmd:mpg} to identify the rows
+uniquely, but it names a different car in every row, so the run ends in the
+checklist with {cmd:r(sparse)} reporting {cmd:make}, and you do not get a
+technically valid but meaningless widening on {cmd:i(make) j(mpg)}.{p_end}
 
-{pstd}{bf:The j-candidate ceiling.}  A second bar applies to j when the data
-are being widened.  A variable enters the j candidate list only if it takes
-at least 2 distinct values and at most 60 or half the sampled rows (rounded
-up), whichever is smaller, so beyond the half-the-rows rule there is an absolute
-ceiling of 60 distinct j values: a variable with more than 60 levels is
-read as an identifier or a measurement rather than an index, and is not
-proposed as j even in a very tall dataset.  The fallback pass, which runs
+{pstd}Because of this rule, a {it:sparse} panel, in which the units have fewer than
+two rows each on average, is sent to the checklist and gets no suggestion.  A
+two-wave panel in which some units miss a wave is one example.  When that happens
+the checklist names the variable and offers to force the identifier
+({cmd:reshapehelper, i(}{it:thatvar}{cmd:) ...}).  If most rows really should
+share an id, the true identifier may be missing or mistyped (for example a name
+with trailing spaces), so clean it first.{p_end}
+
+{pstd}A second limit applies to j when the data are being widened.  A variable
+enters the j candidate list only if it takes at least 2 distinct values and at
+most 60 or half the sampled rows (rounded up), whichever is smaller.  A variable
+with more than 60 levels is therefore read as an identifier or a measurement, and
+is not proposed as j even in a very tall dataset.  The fallback pass, which runs
 when no candidate has a time-like name ({cmd:year}, {cmd:wave},
-{cmd:visit}, and so on), is stricter still and stops at 30 distinct values.
-Naming the variable in {cmd:j()} bypasses both limits, which is the way to
-widen on a high-cardinality index deliberately; bear in mind that
-each level becomes its own set of columns.{p_end}
+{cmd:visit}, and so on), is stricter and stops at 30 distinct values.
+Naming the variable in {cmd:j()} bypasses both limits, so use it when you want to
+widen on an index with many levels.  Each level becomes its own set of
+columns.{p_end}
 
-{pstd}{bf:Rerun it.}  {cmd:reshapehelper} is built to be run again on its own
-output: a wide-long panel widens one dimension per pass, and a note is printed
-when another dimension remains.{p_end}
+{pstd}You can run {cmd:reshapehelper} again on its own output.  A wide-long panel
+widens one dimension per pass, and a note is printed when another dimension
+remains.{p_end}
 
-{pstd}{bf:Sampling.}  All probes and the dry run use the first
-{cmd:sample()} rows.  If long data with more rows than that are not sorted by
-the identifier, few units repeat in those rows and the run can end in the
-checklist; sort the data by the identifier or raise {cmd:sample()}.  Also, a duplicate or a rename that only appears deep in a
-tall dataset can escape the diagnosis; the final authority is running the
-suggestion yourself (and, after a failure, {cmd:reshape error}, which lists
-the offending observations).{p_end}
+{pstd}All probes and the dry run use the first {cmd:sample()} rows.  If long data
+with more rows than that are not sorted by the identifier, few units repeat in
+those rows and the run can end in the checklist, so sort the data by the
+identifier or raise {cmd:sample()}.  A duplicate or a rename that only
+appears deep in a tall dataset can also escape the diagnosis.  The final test is to
+run the suggestion yourself.  After a failure, {cmd:reshape error} lists the
+offending observations.{p_end}
 
 
 {marker author}{...}

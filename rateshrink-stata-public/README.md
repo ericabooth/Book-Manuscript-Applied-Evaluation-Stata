@@ -273,6 +273,18 @@ n/(n + alpha + beta) under the Beta-binomial model (the quantity
 Adams (2009) signal-to-noise approach used in provider profiling
 (`adams()` computes the Adams version for comparison).
 
+Adams, J. L. (2009). *The Reliability of Provider Profiling: A Tutorial*.
+Technical Report TR-653-NCQA. Santa Monica, CA: RAND Corporation.
+<https://www.rand.org/pubs/technical_reports/TR653.html>
+
+Marshall, R. J. (1991). "Mapping disease and mortality rates using empirical
+Bayes estimators." *Applied Statistics* 40: 283-294.
+<https://doi.org/10.2307/2347593>
+
+Tarone, R. E. (1979). "Testing the goodness of fit of the binomial
+distribution." *Biometrika* 66: 585-590.
+<https://doi.org/10.1093/biomet/66.3.585>
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Eric A. Booth.

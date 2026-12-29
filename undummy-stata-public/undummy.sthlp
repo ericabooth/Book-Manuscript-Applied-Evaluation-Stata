@@ -51,7 +51,7 @@
 exclusive indicator variables (one column per category, as produced by
 {cmd:tabulate, generate()}, by many survey platforms, and by many agency
 data extracts), it creates a single categorical variable whose values run
-1, 2, ... in the sort order of the dummy set, and can attach value labels
+1, 2, ... in the sort order of the dummy set.  It can also attach value labels
 taken from an existing label, from the dummy variable names, or under a new
 label name that you specify.
 
@@ -61,20 +61,19 @@ non-missing.  Numeric zeros, numeric missing values ({cmd:.} and
 {cmd:.a}-{cmd:.z}), and string values of {cmd:"0"}, {cmd:" "}, or
 {cmd:""} count as off.  Before combining, {cmd:undummy} verifies that no
 observation in the sample has more than one dummy switched on and exits
-with an error if the set is not mutually exclusive; {cmd:checkdummies}
+with an error if the set is not mutually exclusive.  {cmd:checkdummies}
 runs that verification alone.  Observations with no dummy switched on
 receive their own (unlabeled) category, and observations outside the
 {it:if}/{it:in} sample are set to missing.
 
 {pstd}
 By default the original dummies are dropped after the categorical variable
-is created; specify {cmd:keepdummies} to keep them.  When {it:if} or
+is created.  Specify {cmd:keepdummies} to keep them.  When {it:if} or
 {it:in} leaves out observations, {cmd:keepdummies} is required, because the
 new variable is missing there and dropping the dummies would lose their
-values.  If {cmd:undummy} stops with an error, the dataset is
-unchanged.  The new variable
-gets the variable label of the first dummy in {it:varlist}, when one
-exists.
+values.  If {cmd:undummy} stops with an error, the dataset is unchanged.  The
+new variable gets the variable label of the first dummy in {it:varlist}, when
+one exists.
 
 
 {marker options}{...}
@@ -92,8 +91,8 @@ dataset.
 then stops.  No variable is created and the dummies are not dropped.  If
 two dummies are switched on in the same observation, {cmd:undummy} exits
 with return code 459, and if no dummy is ever switched on, with return code
-2000, so the option can gate a do-file:  {cmd:capture undummy ..., checkdummies} followed by a
-test of {cmd:_rc}.
+2000, so a do-file can check a set with
+{cmd:capture undummy ..., checkdummies} followed by a test of {cmd:_rc}.
 
 {phang}
 {opt keepdummies} keeps the original dummy variables.  By default they are
@@ -104,12 +103,12 @@ dropped once the categorical variable has been created.  It is required when
 
 {phang}
 {opt valuelab(labelname)} attaches the existing value label {it:labelname}
-to the new variable; a name that is not defined exits with return code 111.
+to the new variable.  A name that is not defined exits with return code 111.
 You are responsible for making the label's integer
 codes match the category numbering, which follows the sort order of the
 dummy set (see {it:Remarks}).  {cmd:valuelab()} should not be combined with
-{cmd:varnames} or {cmd:newvaluelab()}; if both are given, {cmd:valuelab()}
-wins and a warning is printed.
+{cmd:varnames} or {cmd:newvaluelab()}.  If both are given, {cmd:valuelab()}
+is used and a warning is printed.
 
 {phang}
 {opt varnames} builds value labels from the names of the dummy variables:
@@ -129,7 +128,7 @@ is replaced only if no variable uses it.
 
 {phang}
 {opt ignoretype} permits {it:varlist} to mix numeric and string dummies.
-The working copies are all converted to string before combining; a
+The working copies are all converted to string before combining.  A
 missing value in a numeric dummy ({cmd:.} or {cmd:.a}-{cmd:.z}) still
 counts as off, as it does in an all-numeric set.  Without
 this option a mixed varlist exits with return code 109.
@@ -139,42 +138,39 @@ this option a mixed varlist exits with return code 109.
 {title:Remarks}
 
 {pstd}
-{bf:Where the dummies come from.}  Administrative extracts and survey
-platforms often deliver categorical information as one-hot columns:
-{cmd:race_1}, {cmd:race_2}, ... in an agency file, or one 0/1 column per
-answer choice in a Qualtrics-style export.  For analysis in Stata you usually
-want the opposite shape: one labeled categorical variable that works
-with {help fvvarlist:factor-variable notation}, {cmd:tabulate}, and
-graphs.  {cmd:undummy} is the inverse of
+Administrative extracts and survey platforms often store categorical
+information as one-hot columns: {cmd:race_1}, {cmd:race_2}, ... in an agency
+file, or one 0/1 column per answer choice in a Qualtrics-style export.  For
+analysis in Stata you usually want the opposite shape: a single labeled
+categorical variable that works with {help fvvarlist:factor-variable notation},
+{cmd:tabulate}, and graphs.  {cmd:undummy} is the inverse of
 {cmd:tabulate, generate()}, which turns a categorical variable into
 dummies.
 
 {pstd}
-{bf:Category numbering.}  Categories are numbered by
+Categories are numbered by
 {cmd:egen, group()} in the sort order of the dummy set, after zeros are
 recoded to missing.  For numeric dummies, missing sorts last, so the
 category defined by the first dummy in {it:varlist} is numbered 1, the
 second 2, and so on, and observations with nothing switched on come last.
 For string dummies the empty string sorts first, so those observations come
 first and the numbering runs in the reverse order of {it:varlist}.  A dummy
-that takes more than one non-zero value defines one category for each value.  When the labels
-matter, use {cmd:varnames} (which maps each dummy to its category by
-value, so it is correct under either ordering) rather than relying on the
-numbering.
+that takes more than one non-zero value defines one category for each value.
+When the labels matter, use {cmd:varnames} and do not rely on the numbering.
+{cmd:varnames} maps each dummy to its category by value, so it is correct under
+either ordering.
 
 {pstd}
-{bf:Rows with nothing switched on.}  An observation whose dummies are all
-zero or missing belongs to no category; it is assigned its own category
-(unlabeled) rather than set to missing, so that no observations are
-silently lost.  Inspect the result with {cmd:tabulate, missing} and recode
-if you prefer missing.
+An observation whose dummies are all zero or missing belongs to no category.  It
+is assigned its own unlabeled category and is not set to missing, so that no
+observations are silently lost.  Inspect the result with
+{cmd:tabulate, missing} and recode if you prefer missing.
 
 {pstd}
-{bf:Mutual exclusivity.}  Multi-select survey questions ("check all that
-apply") are not mutually exclusive and cannot be represented as one
-categorical variable; {cmd:undummy} refuses them with return code 459.
-Use {cmd:checkdummies} to test a set before committing to the
-transformation.
+Multi-select survey questions ("check all that apply") are not mutually
+exclusive and cannot be represented as one categorical variable, so
+{cmd:undummy} stops with return code 459.  Use {cmd:checkdummies} to test a set
+before you convert it.
 
 
 {marker examples}{...}
@@ -218,7 +214,7 @@ names in place of {cmd:race_1-race_7}, and of {cmd:q12_a q12_b q12_c} below):{p_
 
 {p2col 5 15 19 2: Macros}{p_end}
 {synopt :{cmd:r(generate)}}name of the created variable{p_end}
-{synopt :{cmd:r(base)}}name of the first dummy in {it:varlist}, whose type and variable label anchor the result{p_end}
+{synopt :{cmd:r(base)}}name of the first dummy in {it:varlist}, which sets the expected type (numeric or string) and the new variable's label{p_end}
 
 
 {title:Companion book}

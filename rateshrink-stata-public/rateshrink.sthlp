@@ -49,18 +49,19 @@
 {title:Description}
 
 {pstd}
-{cmd:rateshrink} stabilizes rates computed on small denominators.  Each
+{cmd:rateshrink} applies empirical-Bayes shrinkage to rates that are noisy
+because their denominators are small.  Each
 unit (a site, clinic, county, or program) has a rate: a count divided by a
 denominator, such as the share of a site's enrolled clients who complete a
 program (completers out of enrollees) or the number of incidents per
-person-year in a county.  Raw rates from units with few cases are noisy by
-construction: a single event at a five-person site can send its rate to the
+person-year in a county.  Raw rates from units with few cases are noisy.
+A single event at a five-person site can move its rate to the
 top or bottom of a ranking even though one event among five people is weak
 evidence about the site's true rate.  {cmd:rateshrink} pulls each unit's raw
-rate toward the overall mean, and the fewer cases a unit has, the stronger
-the pull: the rate of a unit with 5 cases is pulled hard toward the average,
-while the rate of a unit with 500 barely moves.  The result is a set of
-rates stable enough for dashboards, rankings, and benchmarking.
+rate toward the overall mean, and the pull is stronger when a unit has fewer
+cases.  The rate of a unit with 5 cases is pulled strongly toward the average,
+while the rate of a unit with 500 barely moves.  The shrunken rates are stable
+enough for dashboards, rankings, and benchmarking.
 
 {pstd}
 The reliability options ({cmd:rel()}, {cmd:adams()}, {cmd:threshold()} with
@@ -77,17 +78,17 @@ shrinkage for event rates with exposure denominators (events per
 person-year, per 1,000 residents, and so on), where {cmd:success()} may
 exceed {cmd:denominator()}.  Under either model the prior is estimated from the
 data, by the method of moments (the default) or by maximum likelihood with
-{cmd:method(ml)}, or supplied with {cmd:prior()}, and each shrunken rate is
-the posterior mean:
-an exact precision-weighted blend of the unit's own raw rate and the grand
+{cmd:method(ml)}, or supplied with {cmd:prior()}.  Each shrunken rate is
+the posterior mean, which is
+an exact precision-weighted average of the unit's own raw rate and the grand
 mean.
 
 {pstd}
 After running, {cmd:rateshrink} prints the estimated prior and a one-line
 summary of the largest move (max |raw − shrunken|) and the unit whose rate
 moved most.  The largest moves tend to occur at units with small
-denominators, which is what shrinkage is designed to do.  The rate of a
-mid-size unit with an extreme raw rate can also move far.
+denominators, because shrinkage is designed to pull those rates the most.  The
+rate of a mid-size unit with an extreme raw rate can also move far.
 
 
 {marker options}{...}
@@ -96,8 +97,8 @@ mid-size unit with an extreme raw rate can also move far.
 {phang}{opth success(varname)} and {opth denominator(varname)} name the
 numerator and denominator.  Both must be nonnegative and the denominator
 strictly positive.  Under {cmd:type(ebbeta)}, {cmd:success()} must not
-exceed {cmd:denominator()}; if your data are event counts against exposure,
-use {cmd:type(ebgamma)} instead.  If every count is zero, or under
+exceed {cmd:denominator()}.  If your data are event counts against exposure,
+use {cmd:type(ebgamma)}.  If every count is zero, or under
 {cmd:type(ebbeta)} every count equals its denominator, there is nothing to
 shrink and the command exits with error 459.{p_end}
 
@@ -227,8 +228,8 @@ rate.
 follow a beta-binomial distribution with parameters alpha and beta; under
 {cmd:type(ebgamma)} they follow a negative binomial distribution with
 shape alpha and mean E·alpha/beta.  {cmd:rateshrink} first computes the
-score for between-unit variance at "no between-unit variance" (Tarone's
-statistic, the sum of (y − n·p)^2 − n·p(1 − p) at the pooled rate p, for
+score for between-unit variance at "no between-unit variance" (the statistic
+of Tarone 1979, the sum of (y − n·p)^2 − n·p(1 − p) at the pooled rate p, for
 {cmd:ebbeta}; the sum of (y − E·r)^2 − y for {cmd:ebgamma}).  If the score
 is positive, it searches the profile log likelihood over the prior size
 (M under {cmd:ebbeta}, alpha under {cmd:ebgamma}) from 0.001 to the floor
@@ -244,7 +245,7 @@ If under {cmd:ebbeta} the profile is highest at a prior size of 0.001
 steps do not reach a maximum, the command exits with error 430.
 
 {pstd}
-{bf:Which estimator.}  The R code that accompanies Field, Malone, Dong,
+{bf:Prior estimator.}  The R code that accompanies Field, Malone, Dong,
 {bf:Booth}, and Hastings (2026) fits the Beta prior by maximum likelihood ({cmd:vglm()} with the
 {cmd:betabinomial} family from the R package VGAM), and {cmd:method(ml)}
 reproduces it.  On the paper's 99-county Most-Mod data, {cmd:method(ml)}
@@ -263,17 +264,17 @@ that results from earlier versions do not change.
 {bf:Methods and references.}  Under the Beta-binomial model, the weight a
 unit's own data receives, n/(n + alpha + beta), is the same number as a
 CTT-coherent reliability statistic for that unit, so the shrinkage factor
-{cmd:rateshrink} applies and the reliability {cmd:rel()} reports are one
-and the same quantity.  This identity, and the case for it as a more stable
+{cmd:rateshrink} applies and the reliability {cmd:rel()} reports are the
+same quantity.  This identity, and the argument for it as a more stable
 alternative to the Adams (2009) signal-to-noise approach used in provider
-profiling, is developed in Field, S., Malone, P., Dong, F., {bf:Booth, E.}, and
+profiling, are developed in Field, S., Malone, P., Dong, F., {bf:Booth, E.}, and
 Hastings, P. (2026), "Rethinking 'signal-to-noise': a coherent
 beta-binomial reliability formulation for assessing quality measures,"
 {it:Health Services and Outcomes Research Methodology},
-{browse "https://doi.org/10.1007/s10742-026-00403-x"}.  Their result: the
+{browse "https://doi.org/10.1007/s10742-026-00403-x"}.  Their result is that the
 reliability depends only on the caseload, so a minimum caseload is a sound
 reporting rule, while the Adams reliability ({cmd:adams()}) diverges from it
-for small units and for rates near 0 or 1.  Replication materials:
+for small units and for rates near 0 or 1.  Replication materials are at
 {browse "https://github.com/ericabooth/BetaBinomialPaperMaterials"}.
 
 
@@ -330,8 +331,8 @@ for small units and for rates near 0 or 1.  Replication materials:
 {phang2}{cmd:. rateshrink, success(y) denominator(n) generate(pshrunk3) rel(reliab)}{p_end}
 {phang2}{cmd:. display r(meanrel)}{p_end}
 
-{pstd}Compare with the Adams (2009) reliability, ask how likely each site's
-true completion rate is to be below 0.15, and find the caseload for
+{pstd}Compare with the Adams (2009) reliability, calculate the posterior probability that
+each site's true completion rate is below 0.15, and find the caseload for
 reliability 0.7{p_end}
 
 {phang2}{cmd:. rateshrink, success(y) denominator(n) generate(pshrunk4) rel(rel4) adams(adams4) threshold(0.15) pbelow(pbelow4) minrel(0.7)}{p_end}
@@ -375,12 +376,12 @@ In these remarks, a unit's raw rate is its count divided by its
 denominator: y successes out of n cases under {cmd:type(ebbeta)}, or
 y events over exposure E under {cmd:type(ebgamma)}.  Its true rate is the
 rate it would show over a very large number of cases or a very large
-exposure.  Shrinkage matters most for the small units: it keeps one or two
+exposure.  Shrinkage matters most for small units, because it keeps one or two
 chance events from putting a five-person program at the top or bottom of a
-ranking.  It is not a substitute for modeling known structure; if true
-rates differ systematically between groups of units (by region, program
-type), consider shrinking within groups by running {cmd:rateshrink}
-with {cmd:if} on each group, or a full multilevel model
+ranking.  It is not a substitute for modeling known structure.  If true
+rates differ systematically between groups of units, such as regions or program
+types, consider shrinking within groups by running {cmd:rateshrink}
+with {cmd:if} on each group, or fitting a full multilevel model
 ({helpb melogit}, {helpb mepoisson}) when covariates matter.
 
 {pstd}
@@ -396,10 +397,10 @@ non-integer counts are used as given.
 
 {pstd}
 {bf:Few units.}  The prior is estimated from the same units whose rates it
-shrinks, and the posterior intervals are computed as if it were known.  With many units this
-matters little: in simulations with 100 units, 95% intervals covered the
-true rates about 95% of the time.  With few units it matters a great deal:
-with 12 units of 5 to 49 cases each, about a quarter of samples showed no
+shrinks, and the posterior intervals are computed as if it were known.  With
+many units this matters little: in simulations with 100 units, 95% intervals
+covered the true rates about 95% of the time.  With few units it matters a great
+deal: with 12 units of 5 to 49 cases each, about a quarter of samples showed no
 detectable between-unit variance, so every rate shrank to the grand mean,
 and 95% intervals covered the true rates about 65% of the time.  A
 maximum-likelihood fit of the prior did about as badly in that design.
@@ -409,8 +410,8 @@ enter the estimate.
 
 {pstd}
 {bf:Flagging units.}  Shrinkage pulls the rates of truly extreme units
-toward the mean as well as noisy ones, so to flag units, use {cmd:pbelow()} with a stated threshold
-and probability instead of ranking the shrunken rates alone.
+toward the mean as well as noisy ones.  To flag units, use {cmd:pbelow()} with a
+stated threshold and probability instead of ranking the shrunken rates alone.
 
 {pstd}
 A denominator of zero is an error.  The paper's R code drops such units
@@ -438,6 +439,25 @@ noisy small-denominator rates. Version 0.3.0.
 {browse "https://github.com/ericabooth/rateshrink-stata-public"}.{p_end}
 
 
+{marker references}{...}
+{title:References}
+
+{phang}
+Adams, J. L. 2009. {it:The Reliability of Provider Profiling: A Tutorial}.
+Technical Report TR-653-NCQA. Santa Monica, CA: RAND Corporation.
+{browse "https://www.rand.org/pubs/technical_reports/TR653.html"}.{p_end}
+
+{phang}
+Marshall, R. J. 1991. Mapping disease and mortality rates using empirical Bayes
+estimators. {it:Applied Statistics} 40: 283-294.
+{browse "https://doi.org/10.2307/2347593"}.{p_end}
+
+{phang}
+Tarone, R. E. 1979. Testing the goodness of fit of the binomial distribution.
+{it:Biometrika} 66: 585-590.
+{browse "https://doi.org/10.1093/biomet/66.3.585"}.{p_end}
+
+
 {title:Companion book}
 
 {pstd}
@@ -454,4 +474,4 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {pstd}
 Eric A. Booth, Sr Researcher, Texas 2036{break}
-Support: eric.a.booth@gmail.com
+Support: eric.a.booth@gmail.com{p_end}
