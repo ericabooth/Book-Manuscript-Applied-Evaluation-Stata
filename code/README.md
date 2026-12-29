@@ -17,7 +17,7 @@ Chapter 2 shows.
 
 1. Put this project folder anywhere on your machine.
 2. Open `00_control.do` and edit the single `global root` line to point at the
-   project folder. That is the only path you ever edit.
+   project folder. You do not need to edit any other path.
 3. Run `01_install.do` once. It installs the community-contributed packages
    and the authors' packages that these do-files call, from SSC, plus `webdoc2`
    from the authors' GitHub. On Stata 17 or later it also installs `googlesheets` (SSC)
@@ -45,10 +45,10 @@ runs on synthetic data or Stata's example data, and installation files.
 All 13 install from SSC with `ssc install <name>`, and `01_install.do`
 installs all of them.
 
-`projectbuilder` composes the others: it calls `convertanything` to turn a
-raw drop into `.dta`, then `combineall` to append those into the analytic
-file, then writes a documentation site (prettier when `webdoc2` is present).
-Each is optional and degrades gracefully if it is not installed.
+`projectbuilder` can call the others. It uses `convertanything` to turn a
+raw drop into `.dta` files and `combineall` to append those into the analytic
+file, then writes a documentation site (with better styling when `webdoc2` is
+installed). These packages are optional, and `projectbuilder` still runs without them.
 
 The folders inside `code/` (`reachcheck`, `surveypull`, `nonresponse`,
 `loebias`, `surveytracker`, `likertscale`, `ai_privacy_gate`, `llmsieve`,
@@ -107,7 +107,7 @@ The Appendix D examples run from their own folders: `cd` to
 | `ch07_trust.do` | 7 | Seven parts in chapter order: (a) reliability alpha; (b) NHANES II design weights; (c) empirical-Bayes shrinkage (`rateshrink`), then reliability against the Adams statistic, a caseload floor, and the probability of a rate below a benchmark for 99 simulated counties; (d) power curve; (e) split-conformal prediction intervals (`conformalpred`); (f) prediction-powered correction of a prevalence built on imperfect labels; (g) ICC and Nakagawa R-squared (`hlmr2`). |
 | `ch08_did.do` | 8 | (a) cut-score flip; (b) median-split note; (c) simulated staggered adoption: naive TWFE vs `csdid`, and the same numbers from the official commands the chapter's notes cite, on the releases that have them; (d) event study; (e) every `peerpick` call the chapter prints or quotes, including the policy twins, in a temporary folder; (f) ROI Monte Carlo and tornado chart; (g) the same Monte Carlo as one `roisim` call. Freeze checks stop the file if a package version or a printed number changes (set `local freeze 0` to experiment). Part (e) needs the network (`net get` copies `peerpick`'s example data) and uses the Texas county file, `auto`, and `grunfeld`. Saves the tornado chart's input as `clean/ch08_tornado_swings.dta`, which the chapter's tornado block reads. Needs `reghdfe`, `csdid` 2.0 or later, `peerpick`, and `roisim` (01_install.do). |
 | `ch08_subgroups.do` | 8 | Simulated program with six subgroups: subgroup estimates and their shrinkage toward the pool. |
-| `ch08_oaxaca.do` | 8 | Blinder-Oaxaca decomposition of the White-Black wage gap in `nlsw88`; `oaxaca` + `coefplot`; explained vs unexplained with tripwires. |
+| `ch08_oaxaca.do` | 8 | Blinder-Oaxaca decomposition of the White-Black wage gap in `nlsw88`; `oaxaca` + `coefplot`; explained vs unexplained, with checks on the printed numbers. |
 | `ch09_graphs.do` | 9 | Before/after data-ink pair; three statplot summaries (needs statplot 1.3.3 or later); Likert chart; coefficient plot, plus the same plot rendered for a slide, the report, and an appendix (`coef_slide.png`, `coef_report.png`, `coef_appendix.png`); annotated run chart. Saves the Likert input data as `clean/ch09_likert_input.dta`, which the chapter's Likert block reads. |
 | `ch10_smallmult.do` | 10 | QCEW quarterly wage small-multiples ("spark wall") for six Texas counties. |
 | `ch10_googlechart.do` | 10 | Six `googlechart` interactive HTML charts, written to `googlechart_charts/`: geo, bar, scatter, an animated bubble, and a searchable table on CHR&R state data (the bubble's 2016-2023 years are simulated to show the Play button), and a diverging Likert bar (`divbar`) on typed-in survey shares. Builds offline without an API key; needs Stata 17 or later. |

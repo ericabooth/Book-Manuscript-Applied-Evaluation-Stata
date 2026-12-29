@@ -1,30 +1,33 @@
 # suppress
 
-Small-cell suppression for public-release tables in Stata.
+`suppress` blanks small cells in Stata tables before you release them to the
+public.
 
-A table cell that counts only a few people is a disclosure risk: publish it
-and a reader may identify the individuals behind it. The usual release rule
-is to blank any cell with a count below a threshold (often 5 or 10). But
-blanking alone is not enough. If a group's total is published and only one
-cell in the group is blank, the hidden value is just the total minus the
-visible cells. `suppress` automates both steps: **primary** suppression
-blanks every cell with a count of at least 1 but below the threshold, and
-**complementary** suppression (optional) blanks the next-smallest cell in
-any group whose total would let a reader deduce a blanked cell (a lone
-blank, or blanks whose sum reveals their values, such as two blanks summing to 2
-under threshold 5), re-checking until no hidden small cell can be deduced
-from the group total, and warning about groups that cannot be protected.
+A table cell that counts only a few people is a disclosure risk, because a
+reader may identify the individuals behind it. The usual release rule is to
+blank any cell with a count below a threshold (often 5 or 10). That is not
+enough when a group's total is published and only one cell in the group is
+blank, because a reader can subtract the visible cells from the total.
 
-The command works on plain long-form datasets, one observation per table
-cell with the count in a variable, which is what `contract` or `collapse`
-produce. It never changes the raw counts. It prints a per-group report,
-returns the suppression counts in `r()`, and on request writes
-output variables: a numeric copy with suppressed cells set to missing, a
-0/1/2 audit flag, and a publication-ready string that shows `<5`-style
-markers for primary cells and `*` for complementary ones. Zero cells are
-not suppressed, since an empty cell identifies no one, and they are never
-used as complementary cells, since blanking a zero hides nothing (the help
-file discusses the edge cases).
+`suppress` works in two steps. Primary suppression blanks every cell with a count
+of at least 1 but below the threshold. Complementary suppression (optional)
+blanks the next-smallest cell in any group whose total would let a reader
+deduce a blanked cell. A reader can do this when the group has a lone blank, or
+blanks whose sum reveals their values, such as two blanks summing to 2 under
+threshold 5. The command checks again until no hidden small cell can be deduced
+from the group total, and it warns about groups that cannot be protected.
+
+The data must be in long form, with one observation per table cell and the
+count in a variable, which is what `contract` or `collapse` produce. The raw
+counts are never changed. The command prints a per-group report and returns the
+suppression counts in `r()`. On request it also writes output variables: a
+numeric copy with suppressed cells set to missing, a 0/1/2 audit flag, and a
+string for publication that shows `<5`-style markers for primary cells and `*`
+for complementary ones.
+
+Zero cells are not suppressed, since an empty cell identifies no one. They are
+also never used as complementary cells, since blanking a zero hides nothing. The
+help file discusses the edge cases.
 
 ## Install
 
@@ -35,7 +38,7 @@ net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppres
 help suppress
 ```
 
-Requires Stata 16.0 or later. No dependencies.
+Requires Stata 16.0 or later and no other packages.
 
 ## Quick start
 
@@ -49,7 +52,7 @@ list collgrad industry n_pub, sepby(industry)
 `n_pub` now contains `<5` where a cell was below the threshold, `*` where a
 second cell was blanked to protect an industry total, and the count
 everywhere else. The printed report shows, per industry, how many cells
-were checked, blanked, and whether the group is protected. In this example
+were checked and blanked, and whether the group is protected. In this example
 Mining is reported as NOT PROTECTED: its cells are 4 and 0, so the industry
 total reveals both, and no cell can be blanked to hide them.
 
@@ -83,11 +86,11 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
   as the R package `sdcTable` or tau-ARGUS.
 - The check assumes a reader who knows the threshold and the marks. A reader
   who also knows that the complementary cell is the smallest eligible one can
-  sometimes deduce more; the help file gives an example.
-- Suppression protects a single table. Many overlapping releases from the
-  same microdata can still be combined by a determined analyst; that is the
-  problem differential privacy addresses.
-- Counts must be nonnegative; cells with missing counts or missing `by()`
+  sometimes deduce more. The help file gives an example.
+- Suppression protects a single table. A determined analyst can still combine
+  many overlapping releases from the same microdata, which is the problem that
+  differential privacy addresses.
+- Counts must be nonnegative. Cells with missing counts or missing `by()`
   values are excluded from the check. Non-integer (weighted) counts are
   accepted, but the rule is applied as written: a count below 1 (such as
   0.6) is not suppressed, and the deduction check assumes whole counts,

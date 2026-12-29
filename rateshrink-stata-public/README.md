@@ -1,19 +1,19 @@
 # rateshrink
 
-Empirical-Bayes shrinkage for noisy small-denominator rates in Stata.
-Current version: 0.3.0.
+`rateshrink` applies empirical-Bayes shrinkage in Stata to rates that are noisy
+because their denominators are small. Current version: 0.3.0.
 
 Each unit (a clinic, site, county, or program) has a rate: a count divided
 by a denominator, such as the share of a clinic's enrolled clients who
 complete a program (completers out of enrollees) or the number of incidents
-per person-year in a county. Rates computed on tiny denominators are noisy
-by construction. A single failure at a five-person clinic can drop its rate
+per person-year in a county. Rates computed on tiny denominators are noisy.
+A single failure at a five-person clinic can drop its rate
 to the bottom of a ranking used to set budgets, even though one failure
 among five people is weak evidence about the clinic's true rate.
 `rateshrink` pulls each unit's raw rate toward the overall mean, and the
-fewer cases a unit has, the stronger the pull: the rate of a site with 5
-cases is pulled hard toward the average, while the rate of a site with 500
-barely moves.
+pull is stronger when a unit has fewer cases. The rate of a site with 5 cases
+is pulled strongly toward the average, while the rate of a site with 500 barely
+moves.
 
 The default, `type(ebbeta)`, is Beta-binomial
 shrinkage for proportions (successes out of trials). `type(ebgamma)` is
@@ -129,7 +129,9 @@ rateshrink, success(y) denominator(n) generate(pgiven) prior(8 32)
 
 ## Notes and limits
 
-**Prior estimator.** The paper's R code fits the Beta prior by maximum
+### Prior estimator
+
+The paper's R code fits the Beta prior by maximum
 likelihood (VGAM's `vglm()` with the `betabinomial` family), and
 `method(ml)` reproduces it: on the paper's 99-county Most-Mod data it gives
 alpha = 31.53 and beta = 47.53 (M = 79.06), the values in the paper, and
@@ -150,12 +152,14 @@ the prior size on a grid and by golden section, then finishes with
 Newton-Raphson steps. If the data show no between-unit variance (the score
 for between-unit variance at the boundary is not positive, or the profile
 is highest at the floor size), the prior is set at the floor around the
-pooled rate and `r(floor)` is 1; if under `ebbeta` the profile is highest
+pooled rate and `r(floor)` is 1. If under `ebbeta` the profile is highest
 at a prior size near 0, the command falls back to Beta(1, 1) and
-`r(fallback)` is 1; if the Newton steps do not reach a maximum, it exits
+`r(fallback)` is 1. If the Newton steps do not reach a maximum, it exits
 with error 430.
 
-**Assumptions.** A unit's raw rate is y successes out of n cases
+### Assumptions
+
+A unit's raw rate is y successes out of n cases
 (`ebbeta`) or y events over exposure E (`ebgamma`); its true rate is the
 rate it would show over a very large number of cases or a very large
 exposure. The units' true rates are exchangeable draws from one common
@@ -163,9 +167,11 @@ prior, with binomial (`ebbeta`) or Poisson (`ebgamma`) counts within each
 unit. The prior is fit to the units in the estimation sample, so a unit's
 shrunken rate depends on which other units are in the run.
 
-**Few units.** The prior is estimated from the same units whose rates it
-shrinks, and the posterior intervals are computed as if it were known. In simulations with 100 units,
-95% intervals covered the true rates about 95% of the time. With 12 units of
+### Few units
+
+The prior is estimated from the same units whose rates it shrinks, and the
+posterior intervals are computed as if it were known. In simulations with 100
+units, 95% intervals covered the true rates about 95% of the time. With 12 units of
 5 to 49 cases each, about a quarter of samples showed no detectable
 between-unit variance (every rate shrank to the grand mean), and 95%
 intervals covered the true rates about 65% of the time; a
@@ -173,13 +179,14 @@ maximum-likelihood fit did about as badly. With fewer than about 20 units,
 report results with that caution; the command prints a note when fewer
 than 20 units enter the estimate.
 
-**Other limits.** Weights and
-covariate-adjusted (regression-based) shrinkage are not supported in this
-version; when true rates differ systematically between known groups of
-units, shrink within groups using `if`, or fit a multilevel model. `rel()`, `adams()`, `threshold()` with `pbelow()`, and
-`minrel()` are defined for the Beta-binomial model only; combining any of
-them with `type(ebgamma)` exits with error 198. A denominator of zero is an
-error; the paper's R code drops such units, which `if n > 0` does here. To
+### Other limits
+
+Weights and covariate-adjusted (regression-based) shrinkage are not supported
+in this version. When true rates differ systematically between known groups of
+units, shrink within groups using `if`, or fit a multilevel model. `rel()`,
+`adams()`, `threshold()` with `pbelow()`, and `minrel()` are defined for the
+Beta-binomial model only, so combining any of them with `type(ebgamma)` exits
+with error 198. A denominator of zero is an error; the paper's R code drops such units, which `if n > 0` does here. To
 flag units, use `pbelow()` with a stated threshold instead of ranking the
 shrunken rates alone, since shrinkage pulls the rates of truly extreme
 units toward the mean as well as noisy ones.
@@ -203,7 +210,7 @@ in `rateshrink.ado` one at a time, to check that the tests catch them:
 tripcheck code using rateshrink.ado, tests(test_rateshrink.do) faults(rateshrink_faults.txt)
 ```
 
-`verify_rateshrink.do` goes further: (A) on the example data
+`verify_rateshrink.do` runs further checks: (A) on the example data
 of the methods paper, it compares every result with an R reference
 (`verify_rateshrink_reference.R`, which needs the R packages VGAM and
 readxl), for `method(mm)`, `method(ml)`, and `prior()`, and for

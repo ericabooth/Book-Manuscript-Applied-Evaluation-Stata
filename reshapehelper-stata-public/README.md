@@ -1,54 +1,52 @@
 # ReshapeHelper: Stata program to auto build and diagnose -reshape- syntax
 
-Diagnose the dataset and **suggest** the likely `reshape`
-command based on dataset shape (or minimal guidance). It does not reshape your
-data; it gives you the command to run.
+`reshapehelper` looks at the shape of the dataset in memory and suggests the
+likely `reshape` command. You can run it with no options or give it a few hints. It
+never modifies or reshapes your data, so you run the suggested command yourself.
 
 `reshape` is the Stata command analysts most often ask about on
 discussion boards: is this wide or long, which variables are `i` and `j`,
 where does `string` go, why `r(9)`, why "no xij variables found"?
-`reshapehelper` reports the answers **before anything is reshaped**, and
-it never modifies your data.
+`reshapehelper` answers these questions before you reshape anything.
 
 <img width="1214" height="640" alt="reshapehelper" src="assets/reshapehelper.png" />
 
 
 ## What it does
 
-1. **Scans variable names** for wide patterns: numeric suffixes
+1. It scans variable names for wide patterns: numeric suffixes
    (`inc80 inc81`, or `q01 q02`, for which the suggestion uses a string j),
-   string suffixes (`bp_before bp_after`), a j buried
-   mid-name (`inc80r`, the `@` notation), a j in the *prefix*
+   string suffixes (`bp_before bp_after`), a j in the middle of a
+   name (`inc80r`, the `@` notation), a j in the *prefix*
    (`qld_p nsw_p vic_p`), and doubly-wide names containing two indices
    (`ht_k1_t2`).
-2. **Hunts for i and j**: declared structure first (`xtset`/`tsset` panel
-   and time variables, the `svyset` PSU), then `isid` tests over id-looking
-   variables, then bounded single-and-pair searches (which is how a compound
-   i like *(household, year)* gets found).
-3. **Composes the command and dry-runs it** on a sample inside
-   `preserve`/`restore`, iterating on reshape's own errors: `r(109)`/`r(498)`
-   add `string`, `r(110)` renames a colliding j, `r(9)` in a widening
-   triggers a duplicates diagnosis and one attempt to extend `i()`.
-4. **Reports the result**:
-   - an ASCII **before/after diagram** in the style of the reshape help
-     file, built from your real variable names and values; the AFTER box is
-     the dry run's actual result;
-   - the **suggested syntax with a verdict** (`dry-run PASSED` / `FAILED
-     r(#)`), plus notes and cautions, or, when the design cannot be
-     determined, a **numbered checklist** of what to fix or supply;
-   - the command **ready to use**: `r(cmd)` (+ `r(cmd2)` for chained pairs),
-     the global `$reshapehelper_cmd`, an unwrapped SMCL file, and
-     click-to-run / click-to-view links in the Results window.
+2. It looks for i and j. It starts with declared structure (`xtset`/`tsset` panel
+   and time variables, the `svyset` PSU), then runs `isid` tests on variables with
+   id-like names, then tries a limited set of single variables and pairs. The pairs
+   are how it finds a compound i such as *(household, year)*.
+3. It writes the command and runs it on a sample inside `preserve`/`restore`. If
+   that dry run fails, it uses reshape's error to try again: `r(109)`/`r(498)` add
+   `string`, `r(110)` renames a colliding j, and `r(9)` when going wide leads to a
+   check for duplicates and one attempt to extend `i()`.
+4. It prints the result:
+   - an ASCII before/after diagram in the style of the reshape help file, with
+     your variable names and values. The AFTER box is the result of the dry run;
+   - the suggested syntax with the dry-run outcome (`dry-run PASSED` / `FAILED
+     r(#)`) and any notes and cautions. When the design cannot be determined, you
+     get a numbered checklist of what to fix or supply;
+   - links in the Results window that run the command or open it in the Viewer. The
+     command is also in `r(cmd)` (and `r(cmd2)` for chained pairs), the global
+     `$reshapehelper_cmd`, and an unwrapped SMCL file.
 
 For a doubly-wide layout it suggests and tests the two chained reshapes.
 
-When the job is really a transpose (observations stored as columns) it says
-so and points at `xpose` (`sxpose` for strings).
+When the layout needs a transpose (observations stored as columns), it tells you
+to use `xpose` (`sxpose` for strings).
 
 ## Install
 
-`reshapehelper` is self-contained: the command and its help file, with no
-external Stata dependencies. It requires Stata 16.0 or newer.
+The package installs the command and its help file. It requires Stata 16.0 or newer
+and no other packages.
 
 From SSC:
 
@@ -63,8 +61,7 @@ net install reshapehelper, from("https://raw.githubusercontent.com/ericabooth/re
 help reshapehelper
 ```
 
-To get a local copy of the worked examples, `net get` the ancillary
-do-file:
+To get a copy of the worked examples, use `net get` for the ancillary do-file:
 
 ```stata
 net get reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshapehelper-stata-public/main/")
@@ -72,8 +69,7 @@ net get reshapehelper, from("https://raw.githubusercontent.com/ericabooth/reshap
 
 ## Quick start
 
-Each block below loads its own data, so you can paste any one of them on its
-own.
+Each block below loads its own data, so you can paste and run them separately.
 
 ```stata
 * just ask -- suggests and dry-runs, then run the suggestion:
@@ -130,15 +126,15 @@ reshapehelper [long|wide] [varlist] [, to(long|wide) i(varlist)
     smcl(filename) replace global(name) detail]
 ```
 
-Everything is optional; a bare `reshapehelper` diagnoses the data in memory.
-See `help reshapehelper` for every option, and run
-`example_reshapehelper.do` for worked examples, from the textbook case to inconsistent stubs, the `inc2` trap, prefix-j names,
-crossed factors, duplicate (i, j) pairs, wide-long panels, doubly-wide
+Everything is optional. With no arguments, `reshapehelper` diagnoses the data in
+memory. See `help reshapehelper` for every option. `example_reshapehelper.do` has
+worked examples: the textbook case, inconsistent stubs, the `inc2` trap, prefix-j
+names, crossed factors, duplicate (i, j) pairs, wide-long panels, doubly-wide
 names, long-long → wide-wide, and the transpose case.
 
-The globals mirror the **last run**: a run with no second step clears
-`$reshapehelper_cmd2`, and a run that ends in the checklist clears both, so
-a command suggested for an earlier dataset is not run by mistake.
+The globals always refer to the last run. A run with no second step clears
+`$reshapehelper_cmd2`, and a run that ends in the checklist clears both, so you do
+not run a command suggested for an earlier dataset by mistake.
 
 ## Stored results
 
@@ -156,20 +152,20 @@ a command suggested for an earlier dataset is not run by mistake.
 | `r(xpose)` | 1 when the layout looks like a transpose job |
 | `r(sparse)` | a would-be identifier set aside as too sparse (returned only when that is why no command was found) |
 
-## Design limits (deliberate)
+## Design limits
 
-- **Suggestions are advisory.** A dry run proves the command *runs* on a
-  sample; only you can say the result *means* what you need. Cautions flag
-  the known silent traps: small numeric suffixes (none above 12) that may be item
-  numbers, and mixed suffix widths (a stray `inc2` beside `inc80` to `inc82`)
-  where reshape runs without error and builds a mostly-missing j group.
-- **Bare string suffixes are not guessed.** `incm`/`incf` are handled only
-  through `stubs()`; automatic splitting of such names is the greedy
-  matching the reshape manual itself warns about (stub `age`, j `nda`,
-  courtesy of a variable named `agenda`).
-- **One dimension per pass.** Doubly-wide names get the two-step chain;
-  anything deeper gets the chain plus a rerun of `reshapehelper` on the
-  intermediate result. It is meant to be rerun until it prints no further note.
+- A dry run shows only that the command runs on a sample. You still have to decide
+  whether the result means what you need. Cautions flag known problems that
+  `reshape` runs without an error: small numeric suffixes (none above 12) that may be item
+  numbers, and mixed suffix widths (a stray `inc2` beside `inc80` to `inc82`),
+  where reshape builds a mostly-missing j group.
+- Names such as `incm`/`incf`, with a string suffix and no separator, are handled
+  only through `stubs()`. Splitting them automatically is the greedy matching the
+  reshape manual warns about (stub `age`, j `nda`, courtesy of a variable named
+  `agenda`).
+- Each run handles one dimension. Doubly-wide names get the two-step chain. For
+  anything deeper, run the chain and then `reshapehelper` again on the intermediate
+  result, until it prints no further note.
 - Probes and the dry run use the first `sample(#)` rows (default 500). Sort
   long data by the identifier first, or raise `sample()`. A
   pathology that first appears deep in a tall dataset can escape the

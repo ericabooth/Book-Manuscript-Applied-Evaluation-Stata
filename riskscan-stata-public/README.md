@@ -1,31 +1,30 @@
 # riskscan
 
-A k-anonymity re-identification scan for Stata. `riskscan` counts how many
-records in a de-identified dataset can still be singled out: it groups
-records by every
-distinct combination of the quasi-identifiers you name (race, marital
-status, industry, and the like), computes how many people share each
-combination (the cell size *k*), and reports the distinct cells, the
-records that are unique (*k* = 1), the records below a chosen threshold
-(default *k* < 5), and a cell-size distribution binned as 1, 2-4, 5-10,
-and >10. Missing values count as a level, because a group of records
+`riskscan` counts how many records in a de-identified Stata dataset can still be
+singled out (a k-anonymity scan).
+
+You name the quasi-identifiers, such as race, marital status, and industry.
+`riskscan` groups the records by every distinct combination of their values and
+computes how many people share each combination (the cell size *k*). It reports
+the distinct cells, the records that are unique (*k* = 1), the records below a
+chosen threshold (default *k* < 5), and a cell-size distribution binned as 1,
+2-4, 5-10, and >10. Missing values count as a level, because a group of records
 missing on one column is still a findable cell.
 
-Removing names and ID numbers is not de-identification. A record that is
-unique on four ordinary columns is still findable by anyone who knows
-those facts, and combinations of ordinary columns single people out
-far more often than intuition suggests. With `riskscan`, a data steward,
-an evaluator, and a lawyer can all read the same counts before they
-decide whether a file is safe to share. With `sensitive()` it adds an
-l-diversity check, counting cells where every member shares one value of
-a sensitive attribute, a disclosure that a k-anonymity check alone does
-not detect. With `flag()` it marks the at-risk records so you can coarsen
-or suppress them, and its returned scalars let a do-file test whether a
-file meets the release threshold.
+Removing names and ID numbers is not de-identification. A record that is unique
+on four ordinary columns can still be found by anyone who knows those facts, and
+combinations of ordinary columns single people out far more often than intuition
+suggests. With `riskscan`, a data steward, an evaluator, and a lawyer can all read
+the same counts before they decide whether a file is safe to share.
 
-The command reads only the data in memory, makes no network requests,
-has no dependencies beyond Stata 16, and adds no variables unless you
-ask for a flag.
+`sensitive()` adds an l-diversity check. It counts the cells where every member
+shares one value of a sensitive attribute, a disclosure that a k-anonymity check
+alone does not detect. `flag()` marks the at-risk records so you can coarsen or
+suppress them. A do-file can use the returned scalars to test whether a file
+meets the release threshold.
+
+The command needs only Stata 16. It reads only the data in memory, makes no
+network requests, and adds no variables unless you ask for a flag.
 
 ## Install
 
@@ -64,7 +63,7 @@ riskscan varlist [if] [in] [, k(#) flag(newvar) sensitive(varname) detail]
 
 - `k(#)`: threshold; records in cells smaller than `#` count as at risk (default 5)
 - `flag(newvar)`: byte variable, 1 when the record's cell is below the threshold
-- `sensitive(varname)`: l-diversity: distinct values of `varname` per cell; reports l=1 cells
+- `sensitive(varname)`: l-diversity check on the distinct values of `varname` per cell; reports l=1 cells
 - `detail`: list the smallest cells' quasi-identifier combinations (never sensitive values)
 
 ## Stored results

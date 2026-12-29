@@ -1,15 +1,15 @@
 # hlmr2
 
-Nakagawa marginal and conditional R-squared after `mixed` in Stata.
+`hlmr2` computes the Nakagawa marginal and conditional R-squared after `mixed` in
+Stata.
 
-`hlmr2` is a postestimation command for linear multilevel
-(mixed-effects) models fit by `mixed`. It computes the R-squared
-statistics proposed by Nakagawa and Schielzeth (2013): the **marginal**
-R-squared, the share of outcome variance explained by the fixed effects
-alone, and the **conditional** R-squared, the share explained by the
-fixed and random effects together. `mixed` itself reports no R-squared.
+`mixed` fits linear multilevel (mixed-effects) models but reports no R-squared.
+`hlmr2` is a postestimation command that adds the statistics proposed by Nakagawa
+and Schielzeth (2013). The *marginal* R-squared is the share of outcome variance
+explained by the fixed effects alone, and the *conditional* R-squared is the share
+explained by the fixed and random effects together.
 
-The command builds the statistics from the variance of
+The command calculates the statistics from the variance of
 the fixed-portion linear predictor over the estimation sample, the sum
 of the random-effect variance components, and the residual variance.
 Variance components are read from `estat sd`, and `hlmr2` accepts both
@@ -17,11 +17,11 @@ the `sd()` and `var()` parameter labels that different Stata versions
 produce, so the same do-file runs across Stata versions. Models with one or more
 nested random-effects levels are supported (for example, students
 within campuses within districts). All results are stored in `r()`, so
-the statistics are easy to collect across many models in a loop.
+you can collect the statistics from many models in a loop.
 
 In an intercept-only model the marginal R-squared is zero and the
-conditional R-squared equals the intraclass correlation, which makes
-the command easy to sanity-check against `estat icc`.
+conditional R-squared equals the intraclass correlation, so you can
+check the command against `estat icc`.
 
 ## Install
 
@@ -36,7 +36,7 @@ net install hlmr2, from("https://raw.githubusercontent.com/ericabooth/hlmr2-stat
 help hlmr2
 ```
 
-Requires Stata 16 or newer. No dependencies beyond official Stata.
+Requires Stata 16 or newer and nothing beyond official Stata.
 
 ## Quick start
 
@@ -81,8 +81,8 @@ display "Marginal R2 = " r(r2_m) "  Conditional R2 = " r(r2_c)
 - For models with several residual variances (`residuals(, by())`), `hlmr2`
   uses their simple mean, not weighted by group size, and prints a note.
 - `hlmr2` must run on the data `mixed` was fit on. If observations were
-  dropped afterwards, it stops with error 459 instead of computing
-  Var(xb) on a different sample. The check is skipped after `pweight`s.
+  dropped afterwards, it stops with error 459, because Var(xb) would come
+  from a different sample. The check is skipped after `pweight`s.
 
 ## Changelog
 

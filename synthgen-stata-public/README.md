@@ -1,6 +1,8 @@
 # synthgen
 
-Generate a **synthetic dataset** in Stata: a file that resembles the source in each variable's distribution and in the rank correlations between variables, so an outside collaborator can write and test code against realistic data while the real records never leave the secure environment. It draws new rows rather than copying source rows, but a drawn row can match a real record by chance, especially when the variables are coarse; each run counts how many do.
+`synthgen` generates a synthetic dataset in Stata. The new file resembles the source in each variable's distribution and in the rank correlations between variables, so an outside collaborator can write and test code on realistic data while the real records stay in the secure environment.
+
+The rows are drawn, not copied from the source, but a drawn row can match a real record by chance, especially when the variables are coarse. Each run counts how many do.
 
 ```stata
 sysuse nlsw88, clear
@@ -10,11 +12,18 @@ frame synth: summarize
 
 ## What it does
 
-- **Empirical margins.** Every synthetic value is a value observed in the source, drawn at random with the source's frequencies, so minimums, maximums, and category codes are always respected, and value and variable labels are copied to the synthetic file. Means and shares differ from the source by chance, and the receipt reports the largest mean gap.
-- **Approximate rank correlations.** A Gaussian copula correlates normal scores on the source's complete cases and maps the joint draw back through each variable's empirical quantiles, so Spearman correlations are approximated, and the receipt reports the largest gap. Correlations that involve a variable with few distinct values come out weaker than in the source.
-- **Missingness re-imposed** per variable, independently of the other variables. Extended missing values become `.`.
-- **Input checks with no override.** String variables are refused (encode categories first); numeric variables whose nonmissing values are all distinct are refused as ID-shaped, because synthetic identifiers are a re-identification hazard. The rule applies to variables with more than 10 nonmissing values and looks only at distinctness, so a continuous variable whose values happen to be all distinct (for example `price` in `sysuse auto`) is refused too; leave it out of the varlist.
-- **A utility-and-safety receipt** on every run: worst standardized mean gap, worst pairwise rank-correlation gap, and the count of synthetic rows that exactly duplicate a real record, which is the count to report in a data-sharing agreement's synthetic-release clause.
+Every synthetic value is a value observed in the source, drawn at random with the source's frequencies. No value falls outside the source's minimum and maximum, and no new category codes appear. Value and variable labels are copied to the synthetic file. Means and shares differ from the source by chance.
+
+To approximate the Spearman correlations, `synthgen` uses a Gaussian copula: it correlates normal scores on the source's complete cases and maps the joint draw back through each variable's empirical quantiles. Correlations that involve a variable with few distinct values come out weaker than in the source.
+
+Missing values are put back into each variable independently of the other variables. Extended missing values become `.`.
+
+After each run, `synthgen` prints a utility-and-safety receipt with the largest standardized mean gap, the largest pairwise rank-correlation gap, and the number of synthetic rows that exactly duplicate a real record. That last count is the one to report in a data-sharing agreement's synthetic-release clause.
+
+`synthgen` refuses these variables, and no option overrides this:
+
+- String variables. Encode categories first.
+- Numeric variables whose nonmissing values are all distinct, because they look like IDs and synthetic identifiers are a re-identification hazard. The rule applies to variables with more than 10 nonmissing values and looks only at distinctness, so it also refuses a continuous variable whose values happen to be all distinct (for example `price` in `sysuse auto`). Leave such a variable out of the varlist.
 
 ## Syntax and options
 
@@ -63,11 +72,11 @@ help synthgen
 
 ## Requirements
 
-Stata 16 or newer (frames). No Python or other external dependencies.
+Stata 16 or newer, because the command uses frames. It does not need Python or any other external software.
 
 ## Testing
 
-`test_synthgen.do` is the package's battery (refusals, shape/range/label checks, utility tolerances, seed determinism, missing-share preservation, categorical snapping). Run it from the package folder:
+`test_synthgen.do` tests the refusals, the shape, range, and labels of the synthetic file, the utility tolerances, seed determinism, the share of missing values, and categorical snapping. Run it from the package folder:
 
 ```stata
 do test_synthgen.do

@@ -14,9 +14,9 @@
 
 ## What the book covers
 
-This book provides an applied Stata-centric workflow for an analyst who works with a nonprofit, foundation, school district, or public agency, from an empty project folder to a result the client can open and trust. Most statistics texts start after the data are clean. This one starts before the data arrive and continues after the estimates are in.
+This book is for an analyst who uses Stata and works with a nonprofit, foundation, school district, or public agency. It follows an evaluation from an empty project folder to the workbook, report, or dashboard the client receives. Most statistics texts start with clean data. This book begins earlier, with getting and documenting the data, and continues past the estimates to delivering the results.
 
-You learn to do each stage of an evaluation in Stata:
+You learn to do these stages of an evaluation in Stata:
 
 - pull public data from APIs and from agencies that offer only a download button;
 - link records that share no identifier, and build a documented panel that can answer "where did this number come from?";
@@ -24,13 +24,13 @@ You learn to do each stage of an evaluation in Stata:
 - deliver the result in the form the client already uses: a formatted workbook, a live Google Sheet, or a self-contained HTML report or dashboard that opens without a server;
 - work with an AI assistant iteratively, approving each piece of code before it runs and checking every reported number and reference against its evidence.
 
-The book extends J. Scott Long's *The Workflow of Data Analysis Using Stata* into the parts of an evaluation that arrive messy: data releases whose columns change between years, metadata that must stay intact through years of merges, and reviewers who need to trace every number. Four principles run through it, and each chapter tests its deliverables against them: **replicable, extensible, accessible, and actionable**.
+The book extends J. Scott Long's *The Workflow of Data Analysis Using Stata* to problems that come up in evaluation work: data releases whose columns change between years, metadata that must stay intact through years of merges, and reviewers who need to trace a number to its source. Each chapter checks its deliverables against four principles: they should be **replicable, extensible, accessible, and actionable**.
 
 ## Who it is for
 
-- **Evaluators and practitioner-researchers** doing monitoring, evaluation, and learning work in nonprofits, foundations, school districts, and government agencies.
-- **Applied data analysts** who want APIs, web data, and interactive deliverables without moving the project out of Stata.
-- **Implementation scientists** monitoring programs and fidelity while a study runs.
+- Evaluators and practitioner-researchers doing monitoring, evaluation, and learning work in nonprofits, foundations, school districts, and government agencies.
+- Applied data analysts who want to use APIs, web data, and interactive deliverables from Stata.
+- Implementation scientists monitoring programs and fidelity while a study runs.
 
 The book assumes basic-to-intermediate Stata: you know what a do-file is, can merge datasets, and can run a regression. It does not assume a background in web development or advanced econometrics.
 
@@ -45,7 +45,7 @@ The book assumes basic-to-intermediate Stata: you know what a do-file is, can me
 | **V. Sustaining the practice** | 13. Using AI in a replicable evaluation workflow · 14. Sharing data and results safely · 15. Turning scripts into shared tools |
 | **Appendices** | A. The setup guide · B. The causal quick-reference toolbox · C. The book's toolkit · D. Hands-on worked examples · E. One complete project, from download to finished report · F. Checking LLM answers against a saved reference · G. Data used in this book |
 
-## Every printed number comes from a do-file
+## Running the examples
 
 Each chapter's worked examples, and the complete project in Appendix E, are do-files in [`code/`](code/), and those do-files produced the chapters' figures, tables, and printed results. (The two longer examples of Appendix D run from their own example folders, which the appendix describes.) The examples use public downloads, example datasets that come with Stata, or data the do-file simulates with a fixed seed, so you can rerun any of them and get the numbers on the page; timings and live downloads can differ from run to run. [`code/README.md`](code/README.md) lists each file and the setup it needs; a few examples need a free API key, an account, or a community-contributed package.
 
@@ -59,7 +59,7 @@ Every code block printed in the book also has its own check in [`validation/`](v
 
 ## The companion Stata packages
 
-The workflow runs on free, open-source packages the authors wrote. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. All of them install from SSC except `sparkta2`, `webdoc2`, and `scrapessc`. This loop, run from a do-file, installs all 33 SSC packages and, like `code/01_install.do`, skips any package that Stata already finds:
+The packages the authors wrote for this workflow are free and open source. Eric A. Booth wrote them; Elizabeth Teas is a co-author of `combineall`, `datadictionary`, `editanything`, `projectbuilder`, `srctag` (with `srcfind`), and `synthgen`, and `statplot` is joint work with Nicholas J. Cox. All of them install from SSC except `sparkta2`, `webdoc2`, and `scrapessc`. This loop, run from a do-file, installs all 33 SSC packages and, like `code/01_install.do`, skips any package that Stata already finds:
 
 ```stata
 foreach pkg in webapi googlechart googlesheets ///
@@ -92,7 +92,7 @@ A few packages are new to SSC in early 2027. If SSC does not list one yet, `code
 | `StataBook_main.pdf`, `StataBook_main.docx` | The compiled book and its Word copy, rebuilt from the source on every update |
 | `LaTeXBookCode/src/` | The manuscript source: one `.tex` file per chapter in `src/chapters/`, the preamble, and the assembly script |
 | `LaTeXBookCode/images/` | The book's figures, produced by the companion do-files, and its screenshots |
-| `code/` | The companion do-files and the commands that ship with them |
+| `code/` | The companion do-files and the commands they use |
 | `validation/` | One check script per printed code block, and the files that run them |
 | `*-stata-public/` | Packages built for the book, each with tests and a help file |
 

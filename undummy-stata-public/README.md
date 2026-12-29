@@ -1,9 +1,9 @@
 # undummy
 
-Recombine a set of dummy/indicator variables into one categorical variable
-in Stata.
+`undummy` combines a set of dummy (indicator) variables into one categorical
+variable in Stata.
 
-Agency extracts and survey platforms often deliver categorical information
+Agency extracts and survey platforms often store categorical information
 as one-hot columns: `race_1`, `race_2`, ... in an administrative file, or
 one 0/1 column per answer choice in a Qualtrics-style export. For analysis in
 Stata you usually want the opposite shape: a single labeled categorical
@@ -18,8 +18,8 @@ label name (`newvaluelab()`). It is the inverse of
 Dummies may be numeric or string (values of `0`, missing, `"0"`, `" "`, or
 `""` count as off), and a mixed set is allowed with `ignoretype`. The
 `checkdummies` option runs the mutual-exclusivity check alone, which is
-useful for telling a true single-select set apart from a
-check-all-that-apply block before committing to the transformation. By
+useful for telling a single-select set apart from a check-all-that-apply
+block before you change the data. By
 default the original dummies are dropped; `keepdummies` keeps them, and it is
 required when `if` or `in` leaves out observations.
 
@@ -32,7 +32,7 @@ net install undummy, from("https://raw.githubusercontent.com/ericabooth/undummy-
 help undummy
 ```
 
-Requires Stata 16.0 or later. No dependencies.
+Requires Stata 16.0 or later and no other packages.
 
 ## Quick start
 
@@ -59,8 +59,8 @@ undummy varlist [if] [in] [, generate(newvar) valuelab(labelname)
 - `undummy` errors (return code 459) if any observation has more than one
   dummy switched on, since such a set cannot be one categorical variable.
   Use `checkdummies` to test a set without changing the data.
-- Observations with no dummy switched on get their own unlabeled category
-  rather than being set to missing; inspect with `tabulate, missing`.
+- Observations with no dummy switched on get their own unlabeled category and
+  are not set to missing. Inspect them with `tabulate, missing`.
 - Category numbers follow the sort order of the dummy set: first-listed
   dummy is category 1 for numeric dummies, but the order reverses for
   string dummies (empty strings sort first). `varnames` labels each
@@ -70,11 +70,11 @@ undummy varlist [if] [in] [, generate(newvar) valuelab(labelname)
 - Stored results: `r(k)` (number of categories), `r(generate)` (new
   variable name), `r(base)` (first dummy in the varlist).
 
-## Test battery
+## Testing
 
-`test_undummy.do` runs the full battery (round trip through
-`tabulate, generate()`, string dummies, mixed types, overlap detection,
-and error cases) using only `sysuse` and synthetic data. Run it in batch
+`test_undummy.do` tests the round trip through `tabulate, generate()`, string
+dummies, mixed types, overlap detection, and error cases, using only `sysuse`
+and synthetic data. Run it in batch
 with the package folder as the argument
 (`stata-mp -b do test_undummy.do "<package folder>"`; with no argument it
 uses the current folder, or the `undummy.ado` it finds on the adopath),

@@ -1,11 +1,11 @@
 # roisim
 
-Monte Carlo return-on-investment simulation for Stata, with tornado export.
+`roisim` runs a Monte Carlo simulation of a program's return on investment (ROI)
+in Stata and can export the table for a tornado chart.
 
-`roisim` reports a program's return on investment as a distribution that a
-board can plan against, rather than a single ratio that may depend heavily
-on one uncertain input. You give it an
-effect estimate with its standard error, plausible bounds on the program
+A single ROI ratio may depend heavily on one uncertain input. `roisim` reports a
+distribution instead, which a board can plan against. You give it an effect
+estimate with its standard error, plausible bounds on the program
 cost, and a discount rate and horizon. It draws every uncertain input
 thousands of times, computes the return on investment for each draw, and
 reports the percentile distribution alongside the break-even probability,
@@ -14,15 +14,14 @@ cost. A median ROI of 1.5 with a tenth percentile of 0.4 means that 9 in 10
 draws return at least forty cents net on the dollar, which the single ratio
 of 1.5 does not show.
 
-It also shows which inputs matter most. A one-way sensitivity sweep
-holds every input at its central value, swings one input at a time from the
+To show which inputs matter most, `roisim` also runs a one-way sensitivity sweep.
+It holds every input at its central value, moves one input at a time from the
 low to the high end of its plausible range, and records how far the ROI
-moves. The `saving()` option writes that table to a CSV file, sorted longest
-swing first, ready for a tornado bar chart. A board can then
-discuss the inputs that move the ROI most.
+moves. The `saving()` option writes that table to a CSV file, sorted with the
+longest swing first, for a tornado bar chart.
 
-The command does not change the data in memory, includes no datasets, and makes no
-network calls. Everything is left in `r()` for programmatic use.
+The command does not change the data in memory or use the network, and the package
+includes no datasets. Results are stored in `r()`.
 
 ## Install
 
@@ -33,7 +32,7 @@ net install roisim, from("https://raw.githubusercontent.com/ericabooth/roisim-st
 help roisim
 ```
 
-Requires Stata 16.0 or newer. No dependencies.
+Requires Stata 16.0 or newer and no other packages.
 
 ## Quick start
 
@@ -56,10 +55,10 @@ graph hbar (asis) swing, over(input, sort(1) descending) ///
     title("Tornado: what moves the ROI")
 ```
 
-The model each replication: effect ~ Normal(effect, se); cost ~
+In each replication, effect ~ Normal(effect, se); cost ~
 Uniform(costlow, costhigh); annual benefit = njoiners x value x effect draw;
 PV of benefits discounts that benefit over the horizon; ROI = (PV − cost) /
-cost. ROI is a net return per dollar: 0 means discounted benefits exactly
+cost. ROI is a net return per dollar: 0 means discounted benefits
 equal the cost. With `discountrange()` or `horizonrange()`, the rate or the number
 of years is drawn each replication too; otherwise they stay fixed and are
 omitted from the tornado sweep (`r(n_swept)` records how many inputs were
@@ -87,9 +86,8 @@ See `help roisim` for the full model, all options, and more examples.
 
 The effect is Normal, the cost is Uniform, and draws are independent across
 inputs; correlated draws and other distribution families are not supported.
-Fix the accounting perspective (whose costs, whose benefits) before reaching
-for the command, and consider reporting results at more than one discount
-rate.
+Decide on the accounting perspective (whose costs, whose benefits) before you run
+the command, and consider reporting results at more than one discount rate.
 
 ## Changelog
 
